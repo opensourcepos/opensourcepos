@@ -271,6 +271,19 @@ function get_payment_options(): array
     $payments[lang('Sales.bank_transfer')] = lang('Sales.bank_transfer');
     $payments[lang('Sales.wallet')]        = lang('Sales.wallet');
 
+    // Add payment options contributed by enabled payment provider plugins.
+    // Each plugin's getPaymentTypes() returns [type_key => label]; merging the
+    // map directly preserves the type key so the backend can route a payment to
+    // the right provider via get_payment_provider_for_type(), while the dropdown
+    // still displays the human label.
+    foreach (service('pluginManager')->getEnabledPlugins() as $plugin) {
+        if ($plugin instanceof \App\Libraries\Plugins\PaymentPluginInterface && $plugin->isAvailable()) {
+            foreach ($plugin->getPaymentTypes() as $typeKey => $label) {
+                $payments[$typeKey] = $label;
+            }
+        }
+    }
+
     return $payments;
 }
 

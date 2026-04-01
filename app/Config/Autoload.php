@@ -206,6 +206,7 @@ class Autoload extends AutoloadConfig
         'tabular',
         'locale',
         'security',
-        'plugin'
+        'plugin',
+        'payment'
     ];
 }
