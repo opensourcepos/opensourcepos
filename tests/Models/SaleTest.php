@@ -668,7 +668,6 @@ class SaleTest extends CIUnitTestCase
                 'SELECT sale_status FROM ' . $otherConnection->prefixTable('sales') . ' WHERE sale_id = ? FOR UPDATE',
                 [$saleId]
             )->getRow();
-            $lockQuery = (string) $otherConnection->getLastQuery();
             $this->assertSame(SUSPENDED, (int) $lockedSale->sale_status);
 
             $baseEnv = array_filter($_SERVER, static fn ($value) => is_scalar($value));
@@ -694,8 +693,7 @@ class SaleTest extends CIUnitTestCase
                 $status = proc_get_status($process);
                 $this->assertTrue($status['running'], 'Sale worker exited before waiting on the lock: ' . $error);
                 $waiting = $db->query(
-                    "SELECT trx_id FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT' AND trx_query = ?",
-                    [$lockQuery]
+                    "SELECT ID FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND INFO LIKE '%FOR UPDATE%'"
                 )->getRow();
 
                 if ($waiting !== null) {
