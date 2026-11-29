@@ -2114,32 +2114,33 @@ class ItemsControllerTest extends CIUnitTestCase
 
     public function testRemoveLogoRequiresPost(): void
     {
-        $itemId = $this->createEmployee(
+        $empId = $this->createEmployee(
             first_name: 'RemoveLogo',
             last_name:  'Test',
             email:      'removelogo' . uniqid() . '@test.com',
             username:   'removelogo_' . uniqid(),
         );
-        $this->withSession(['person_id' => $itemId, 'menu_group' => 'home']);
+        $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
 
-        $response = $this->get("/items/removeLogo/{$itemId}");
+        $response = $this->get("/items/removeLogo/1");
         $response->assertStatus(405);
     }
 
     public function testRemoveLogoAcceptsAuthorizedPost(): void
     {
-        $itemId = $this->createEmployee(
+        $empId = $this->createEmployee(
             first_name: 'RemoveLogoOk',
             last_name:  'Test',
             email:      'removelogo' . uniqid() . '@test.com',
             username:   'removelogo_' . uniqid(),
             grants: [
                 ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_stock', 'menu_group' => 'home'],
             ],
         );
-        $this->withSession(['person_id' => $itemId, 'menu_group' => 'home']);
+        $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
 
-        $response = $this->post("/items/removeLogo/{$itemId}");
+        $response = $this->post("/items/removeLogo/1");
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
         $this->assertTrue($result['success']);
