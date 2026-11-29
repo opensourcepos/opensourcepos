@@ -1638,8 +1638,8 @@ class Sales extends Secure_Controller
         if ($this->employee->has_grant('employees', $employeeId)) {
             $saleData['employee_id'] = !empty($submittedEmployeeId) ? $submittedEmployeeId : null;
         } elseif ($saleId != NEW_ENTRY) {
-            $existingSale = $this->sale->getInfo($saleId);
-            $saleData['employee_id'] = $existingSale->employee_id;
+            $existingSale = $this->sale->getInfo($saleId)->getRowArray();
+            $saleData['employee_id'] = $existingSale['employee_id'];
         }
 
         // Validate reference_code for the new payment if applicable
