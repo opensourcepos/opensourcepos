@@ -1622,6 +1622,7 @@ class Sales extends Secure_Controller
 
         $newdate = $this->request->getPost('date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
+        $submittedEmployeeId = $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT);
         $inventory = model(Inventory::class);
         $dateFormatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $newdate);
         $saleTime = $dateFormatter->format('Y-m-d H:i:s');
@@ -1629,10 +1630,17 @@ class Sales extends Secure_Controller
         $saleData = [
             'sale_time'      => $saleTime,
             'customer_id'    => $this->request->getPost('customer_id') != '' ? $this->request->getPost('customer_id', FILTER_SANITIZE_NUMBER_INT) : null,
-            'employee_id'    => $this->request->getPost('employee_id') != '' ? $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT) : null,
+            'employee_id'    => null,
             'comment'        => $this->request->getPost('comment', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'invoice_number' => $this->request->getPost('invoice_number') != '' ? $this->request->getPost('invoice_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null
         ];
+
+        if ($this->employee->has_grant('employees', $employeeId)) {
+            $saleData['employee_id'] = !empty($submittedEmployeeId) ? $submittedEmployeeId : null;
+        } elseif ($saleId != NEW_ENTRY) {
+            $existingSale = $this->sale->getInfo($saleId);
+            $saleData['employee_id'] = $existingSale->employee_id;
+        }
 
         // Validate reference_code for the new payment if applicable
         $paymentTypeNewCheck = $this->request->getPost('payment_type_new', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -1667,6 +1675,18 @@ class Sales extends Secure_Controller
             $paymentAmount = parse_decimals($this->request->getPost("payment_amount_$i"));
             $refundType = $this->request->getPost("refund_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $cashRefund = parse_decimals($this->request->getPost("refund_amount_$i"));
+
+            // Existing payments: amounts must come from the database, not the request.
+            // The code comment above states only the payment type may change for past payments.
+            if ($paymentId != NEW_ENTRY) {
+                $existingPayment = $this->db->table('sales_payments')
+                    ->where('payment_id', $paymentId)->get()->getRowArray();
+                if ($existingPayment) {
+                    $paymentAmount = $existingPayment['payment_amount'];
+                    $cashRefund = $existingPayment['cash_refund'];
+                }
+            }
+
             $referenceCode = $this->request->getPost("reference_code_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?: null;
 
             $cashAdjustment = $paymentType == lang('Sales.cash_adjustment') ? CASH_ADJUSTMENT_TRUE : CASH_ADJUSTMENT_FALSE;

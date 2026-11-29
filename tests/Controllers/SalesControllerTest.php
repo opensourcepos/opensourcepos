@@ -1012,4 +1012,104 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertNotEmpty($cart);
         $this->assertNotSame($itemId, array_values($cart)[0]['item_id']);
     }
+
+    public function testPostSaveRejectsEmployeeIdChangeWithoutEmployeesGrant(): void
+    {
+        $cashierId = $this->createEmployee(
+            first_name: 'CashierXjg7', last_name: 'User',
+            email: 'cashierxjg7.' . uniqid() . '@test.com',
+            username: 'cashierxjg7_' . uniqid(),
+            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+        );
+        $saleId = $this->createSale($cashierId);
+        $db = Database::connect();
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 10.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $cashierId,
+        ]);
+        $paymentId = (int) $db->insertID();
+
+        $reportId = $this->createEmployee(
+            first_name: 'Reporter', last_name: 'User',
+            email: 'reporterxjg7.' . uniqid() . '@test.com',
+            username: 'reporterxjg7_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAs($reportId);
+
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/$saleId", [
+            'date' => $date, 'employee_id' => (string) $reportId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $paymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '1.00',
+            'refund_amount_0' => '0.00',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $this->assertSame((int) $cashierId, $saleAfter['employee_id']);
+
+        $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
+        $this->assertNotEquals('1.00', $paymentAfter['payment_amount']);
+    }
+
+    public function testPostSaveAcceptsEmployeeIdChangeWithEmployeesGrant(): void
+    {
+        $cashierId = $this->createEmployee(
+            first_name: 'CashierXjg7b', last_name: 'User',
+            email: 'cashierxjg7b.' . uniqid() . '@test.com',
+            username: 'cashierxjg7b_' . uniqid(),
+            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+        );
+        $saleId = $this->createSale($cashierId);
+        $db = Database::connect();
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 10.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $cashierId,
+        ]);
+        $paymentId = (int) $db->insertID();
+
+        $managerId = $this->createEmployee(
+            first_name: 'Manager', last_name: 'User',
+            email: 'managerxjg7.' . uniqid() . '@test.com',
+            username: 'managerxjg7_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAs($managerId);
+
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/$saleId", [
+            'date' => $date, 'employee_id' => (string) $managerId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $paymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '10.00',
+            'refund_amount_0' => '0.00',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $this->assertSame((int) $managerId, $saleAfter['employee_id']);
+    }
 }
