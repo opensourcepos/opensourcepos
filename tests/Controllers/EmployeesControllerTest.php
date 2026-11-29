@@ -365,4 +365,102 @@ class EmployeesControllerTest extends CIUnitTestCase
         $employeeModel = model(Employee::class);
         $this->assertTrue($employeeModel->has_grant('customers', (int) $createdEmployee->person_id));
     }
+
+    public function testNonAdminCannotResetPasswordOfMorePrivilegedEmployee(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'caller5c7f@test.com',
+            username: 'caller5c7f_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            email: 'target5c7f@test.com',
+            username: 'target5c7f_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/save/' . $targetId, [
+            'first_name' => 'Target',
+            'last_name'  => 'User',
+            'email'      => 'target5c7f@test.com',
+            'username'   => 'target5c7f',
+            'password'   => 'PwnedByCaller123!',
+            'language'   => 'en:english'
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('admin', strtolower($result['message']));
+    }
+
+    public function testNonAdminCannotDeleteMorePrivilegedEmployee(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'caller5c7fdel@test.com',
+            username: 'caller5c7fdel_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            email: 'target5c7fdel@test.com',
+            username: 'target5c7fdel_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/delete', ['ids' => [(string)$targetId]]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testNonAdminSubsetsCanStillManage(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'callersubset@test.com',
+            username: 'callersubset_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+                ['permission_id' => 'office', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            email: 'targetsubset@test.com',
+            username: 'targetsubset_' . uniqid(),
+            grants: [
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+                ['permission_id' => 'office', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/save/' . $targetId, [
+            'first_name' => 'Target',
+            'last_name'  => 'User',
+            'email'      => 'targetsubset@test.com',
+            'username'   => 'targetsubset',
+            'language'   => 'en:english'
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
 }
