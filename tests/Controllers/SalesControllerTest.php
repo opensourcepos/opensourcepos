@@ -1012,4 +1012,136 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertNotEmpty($cart);
         $this->assertNotSame($itemId, array_values($cart)[0]['item_id']);
     }
+
+    // ---- GHSA-chc7-2mwp-xwv7: Missing authorization in Sales postChangeItem* ----
+
+    public function testPostChangeItemNameRejectsCashierWithoutItemsGrant(): void
+    {
+        $salesId = $this->createEmployee(
+            first_name: 'SellerChc7', last_name: 'User',
+            email: 'sellerchc7.' . uniqid() . '@test.com',
+            username: 'sellerchc7_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
+        );
+        $db = Database::connect();
+        $db->table('items')->insert([
+            'name' => 'TestItemChc7', 'category' => 'Test', 'description' => 'Orig',
+            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7',
+        ]);
+        $itemId = (int) $db->insertID();
+
+        $this->loginAs($salesId);
+        $response = $this->post('/sales/changeItemName', [
+            'item_id' => $itemId,
+            'item_name' => 'RENAMED BY CASHIER',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        // Verify master name was not changed
+        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertSame('TestItemChc7', $itemAfter['name']);
+    }
+
+    public function testPostChangeItemNameAcceptsEmployeeWithItemsGrant(): void
+    {
+        $salesId = $this->createEmployee(
+            first_name: 'SellerChc7b', last_name: 'User',
+            email: 'sellerchc7b.' . uniqid() . '@test.com',
+            username: 'sellerchc7b_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+            ],
+        );
+        $db = Database::connect();
+        $db->table('items')->insert([
+            'name' => 'TestItemChc7b', 'category' => 'Test', 'description' => 'Orig',
+            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7B',
+        ]);
+        $itemId = (int) $db->insertID();
+
+        $this->loginAs($salesId);
+        $response = $this->post('/sales/changeItemName', [
+            'item_id' => $itemId,
+            'item_name' => 'RENAMED BY AUTHORIZED USER',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertSame('RENAMED BY AUTHORIZED USER', $itemAfter['name']);
+    }
+
+    public function testPostChangeItemNumberRejectsCashierWithoutItemsGrant(): void
+    {
+        $salesId = $this->createEmployee(
+            first_name: 'SellerChc7c', last_name: 'User',
+            email: 'sellerchc7c.' . uniqid() . '@test.com',
+            username: 'sellerchc7c_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
+        );
+        $db = Database::connect();
+        $db->table('items')->insert([
+            'name' => 'TestItemChc7c', 'category' => 'Test', 'description' => 'Orig',
+            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7C',
+        ]);
+        $itemId = (int) $db->insertID();
+
+        $this->loginAs($salesId);
+        $response = $this->post('/sales/changeItemNumber', [
+            'item_id' => $itemId,
+            'item_number' => 'CHANGED-BARCODE',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertSame('STAND-CHC7C', $itemAfter['item_number']);
+    }
+
+    public function testPostChangeItemDescriptionRejectsCashierWithoutItemsGrant(): void
+    {
+        $salesId = $this->createEmployee(
+            first_name: 'SellerChc7d', last_name: 'User',
+            email: 'sellerchc7d.' . uniqid() . '@test.com',
+            username: 'sellerchc7d_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
+        );
+        $db = Database::connect();
+        $db->table('items')->insert([
+            'name' => 'TestItemChc7d', 'category' => 'Test', 'description' => 'Orig desc',
+            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7D',
+        ]);
+        $itemId = (int) $db->insertID();
+
+        $this->loginAs($salesId);
+        $response = $this->post('/sales/changeItemDescription', [
+            'item_id' => $itemId,
+            'item_description' => 'Tampered description',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertSame('Orig desc', $itemAfter['description']);
+    }
 }
