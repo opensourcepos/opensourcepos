@@ -507,7 +507,7 @@
 
         $('a.fileinput-exists').click(function() {
             $.ajax({
-                type: 'GET',
+                type: 'POST',
                 url: '<?= "$controller_name/removeLogo/$item_info->item_id" ?>',
                 dataType: 'json'
             })

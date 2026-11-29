@@ -1125,12 +1125,11 @@ class Items extends Secure_Controller
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
-    public function getRemoveLogo($item_id): ResponseInterface
+    public function postRemoveLogo($item_id): ResponseInterface
     {
-        $item_data = ['pic_filename' => null];
-        $result = $this->item->save_value($item_data, $item_id);
+        $this->item->save_value(['pic_filename' => null], $item_id);
 
-        return $this->response->setJSON(['success' => $result]);
+        return $this->response->setJSON(['success' => true]);
     }
 
     /**

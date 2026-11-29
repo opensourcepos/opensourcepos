@@ -2112,5 +2112,37 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertEquals(10, (int) $this->item_quantity->get_item_quantity($itemId, $locAId)->quantity);
     }
 
+    public function testRemoveLogoRequiresPost(): void
+    {
+        $itemId = $this->createEmployee(
+            first_name: 'RemoveLogo',
+            last_name:  'Test',
+            email:      'removelogo' . uniqid() . '@test.com',
+            username:   'removelogo_' . uniqid(),
+        );
+        $this->withSession(['person_id' => $itemId, 'menu_group' => 'home']);
+
+        $response = $this->get("/items/removeLogo/{$itemId}");
+        $response->assertStatus(405);
+    }
+
+    public function testRemoveLogoAcceptsAuthorizedPost(): void
+    {
+        $itemId = $this->createEmployee(
+            first_name: 'RemoveLogoOk',
+            last_name:  'Test',
+            email:      'removelogo' . uniqid() . '@test.com',
+            username:   'removelogo_' . uniqid(),
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+            ],
+        );
+        $this->withSession(['person_id' => $itemId, 'menu_group' => 'home']);
+
+        $response = $this->post("/items/removeLogo/{$itemId}");
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
 
 }
