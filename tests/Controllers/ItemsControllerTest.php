@@ -2122,8 +2122,8 @@ class ItemsControllerTest extends CIUnitTestCase
         );
         $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
 
-        $response = $this->get("/items/removeLogo/1");
-        $response->assertStatus(404);
+        $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class);
+        $this->get("/items/removeLogo/1");
     }
 
     public function testRemoveLogoAcceptsAuthorizedPost(): void
