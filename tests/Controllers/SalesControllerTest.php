@@ -1062,7 +1062,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertSame((int) $cashierId, $saleAfter['employee_id']);
+        $this->assertEquals((int) $cashierId, (int) $saleAfter['employee_id']);
 
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
         $this->assertNotEquals('1.00', $paymentAfter['payment_amount']);
@@ -1118,6 +1118,6 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertSame((int) $managerId, $saleAfter['employee_id']);
+        $this->assertEquals((int) $managerId, (int) $saleAfter['employee_id']);
     }
 }
