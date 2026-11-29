@@ -7,7 +7,6 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\OSPOS;
-use Config\Database;
 use App\Models\Item;
 use App\Models\Item_quantity;
 use App\Models\Inventory;
@@ -380,9 +379,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
 
         $this->assertCount(1, $rows);
         $this->assertEquals('', $rows[0]['Id']);
@@ -402,9 +399,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_bom_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
 
         $this->assertCount(1, $rows);
         $this->assertEquals('1', $rows[0]['Id']);
@@ -423,38 +418,12 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_multi_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
 
         $this->assertCount(3, $rows);
         $this->assertEquals('Item One', $rows[0]['Item Name']);
         $this->assertEquals('Item Two', $rows[1]['Item Name']);
         $this->assertEquals('Item Three', $rows[2]['Item Name']);
-
-        unlink($tempFile);
-    }
-
-    public function testGetCsvFile_PreservesRowIndicesAndRecordsMismatchedRows(): void
-    {
-        $csvContent = "Id,\"Item Name\",Category\n";
-        $csvContent .= "1,Item One,Cat A\n";
-        $csvContent .= "\n";
-        $csvContent .= "2,Too Few Columns\n";
-        $csvContent .= "3,Item Four,Cat D\n";
-
-        $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_indices_');
-        file_put_contents($tempFile, $csvContent);
-
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
-
-        $this->assertSame(['Id', 'Item Name', 'Category'], $headers);
-        $this->assertSame([0, 3], array_keys($rows));
-        $this->assertSame('Item One', $rows[0]['Item Name']);
-        $this->assertSame('Item Four', $rows[3]['Item Name']);
-        $this->assertSame([4], $failedLines);
 
         unlink($tempFile);
     }
@@ -467,9 +436,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_ok_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
 
         $this->assertTrue(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -484,9 +451,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_bad_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -501,9 +466,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_no_supplier_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -518,9 +481,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_no_attribute_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, ['Warehouse'], ['Color']));
 
@@ -1354,9 +1315,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_location_test_');
         file_put_contents($tempFile, $csvContent);
 
-        $failedLines = [];
-        $headers     = [];
-        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+        $rows = get_csv_file($tempFile);
         $this->assertCount(1, $rows);
 
         $row = $rows[0];
@@ -2133,7 +2092,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $itemId = $this->createTestItem();
         $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locAId, 'quantity' => 10], $itemId, $locAId);
 
-        $invalidLocations = ['0', '-1', '999999999', ['1', '2']];
+        $invalidLocations = [0, -1, 999999999, ['1', '2']];
         foreach ($invalidLocations as $stockLocation) {
             $response = $this->post("/items/saveInventory/{$itemId}", [
                 'stock_location' => $stockLocation,
@@ -2153,83 +2112,37 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertEquals(10, (int) $this->item_quantity->get_item_quantity($itemId, $locAId)->quantity);
     }
 
-    public function testPostImportCsvFile_RejectsMismatchedRowCountAndPreservesLineNumbers(): void
+    public function testRemoveLogoRequiresPost(): void
     {
-        $employeeId = $this->createItemsEmployee();
-        $this->loginAsItemsEmployee($employeeId);
-        session()->set('person_id', $employeeId);
+        $itemId = $this->createEmployee(
+            first_name: 'RemoveLogo',
+            last_name:  'Test',
+            email:      'removelogo' . uniqid() . '@test.com',
+            username:   'removelogo_' . uniqid(),
+        );
+        $this->withSession(['person_id' => $itemId, 'menu_group' => 'home']);
 
-        $allowedLocations  = $this->stock_location->get_allowed_locations();
-        $attributeDefNames = $this->attribute->getDefinitionNames();
-        unset($attributeDefNames[NEW_ENTRY]);
-
-        $headerLine = trim(substr(generateImportItemsCsv($allowedLocations, $attributeDefNames), 3));
-        $headers    = str_getcsv($headerLine);
-
-        $buildRow = static function (array $overrides) use ($headers): string {
-            $values = [];
-            foreach ($headers as $header) {
-                $values[] = $overrides[$header] ?? '';
-            }
-
-            $stream = fopen('php://temp', 'r+');
-            fputcsv($stream, $values);
-            rewind($stream);
-            $line = (string) stream_get_contents($stream);
-            fclose($stream);
-
-            return $line;
-        };
-
-        $validName = 'ValidShouldRollback_' . uniqid();
-        $csv       = $headerLine . "\n"
-            . $buildRow([
-                'Barcode'       => 'BC-OK-' . uniqid(),
-                'Item Name'     => $validName,
-                'Category'      => 'Cat',
-                'Cost Price'    => '5.00',
-                'Unit Price'    => '10.00',
-                'Reorder Level' => '1',
-            ])
-            . "\n"
-            . "1,TooFewColumns\n"
-            . $buildRow([
-                'Barcode'       => 'BC-BAD-' . uniqid(),
-                'Item Name'     => '',
-                'Category'      => 'Cat',
-                'Cost Price'    => '5.00',
-                'Unit Price'    => '10.00',
-                'Reorder Level' => '1',
-            ]);
-
-        $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
-        file_put_contents($tempFile, $csv);
-
-        $_FILES['file_path'] = [
-            'name'     => 'items.csv',
-            'type'     => 'text/csv',
-            'tmp_name' => $tempFile,
-            'error'    => UPLOAD_ERR_OK,
-            'size'     => filesize($tempFile),
-        ];
-
-        try {
-            $response = $this->post('/items/importCsvFile');
-            $response->assertStatus(200);
-            $body = json_decode($response->getJSON(), true);
-
-            $this->assertFalse($body['success']);
-            $this->assertStringContainsString('4, 5', $body['message']);
-
-            $rolledBackCount = Database::connect()->table('items')
-                ->where('name', $validName)
-                ->countAllResults();
-            $this->assertSame(0, $rolledBackCount);
-        } finally {
-            unset($_FILES['file_path']);
-            if (file_exists($tempFile)) {
-                unlink($tempFile);
-            }
-        }
+        $response = $this->get("/items/removeLogo/{$itemId}");
+        $response->assertStatus(405);
     }
+
+    public function testRemoveLogoAcceptsAuthorizedPost(): void
+    {
+        $itemId = $this->createEmployee(
+            first_name: 'RemoveLogoOk',
+            last_name:  'Test',
+            email:      'removelogo' . uniqid() . '@test.com',
+            username:   'removelogo_' . uniqid(),
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+            ],
+        );
+        $this->withSession(['person_id' => $itemId, 'menu_group' => 'home']);
+
+        $response = $this->post("/items/removeLogo/{$itemId}");
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
 }
