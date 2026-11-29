@@ -1679,7 +1679,7 @@ class Sales extends Secure_Controller
             // Existing payments: amounts must come from the database, not the request.
             // The code comment above states only the payment type may change for past payments.
             if ($paymentId != NEW_ENTRY) {
-                $existingPayment = $this->db->table('sales_payments')
+                $existingPayment = db_connect()->table('sales_payments')
                     ->where('payment_id', $paymentId)->get()->getRowArray();
                 if ($existingPayment) {
                     $paymentAmount = $existingPayment['payment_amount'];

@@ -1019,7 +1019,10 @@ class SalesControllerTest extends CIUnitTestCase
             first_name: 'CashierXjg7', last_name: 'User',
             email: 'cashierxjg7.' . uniqid() . '@test.com',
             username: 'cashierxjg7_' . uniqid(),
-            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
         );
         $saleId = $this->createSale($cashierId);
         $db = Database::connect();
@@ -1036,6 +1039,7 @@ class SalesControllerTest extends CIUnitTestCase
             username: 'reporterxjg7_' . uniqid(),
             grants: [
                 ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
                 ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
             ],
         );
@@ -1070,7 +1074,10 @@ class SalesControllerTest extends CIUnitTestCase
             first_name: 'CashierXjg7b', last_name: 'User',
             email: 'cashierxjg7b.' . uniqid() . '@test.com',
             username: 'cashierxjg7b_' . uniqid(),
-            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
         );
         $saleId = $this->createSale($cashierId);
         $db = Database::connect();
@@ -1087,6 +1094,7 @@ class SalesControllerTest extends CIUnitTestCase
             username: 'managerxjg7_' . uniqid(),
             grants: [
                 ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
                 ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
                 ['permission_id' => 'employees', 'menu_group' => 'home'],
             ],
