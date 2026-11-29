@@ -245,6 +245,48 @@ final class NanoPaymentTest extends TestCase
         $this->assertTrue($ledger->claim($torn, 'sale-3'));
     }
 
+    public function testAShortReadAbortsWithoutTruncatingOrWritingTheLedger(): void
+    {
+        // The file holds one accepted claim but reports more bytes than a read
+        // returns, as when a read stops early. The ledger must refuse to touch
+        // it rather than treat the unread claims as a torn tail.
+        ShortReadStream::reset(str_repeat('A', 64) . "\tsale-1\n", 4096);
+        stream_wrapper_register('nanoshort', ShortReadStream::class);
+
+        try {
+            $ledger = new ClaimsFile('nanoshort://ledger/claims.log');
+            try {
+                $ledger->claim(str_repeat('F', 64), 'sale-2');
+                $this->fail('A short read must not be treated as the whole ledger.');
+            } catch (NanoException) {
+                // expected
+            }
+            $this->assertFalse(ShortReadStream::$truncated, 'The ledger was truncated after a short read.');
+            $this->assertFalse(ShortReadStream::$written, 'The ledger was written after a short read.');
+        } finally {
+            stream_wrapper_unregister('nanoshort');
+        }
+    }
+
+    public function testALedgerInANewDirectoryIsCreatedAndClaimed(): void
+    {
+        // Proves the create-and-sync path runs cleanly; that the directory
+        // entry really reached the disk cannot be observed from a unit test.
+        $dir = sys_get_temp_dir() . '/nano-test-dir-' . bin2hex(random_bytes(8));
+        $path = $dir . '/sub/claims.log';
+        $hash = str_repeat('9', 64);
+
+        try {
+            $this->assertTrue((new ClaimsFile($path))->claim($hash, 'sale-1'));
+            $this->assertSame($hash . "\tsale-1\n", file_get_contents($path));
+            $this->assertTrue((new ClaimsFile($path))->isClaimed($hash));
+        } finally {
+            @unlink($path);
+            @rmdir($dir . '/sub');
+            @rmdir($dir);
+        }
+    }
+
     public function testGatewayIsOffUntilConfigured(): void
     {
         $this->assertFalse(PaymentGateway::isEnabled([]));
@@ -341,5 +383,111 @@ final class NanoPaymentTest extends TestCase
         );
         $result = $gateway->verify($hash, self::ORDER, '60000000000000000000000000000');
         $this->assertFalse($result['ok']);
+    }
+}
+
+/**
+ * A stream whose stat reports a larger size than its reads return, standing in
+ * for a read that stops before the end of the file. It records any truncate or
+ * write so a test can prove the ledger left the file alone.
+ */
+final class ShortReadStream
+{
+    /** @var resource|null */
+    public $context;
+
+    public static string $data = '';
+    public static int $reportedSize = 0;
+    public static bool $truncated = false;
+    public static bool $written = false;
+
+    private int $pos = 0;
+
+    public static function reset(string $data, int $reportedSize): void
+    {
+        self::$data = $data;
+        self::$reportedSize = $reportedSize;
+        self::$truncated = false;
+        self::$written = false;
+    }
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        return true;
+    }
+
+    public function stream_read(int $count): string
+    {
+        $chunk = substr(self::$data, $this->pos, $count);
+        $this->pos += strlen($chunk);
+
+        return $chunk;
+    }
+
+    public function stream_eof(): bool
+    {
+        return $this->pos >= strlen(self::$data);
+    }
+
+    public function stream_write(string $data): int
+    {
+        self::$written = true;
+
+        return 0;
+    }
+
+    public function stream_truncate(int $size): bool
+    {
+        self::$truncated = true;
+
+        return true;
+    }
+
+    public function stream_seek(int $offset, int $whence): bool
+    {
+        if ($whence !== SEEK_SET) {
+            return false;
+        }
+        $this->pos = $offset;
+
+        return true;
+    }
+
+    public function stream_tell(): int
+    {
+        return $this->pos;
+    }
+
+    public function stream_lock(int $operation): bool
+    {
+        return true;
+    }
+
+    public function stream_flush(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public function stream_stat(): array
+    {
+        return ['size' => self::$reportedSize, 'mode' => 0100600];
+    }
+
+    /**
+     * @return array<string, int>|false
+     */
+    public function url_stat(string $path, int $flags): array|false
+    {
+        // The directory and the ledger both exist.
+        $isLedger = str_ends_with($path, '.log');
+
+        return ['size' => $isLedger ? self::$reportedSize : 0, 'mode' => $isLedger ? 0100600 : 0040700];
+    }
+
+    public function stream_close(): void
+    {
     }
 }

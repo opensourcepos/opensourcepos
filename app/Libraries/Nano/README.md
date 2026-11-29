@@ -50,7 +50,9 @@ the sale amount the quote was made for, kept on the server, never the amount
 typed in the register; if the sale changes after the quote, the payment is
 refused until Nano is selected again. Nano is offered only in the register
 (not in sale edit, receivings or expenses), and an outstanding quote is kept
-with a suspended sale and restored when it is unsuspended.
+with a suspended sale and restored on every unsuspend until the sale is
+completed or cancelled, or the quote is paid or replaced. If the quote cannot
+be saved, the suspend is reported as failed and the sale stays in the register.
 
 ## Design
 

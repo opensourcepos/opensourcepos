@@ -55,10 +55,14 @@ final class ClaimsFile
                 throw new NanoException('The Nano claims file is locked.');
             }
 
-            [$byHash, $byOrder, $complete] = $this->read($handle);
+            [$byHash, $byOrder, $complete, $size] = $this->read($handle);
 
             if (isset($byHash[$hash])) {
                 if ($byHash[$hash] === $orderId) {
+                    // Make sure the directory entry of the ledger is durable
+                    // too before an idempotent retry reports the claim settled.
+                    $this->syncDirectory(dirname($this->path));
+
                     return false;
                 }
 
@@ -72,16 +76,18 @@ final class ClaimsFile
             // A tail with no newline is an append that was cut short (a crash
             // or a failed write). It never returned success, so no sale was
             // credited by it; cut it off so the new line cannot be glued onto
-            // it and form a different record.
-            $stat = fstat($handle);
-            if ($stat === false) {
-                throw new NanoException('The Nano claims file could not be read.');
-            }
-            if ($stat['size'] > $complete && !ftruncate($handle, $complete)) {
+            // it and form a different record. read() has proven, under this
+            // same lock, that it saw every byte of the file and that the tail
+            // after $complete holds no newline, so only that torn tail can go.
+            if ($size > $complete && !ftruncate($handle, $complete)) {
                 throw new NanoException('The Nano claims file has an incomplete last line that could not be repaired.');
             }
 
             $this->append($handle, $complete, $hash . "\t" . $orderId . "\n");
+
+            // A newly created ledger is only durable once its directory entry
+            // is on disk as well; sync the directory before the claim counts.
+            $this->syncDirectory(dirname($this->path));
 
             return true;
         } finally {
@@ -146,9 +152,22 @@ final class ClaimsFile
     private function open()
     {
         $dir = dirname($this->path);
-        if (!is_dir($dir) && !mkdir($dir, 0o700, true) && !is_dir($dir)) {
-            throw new NanoException('The Nano claims directory could not be created.');
+        if (!is_dir($dir)) {
+            // Remember every directory mkdir is about to create, so each new
+            // directory entry can be made durable in its own parent.
+            $missing = [];
+            for ($d = $dir; !is_dir($d) && dirname($d) !== $d; $d = dirname($d)) {
+                $missing[] = $d;
+            }
+            if (!mkdir($dir, 0o700, true) && !is_dir($dir)) {
+                throw new NanoException('The Nano claims directory could not be created.');
+            }
+            foreach (array_reverse($missing) as $created) {
+                $this->syncDirectory(dirname($created));
+            }
         }
+
+        $existed = is_file($this->path);
 
         // c+: create when missing, never truncate, read and write.
         $handle = fopen($this->path, 'c+b');
@@ -156,30 +175,86 @@ final class ClaimsFile
             throw new NanoException('The Nano claims file could not be opened.');
         }
 
+        if (!$existed) {
+            // A new, empty ledger: put its directory entry on disk now. claim()
+            // syncs the directory again before any claim is reported, so a
+            // crash between here and there still cannot lose a credited claim.
+            try {
+                $this->syncDirectory($dir);
+            } catch (NanoException $e) {
+                fclose($handle);
+
+                throw $e;
+            }
+        }
+
         return $handle;
     }
 
     /**
+     * fsync a directory so that a file or directory created in it survives a
+     * crash: fsync on the file only makes its contents durable, not its name.
+     *
+     * PHP on Windows cannot open a directory as a stream, so there is nothing
+     * to fsync; NTFS journals the metadata of a create, which is the best
+     * available there. On every other platform a failure throws.
+     */
+    private function syncDirectory(string $dir): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            return;
+        }
+
+        $handle = @fopen($dir, 'rb');
+        if ($handle === false) {
+            throw new NanoException('The Nano claims directory could not be opened to save it to disk.');
+        }
+
+        try {
+            if (!fsync($handle)) {
+                throw new NanoException('The Nano claims directory could not be saved to disk.');
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * The whole file is read and the byte count is checked against the size
+     * of the (locked) file. A short read - an I/O error, or anything else that
+     * stops before the end - throws, so a caller never mistakes unread
+     * accepted claims for a torn tail and cuts them off.
+     *
      * @param resource $handle
      *
-     * @return array{0: array<string, string>, 1: array<string, string>, 2: int}
-     *         claims by hash, claims by order, and the byte length of the
+     * @return array{0: array<string, string>, 1: array<string, string>, 2: int, 3: int}
+     *         claims by hash, claims by order, the byte length of the
      *         newline-terminated part of the file (an unterminated tail is an
-     *         interrupted append and is never read as a claim)
+     *         interrupted append and is never read as a claim), and the file
+     *         size, which equals the number of bytes read
+     *
+     * @throws NanoException when the file could not be read in full
      */
     private function read($handle): array
     {
         $byHash = [];
         $byOrder = [];
-        $complete = 0;
 
-        rewind($handle);
-        while (($line = fgets($handle)) !== false) {
-            if (!str_ends_with($line, "\n")) {
-                break;
-            }
-            $complete += strlen($line);
-            $line = rtrim($line, "\r\n");
+        if (!rewind($handle)) {
+            throw new NanoException('The Nano claims file could not be read.');
+        }
+        $data = stream_get_contents($handle);
+        $stat = fstat($handle);
+        if ($data === false || $stat === false || strlen($data) !== (int)$stat['size']) {
+            throw new NanoException('The Nano claims file could not be read in full; nothing was changed.');
+        }
+
+        $size = strlen($data);
+        $lastNewline = strrpos($data, "\n");
+        $complete = $lastNewline === false ? 0 : $lastNewline + 1;
+
+        foreach (explode("\n", substr($data, 0, $complete)) as $line) {
+            $line = rtrim($line, "\r");
             if ($line === '') {
                 continue;
             }
@@ -192,6 +267,6 @@ final class ClaimsFile
             $byOrder[$order] = $hash;
         }
 
-        return [$byHash, $byOrder, $complete];
+        return [$byHash, $byOrder, $complete, $size];
     }
 }

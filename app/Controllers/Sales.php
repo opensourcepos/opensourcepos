@@ -580,6 +580,9 @@ class Sales extends Secure_Controller
                         if ($result['ok']) {
                             $this->sale_lib->addPayment($paymentType, (string)$quote['amount_due'], strtoupper(trim($blockHash)));
                             $this->sale_lib->clear_nano_quote();
+                            // The quote is paid; a copy saved when this sale was
+                            // suspended must not come back on a later unsuspend.
+                            $this->sale_lib->discard_suspended_nano_quote((int)$this->sale_lib->get_sale_id());
                         } else {
                             $data['error'] = lang('Sales.nano_payment_refused', [$result['error']]);
                         }
@@ -1000,6 +1003,8 @@ class Sales extends Secure_Controller
                     return $this->reload($data);
                 } else {
                     $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['sale_id']);
+                    // Completed: a Nano quote saved when it was suspended is done with.
+                    $this->sale_lib->discard_suspended_nano_quote((int)$data['sale_id_num']);
                     $this->sale_lib->clear_all();
                     return view('sales/' . $invoiceView, $data);
                 }
@@ -1122,6 +1127,8 @@ class Sales extends Secure_Controller
                 }
                 $data['receipt_template_view'] = $receiptTemplate;
 
+                // Completed: a Nano quote saved when it was suspended is done with.
+                $this->sale_lib->discard_suspended_nano_quote((int)$data['sale_id_num']);
                 $this->sale_lib->clear_all();
                 return view('sales/receipt', $data);
             }
@@ -1842,6 +1849,8 @@ class Sales extends Secure_Controller
                 $this->sale->delete($sale_id);
                 $this->session->set('sale_id', NEW_ENTRY);
             }
+            // Cancelled: a Nano quote saved when it was suspended is done with.
+            $this->sale_lib->discard_suspended_nano_quote((int)$sale_id);
         } else {
             $this->sale_lib->remove_temp_items();
         }
@@ -1861,6 +1870,7 @@ class Sales extends Secure_Controller
         $suspended_id = $this->sale_lib->get_suspended_id();
         $this->sale_lib->clear_all();
         $this->sale->delete_suspended_sale($suspended_id);
+        $this->sale_lib->discard_suspended_nano_quote((int)$suspended_id);
         return $this->reload();
     }
 
@@ -1904,14 +1914,16 @@ class Sales extends Secure_Controller
         } elseif ($saleIdNum === NEW_ENTRY) {
             $data['error'] = lang('Sales.unsuccessfully_suspended_sale');
             $this->sale_lib->clear_all();
+        } elseif (!$this->sale_lib->finish_suspend($saleIdNum)) {
+            // An outstanding Nano quote must stay with the suspended sale so a
+            // block the payer already sent still verifies after unsuspend. It
+            // could not be saved, so the suspension is not reported as done:
+            // the register keeps the sale and its quote, pointed at the saved
+            // row so a retry updates it instead of creating a duplicate.
+            log_message('error', "Could not save the Nano quote of suspended sale $saleIdNum.");
+            $data['error'] = lang('Sales.unsuccessfully_suspended_sale');
         } else {
             $data['success'] = lang('Sales.successfully_suspended_sale');
-            // An outstanding Nano quote stays with the suspended sale so a block
-            // the payer already sent still verifies after unsuspend.
-            if (!$this->sale_lib->suspend_nano_quote($saleIdNum)) {
-                log_message('error', "Could not save the Nano quote of suspended sale $saleIdNum.");
-            }
-            $this->sale_lib->clear_all();
         }
 
         return $this->reload($data);

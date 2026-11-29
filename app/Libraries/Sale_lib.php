@@ -1041,6 +1041,14 @@ class Sale_lib
      */
     public function set_nano_quote(array $quote): void
     {
+        // A new quote replaces the one saved with this sale when it was
+        // suspended; that saved quote must never come back after this.
+        // Re-showing the same quote is not a replacement.
+        $sale_id = (int)$this->session->get('sale_id');
+        if ($sale_id > 0 && $this->get_nano_quote() !== $quote) {
+            $this->discard_suspended_nano_quote($sale_id);
+        }
+
         $this->session->set('sales_nano_quote', $quote);
     }
 
@@ -1062,24 +1070,61 @@ class Sale_lib
      */
     public function suspend_nano_quote(int $sale_id): bool
     {
-        $quote = $this->get_nano_quote();
-        if ($quote === null || $sale_id <= 0) {
+        if ($sale_id <= 0) {
             return true;
+        }
+
+        $quote = $this->get_nano_quote();
+        if ($quote === null) {
+            // No quote is outstanding now (none was started, or it was paid):
+            // a quote saved by an earlier suspension of this sale is stale.
+            return $this->discard_suspended_nano_quote($sale_id);
         }
 
         $path = $this->suspended_nano_quote_path($sale_id);
         $dir = dirname($path);
-        if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
             return false;
         }
 
         $json = json_encode($quote);
 
-        return $json !== false && file_put_contents($path, $json, LOCK_EX) === strlen($json);
+        return $json !== false && @file_put_contents($path, $json, LOCK_EX) === strlen($json);
+    }
+
+    /**
+     * Finish suspending the in-progress sale once it is saved as $sale_id:
+     * keep its outstanding Nano quote with it, then reset the register.
+     *
+     * When the quote cannot be saved nothing is reset - the cart and the quote
+     * stay in the register so the payer's block can still be verified - and
+     * the register is pointed at the saved suspended row, so a retry updates
+     * that row rather than creating a second one.
+     *
+     * @return bool true when the sale is suspended and the register was reset
+     */
+    public function finish_suspend(int $sale_id): bool
+    {
+        if (!$this->suspend_nano_quote($sale_id)) {
+            if ($sale_id > 0) {
+                $this->session->set('sale_id', $sale_id);
+            }
+
+            return false;
+        }
+
+        $this->clear_all();
+
+        return true;
     }
 
     /**
      * Bring back the Nano quote saved with a suspended sale, if there is one.
+     *
+     * The saved copy is kept: if the sale is suspended again, or the session
+     * is lost before the payer's block is verified, the quote must still be
+     * there. It is removed only when the sale is completed or cancelled, or
+     * the quote is replaced (see discard_suspended_nano_quote()).
      *
      * @return void
      */
@@ -1092,14 +1137,35 @@ class Sale_lib
 
         $quote = json_decode((string)file_get_contents($path), true);
         if (is_array($quote) && isset($quote['order_ref'], $quote['price_raw'], $quote['amount_due'])) {
-            $this->set_nano_quote([
+            // Straight into the session: set_nano_quote() would treat this as
+            // a replacement and delete the saved copy.
+            $this->session->set('sales_nano_quote', [
                 'order_ref'  => (string)$quote['order_ref'],
                 'price_raw'  => (string)$quote['price_raw'],
                 'amount_due' => (string)$quote['amount_due'],
             ]);
         }
+    }
 
-        unlink($path);
+    /**
+     * Forget the Nano quote saved with a suspended sale. Called once that quote
+     * can no longer be paid: the sale was completed or cancelled, the quote was
+     * paid or replaced by a new one.
+     *
+     * @return bool false only when a saved quote exists and could not be removed
+     */
+    public function discard_suspended_nano_quote(int $sale_id): bool
+    {
+        if ($sale_id <= 0) {
+            return true;
+        }
+
+        $path = $this->suspended_nano_quote_path($sale_id);
+        if (!is_file($path)) {
+            return true;
+        }
+
+        return unlink($path) || !is_file($path);
     }
 
     private function suspended_nano_quote_path(int $sale_id): string
