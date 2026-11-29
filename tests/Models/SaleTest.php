@@ -608,6 +608,165 @@ class SaleTest extends CIUnitTestCase
         }
     }
 
+    public function testSaveValue_CreditsGiftcardOnceWhenCompletionWaitsOnLockedSuspendedReturn(): void
+    {
+        $employeeId = $this->createEmployee();
+        $giftcardNumber = $this->createGiftcard(50.00);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $saleModel = model(Sale::class);
+        $saleStatus = SUSPENDED;
+        $items = $this->buildCartLine($itemId, -1, 30.00);
+        $salesTaxes = [[], []];
+        $payments = [
+            [
+                'payment_type' => lang('Sales.giftcard') . ':' . $giftcardNumber,
+                'payment_amount' => -30.00,
+                'cash_refund' => 0,
+                'cash_adjustment' => 0,
+                'reference_code' => null,
+            ],
+        ];
+
+        $saleId = $saleModel->save_value(
+            NEW_ENTRY,
+            $saleStatus,
+            $items,
+            NEW_ENTRY,
+            $employeeId,
+            'test suspended return',
+            null,
+            null,
+            null,
+            SALE_TYPE_RETURN,
+            $payments,
+            null,
+            $salesTaxes
+        );
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+
+        $completionArgs = [
+            $saleId, COMPLETED, $items, NEW_ENTRY, $employeeId, 'test completed return',
+            null, null, null, SALE_TYPE_RETURN, $payments, null, $salesTaxes,
+        ];
+        $db = Database::connect($this->DBGroup);
+        $otherConnection = Database::connect($this->DBGroup, false);
+        $argsFile = tempnam(sys_get_temp_dir(), 'race_sale_');
+        $readyFile = tempnam(sys_get_temp_dir(), 'race_ready_');
+        $goFile = tempnam(sys_get_temp_dir(), 'race_go_');
+        $process = null;
+        $pipes = [];
+
+        try {
+            unlink($readyFile);
+            file_put_contents($argsFile, json_encode($completionArgs, JSON_THROW_ON_ERROR));
+            $otherSaleModel = new Sale();
+            (new ReflectionProperty(BaseModel::class, 'db'))->setValue($otherSaleModel, $otherConnection);
+            $this->assertTrue($otherConnection->transBegin());
+            $lockedSale = $otherConnection->query(
+                'SELECT sale_status FROM ' . $otherConnection->prefixTable('sales') . ' WHERE sale_id = ? FOR UPDATE',
+                [$saleId]
+            )->getRow();
+            $lockQuery = (string) $otherConnection->getLastQuery();
+            $this->assertSame(SUSPENDED, (int) $lockedSale->sale_status);
+
+            $baseEnv = array_filter($_SERVER, static fn ($value) => is_scalar($value));
+            $env = array_merge($baseEnv, ['RACE_READY_FILE' => $readyFile, 'RACE_GO_FILE' => $goFile]);
+            $process = proc_open(
+                [PHP_BINARY, ROOTPATH . 'tests/Support/RaceWorker.php', 'completeSale', $argsFile],
+                [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+                $pipes,
+                ROOTPATH,
+                $env
+            );
+            $this->assertIsResource($process);
+            fclose($pipes[0]);
+            stream_set_blocking($pipes[1], false);
+            stream_set_blocking($pipes[2], false);
+            $output = '';
+            $error = '';
+            $deadline = microtime(true) + 5.0;
+
+            while (true) {
+                $output .= stream_get_contents($pipes[1]);
+                $error .= stream_get_contents($pipes[2]);
+                $status = proc_get_status($process);
+                $this->assertTrue($status['running'], 'Sale worker exited before waiting on the lock: ' . $error);
+                $waiting = $db->query(
+                    "SELECT trx_id FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT' AND trx_query = ?",
+                    [$lockQuery]
+                )->getRow();
+
+                if ($waiting !== null) {
+                    break;
+                }
+
+                if (microtime(true) >= $deadline) {
+                    $this->fail('Sale worker did not enter LOCK WAIT within 5 seconds: ' . $error);
+                }
+
+                usleep(1000);
+            }
+
+            $this->assertSame($saleId, $otherSaleModel->save_value(...$completionArgs));
+            $this->assertSame(1, $otherConnection->transDepth);
+            $this->assertTrue($otherConnection->transCommit());
+            $deadline = microtime(true) + 15.0;
+
+            while (true) {
+                $output .= stream_get_contents($pipes[1]);
+                $error .= stream_get_contents($pipes[2]);
+                $status = proc_get_status($process);
+
+                if (!$status['running']) {
+                    break;
+                }
+
+                if (microtime(true) >= $deadline) {
+                    proc_terminate($process);
+                    $this->fail('Sale worker did not complete within 15 seconds: ' . $error);
+                }
+
+                usleep(1000);
+            }
+
+            $output .= stream_get_contents($pipes[1]);
+            $error .= stream_get_contents($pipes[2]);
+            $this->assertSame(0, $status['exitcode'], $error);
+            $this->assertSame('0', trim($output), $error);
+            $this->assertEqualsWithDelta(80.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+            $this->assertSame(COMPLETED, (int) $db->table('sales')->where('sale_id', $saleId)->get()->getRow()->sale_status);
+            $this->assertSame(1, $db->table('sales_payments')->where('sale_id', $saleId)->countAllResults());
+        } finally {
+            if ($otherConnection->transDepth > 0) {
+                $otherConnection->transRollback();
+            }
+
+            $otherConnection->close();
+
+            if (is_resource($process) && proc_get_status($process)['running']) {
+                proc_terminate($process);
+            }
+
+            foreach ($pipes as $pipe) {
+                if (is_resource($pipe)) {
+                    fclose($pipe);
+                }
+            }
+
+            if (is_resource($process)) {
+                proc_close($process);
+            }
+
+            foreach ([$argsFile, $readyFile, $goFile] as $file) {
+                if (file_exists($file)) {
+                    unlink($file);
+                }
+            }
+        }
+    }
+
     public function testSaveValue_CommitsValidSaleOnSameConnectionAfterRejectedSave(): void
     {
         $employeeId = $this->createEmployee();
