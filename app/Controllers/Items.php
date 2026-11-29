@@ -966,7 +966,7 @@ class Items extends Secure_Controller
 
             // Save item quantity
             $stockLocations = $this->stock_location->getUndeletedAll()->getResultArray();
-            $submittedQuantities = $this->request->getPost(null, true) ?? [];
+            $submittedQuantities = $this->request->getPost() ?? [];
             $quantityError = null;
 
             foreach ($stockLocations as $location) {
