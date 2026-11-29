@@ -1019,7 +1019,10 @@ class SalesControllerTest extends CIUnitTestCase
             first_name: 'Seller', last_name: 'User',
             email: 'sellerxg3fc.' . uniqid() . '@test.com',
             username: 'sellerxg3fc_' . uniqid(),
-            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
         );
         $db = Database::connect();
         $db->table('items')->insert([
@@ -1049,7 +1052,10 @@ class SalesControllerTest extends CIUnitTestCase
             first_name: 'SellerXg3fc2', last_name: 'User',
             email: 'sellerxg3fc2.' . uniqid() . '@test.com',
             username: 'sellerxg3fc2_' . uniqid(),
-            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
         );
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $this->loginAs($salesId);
@@ -1071,7 +1077,10 @@ class SalesControllerTest extends CIUnitTestCase
             first_name: 'SellerXg3fc3', last_name: 'User',
             email: 'sellerxg3fc3.' . uniqid() . '@test.com',
             username: 'sellerxg3fc3_' . uniqid(),
-            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
         );
         $db = Database::connect();
         $db->table('items')->insert([
