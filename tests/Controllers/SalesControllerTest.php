@@ -1012,4 +1012,109 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertNotEmpty($cart);
         $this->assertNotSame($itemId, array_values($cart)[0]['item_id']);
     }
+
+    public function testPostChangeItemDescriptionRejectsItemNotInCart(): void
+    {
+        $salesId = $this->createEmployee(
+            first_name: 'Seller', last_name: 'User',
+            email: 'sellerxg3fc.' . uniqid() . '@test.com',
+            username: 'sellerxg3fc_' . uniqid(),
+            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+        );
+        $db = Database::connect();
+        $db->table('items')->insert([
+            'name' => 'StandItemXg3fc', 'category' => 'Test', 'description' => 'Orig desc',
+            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-XG3FC',
+        ]);
+        $standardItemId = (int) $db->insertID();
+
+        $this->loginAs($salesId);
+        $response = $this->post('/sales/changeItemDescription', [
+            'item_id' => $standardItemId,
+            'item_description' => 'New description',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        // Verify the master description was not changed
+        $itemAfter = $db->table('items')->where('item_id', $standardItemId)->get()->getRowArray();
+        $this->assertSame('Orig desc', $itemAfter['description']);
+    }
+
+    public function testPostChangeItemDescriptionRejectsStandardItemInCart(): void
+    {
+        $salesId = $this->createEmployee(
+            first_name: 'SellerXg3fc2', last_name: 'User',
+            email: 'sellerxg3fc2.' . uniqid() . '@test.com',
+            username: 'sellerxg3fc2_' . uniqid(),
+            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+        );
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->loginAs($salesId);
+        $this->seedCartLine(1, '1.00', $itemId);
+
+        $response = $this->post('/sales/changeItemDescription', [
+            'item_id' => $itemId,
+            'item_description' => 'New description',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testPostChangeItemDescriptionAllowsTempItemInCart(): void
+    {
+        $salesId = $this->createEmployee(
+            first_name: 'SellerXg3fc3', last_name: 'User',
+            email: 'sellerxg3fc3.' . uniqid() . '@test.com',
+            username: 'sellerxg3fc3_' . uniqid(),
+            grants: [['permission_id' => 'sales', 'menu_group' => 'home']],
+        );
+        $db = Database::connect();
+        $db->table('items')->insert([
+            'name' => 'TempItemXg3fc', 'category' => 'Test', 'description' => 'Orig desc',
+            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'TEMP-XG3FC',
+            'item_type' => ITEM_TEMP,
+        ]);
+        $tempItemId = (int) $db->insertID();
+
+        $this->loginAs($salesId);
+        $this->withSession(array_merge($this->session, [
+            'sales_cart' => [
+                1 => [
+                    'item_id' => $tempItemId, 'item_location' => 1,
+                    'stock_name' => 'Test Location', 'line' => 1,
+                    'name' => 'TempItemXg3fc', 'item_number' => 'TEMP-XG3FC',
+                    'description' => 'Orig desc', 'serialnumber' => '',
+                    'allow_alt_description' => false, 'is_serialized' => false,
+                    'quantity' => '1', 'discount' => '0', 'discount_type' => 0,
+                    'in_stock' => '10', 'price' => '1.00', 'cost_price' => '1.00',
+                    'total' => '1.00', 'discounted_total' => '1.00',
+                    'print_option' => PRINT_YES, 'stock_type' => HAS_NO_STOCK,
+                    'item_type' => ITEM_TEMP, 'hsn_code' => null,
+                ],
+            ],
+            'sale_id' => NEW_ENTRY,
+        ]));
+
+        $response = $this->post('/sales/changeItemDescription', [
+            'item_id' => $tempItemId,
+            'item_description' => 'New temp description',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        // Verify the master description was updated
+        $itemAfter = $db->table('items')->where('item_id', $tempItemId)->get()->getRowArray();
+        $this->assertSame('New temp description', $itemAfter['description']);
+
+        // Verify the cart description was updated
+        $cart = Services::session()->get('sales_cart');
+        $this->assertSame('New temp description', $cart[1]['description']);
+    }
 }

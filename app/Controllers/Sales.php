@@ -1974,15 +1974,19 @@ class Sales extends Secure_Controller
         $item_id = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
         $description = $this->request->getPost('item_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-        $this->item->update_item_description($item_id, $description);
-
+        // Only temporary items in the current sale cart may have their description
+        // edited from the register; standard items are maintained through the Items module.
         $cart = $this->sale_lib->get_cart();
         $x = $this->search_cart_for_item_id($item_id, $cart);
-
-        if ($x !== null) {
-            $cart[$x]['description'] = $description;
+        if ($x === null) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        }
+        if ($cart[$x]['item_type'] != ITEM_TEMP) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 
+        $this->item->update_item_description($item_id, $description);
+        $cart[$x]['description'] = $description;
         $this->sale_lib->set_cart($cart);
         return $this->response->setJSON(['success' => true]);
     }
