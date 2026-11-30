@@ -1279,11 +1279,15 @@ class Items extends Secure_Controller
                     set_time_limit(240);
 
                     $failCodes = [];
-                    $csvRows = get_csv_file($_FILES['file_path']['tmp_name']);
+                    $csvHeaders = [];
+                    $csvRows = getCsvFile($_FILES['file_path']['tmp_name'], $failCodes, $csvHeaders);
                     $allowedStockLocations = $this->stock_location->get_allowed_locations();
-                    $attributeDefinitionNames    = $this->attribute->getDefinitionNames();
+                    $attributeDefinitionNames = $this->attribute->getDefinitionNames();
+                    $headerCheckRows = !empty($csvRows)
+                        ? $csvRows
+                        : (!empty($failCodes) && !empty($csvHeaders) ? [array_fill_keys($csvHeaders, '')] : []);
 
-                    if (!csvImportHasRequiredItemHeaders($csvRows, $allowedStockLocations, $attributeDefinitionNames)) {
+                    if (!csvImportHasRequiredItemHeaders($headerCheckRows, $allowedStockLocations, $attributeDefinitionNames)) {
                         return $this->response->setJSON(['success' => false, 'message' => lang('Items.csv_import_nodata_wrongformat')]);
                     }
 
@@ -1292,7 +1296,6 @@ class Items extends Secure_Controller
                     unset($attributeDefinitionNames[NEW_ENTRY]);    // Removes the common_none_selected_text from the array
 
                     $attributeData = [];
-
 
                     foreach ($attributeDefinitionNames as $definitionName) {
                         $attributeData[$definitionName] = $this->attribute->getDefinitionByName($definitionName);
@@ -1356,13 +1359,16 @@ class Items extends Secure_Controller
                             if (!$this->save_tax_data($row, $itemData)) {
                                 $isFailedRow = true;
                             }
+
                             if (!$this->save_inventory_quantities($row, $itemData, $allowedStockLocations, $employeeId)) {
                                 $isFailedRow = true;
                             }
+
                             $csvAttributeValues = $this->extractAttributeData($row);
                             if (!$this->attribute->saveCSVRowAttributeData($csvAttributeValues, $itemData, $attributeData)) {
                                 $isFailedRow = true;
                             }
+
                             if ($isFailedRow) {
                                 $failedRow = $key + 2;
                                 $failCodes[] = $failedRow;
@@ -1385,6 +1391,7 @@ class Items extends Secure_Controller
                     $csvRows = null;
 
                     if (count($failCodes) > 0) {
+                        sort($failCodes, SORT_NUMERIC);
                         $message = lang('Items.csv_import_partially_failed', [count($failCodes), implode(', ', $failCodes)]);
                         $db->transRollback();
                         return $this->response->setJSON(['success' => false, 'message' => $message]);
