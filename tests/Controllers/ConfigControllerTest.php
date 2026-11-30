@@ -24,7 +24,7 @@ class ConfigControllerTest extends CIUnitTestCase
     protected $migrate     = true;
     protected $migrateOnce = true;
     protected $refresh     = false;
-    protected $namespace   = null;
+    protected $namespace   = 'App';
 
     protected Stock_location $stock_location;
 
@@ -147,7 +147,7 @@ class ConfigControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('invalid', strtolower($result['message']));
     }
 
-    public function testMailpath_AcceptsSendmailPathWithTrailingArgs(): void
+    public function testMailpath_AcceptsPathWithTrailingArgs(): void
     {
         $this->resetSession();
 
