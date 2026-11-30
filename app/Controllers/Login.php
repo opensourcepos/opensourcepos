@@ -88,6 +88,7 @@ class Login extends BaseController
                     if (str_contains($e->getMessage(), 'Migration already in progress')) {
                         $data['hasErrors'] = true;
                         $validation->addError('username', lang('Login.migration_running'));
+                        Services::session()->destroy();
                         return view('login', $data);
                     }
                     throw $e;
