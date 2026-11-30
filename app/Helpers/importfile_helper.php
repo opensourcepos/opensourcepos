@@ -35,28 +35,44 @@ function generateAttributeHeaders(array $attributeNames): string
 
 /**
  * Processes a CSV file and returns it.
- * @param string $file_name
+ * @param string $fileName
+ * @param array  $failedLines
+ * @param array  $headers
  * @return array A multidimensional array of rows found within the file and their associative key/value pairs.
  */
-function get_csv_file(string $file_name): array
+function getCsvFile(string $fileName, array &$failedLines = [], array &$headers = []): array
 {
-    $csvRows = false;
+    $csvRows = [];
 
-    if (($csvFile = fopen($file_name, 'r')) !== false) {
+    if (($csvFile = fopen($fileName, 'r')) !== false) {
         helper('security');
 
-        $csvRows = [];
-
+        // Skip Byte-Order Mark
         if (bomExists($csvFile)) {
             fseek($csvFile, 3);
         }
 
-        $headers = fgetcsv($csvFile);
+        $parsedHeaders = fgetcsv($csvFile);
+
+        if (!is_array($parsedHeaders) || $parsedHeaders === [null]) {
+            fclose($csvFile);
+
+            return $csvRows;
+        }
+
+        $headers = $parsedHeaders;
+        $rowIndex = 0;
 
         while (($row = fgetcsv($csvFile)) !== false) {
             if ($row !== [null]) {
-                $csvRows[] = array_combine($headers, $row);
+                if (is_array($row) && count($headers) === count($row)) {
+                    $csvRows[$rowIndex] = array_combine($headers, $row);
+                } else {
+                    $failedLines[] = $rowIndex + 2;
+                }
             }
+
+            ++$rowIndex;
         }
 
         fclose($csvFile);
@@ -86,7 +102,7 @@ function bomExists(mixed &$fileHandle): bool
  * the same function that builds the downloadable template, so location and
  * attribute columns stay in sync automatically.
  *
- * @param array $csvRows Rows returned by get_csv_file().
+ * @param array $csvRows Rows returned by getCsvFile().
  * @param array $stockLocations Stock locations, as returned by Stock_location::get_allowed_locations().
  * @param array $attributeNames Attribute definition names, as returned by Attribute::get_definition_names().
  * @return bool True when the required columns are present.
