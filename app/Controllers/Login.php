@@ -62,6 +62,23 @@ class Login extends BaseController
             }
 
             if (!$data['isLatest'] || $data['isNewInstall']) {
+                // For non-new installs, validate credentials before running migration.
+                // New installs have no existing credentials to validate against.
+                if (!$data['isNewInstall']) {
+                    $rules = ['username' => 'required|login_check[data]'];
+                    $messages = [
+                        'username' => [
+                            'required'    => lang('Login.required_username'),
+                            'login_check' => lang('Login.invalid_username_and_password'),
+                        ]
+                    ];
+
+                    if (!$this->validate($rules, $messages)) {
+                        $data['hasErrors'] = !empty($validation->getErrors());
+                        return view('login', $data);
+                    }
+                }
+
                 ignore_user_abort(true);
                 set_time_limit(3600);
 
