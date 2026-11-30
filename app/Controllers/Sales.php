@@ -1637,9 +1637,6 @@ class Sales extends Secure_Controller
 
         if ($this->employee->has_grant('employees', $employeeId)) {
             $saleData['employee_id'] = !empty($submittedEmployeeId) ? $submittedEmployeeId : null;
-        } elseif ($saleId != NEW_ENTRY) {
-            $existingSale = $this->sale->getInfo($saleId)->getRowArray();
-            $saleData['employee_id'] = $existingSale['employee_id'];
         }
 
         // Validate reference_code for the new payment if applicable
@@ -1684,6 +1681,7 @@ class Sales extends Secure_Controller
                 if ($existingPayment) {
                     $paymentAmount = $existingPayment['payment_amount'];
                     $cashRefund = $existingPayment['cash_refund'];
+                    $isStoredPayment = true;
                 }
             }
 
@@ -1691,12 +1689,12 @@ class Sales extends Secure_Controller
 
             $cashAdjustment = $paymentType == lang('Sales.cash_adjustment') ? CASH_ADJUSTMENT_TRUE : CASH_ADJUSTMENT_FALSE;
 
-            if (!$cashAdjustment) {
+            if (!$cashAdjustment && !isset($isStoredPayment)) {
                 $amountTendered += $paymentAmount - $cashRefund;
             }
 
             // Non-cash positive refund amounts
-            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0) {    // TODO: This if and the one below can be combined.
+            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0 && !isset($isStoredPayment)) {    // TODO: This if and the one below can be combined.
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
                 $paymentAmount = $paymentAmount - $cashRefund;

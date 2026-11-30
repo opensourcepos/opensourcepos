@@ -1065,7 +1065,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertEquals((int) $cashierId, (int) $saleAfter['employee_id']);
 
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
-        $this->assertNotEquals('1.00', $paymentAfter['payment_amount']);
+        $this->assertSame('10.00', $paymentAfter['payment_amount']);
     }
 
     public function testPostSaveAcceptsEmployeeIdChangeWithEmployeesGrant(): void
