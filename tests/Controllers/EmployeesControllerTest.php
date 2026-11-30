@@ -537,9 +537,10 @@ class EmployeesControllerTest extends CIUnitTestCase
         $result = json_decode($response->getJSON(), true);
         $this->assertTrue($result['success']);
 
-        // Verify the target was deleted
+        // Verify the target was soft-deleted
         $db = \Config\Database::connect();
         $deleted = $db->table('employees')->where('person_id', $targetId)->get()->getRowArray();
-        $this->assertNull($deleted, 'Target with subset grants should be deleted');
+        $this->assertNotNull($deleted, 'Target should still exist in DB');
+        $this->assertSame('1', $deleted['deleted'], 'Target should be soft-deleted');
     }
 }
