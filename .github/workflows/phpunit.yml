@@ -99,7 +99,7 @@ jobs:
             ${{ runner.os }}-
 
       - name: Install dependencies
-        run: composer update --ansi --no-interaction
+        run: composer install --ansi --no-interaction
 
       - name: Create .env file
         run: cp .env.example .env
