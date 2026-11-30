@@ -81,13 +81,14 @@ Docker runs natively on Mac and Linux. Windows requires WSL2 to be installed. Pl
 [ -f .env ] || cp .env.example .env
 
 # 2. Generate the two runtime secrets (encryption.key and throttle.key)
+#    --rm creates a disposable container that writes keys into the host .env
 docker compose run --rm ospos php spark env:provision
 
 # 3. Start the stack
 docker compose up -d
 ```
 
-The `env:provision` command writes the secrets to the host `.env` file. Once generated, the keys persist across container recreation and image upgrades.
+The `env:provision` command writes the secrets to the host `.env` file (mounted into the container). Once generated, the keys persist across container recreation and image upgrades.
 
 ### Throttle and encryption keys
 
@@ -98,9 +99,9 @@ OpenSourcePOS runs on two runtime secrets:
 
 Both are required for a working installation. You can either supply them yourself, or let `env:provision` generate them.
 
-#### Recommended — supply the keys manually
+#### Recommended — supply the keys via environment variables
 
-This is the most robust option: the application never writes to `.env` at runtime, so you control the values and they persist across container recreation.
+This is the most robust option: the keys are passed directly to the container via environment variables and never need to be written to `.env` at runtime.
 
 1. Generate two strong, unique 256-bit keys (64 hex characters each) on the host:
 
@@ -111,28 +112,22 @@ This is the most robust option: the application never writes to `.env` at runtim
 
    If you are **upgrading** an existing installation, do **not** generate a new `ENCRYPTION_KEY` — retain the key your data is already encrypted under, or those stored secrets become unreadable.
 
-2. Add them to your `.env` file:
-
-   ```
-   encryption.key=<your-encryption-key>
-   throttle.key=<your-throttle-key>
-   ```
-
-3. Start the stack:
+2. Start the stack — the keys are injected via environment variables:
 
    ```bash
    docker compose up -d
    ```
 
-#### Automatic generation
+   The `docker-compose.yml` already reads `ENCRYPTION_KEY` and `THROTTLE_KEY` from your shell environment and passes them into the container.
 
-Or let `env:provision` generate them for you (as shown in the quick start above). The keys are written to `.env` and will be used on subsequent starts.
+#### Automatic generation via `.env`
+
+Or let `env:provision` generate them for you (as shown in the quick start above). The keys are written to the host `.env` file and read by the container at startup.
 
 ### Key-change and backup caveats
 
 > [!WARNING]
 > Changing `encryption.key` after data is already encrypted will make all stored secrets unreadable (SMTP passwords, API keys, etc.). Always back up the database before changing this key. The `throttle.key` can be changed safely — it only affects login rate limiting.
-
 ## Nginx install using Docker
 
 Since OSPOS version `3.3.0` the Docker installation offers a reverse proxy based on Nginx with a Let's Encrypt TLS certificate termination (aka HTTPS connection).

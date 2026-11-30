@@ -15,8 +15,20 @@ services:
         # See docs/INSTALL.md for the setup procedure.
         command: ["sh", "-c", "exec apache2-foreground"]
         volumes:
-            - uploads:/app/public/uploads
-            - logs:/app/writable/logs
+            # Mount the project root as a single directory bind mount.
+            # This lets env:provision atomically replace .env via rename()
+            # (single-file mounts block rename on Linux). The writable
+            # overrides (uploads, logs) are applied on top so the app can
+            # still write there despite the read-only default of bind mounts.
+            - type: bind
+              source: .
+              target: /app
+            - type: volume
+              source: uploads
+              target: /app/public/uploads
+            - type: volume
+              source: logs
+              target: /app/writable/logs
         environment:
             - CI_ENVIRONMENT=production
             - ALLOWED_HOSTNAMES=localhost

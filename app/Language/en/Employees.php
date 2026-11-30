@@ -17,6 +17,7 @@ return [
     'error_cannot_remove_own_minimum_grant' => 'You cannot remove your own minimum module access grants.',
     'error_deleting_admin'                  => 'You cannot delete an admin user.',
     'error_deleting_demo_admin'             => 'You can not delete the demo admin user.',
+    'error_out_of_scope'                    => 'You do not have permission to delete this employee.',
     'error_grant_change_disallowed'         => 'Grant changes are disabled in this demo.',
     'error_password_change_disallowed'      => 'Password changes are disabled in this demo.',
     'error_updating_admin'                  => 'You cannot modify an admin user.',
