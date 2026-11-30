@@ -514,4 +514,74 @@ class ReportsControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
     }
+
+    // ---- GHSA-5v8v-wfp9-8h4c: Report sub-permission bypass by case variation / row endpoints ----
+
+    public function testSummarySalesRejectsUpperCaseMethodBypass(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'capsbypassdenied',
+            'email'    => 'capsbypassdenied@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_inventory', 'menu_group' => 'home']
+            ]
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/summary_SALES/2000-01-01/2099-12-31/all/all');
+
+        $response->assertRedirect();
+    }
+
+    public function testSummarySalesAcceptsLowerCaseMethod(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'capsbypassallowed',
+            'email'    => 'capsbypassallowed@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
+            ]
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/summary_sales/2000-01-01/2099-12-31/all/all');
+
+        $response->assertStatus(200);
+    }
+
+    public function testGetDetailedSalesRowRejectsWithoutGrant(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'detailedrowdenied',
+            'email'    => 'detailedrowdenied@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_inventory', 'menu_group' => 'home']
+            ]
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/getDetailedSalesRow/1');
+
+        $response->assertRedirect();
+    }
+
+    public function testGetDetailedReceivingsRowRejectsWithoutGrant(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'detailedrecvdenied',
+            'email'    => 'detailedrecvdenied@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_inventory', 'menu_group' => 'home']
+            ]
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/getDetailedReceivingsRow/1');
+
+        $response->assertRedirect();
+    }
 }
