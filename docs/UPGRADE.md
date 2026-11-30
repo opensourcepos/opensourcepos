@@ -66,6 +66,8 @@ long as you protect your user-specific files first.** Two things to watch:
 > Do **not** delete your database or `public/uploads/` folder during an upgrade —
 > they are separate from the code and hold everything you care about.
 
+
+
 ## Version-specific notes
 
 Check the [CHANGELOG](../CHANGELOG.md) for your target version for the full list of
@@ -134,3 +136,73 @@ change.
   error logs (you can temporarily raise `logger.threshold` in your `.env` to
   capture more detail) and include the relevant lines. Avoid enabling
   `display_errors` on a public production site, as it can expose internal details.
+
+
+## Docker-specific upgrade instructions
+
+### Upgrading a Docker container
+
+The bundled `docker-compose.yml` no longer runs `env:provision` at startup.
+The provisioning step is run separately before the first start (or when keys
+need to be migrated). See [INSTALL.md#local-install-using-docker](INSTALL.md#local-install-using-docker)
+for the full setup guide.
+
+> [!CAUTION]
+> **Preserve your legacy `ENCRYPTION_KEY` before restarting.** If your old
+> pre-CI4 compose file set `ENCRYPTION_KEY`, that value is required to decrypt
+> stored CI3 secrets. The old compose file did not set this variable by default,
+> so if you never configured it, no encryption was performed and no migration
+> is needed. If you did set it, the key is not stored in the database and cannot
+> be recovered from the container — you must supply the same value during
+> migration.
+
+1. **Preserve the legacy `ENCRYPTION_KEY`** (see the caution above) if you
+   manually set one in your old compose file. If you never set `ENCRYPTION_KEY`,
+   no encryption was performed and you can skip the migration steps below.
+2. **Back up** your `.env` file (it holds your `encryption.key` and database
+   password) and database.
+3. **Preserve** your existing `.env` file — do **not** overwrite it with
+   `.env.example`.
+4. **Migrate legacy keys (if needed):** if you have pre-CI4 encrypted secrets,
+   run provisioning with the legacy key before restarting:
+   ```bash
+   export ENCRYPTION_KEY=<your-legacy-ci3-key>
+   docker compose run --rm ospos php spark env:provision
+   ```
+   This rotates the key and re-encrypts stored secrets.
+5. **Pull** the new image: `docker compose pull`.
+6. **Restart** the stack: `docker compose up -d`.
+7. **Verify:** check the service logs (`docker compose logs`) for success
+   messages.
+
+### Encryption key migration (pre-CI4 → CI4)
+
+If your installation predates the CI4 migration (OSPOS 3.3 and earlier), the
+`ospos_app_config` table stores encrypted secrets but **never** the encryption
+key itself. Your legacy `ENCRYPTION_KEY` value must be present either in `.env`
+(as `encryption.key=`) or as the `ENCRYPTION_KEY` environment variable.
+
+The `env:provision` command handles migration:
+
+- **Short key (< 64 chars, CI3 format):** decrypts legacy secrets, generates a
+  new 64-char CI4 key, re-encrypts the secrets, and verifies the round-trip.
+- **64-char key (valid CI4 key):** leaves it unchanged and exits.
+- **Missing or new key with legacy secrets:** generates a fresh CI4 key and
+  warns that old secrets cannot be recovered.
+
+### After migration
+
+Once the key has been rotated, the 64-character hex key will be in your `.env`
+file. For Docker deployments, supply the key via the `ENCRYPTION_KEY` environment
+variable in your shell or via a Compose `.env` file:
+
+```bash
+# Set the variables in your shell
+export ENCRYPTION_KEY=<the-64-char-key-from-.env>
+export THROTTLE_KEY=<the-64-char-key-from-.env>
+
+# Start the stack
+docker compose up -d
+```
+
+This passes the keys directly to the container without needing filesystem writes.
