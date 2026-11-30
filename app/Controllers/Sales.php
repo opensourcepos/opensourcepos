@@ -405,7 +405,8 @@ class Sales extends Secure_Controller
     public function postAddPayment(): ResponseInterface|string
     {
         $paymentSubmissionId = $this->request->getPost('payment_submission_id');
-        if (is_string($paymentSubmissionId) && $paymentSubmissionId !== '' && $paymentSubmissionId === $this->session->get('last_payment_submission_id')) {
+        $paymentSubmissionIds = $this->session->get('payment_submission_ids') ?? [];
+        if (is_string($paymentSubmissionId) && $paymentSubmissionId !== '' && in_array($paymentSubmissionId, $paymentSubmissionIds, true)) {
             return $this->reload();
         }
 
@@ -538,7 +539,8 @@ class Sales extends Secure_Controller
         }
 
         if (!isset($data['error']) && is_string($paymentSubmissionId) && $paymentSubmissionId !== '') {
-            $this->session->set('last_payment_submission_id', $paymentSubmissionId);
+            $paymentSubmissionIds[] = $paymentSubmissionId;
+            $this->session->set('payment_submission_ids', array_slice($paymentSubmissionIds, -20));
         }
 
         return $this->reload($data);

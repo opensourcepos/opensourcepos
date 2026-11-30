@@ -700,6 +700,54 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertEquals(10, $payments[$paymentType]['payment_amount']);
     }
 
+    public function testPostAddPayment_RejectsOlderRepeatedSubmission(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->loginAs($cashierId);
+        $this->seedCartLine(1, '100.00', $itemId);
+        $paymentType = lang('Sales.cash', [], 'en');
+        $paymentData = [
+            'payment_type' => $paymentType,
+            'amount_tendered' => '10.00',
+        ];
+
+        foreach (['form-a', 'form-b', 'form-a'] as $index => $submissionId) {
+            $paymentData['payment_submission_id'] = $submissionId;
+            $this->post('/sales/addPayment', $paymentData)->assertStatus(200);
+
+            $payments = Services::session()->get('sales_payments');
+            $this->assertEquals($index === 0 ? 10 : 20, $payments[$paymentType]['payment_amount']);
+            $this->withSession();
+        }
+    }
+
+    public function testPostAddPayment_LimitsRememberedSubmissions(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->loginAs($cashierId);
+        $this->seedCartLine(1, '1000.00', $itemId);
+        $paymentType = lang('Sales.cash', [], 'en');
+        $submissionIds = [];
+
+        for ($index = 1; $index <= 21; $index++) {
+            $submissionId = 'form-' . $index;
+            $submissionIds[] = $submissionId;
+            $this->post('/sales/addPayment', [
+                'payment_type' => $paymentType,
+                'amount_tendered' => '10.00',
+                'payment_submission_id' => $submissionId,
+            ])->assertStatus(200);
+
+            $payments = Services::session()->get('sales_payments');
+            $this->assertEquals($index * 10, $payments[$paymentType]['payment_amount']);
+            $this->withSession();
+        }
+
+        $this->assertSame(array_slice($submissionIds, -20), Services::session()->get('payment_submission_ids'));
+    }
+
     public function testPostCompleteRejectsSaleWithInsufficientPayments(): void
     {
         $cashierId = $this->createCashierEmployee();
