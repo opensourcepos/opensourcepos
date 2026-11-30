@@ -506,6 +506,8 @@ class EmployeesControllerTest extends CIUnitTestCase
         $deniedAfter = $db->table('employees')->where('person_id', $deniedId)->get()->getRowArray();
         $this->assertNotNull($allowedAfter, 'Allowed employee should not be deleted');
         $this->assertNotNull($deniedAfter, 'Denied employee should not be deleted');
+        $this->assertSame(0, (int) $allowedAfter['deleted'], 'Allowed employee must not be soft-deleted');
+        $this->assertSame(0, (int) $deniedAfter['deleted'], 'Denied employee must not be soft-deleted');
     }
 
     public function testNonAdminSubsetDeleteSucceedsForSubsetGrants(): void
