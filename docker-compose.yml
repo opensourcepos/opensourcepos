@@ -38,3 +38,8 @@ services:
             - MYSQL_PASSWORD=pointofsale
             - MYSQL_DB_NAME=ospos
             - MYSQL_HOST_NAME=mysql
+            # Encryption and throttle keys can be passed via environment
+            # variables. If not set here, the application reads them from
+            # the .env file (which is mounted via the directory bind mount above).
+            - ENCRYPTION_KEY=${ENCRYPTION_KEY:-}
+            - THROTTLE_KEY=${THROTTLE_KEY:-}
