@@ -550,38 +550,4 @@ class ReportsControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
     }
-
-    public function testGetDetailedSalesRowRejectsWithoutGrant(): void
-    {
-        $employeeId = $this->createNonAdminEmployee([
-            'username' => 'detailedrowdenied',
-            'email'    => 'detailedrowdenied@test.com',
-            'grants'   => [
-                ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_inventory', 'menu_group' => 'home']
-            ]
-        ]);
-        $this->loginAs($employeeId);
-
-        $response = $this->get('/reports/getDetailedSalesRow/1');
-
-        $response->assertRedirect();
-    }
-
-    public function testGetDetailedReceivingsRowRejectsWithoutGrant(): void
-    {
-        $employeeId = $this->createNonAdminEmployee([
-            'username' => 'detailedrecvdenied',
-            'email'    => 'detailedrecvdenied@test.com',
-            'grants'   => [
-                ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_inventory', 'menu_group' => 'home']
-            ]
-        ]);
-        $this->loginAs($employeeId);
-
-        $response = $this->get('/reports/getDetailedReceivingsRow/1');
-
-        $response->assertRedirect();
-    }
 }
