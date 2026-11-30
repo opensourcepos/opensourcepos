@@ -515,7 +515,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
     }
 
-    // ---- GHSA-5v8v-wfp9-8h4c: Report sub-permission bypass by case variation / row endpoints ----
+    // ---- Report sub-permission bypass by case variation ----
 
     public function testSummarySalesRejectsUpperCaseMethodBypass(): void
     {
