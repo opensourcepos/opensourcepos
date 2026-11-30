@@ -1995,7 +1995,7 @@ class Sales extends Secure_Controller
     public function search_cart_for_item_id(int $search_item_id, array $shopping_cart): int|string|null
     {
         foreach ($shopping_cart as $key => $val) {
-            if ($val['item_id'] === $search_item_id) {
+            if ((string) $val['item_id'] === (string) $search_item_id) {
                 return $key;
             }
         }
