@@ -616,6 +616,90 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertArrayHasKey(lang('Sales.cash'), $payments);
     }
 
+    public function testPostAddPayment_RejectsRepeatedSubmission(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+
+        foreach (['cash', 'debit'] as $paymentMethod) {
+            $this->loginAs($cashierId);
+            $this->seedCartLine(1, '100.00', $itemId);
+            $paymentType = lang('Sales.' . $paymentMethod, [], 'en');
+            $paymentData = [
+                'payment_type' => $paymentType,
+                'amount_tendered' => '10.00',
+                'reference_code' => 'ABC123',
+                'payment_submission_id' => 'repeated-' . $paymentMethod,
+            ];
+
+            $this->post('/sales/addPayment', $paymentData)->assertStatus(200);
+            $payments = Services::session()->get('sales_payments');
+            $this->assertEquals(10, $payments[$paymentType]['payment_amount']);
+            $this->withSession();
+
+            $this->post('/sales/addPayment', $paymentData)->assertStatus(200);
+
+            $payments = Services::session()->get('sales_payments');
+            $this->assertEquals(10, $payments[$paymentType]['payment_amount']);
+        }
+    }
+
+    public function testPostAddPayment_AcceptsIdenticalPaymentFromNewForm(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->loginAs($cashierId);
+        $this->seedCartLine(1, '10.00', $itemId);
+        $paymentType = lang('Sales.cash', [], 'en');
+        $paymentData = [
+            'payment_type' => $paymentType,
+            'amount_tendered' => '10.00',
+            'payment_submission_id' => 'first-form',
+        ];
+
+        $response = $this->post('/sales/addPayment', $paymentData);
+
+        $response->assertStatus(200);
+        $payments = Services::session()->get('sales_payments');
+        $this->assertEquals(10, $payments[$paymentType]['payment_amount']);
+        $this->assertSame(1, preg_match('/name="payment_submission_id" value="([a-f0-9]{32})"/', $response->getBody(), $matches));
+        $this->assertNotSame($paymentData['payment_submission_id'], $matches[1]);
+        $paymentData['payment_submission_id'] = $matches[1];
+        $this->withSession();
+
+        $this->post('/sales/addPayment', $paymentData)->assertStatus(200);
+
+        $payments = Services::session()->get('sales_payments');
+        $this->assertEquals(20, $payments[$paymentType]['payment_amount']);
+    }
+
+    public function testPostAddPayment_AcceptsCorrectedPaymentAfterValidationError(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->loginAs($cashierId);
+        $this->seedCartLine(1, '100.00', $itemId);
+        $paymentType = lang('Sales.cash', [], 'en');
+        $paymentData = [
+            'payment_type' => $paymentType,
+            'amount_tendered' => 'invalid',
+            'payment_submission_id' => 'corrected-form',
+        ];
+
+        $response = $this->post('/sales/addPayment', $paymentData);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.must_enter_numeric', [], 'en'));
+        $this->assertEmpty(Services::session()->get('sales_payments'));
+        $this->withSession();
+        $paymentData['amount_tendered'] = '10.00';
+
+        $this->post('/sales/addPayment', $paymentData)->assertStatus(200);
+
+        $payments = Services::session()->get('sales_payments');
+        $this->assertEquals(10, $payments[$paymentType]['payment_amount']);
+    }
+
     public function testPostCompleteRejectsSaleWithInsufficientPayments(): void
     {
         $cashierId = $this->createCashierEmployee();

@@ -404,6 +404,11 @@ class Sales extends Secure_Controller
      */
     public function postAddPayment(): ResponseInterface|string
     {
+        $paymentSubmissionId = $this->request->getPost('payment_submission_id');
+        if (is_string($paymentSubmissionId) && $paymentSubmissionId !== '' && $paymentSubmissionId === $this->session->get('last_payment_submission_id')) {
+            return $this->reload();
+        }
+
         $data = [];
         $giftcard = model(Giftcard::class);
         $paymentType = $this->request->getPost('payment_type', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -530,6 +535,10 @@ class Sales extends Secure_Controller
                 $referenceCode = $this->request->getPost('reference_code');
                 $this->sale_lib->addPayment($paymentType, $amountTendered, $referenceCode);
             }
+        }
+
+        if (!isset($data['error']) && is_string($paymentSubmissionId) && $paymentSubmissionId !== '') {
+            $this->session->set('last_payment_submission_id', $paymentSubmissionId);
         }
 
         return $this->reload($data);
@@ -1337,6 +1346,7 @@ class Sales extends Secure_Controller
      */
     private function reload(array $data = []): ResponseInterface|string
     {
+        $data['paymentSubmissionId'] = bin2hex(random_bytes(16));
         $sale_id = $this->session->get('sale_id');    // TODO: This variable is never used
 
         if ($sale_id == '') {
