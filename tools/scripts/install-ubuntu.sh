@@ -231,14 +231,13 @@ if [ -f "composer.json" ]; then
 fi
 
 echo -e "${COLOR_GREEN}[7/9] Configuring OSPOS...${COLOR_RESET}"
-if [ -f ".env.example" ]; then
-    if [ -f ".env" ]; then
-        # Restrict permissions on existing .env before writing credentials
-        chmod 600 .env
-    else
-        # Create .env from example with restrictive permissions
-        install -m 600 .env.example .env
-    fi
+# Restrict permissions on any existing .env file (regardless of .env.example presence)
+if [ -f ".env" ]; then
+    chmod 600 .env
+fi
+# Create .env from example if it doesn't exist
+if [ -f ".env.example" ] && [ ! -f ".env" ]; then
+    install -m 600 .env.example .env
 fi
 
 if [ -f ".env" ]; then
