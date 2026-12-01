@@ -56,7 +56,7 @@ class FiltersTest extends CIUnitTestCase
         $before = $defaultProperties['globals']['before'];
 
         $this->assertSame(['login', 'migrate'], $before['isLoggedIn']['except']);
-        $this->assertSame(['login', 'migrate'], $before['csrf']['except']);
+        $this->assertSame(['login', 'migrate', 'plugins/*/webhook'], $before['csrf']['except']);
     }
 
     public function testBeforeFilters_AllowsLoginAndMigrateWithoutAuthOrCsrfToken(): void

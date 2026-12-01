@@ -29,9 +29,9 @@ class MailchimpController extends Secure_Controller
     /**
      * This function fetches all the available lists from Mailchimp for the given API key
      */
-    private function getAllMailchimpLists(string $api_key = ''): array
+    private function getAllMailchimpLists(string $apiKey = ''): array
     {
-        $mailchimpLibrary = new MailchimpLibrary(['api_key' => $api_key]);
+        $mailchimpLibrary = new MailchimpLibrary(['api_key' => $apiKey]);
 
         $result = [];
 
