@@ -232,7 +232,13 @@ fi
 
 echo -e "${COLOR_GREEN}[7/9] Configuring OSPOS...${COLOR_RESET}"
 if [ -f ".env.example" ]; then
-    cp .env.example .env
+    if [ -f ".env" ]; then
+        # Restrict permissions on existing .env before writing credentials
+        chmod 600 .env
+    else
+        # Create .env from example with restrictive permissions
+        install -m 600 .env.example .env
+    fi
 fi
 
 if [ -f ".env" ]; then
