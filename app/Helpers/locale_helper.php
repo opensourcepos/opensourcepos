@@ -22,9 +22,7 @@ function current_language_code(bool $load_system_language = false): string
         }
     }
 
-    $language_code = $config['language_code'];
-
-    return empty($language_code) ? DEFAULT_LANGUAGE_CODE : $language_code;
+    return $config['language_code'] ?? DEFAULT_LANGUAGE_CODE;
 }
 
 /**
@@ -45,9 +43,7 @@ function current_language(bool $load_system_language = false): string
         }
     }
 
-    $language = $config['language'];
-
-    return empty($language) ? DEFAULT_LANGUAGE : $language;
+    return $config['language'] ?? DEFAULT_LANGUAGE;
 }
 
 /**
@@ -74,11 +70,12 @@ function get_languages(): array
         'fa:persian'                  => 'Persian',
         'fr:french'                   => 'French',
         'he:hebrew'                   => 'Hebrew',
-        'hr-HR:croatian'              => 'Croatian (Croatia)',
+        'hr:croatian'                 => 'Croatian',
         'hu:hungarian'                => 'Hungarian',
         'hy:armenian'                 => 'Armenian',
         'id:indonesian'               => 'Indonesian',
         'it:italian'                  => 'Italian',
+        'ka:georgian'                 => 'Georgian',
         'km:centralkhmer'             => 'Khmer (Central)',
         'lo:lao'                      => 'Lao',
         'ml:malayalam'                => 'Malayalam',
@@ -89,6 +86,8 @@ function get_languages(): array
         'pt-BR:portuguese'            => 'Portuguese (Brazil)',
         'ro:romanian'                 => 'Romanian',
         'ru:russian'                  => 'Russian',
+        'sw-KE:swahili'               => 'Swahili (Kenya)',
+        'sw-TZ:swahili'               => 'Swahili (Tanzania)',
         'sv:swedish'                  => 'Swedish',
         'ta:tamil'                    => 'Tamil',
         'th:thai'                     => 'Thai',
@@ -98,7 +97,7 @@ function get_languages(): array
         'ur:urdu'                     => 'Urdu',
         'vi:vietnamese'               => 'Vietnamese',
         'zh-Hans:simplified-chinese'  => 'Chinese (Simplified)',
-        'zh-Hant:traditional-chinese' => 'Chinese (Traditional)'
+        'zh-Hant:traditional-chinese' => 'Chinese (Traditional)',
     ];
     asort($languages);
     return $languages;
@@ -274,7 +273,22 @@ function get_payment_options(): array
         $payments[lang('Sales.upi')] = lang('Sales.upi');
     }
 
+    $payments[lang('Sales.bank_transfer')] = lang('Sales.bank_transfer');
+    $payments[lang('Sales.wallet')]        = lang('Sales.wallet');
+
     return $payments;
+}
+
+/**
+ * Returns the payment types that require a reference code (e.g. card terminal receipt number).
+ * Single source of truth used by both the controller validation and the view's JS.
+ */
+function get_reference_code_payment_types(): array
+{
+    return [
+        lang('Sales.debit'),
+        lang('Sales.credit'),
+    ];
 }
 
 /**
@@ -472,7 +486,7 @@ function parse_decimals(string $number, ?int $decimals = null): mixed
     $fmt = new NumberFormatter($config['number_locale'], NumberFormatter::DECIMAL);
 
     if (!$decimals) {
-        $decimals = intVal($config['currency_decimals']);
+        $decimals = intVal($config['currency_decimals'] ?? 2);
         $fmt->setAttribute(NumberFormatter::FRACTION_DIGITS, $decimals);
     }
 
@@ -481,17 +495,17 @@ function parse_decimals(string $number, ?int $decimals = null): mixed
     }
 
     try {
-        $locale_safe_number = $fmt->parse($number);
+        $localeSafeNumber = $fmt->parse($number);
 
         if (
-            $locale_safe_number === false
-            || $locale_safe_number > MAX_PRECISION
-            || $locale_safe_number > 1.e14
+            $localeSafeNumber === false
+            || $localeSafeNumber > MAX_PRECISION
+            || $localeSafeNumber > 1.e14
         ) {
             return false;
         }
 
-        return (float) $locale_safe_number;
+        return (float) $localeSafeNumber;
     } catch (Exception $e) {
         return false;
     }
@@ -638,13 +652,14 @@ function dateformat_bootstrap(string $php_format): string
 }
 
 /**
- * @param string $date
+ * @param string $candidate
  * @return bool
  */
-function valid_date(string $date): bool    // TODO: need a better name for $date.  Perhaps $candidate. Also the function name would be better as is_valid_date()
+function isValidDate(string $candidate): bool
 {
     $config = config(OSPOS::class)->settings;
-    return (DateTime::createFromFormat($config['dateformat'], $date));
+    $parsed = DateTime::createFromFormat($config['dateformat'], $candidate);
+    return $parsed !== false && $parsed->format($config['dateformat']) === $candidate;
 }
 
 /**

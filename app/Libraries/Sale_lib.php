@@ -23,6 +23,19 @@ use ReflectionException;
  */
 class Sale_lib
 {
+    private const KEY_SHORTCUT_DEFAULTS = [
+        'cancel'    => ['value' => '27 | ESC', 'code' => 27, 'label' => 'ESC'],
+        'items'     => ['value' => '49 | ALT + 1', 'code' => 49, 'label' => 'ALT + 1'],
+        'customers' => ['value' => '50 | ALT + 2', 'code' => 50, 'label' => 'ALT + 2'],
+        'suspend'   => ['value' => '51 | ALT + 3', 'code' => 51, 'label' => 'ALT + 3'],
+        'suspended' => ['value' => '52 | ALT + 4', 'code' => 52, 'label' => 'ALT + 4'],
+        'amount'    => ['value' => '53 | ALT + 5', 'code' => 53, 'label' => 'ALT + 5'],
+        'payment'   => ['value' => '54 | ALT + 6', 'code' => 54, 'label' => 'ALT + 6'],
+        'complete'  => ['value' => '55 | ALT + 7', 'code' => 55, 'label' => 'ALT + 7'],
+        'finish'    => ['value' => '56 | ALT + 8', 'code' => 56, 'label' => 'ALT + 8'],
+        'help'      => ['value' => '57 | ALT + 9', 'code' => 57, 'label' => 'ALT + 9'],
+    ];
+
     private Attribute $attribute;
     private Customer $customer;
     private Dinner_table $dinner_table;
@@ -88,9 +101,18 @@ class Sale_lib
         return $register_modes;
     }
 
-    /**
-     * @return array
-     */
+    private const ALLOWED_INVOICE_TYPES = [
+        'invoice',
+        'tax_invoice',
+        'custom_invoice',
+        'custom_tax_invoice'
+    ];
+
+    private const ALLOWED_RECEIPT_TEMPLATES = [
+        'receipt_default',
+        'receipt_short'
+    ];
+
     public function get_invoice_type_options(): array
     {
         $invoice_types = [];
@@ -99,6 +121,54 @@ class Sale_lib
         $invoice_types['custom_invoice'] = lang('Sales.invoice_type_custom_invoice');
         $invoice_types['custom_tax_invoice'] = lang('Sales.invoice_type_custom_tax_invoice');
         return $invoice_types;
+    }
+
+    /**
+     * Returns the available keyboard shortcut choices for the configuration screen.
+     *
+     * @return array<string, string>
+     */
+    public function getKeyShortcutsOptions(): array
+    {
+        $keyShortcuts = [];
+
+        foreach (self::KEY_SHORTCUT_DEFAULTS as $shortcut) {
+            $keyShortcuts[$shortcut['value']] = $shortcut['label'];
+        }
+
+        return $keyShortcuts;
+    }
+
+    /**
+     * Returns parsed shortcut bindings from app_config with sensible defaults.
+     *
+     * @return array<string, array{value:string,code:int,label:string}>
+     */
+    public function getKeyShortcuts(): array
+    {
+        $keyboardShortcuts = [];
+
+        foreach (self::KEY_SHORTCUT_DEFAULTS as $name => $default) {
+            $value = $this->config["key_$name"] ?? $default['value'];
+            $parts = array_map('trim', explode('|', $value, 2));
+            $keyboardShortcuts[$name] = [
+                'value' => $value,
+                'code'  => (int)($parts[0] ?? $default['code']),
+                'label' => $parts[1] ?? $default['label']
+            ];
+        }
+
+        return $keyboardShortcuts;
+    }
+
+    public static function isValidInvoiceType(string $invoice_type): bool
+    {
+        return in_array($invoice_type, self::ALLOWED_INVOICE_TYPES, true);
+    }
+
+    public static function isValidReceiptTemplate(string $receipt_template): bool
+    {
+        return in_array($receipt_template, self::ALLOWED_RECEIPT_TEMPLATES, true);
     }
 
     /**
@@ -117,62 +187,66 @@ class Sale_lib
      * @param array $cart
      * @return array
      */
-    public function sort_and_filter_cart(array $cart): array
+    public function sortAndFilterCart(array $cart): array
     {
         if (empty($cart)) {
             return $cart;
         }
 
-        $filtered_cart = [];
+        $filteredCart = [];
 
         foreach ($cart as $k => $v) {    // TODO: We should not be using single-letter variable names for readability.  Several of these foreach loops should be refactored.
             if ($v['print_option'] == PRINT_YES) {
                 if ($v['price'] == 0.0) {
                     $v['discount'] = 0.0;
                 }
-                $filtered_cart[] = $v;
+                $filteredCart[] = $v;
             }
+        }
+
+        if (empty($filteredCart)) {
+            return $filteredCart;
         }
 
         // TODO: This set of if/elseif/else needs to be converted to a switch statement
         // Entry sequence (this will render kits in the expected sequence)
         if ($this->config['line_sequence'] == '0') {
             $sort = [];
-            foreach ($filtered_cart as $k => $v) {
+            foreach ($filteredCart as $k => $v) {
                 $sort['line'][$k] = $v['line'];
             }
-            array_multisort($sort['line'], SORT_ASC, $filtered_cart);
+            array_multisort($sort['line'], SORT_ASC, $filteredCart);
         }
         // Group by Stock Type (nonstock first - type 1, stock next - type 0)
         elseif ($this->config['line_sequence'] == '1') {    // TODO: Need to change these to constants
             $sort = [];
-            foreach ($filtered_cart as $k => $v) {
+            foreach ($filteredCart as $k => $v) {
                 $sort['stock_type'][$k] = $v['stock_type'];
                 $sort['description'][$k] = $v['description'];
                 $sort['name'][$k] = $v['name'];
             }
-            array_multisort($sort['stock_type'], SORT_DESC, $sort['description'], SORT_ASC, $sort['name'], SORT_ASC, $filtered_cart);
+            array_multisort($sort['stock_type'], SORT_DESC, $sort['description'], SORT_ASC, $sort['name'], SORT_ASC, $filteredCart);
         }
         // Group by Item Category
         elseif ($this->config['line_sequence'] == '2') {    // TODO: Need to change these to constants
             $sort = [];
-            foreach ($filtered_cart as $k => $v) {
+            foreach ($filteredCart as $k => $v) {
                 $sort['category'][$k] = $v['stock_type'];
                 $sort['description'][$k] = $v['description'];
                 $sort['name'][$k] = $v['name'];
             }
-            array_multisort($sort['category'], SORT_DESC, $sort['description'], SORT_ASC, $sort['name'], SORT_ASC, $filtered_cart);
+            array_multisort($sort['category'], SORT_DESC, $sort['description'], SORT_ASC, $sort['name'], SORT_ASC, $filteredCart);
         }
         // Group by entry sequence in descending sequence (the Standard)
         else {
             $sort = [];
-            foreach ($filtered_cart as $k => $v) {
+            foreach ($filteredCart as $k => $v) {
                 $sort['line'][$k] = $v['line'];
             }
-            array_multisort($sort['line'], SORT_ASC, $filtered_cart);
+            array_multisort($sort['line'], SORT_ASC, $filteredCart);
         }
 
-        return $filtered_cart;
+        return $filteredCart;
     }
 
     /**
@@ -261,63 +335,63 @@ class Sale_lib
     /**
      * @return int|null
      */
-    public function get_sale_type(): ?int
+    public function getSaleType(): ?int
     {
-        return $this->session->get('sale_type', 0);
+        return $this->session->get('sale_type') ?? 0;
     }
 
     /**
-     * @param int $invoice_number
-     * @param bool $keep_custom
+     * @param int $invoiceNumber
+     * @param bool $keepCustom
      * @return void
      */
-    public function set_invoice_number(int $invoice_number, bool $keep_custom = false): void
+    public function set_invoice_number(int $invoiceNumber, bool $keepCustom = false): void
     {
-        $current_invoice_number = $this->session->get('sales_invoice_number');
+        $currentInvoiceNumber = $this->session->get('sales_invoice_number');
 
-        if (!$keep_custom || empty($current_invoice_number)) {
-            $this->session->set('sales_invoice_number', $invoice_number);
+        if (!$keepCustom || empty($currentInvoiceNumber)) {
+            $this->session->set('sales_invoice_number', $invoiceNumber);
         }
     }
 
     /**
      * @param string|null $quote_number
-     * @param bool $keep_custom
+     * @param bool $keepCustom
      * @return void
      */
-    public function set_quote_number(?string $quote_number, bool $keep_custom = false): void
+    public function set_quote_number(?string $quote_number, bool $keepCustom = false): void
     {
         $current_quote_number = $this->session->get('sales_quote_number');
 
-        if (!$keep_custom || empty($current_quote_number)) {
+        if (!$keepCustom || empty($current_quote_number)) {
             $this->session->set('sales_quote_number', $quote_number);
         }
     }
 
     /**
      * @param string|null $work_order_number
-     * @param bool $keep_custom
+     * @param bool $keepCustom
      * @return void
      */
-    public function set_work_order_number(?string $work_order_number, bool $keep_custom = false): void
+    public function set_work_order_number(?string $work_order_number, bool $keepCustom = false): void
     {
         $current_work_order_number = $this->session->get('sales_work_order_number');
 
-        if (!$keep_custom || empty($current_work_order_number)) {
+        if (!$keepCustom || empty($current_work_order_number)) {
             $this->session->set('sales_work_order_number', $work_order_number);
         }
     }
 
     /**
      * @param int $sale_type
-     * @param bool $keep_custom
+     * @param bool $keepCustom
      * @return void
      */
-    public function set_sale_type(int $sale_type, bool $keep_custom = false): void
+    public function set_sale_type(int $sale_type, bool $keepCustom = false): void
     {
         $current_sale_type = $this->session->get('sale_type');
 
-        if (!$keep_custom || empty($current_sale_type)) {
+        if (!$keepCustom || empty($current_sale_type)) {
             $this->session->set('sale_type', $sale_type);
         }
     }
@@ -488,10 +562,10 @@ class Sale_lib
     /**
      * Multiple Payments
      */
-    public function get_payments(): array
+    public function getPayments(): array
     {
         if (!$this->session->get('sales_payments')) {
-            $this->set_payments([]);
+            $this->setPayments([]);
         }
 
         return $this->session->get('sales_payments');
@@ -500,32 +574,34 @@ class Sale_lib
     /**
      * Multiple Payments
      */
-    public function set_payments(array $payments_data): void
+    public function setPayments(array $payments_data): void
     {
         $this->session->set('sales_payments', $payments_data);
     }
 
     /**
-     * Adds a new payment to the payments array or updates an existing one.
+     * Adds a new payment to the payment array or updates an existing one.
      * It will also disable cash_mode if a non-qualifying payment type is added.
-     * @param string $payment_id
-     * @param string $payment_amount
-     * @param int $cash_adjustment
+     * @param string $paymentId
+     * @param string $paymentAmount
+     * @param string|null $referenceCode
+     * @param int $cashAdjustment
      */
-    public function add_payment(string $payment_id, string $payment_amount, int $cash_adjustment = CASH_ADJUSTMENT_FALSE): void
+    public function addPayment(string $paymentId, string $paymentAmount, ?string $referenceCode = null, int $cashAdjustment = CASH_ADJUSTMENT_FALSE): void
     {
-        $payments = $this->get_payments();
-        if (isset($payments[$payment_id])) {
+        $payments = $this->getPayments();
+        if (isset($payments[$paymentId])) {
             // payment_method already exists, add to payment_amount
-            $payments[$payment_id]['payment_amount'] = bcadd($payments[$payment_id]['payment_amount'], $payment_amount);
+            $payments[$paymentId]['payment_amount'] = bcadd($payments[$paymentId]['payment_amount'], $paymentAmount);
         } else {
             // Add to existing array
             $payment = [
-                $payment_id => [
-                    'payment_type'    => $payment_id,
-                    'payment_amount'  => $payment_amount,
+                $paymentId => [
+                    'payment_type'    => $paymentId,
+                    'payment_amount'  => $paymentAmount,
                     'cash_refund'     => 0,
-                    'cash_adjustment' => $cash_adjustment
+                    'cash_adjustment' => $cashAdjustment,
+                    'reference_code'  => $referenceCode,
                 ]
             ];
 
@@ -533,12 +609,12 @@ class Sale_lib
         }
 
         if ($this->session->get('cash_mode')) {
-            if ($this->session->get('cash_rounding') && $payment_id != lang('Sales.cash') && $payment_id != lang('Sales.cash_adjustment')) {
+            if ($this->session->get('cash_rounding') && $paymentId != lang('Sales.cash') && $paymentId != lang('Sales.cash_adjustment')) {
                 $this->session->set('cash_mode', CASH_MODE_FALSE);
             }
         }
 
-        $this->set_payments($payments);
+        $this->setPayments($payments);
     }
 
     /**
@@ -546,11 +622,11 @@ class Sale_lib
      */
     public function edit_payment(string $payment_id, float $payment_amount): bool
     {
-        $payments = $this->get_payments();
+        $payments = $this->getPayments();
         if (isset($payments[$payment_id])) {
             $payments[$payment_id]['payment_type'] = $payment_id;
             $payments[$payment_id]['payment_amount'] = $payment_amount;
-            $this->set_payments($payments);
+            $this->setPayments($payments);
 
             return true;
         }
@@ -565,7 +641,7 @@ class Sale_lib
      */
     public function delete_payment(string $payment_id): void
     {
-        $payments = $this->get_payments();
+        $payments = $this->getPayments();
         $decoded_payment_id = urldecode($payment_id);
 
         unset($payments[$decoded_payment_id]);
@@ -581,7 +657,7 @@ class Sale_lib
                 unset($payments[lang('Sales.cash')]);
             }
         }
-        $this->set_payments($payments);
+        $this->setPayments($payments);
     }
 
     /**
@@ -601,7 +677,7 @@ class Sale_lib
         $subtotal = '0.0';
         $cash_mode_eligible = CASH_MODE_TRUE;
 
-        foreach ($this->get_payments() as $payments) {
+        foreach ($this->getPayments() as $payments) {
             if (!$payments['cash_adjustment']) {
                 $subtotal = bcadd($payments['payment_amount'], $subtotal);
             }
@@ -741,12 +817,12 @@ class Sale_lib
     }
 
     /**
-     * @param int $customer_id
+     * @param int $customerId
      * @return void
      */
-    public function set_customer(int $customer_id): void
+    public function set_customer(int $customerId): void
     {
-        $this->session->set('sales_customer', $customer_id);
+        $this->session->set('sales_customer', $customerId);
     }
 
     /**
@@ -846,12 +922,15 @@ class Sale_lib
     }
 
     /**
-     * @return int
+     * @return ?int
      */
-    public function get_sale_location(): int
+    public function get_sale_location(): ?int
     {
         if (!$this->session->get('sales_location')) {
-            $this->set_sale_location($this->stock_location->get_default_location_id('sales'));
+            $defaultId = $this->stock_location->getDefaultLocationId('sales');
+            if ($defaultId !== null) {
+                $this->set_sale_location($defaultId);
+            }
         }
 
         return $this->session->get('sales_location');
@@ -945,13 +1024,13 @@ class Sale_lib
 
     /**
      * @param string $item_id
-     * @param int $item_location
+     * @param int $itemLocation
      * @param string $quantity
      * @param string $discount
-     * @param int $discount_type
+     * @param int $discountType
      * @param int $price_mode
-     * @param int|null $kit_price_option
-     * @param int|null $kit_print_option
+     * @param int|null $kitPriceOption
+     * @param int|null $kitPrintOption
      * @param string|null $price_override
      * @param string|null $description
      * @param string|null $serialnumber
@@ -961,7 +1040,7 @@ class Sale_lib
      * @param bool|null $line
      * @return bool
      */
-    public function add_item(string &$item_id, int $item_location, string $quantity = '1', string &$discount = '0.0', int $discount_type = 0, int $price_mode = PRICE_MODE_STANDARD, ?int $kit_price_option = null, ?int $kit_print_option = null, ?string $price_override = null, ?string $description = null, ?string $serialnumber = null, ?int $sale_id = null, bool $include_deleted = false, ?bool $print_option = null, ?bool $line = null): bool
+    public function add_item(string &$item_id, int $itemLocation, string $quantity = '1', string &$discount = '0.0', int $discountType = 0, int $price_mode = PRICE_MODE_STANDARD, ?int $kitPriceOption = null, ?int $kitPrintOption = null, ?string $price_override = null, ?string $description = null, ?string $serialnumber = null, ?int $sale_id = null, bool $include_deleted = false, ?bool $print_option = null, ?bool $line = null): bool
     {
         $item_info = $this->item->get_info_by_id_or_number($item_id, $include_deleted);
 
@@ -983,9 +1062,9 @@ class Sale_lib
         }
 
         if ($price_mode == PRICE_MODE_KIT) {
-            if (!($kit_price_option == PRICE_OPTION_ALL
-                || $kit_price_option == PRICE_OPTION_KIT  && $item_type == ITEM_KIT
-                || $kit_price_option == PRICE_OPTION_KIT_STOCK && $stock_type == HAS_STOCK))    // TODO: === ?
+            if (!($kitPriceOption == PRICE_OPTION_ALL
+                || $kitPriceOption == PRICE_OPTION_KIT  && $item_type == ITEM_KIT
+                || $kitPriceOption == PRICE_OPTION_KIT_STOCK && $stock_type == HAS_STOCK))    // TODO: === ?
             {
                 $price = '0.00';
                 $applied_discount = '0.00';
@@ -997,7 +1076,7 @@ class Sale_lib
             }
 
             // If fixed discount then apply no more than the item price
-            if ($discount_type == FIXED) {    // TODO: === ?
+            if ($discountType == FIXED) {    // TODO: === ?
                 if ($applied_discount > $price) {
                     $applied_discount = $price;
                     $discount -= $applied_discount;
@@ -1030,7 +1109,7 @@ class Sale_lib
                 $maxkey = $item['line'];
             }
 
-            if ($item['item_id'] == $item_id && $item['item_location'] == $item_location) {    // TODO: === ?
+            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {    // TODO: === ?
                 $itemalreadyinsale = true;
                 $updatekey = $item['line'];
                 if (!$item_info->is_serialized) {
@@ -1043,11 +1122,11 @@ class Sale_lib
         // Array/cart records are identified by $insertkey and item_id is just another field.
 
         if ($price_mode == PRICE_MODE_KIT) {    // TODO: === ?
-            if ($kit_print_option == PRINT_ALL) {    // TODO: === ?
+            if ($kitPrintOption == PRINT_ALL) {    // TODO: === ?
                 $print_option_selected = PRINT_YES;
-            } elseif ($kit_print_option == PRINT_KIT && $item_type == ITEM_KIT) {    // TODO: === ?
+            } elseif ($kitPrintOption == PRINT_KIT && $item_type == ITEM_KIT) {    // TODO: === ?
                 $print_option_selected = PRINT_YES;
-            } elseif ($kit_print_option == PRINT_PRICED && $price > 0) {    // TODO: === ?
+            } elseif ($kitPrintOption == PRINT_PRICED && $price > 0) {    // TODO: === ?
                 $print_option_selected = PRINT_YES;
             } else {
                 $print_option_selected = PRINT_NO;
@@ -1060,8 +1139,8 @@ class Sale_lib
             }
         }
 
-        $total = $this->get_item_total($quantity, $price, $applied_discount, $discount_type);
-        $discounted_total = $this->get_item_total($quantity, $price, $applied_discount, $discount_type, true);
+        $total = $this->get_item_total($quantity, $price, $applied_discount, $discountType);
+        $discountedTotal = $this->get_item_total($quantity, $price, $applied_discount, $discountType, true);
 
         if ($this->config['multi_pack_enabled']) {
             $item_info->name .= NAME_SEPARATOR . $item_info->pack_name;
@@ -1074,8 +1153,8 @@ class Sale_lib
             $item = [
                 $insertkey => [
                     'item_id'               => $item_id,
-                    'item_location'         => $item_location,
-                    'stock_name'            => $this->stock_location->get_location_name($item_location),
+                    'item_location'         => $itemLocation,
+                    'stock_name'            => $this->stock_location->getLocationName($itemLocation),
                     'line'                  => $insertkey,
                     'name'                  => $item_info->name,
                     'item_number'           => $item_info->item_number,
@@ -1087,12 +1166,12 @@ class Sale_lib
                     'is_serialized'         => $item_info->is_serialized,
                     'quantity'              => $quantity,
                     'discount'              => $applied_discount,
-                    'discount_type'         => $discount_type,
-                    'in_stock'              => $this->item_quantity->get_item_quantity($item_id, $item_location)->quantity,
+                    'discount_type'         => $discountType,
+                    'in_stock'              => $this->item_quantity->get_item_quantity($item_id, $itemLocation)->quantity,
                     'price'                 => $price,
                     'cost_price'            => $cost_price,
                     'total'                 => $total,
-                    'discounted_total'      => $discounted_total,
+                    'discounted_total'      => $discountedTotal,
                     'print_option'          => $print_option_selected,
                     'stock_type'            => $stock_type,
                     'item_type'             => $item_type,
@@ -1107,7 +1186,7 @@ class Sale_lib
             $line = &$items[$updatekey];
             $line['quantity'] = $quantity;
             $line['total'] = $total;
-            $line['discounted_total'] = $discounted_total;
+            $line['discounted_total'] = $discountedTotal;
         }
 
         $this->set_cart($items);
@@ -1117,18 +1196,18 @@ class Sale_lib
 
     /**
      * @param int $item_id
-     * @param int $item_location
+     * @param int $itemLocation
      * @return string
      */
-    public function out_of_stock(int $item_id, int $item_location): string
+    public function out_of_stock(int $item_id, int $itemLocation): string
     {
         // Make sure item exists
         if ($item_id != -1) {    // TODO: !== ?.  Also Replace -1 with a constant
             $item_info = $this->item->get_info_by_id_or_number($item_id);
 
             if ($item_info->stock_type == HAS_STOCK) {    // TODO: === ?
-                $item_quantity = $this->item_quantity->get_item_quantity($item_id, $item_location)->quantity;
-                $quantity_added = $this->get_quantity_already_added($item_id, $item_location);
+                $item_quantity = $this->item_quantity->get_item_quantity($item_id, $itemLocation)->quantity;
+                $quantity_added = $this->get_quantity_already_added($item_id, $itemLocation);
 
                 if ($item_quantity - $quantity_added < 0) {
                     return lang('Sales.quantity_less_than_zero');
@@ -1143,15 +1222,15 @@ class Sale_lib
 
     /**
      * @param int $item_id
-     * @param int $item_location
+     * @param int $itemLocation
      * @return string
      */
-    public function get_quantity_already_added(int $item_id, int $item_location): string
+    public function get_quantity_already_added(int $item_id, int $itemLocation): string
     {
         $items = $this->get_cart();
         $quantity_already_added = '0.0';
         foreach ($items as $item) {
-            if ($item['item_id'] == $item_id && $item['item_location'] == $item_location) {    // TODO: === ?
+            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {    // TODO: === ?
                 $quantity_already_added += $item['quantity'];    // TODO: for precision we likely need to use bcadd() since we are using that everywhere else for quantity
             }
         }
@@ -1181,27 +1260,27 @@ class Sale_lib
      * @param string $serialnumber
      * @param string $quantity
      * @param string $discount
-     * @param string|null $discount_type
+     * @param string|null $discountType
      * @param string|null $price
-     * @param string|null $discounted_total
+     * @param string|null $discountedTotal
      * @return bool
      */
-    public function edit_item(string $line, string $description, string $serialnumber, string $quantity, string $discount, ?string $discount_type, ?string $price, ?string $discounted_total = null): bool
+    public function edit_item(string $line, string $description, string $serialnumber, string $quantity, string $discount, ?string $discountType, ?string $price, ?string $discountedTotal = null): bool
     {
         $items = $this->get_cart();
         if (isset($items[$line])) {
             $line = &$items[$line];
-            if ($discounted_total != null && $discounted_total != $line['discounted_total']) {
+            if ($discountedTotal != null && $discountedTotal != $line['discounted_total']) {
                 // Note when entered the "discounted_total" is expected to be entered without a discount
-                $quantity = $this->get_quantity_sold($discounted_total, $price);
+                $quantity = $this->get_quantity_sold($discountedTotal, $price);
             }
             $line['description'] = $description;
             $line['serialnumber'] = $serialnumber;
             $line['quantity'] = $quantity;
             $line['discount'] = $discount;
 
-            if ($discount_type != null) {
-                $line['discount_type'] = $discount_type;
+            if ($discountType != null) {
+                $line['discount_type'] = $discountType;
             }
 
             $line['price'] = $price;
@@ -1252,28 +1331,28 @@ class Sale_lib
     }
 
     /**
-     * @param string $external_item_kit_id
-     * @param int $item_location
+     * @param string $externalItemKitId
+     * @param int $itemLocation
      * @param float $discount
-     * @param string $discount_type
-     * @param bool $kit_price_option
-     * @param bool $kit_print_option
-     * @param string $stock_warning
+     * @param string $discountType
+     * @param bool $kitPriceOption
+     * @param bool $kitPrintOption
+     * @param string $stockWarning
      * @return bool
      */
-    public function add_item_kit(string $external_item_kit_id, int $item_location, float $discount, string $discount_type, bool $kit_price_option, bool $kit_print_option, ?string &$stock_warning): bool
+    public function add_item_kit(string $externalItemKitId, int $itemLocation, float $discount, string $discountType, bool $kitPriceOption, bool $kitPrintOption, ?string &$stockWarning): bool
     {
         // KIT #
-        $pieces = explode(' ', $external_item_kit_id);
-        $item_kit_id = (count($pieces) > 1) ? $pieces[1] : $external_item_kit_id;
+        $pieces = explode(' ', $externalItemKitId);
+        $itemKitId = (count($pieces) > 1) ? $pieces[1] : $externalItemKitId;
         $result = true;
         $applied_discount = $discount;
 
-        foreach ($this->item_kit_items->get_info($item_kit_id) as $item_kit_item) {
-            $result &= $this->add_item($item_kit_item['item_id'], $item_location, $item_kit_item['quantity'], $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option);
+        foreach ($this->item_kit_items->get_info($itemKitId) as $itemKitItem) {
+            $result &= $this->add_item($itemKitItem['item_id'], $itemLocation, $itemKitItem['quantity'], $discount, $discountType, PRICE_MODE_KIT, $kitPriceOption, $kitPrintOption);
 
-            if ($stock_warning == null) {
-                $stock_warning = $this->out_of_stock($item_kit_item['item_id'], $item_location);
+            if ($stockWarning == null) {
+                $stockWarning = $this->out_of_stock($itemKitItem['item_id'], $itemLocation);
             }
         }
 
@@ -1298,7 +1377,7 @@ class Sale_lib
         // Establish cash_mode for this sale by inspecting the payments
         if ($this->session->get('cash_rounding')) {
             $cash_types_only = true;
-            foreach ($this->sale->get_sale_payments($sale_id)->getResult() as $row) {
+            foreach ($this->sale->getSalePayments($sale_id)->getResult() as $row) {
                 if ($row->payment_type != lang('Sales.cash') && $row->payment_type != lang('Sales.cash_adjustment')) {
                     $cash_types_only = false;
                 }
@@ -1315,8 +1394,8 @@ class Sale_lib
         }
 
         // Now load payments
-        foreach ($this->sale->get_sale_payments($sale_id)->getResult() as $row) {
-            $this->add_payment($row->payment_type, $row->payment_amount, $row->cash_adjustment);
+        foreach ($this->sale->getSalePayments($sale_id)->getResult() as $row) {
+            $this->addPayment($row->payment_type, $row->payment_amount, $row->reference_code ?? null, $row->cash_adjustment);
         }
 
         $this->set_customer($this->sale->get_customer($sale_id)->person_id);
@@ -1393,19 +1472,19 @@ class Sale_lib
      */
     public function is_customer_taxable(): bool    // TODO: This function is never called in the code
     {
-        $customer_id = $this->get_customer();
-        $customer = $this->customer->get_info($customer_id);
+        $customerId = $this->get_customer();
+        $customer = $this->customer->getInfo($customerId);
 
         // Do not charge sales tax if we have a customer that is not taxable
-        return $customer->taxable or $customer_id == -1;    // TODO: Replace with constant.  Also, I'm not sure we should be using the or operator instead of || here. $a || $b guarantees that the result of those two get returned.  It's possible that return $a or $b could return just the result of $a since `or` has a lower precedence.
+        return $customer->taxable or $customerId == -1;    // TODO: Replace with constant.  Also, I'm not sure we should be using the or operator instead of || here. $a || $b guarantees that the result of those two get returned.  It's possible that return $a or $b could return just the result of $a since `or` has a lower precedence.
     }
 
     /**
      * @param string $discount
-     * @param int $discount_type
+     * @param int $discountType
      * @return void
      */
-    public function apply_customer_discount(string $discount, int $discount_type): void
+    public function apply_customer_discount(string $discount, int $discountType): void
     {
         // Get all items in the cart so far...
         $items = $this->get_cart();
@@ -1417,8 +1496,9 @@ class Sale_lib
             // Set a new discount only if the current one is 0
             if ($item['discount'] == 0.0) {    // TODO: === ?
                 $item['discount'] = $discount;
-                $item['total'] = $this->get_item_total($quantity, $price, $discount, $discount_type);
-                $item['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $discount_type, true);
+                $item['discount_type'] = $discountType;
+                $item['total'] = $this->get_item_total($quantity, $price, $discount, $discountType);
+                $item['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $discountType, true);
             }
         }
 
@@ -1456,19 +1536,19 @@ class Sale_lib
      * @param string $quantity
      * @param string $price
      * @param string $discount
-     * @param int $discount_type
+     * @param int $discountType
      * @param bool $include_discount
      * @return string
      */
-    public function get_item_total_tax_exclusive(int $item_id, string $quantity, string $price, string $discount, int $discount_type, bool $include_discount = false): string
+    public function get_item_total_tax_exclusive(int $item_id, string $quantity, string $price, string $discount, int $discountType, bool $include_discount = false): string
     {
         $tax_info = $this->item_taxes->get_info($item_id);
-        $item_total = $this->get_item_total($quantity, $price, $discount, $discount_type, $include_discount);
+        $item_total = $this->get_item_total($quantity, $price, $discount, $discountType, $include_discount);
 
         // Only additive tax here
         foreach ($tax_info as $tax) {
             $tax_percentage = $tax['percent'];
-            $item_total = bcsub($item_total, $this->get_item_tax($quantity, $price, $discount, $discount_type, $tax_percentage));
+            $item_total = bcsub($item_total, $this->get_item_tax($quantity, $price, $discount, $discountType, $tax_percentage));
         }
 
         return $item_total;
@@ -1482,17 +1562,17 @@ class Sale_lib
      * @param string $quantity
      * @param string $price
      * @param string $discount
-     * @param int $discount_type
+     * @param int $discountType
      * @return string
      */
-    public function get_extended_total_tax_exclusive(int $item_id, string $discounted_extended_amount, string $quantity, string $price, string $discount = '0.0', int $discount_type = 0): string
+    public function get_extended_total_tax_exclusive(int $item_id, string $discounted_extended_amount, string $quantity, string $price, string $discount = '0.0', int $discountType = 0): string
     {
         $tax_info = $this->item_taxes->get_info($item_id);
 
         // Only additive tax here
         foreach ($tax_info as $tax) {
             $tax_percentage = $tax['percent'];
-            $discounted_extended_amount = bcsub($discounted_extended_amount, $this->get_item_tax($quantity, $price, $discount, $discount_type, $tax_percentage));
+            $discounted_extended_amount = bcsub($discounted_extended_amount, $this->get_item_tax($quantity, $price, $discount, $discountType, $tax_percentage));
         }
 
         return $discounted_extended_amount;
@@ -1502,15 +1582,15 @@ class Sale_lib
      * @param string $quantity
      * @param string $price
      * @param string $discount
-     * @param int $discount_type
+     * @param int $discountType
      * @param bool $include_discount
      * @return string
      */
-    public function get_item_total(string $quantity, string $price, string $discount, int $discount_type, bool $include_discount = false): string
+    public function get_item_total(string $quantity, string $price, string $discount, int $discountType, bool $include_discount = false): string
     {
         $total = bcmul($quantity, $price);
         if ($include_discount) {
-            $discount_amount = $this->get_item_discount($quantity, $price, $discount, $discount_type);
+            $discount_amount = $this->get_item_discount($quantity, $price, $discount, $discountType);
 
             return bcsub($total, $discount_amount);
         }
@@ -1547,13 +1627,13 @@ class Sale_lib
      * @param string $quantity
      * @param string $price
      * @param string $discount
-     * @param int $discount_type
+     * @param int $discountType
      * @return string
      */
-    public function get_item_discount(string $quantity, string $price, string $discount, int $discount_type): string
+    public function get_item_discount(string $quantity, string $price, string $discount, int $discountType): string
     {
         $total = bcmul($quantity, $price);
-        if ($discount_type == PERCENT) {    // TODO: === ?.  Also, ternary notation
+        if ($discountType == PERCENT) {    // TODO: === ?.  Also, ternary notation
             $discount = bcmul($total, bcdiv($discount, '100'));
         } else {
             $discount = bcmul($quantity, $discount);
@@ -1566,13 +1646,13 @@ class Sale_lib
      * @param string $quantity
      * @param string $price
      * @param string $discount
-     * @param int $discount_type
+     * @param int $discountType
      * @param string $tax_percentage
      * @return string
      */
-    public function get_item_tax(string $quantity, string $price, string $discount, int $discount_type, string $tax_percentage): string
+    public function get_item_tax(string $quantity, string $price, string $discount, int $discountType, string $tax_percentage): string
     {
-        $item_total = $this->get_item_total($quantity, $price, $discount, $discount_type, true);
+        $item_total = $this->get_item_total($quantity, $price, $discount, $discountType, true);
 
         if ($this->config['tax_included']) {
             $tax_fraction = bcdiv(bcadd('100', $tax_percentage), '100');

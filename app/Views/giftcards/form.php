@@ -49,7 +49,7 @@
 
 
         <div class="form-group form-group-sm">
-            <?= form_label(lang('Giftcards.card_value'), 'giftcard_amount', ['class' => 'required control-label col-xs-3']) ?>
+            <?= form_label(lang('Giftcards.card_value'), 'giftcard_amount', ['class' => 'control-label col-xs-3 text-danger required']) ?>
             <div class="col-xs-4">
                 <div class="input-group input-group-sm">
                     <?php if (!is_right_side_currency_symbol()): ?>
@@ -78,7 +78,7 @@
             !$(this).val() && $(this).val('');
         });
 
-        var fill_value = function(event, ui) {
+        const fill_value = function(event, ui) {
             event.preventDefault();
             $(this).val((ui.item ? ui.item.label : ""));
             $("input[name='person_id']").val(ui.item.value);
@@ -116,29 +116,22 @@
 
             rules: {
                 <?php if ($config['giftcard_number'] == 'series') { ?>
-                    person_name: {
-                        required: true
-                    },
                     giftcard_number: {
-                        required: true
+                        required: true,
+                        number: true,
+                        remote: {
+                            url: "<?= esc("$controller_name/checkNumberGiftcard") ?>",
+                            type: 'POST',
+                            data: {
+                                'giftcard_number': function() { return $('#giftcard_number').val() },
+                                'giftcard_id': '<?= esc($giftcard_id) ?>'
+                            }
+                        }
                     },
                 <?php } ?>
                 giftcard_amount: {
                     required: true,
-                    remote: {
-                        url: "<?= esc("$controller_name/checkNumberGiftcard") ?>",
-                        type: 'POST',
-                        data: {
-                            'amount': $('#giftcard_amount').val()
-                        },
-                        dataFilter: function(data) {
-                            var response = JSON.parse(data);
-                            if (response.success) {
-                                $('#giftcard_amount').val(response.giftcard_amount);
-                            }
-                            return response.success;
-                        }
-                    }
+                    remote: "<?= esc("$controller_name/checkNumeric") ?>"
                 }
             },
 
@@ -146,7 +139,8 @@
                 <?php if ($config['giftcard_number'] == 'series') { ?>
                     giftcard_number: {
                         required: "<?= lang('Giftcards.number_required') ?>",
-                        number: "<?= lang('Giftcards.number') ?>"
+                        number: "<?= lang('Giftcards.number') ?>",
+                        remote: "<?= lang('Giftcards.number_required') ?>"
                     },
                 <?php } ?>
                 giftcard_amount: {
