@@ -84,7 +84,13 @@ Docker runs natively on Mac and Linux. Windows requires WSL2 to be installed. Pl
 #    --rm creates a disposable container that writes keys into the host .env
 docker compose run --rm ospos php spark env:provision
 
-# 3. Start the stack
+# 3. Fix .env permissions so Apache workers can read it
+#    The provision command creates the file as root:root 0640;
+#    apache2-foreground runs as www-data, which is in group root,
+#    so group-read (0640) is sufficient.
+chown root:root .env && chmod 0640 .env
+
+# 4. Start the stack
 docker compose up -d
 ```
 

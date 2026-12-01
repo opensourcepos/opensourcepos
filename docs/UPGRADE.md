@@ -175,8 +175,13 @@ for the full setup guide.
    docker compose run --rm ospos php spark env:provision
    ```
    This rotates the key and re-encrypts stored secrets.
-6. **Restart** the stack: `docker compose up -d`.
-7. **Verify:** check the service logs (`docker compose logs`) for success
+6. **Fix .env permissions** so Apache workers can read it:
+   ```bash
+   chown root:root .env && chmod 0640 .env
+   ```
+7. **Pull** the new image: `docker compose pull`.
+8. **Restart** the stack: `docker compose up -d`.
+9. **Verify:** check the service logs (`docker compose logs`) for success
    messages.
 
 ### Encryption key migration (pre-CI4 → CI4)

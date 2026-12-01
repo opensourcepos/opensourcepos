@@ -16,9 +16,14 @@ services:
             # Mount the project root as a single directory bind mount.
             # This lets env:provision atomically replace .env via rename()
             # (single-file mounts block rename on Linux). The writable
-            # overrides (uploads, logs) are applied on top so the app can
+            # overrides (uploads, logs, cache) are applied on top so the app can
             # still write there despite the read-only default of bind mounts.
             # The .env file is visible here so the application reads it directly.
+            #
+            # Note: If the host checkout lacks vendor/, this mount will hide the
+            # image's pre-installed dependencies. For development, run
+            # `composer install` first. For production deploys, vendor/ is always
+            # present in the checkout.
             - type: bind
               source: .
               target: /app
@@ -28,6 +33,9 @@ services:
             - type: volume
               source: logs
               target: /app/writable/logs
+            - type: volume
+              source: cache
+              target: /app/writable/cache
         environment:
             - CI_ENVIRONMENT=production
             - ALLOWED_HOSTNAMES=localhost
