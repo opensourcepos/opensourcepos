@@ -7,6 +7,7 @@ use App\Models\Appconfig;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use InvalidArgumentException;
+use OpenSpout\Reader\XLSX\Reader;
 use Tests\Support\DatabaseBootstrapTrait;
 
 class export_helperTest extends CIUnitTestCase
@@ -335,6 +336,43 @@ class export_helperTest extends CIUnitTestCase
         $formats = exportXlsxColumnFormats($headers);
 
         $this->assertNull($formats[0]);
+    }
+
+    public function testWriteExportXlsx_ProducesReadableWorkbookWithNumericCells(): void
+    {
+        $this->injectOsposConfig();
+
+        $headers = [['name' => 'Name'], ['quantity' => 'Quantity'], ['unit_price' => 'Unit Price']];
+        $rows = [['name' => 'Widget', 'quantity' => '3', 'unit_price' => '12.5']];
+
+        $xlsx = writeExportXlsx($headers, $rows);
+
+        $this->assertStringStartsWith('PK', $xlsx);
+        $this->assertSame(
+            [['Name', 'Quantity', 'Unit Price'], ['Widget', 3, 12.5]],
+            $this->readXlsxRows($xlsx)
+        );
+    }
+
+    private function readXlsxRows(string $xlsx): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx_');
+        file_put_contents($path, $xlsx);
+
+        $reader = new Reader();
+        $reader->open($path);
+
+        $rows = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = $row->toArray();
+            }
+        }
+
+        $reader->close();
+        unlink($path);
+
+        return $rows;
     }
 
     private function injectOsposConfig(): void

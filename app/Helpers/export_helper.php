@@ -331,7 +331,7 @@ function writeExportXlsx(array $headers, iterable $rows): string
     $columnStyles = [];
     foreach ($columnFormats as $index => $format) {
         if ($format !== null) {
-            $columnStyles[$index] = (new OpenSpout\Common\Entity\Style\Style())->setFormat($format);
+            $columnStyles[$index] = (new OpenSpout\Common\Entity\Style\Style())->withFormat($format);
         }
     }
 
@@ -357,7 +357,7 @@ function writeExportXlsx(array $headers, iterable $rows): string
                 $cellValues[$index] = ($format !== null && $value !== '' && is_numeric($value)) ? (float) $value : (string) $value;
             }
 
-            $writer->addRow(OpenSpout\Common\Entity\Row::fromValuesWithStyles($cellValues, null, $columnStyles));
+            $writer->addRow(OpenSpout\Common\Entity\Row::fromValuesWithStyles($cellValues, $columnStyles));
         }
 
         $writer->close();
