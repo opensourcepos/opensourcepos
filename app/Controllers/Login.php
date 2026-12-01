@@ -49,12 +49,12 @@ class Login extends BaseController
 
             $data = [
                 'hasErrors'       => false,
-                'isNewInstall'   => $currentVersion === 0,
+                'isNewInstall'    => $currentVersion === 0,
                 'isLatest'        => $latestVersion === $currentVersion,
                 'latestVersion'   => $latestVersion,
                 'gcaptchaEnabled' => $gcaptchaEnabled,
-                'config'           => $config,
-                'validation'       => $validation
+                'config'          => $config,
+                'validation'      => $validation
             ];
 
             if ($this->request->getMethod() !== 'POST') {
@@ -75,6 +75,7 @@ class Login extends BaseController
 
                     if (!$this->validate($rules, $messages)) {
                         $data['hasErrors'] = !empty($validation->getErrors());
+                        Services::session()->destroy();
                         return view('login', $data);
                     }
                 }
