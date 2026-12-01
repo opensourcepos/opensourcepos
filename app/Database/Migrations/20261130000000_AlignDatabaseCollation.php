@@ -96,29 +96,22 @@ class AlignDatabaseCollation extends Migration
             return;
         }
 
-        $foreignKeys = dropAllForeignKeyConstraints();
+        $this->db->query('SET FOREIGN_KEY_CHECKS = 0');
 
         try {
             foreach ($tables as $table) {
-                $this->db->query(
+                $result = $this->db->query(
                     'ALTER TABLE ' . $this->db->escapeIdentifiers($table)
                     . ' CONVERT TO CHARACTER SET ' . self::CHARSET . ' COLLATE ' . self::COLLATION,
                 );
-            }
-        } catch (Throwable $exception) {
-            log_message('error', 'Collation alignment failed; recovering dropped foreign keys: '
-                . json_encode($foreignKeys));
 
-            try {
-                recreateForeignKeyConstraints($foreignKeys);
-            } catch (Throwable $restoreError) {
-                log_message('error', 'Foreign key recovery failed: ' . $restoreError->getMessage());
+                if ($result === false) {
+                    throw new RuntimeException('Failed to convert ' . $table . ' to ' . self::COLLATION);
+                }
             }
-
-            throw new RuntimeException('Failed to convert tables to ' . self::COLLATION, 0, $exception);
+        } finally {
+            $this->db->query('SET FOREIGN_KEY_CHECKS = 1');
         }
-
-        recreateForeignKeyConstraints($foreignKeys);
     }
 
     /**
