@@ -104,7 +104,7 @@
             	<div><?= lang('Sales.giftcard_balance') ?>: <?= to_currency($cur_giftcard_value) ?></div>
             <?php } ?>
             
-            <div><?= lang('Sales.amount_due') ?>:: <?= to_currency($amount_change); ?></div>
+            <div><?= lang('Sales.amount_due') ?>: <?= to_currency($amount_change); ?></div>
         </div>
 
         <div class="center footer">
