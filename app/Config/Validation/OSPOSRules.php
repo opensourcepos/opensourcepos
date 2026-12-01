@@ -86,8 +86,6 @@ class OSPOSRules
 
             $result = curl_exec($ch);
 
-            curl_close($ch);
-
             $status = json_decode($result, true);
 
             if (!empty($status['success'])) {
@@ -148,6 +146,10 @@ class OSPOSRules
      */
     public function nonNegativeDecimal(string $candidate, ?string &$error = null): bool
     {
+        if (trim($candidate) === '') {
+            return true;
+        }
+
         $value = parse_decimals($candidate);
 
         return $value !== false && $value >= 0;
@@ -212,8 +214,8 @@ class OSPOSRules
      * legitimate non-English text (e.g. accented or CJK characters). Allows unicode letters,
      * combining marks (so base+diacritic sequences pass), and digits in place of `A-Z0-9`, and
      * reuses the exact same punctuation set as the original rule (`~!#$%&*-_+=|:.` plus space),
-     * extended with `'` and `,` to accommodate real-world tax names (e.g. "O'Brien's Tax",
-     * "Impôt, incl."). `<` and `>` are deliberately absent from the punctuation set, same as in
+     * extended with `'`, `,`, `/`, `(` and `)` to accommodate real-world tax names (e.g. "O'Brien's Tax",
+     * "Impôt, incl.", "GST/HST", "VAT (20%)"). `<` and `>` are deliberately absent from the punctuation set, same as in
      * the original rule, so this also serves as a defense-in-depth backstop against HTML
      * injection (the primary fix is escaping at render time).
      *
@@ -224,7 +226,7 @@ class OSPOSRules
      */
     public function unicode_alpha_numeric_punct(string $candidate, ?string &$error = null): bool
     {
-        $allowedPunctuation = ['~', '!', '#', '$', '%', '&', '*', '-', '_', '+', '=', '|', ':', '.', ' ', "'", ','];
+        $allowedPunctuation = ['~', '!', '#', '$', '%', '&', '*', '-', '_', '+', '=', '|', ':', '.', ' ', "'", ',', '/', '(', ')'];
 
         $allowedCategories = [
             IntlChar::CHAR_CATEGORY_UPPERCASE_LETTER,
@@ -254,10 +256,11 @@ class OSPOSRules
     }
 
     /**
-     * Validates a plain filesystem path, allowing space/colon/backslash for Windows paths and
-     * trailing sendmail-style args. Excludes shell metacharacters since this value is concatenated
-     * unescaped into a popen() call. Uses \A...\z, not ^...$, since $ also matches before a
-     * trailing newline.
+     * Validates a plain filesystem path. Allows colon and backslash for Windows paths.
+     * Rejects shell metacharacters and control characters. Spaces are permitted
+     * because legitimate directory names may contain them; the path is escaped
+     * with escapeshellarg() at the execution boundary in Email_lib.
+     * Uses \A...\z, not ^...$, since $ also matches before a trailing newline.
      *
      * @param string $candidate
      * @param string|null $error
@@ -270,6 +273,6 @@ class OSPOSRules
             return false;
         }
 
-        return (bool) preg_match('/\A[a-zA-Z0-9_\-\/.: \\\\]+\z/', $candidate);
+        return (bool) preg_match('/\A[a-zA-Z0-9_\-\/.:\\\\ ]+\z/', $candidate);
     }
 }

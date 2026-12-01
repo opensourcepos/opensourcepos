@@ -234,7 +234,7 @@ class Config extends Secure_Controller
     public function getIndex(): string
     {
         $data['config'] = $this->config;
-        $data['stock_locations'] = $this->stock_location->get_all()->getResultArray();
+        $data['stock_locations'] = $this->stock_location->getAll()->getResultArray();
         $data['dinner_tables'] = $this->dinner_table->get_all()->getResultArray();
         $data['customer_rewards'] = $this->customer_rewards->get_all()->getResultArray();
         $data['support_barcode'] = $this->barcode_lib->get_list_barcodes();
@@ -308,7 +308,7 @@ class Config extends Secure_Controller
         $upload_data = $this->upload_logo();
         $upload_success = empty($upload_data['error']);
 
-        $batch_save_data = [
+        $batchSaveData = [
             'company'       => $this->request->getPost('company'),
             'address'       => $this->request->getPost('address'),
             'phone'         => $this->request->getPost('phone'),
@@ -319,10 +319,10 @@ class Config extends Secure_Controller
         ];
 
         if (!empty($upload_data['orig_name']) && $upload_data['raw_name']) {
-            $batch_save_data['company_logo'] = $upload_data['raw_name'] . '.' . $upload_data['file_ext'];
+            $batchSaveData['company_logo'] = $upload_data['raw_name'] . '.' . $upload_data['file_ext'];
         }
 
-        $result = $this->appconfig->batch_save($batch_save_data);
+        $result = $this->appconfig->batch_save($batchSaveData);
         $success = $upload_success && $result;
         $message = lang('Config.saved_' . ($success ? '' : 'un') . 'successfully');
         $message = $upload_success ? $message : strip_tags($upload_data['error']);
@@ -342,7 +342,7 @@ class Config extends Secure_Controller
         }
 
         helper(['form']);
-        $validation_rule = [
+        $validationRule = [
             'company_logo' => [
                 'label' => 'Company logo',
                 'rules' => [
@@ -356,7 +356,7 @@ class Config extends Secure_Controller
             ]
         ];
 
-        if (!$this->validate($validation_rule)) {
+        if (!$this->validate($validationRule)) {
             return (['error' => $this->validator->getError('company_logo')]);
         }
 
@@ -365,15 +365,15 @@ class Config extends Secure_Controller
         $info = pathinfo($filename);
         helper('security');
 
-        $file_info = [
+        $fileInfo = [
             'orig_name' => $filename,
             'raw_name'  => sanitize_filename($info['filename']),
             'file_ext'  => $file->guessExtension()
         ];
 
-        $file->move(FCPATH . 'uploads/', $file_info['raw_name'] . '.' . $file_info['file_ext'], true);
+        $file->move(FCPATH . 'uploads/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
 
-        return ($file_info);
+        return ($fileInfo);
     }
 
     /**
@@ -513,7 +513,7 @@ class Config extends Secure_Controller
 
         $exploded = explode(":", $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
-        $batch_save_data = [
+        $batchSaveData = [
             'currency_symbol'            => htmlspecialchars($currency_symbol ?? ''),
             'currency_code'              => $this->request->getPost('currency_code'),
             'language_code'              => $exploded[0],
@@ -536,7 +536,7 @@ class Config extends Secure_Controller
             'financial_year'             => $this->request->getPost('financial_year', FILTER_SANITIZE_NUMBER_INT)
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -578,7 +578,7 @@ class Config extends Secure_Controller
             return $error;
         }
 
-        $batch_save_data = [
+        $batchSaveData = [
             'protocol'     => $protocol,
             'mailpath'     => $mailpath,
             'smtp_host'    => $this->request->getPost('smtp_host'),
@@ -589,7 +589,7 @@ class Config extends Secure_Controller
             'smtp_crypto'  => $this->request->getPost('smtp_crypto')
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -611,14 +611,14 @@ class Config extends Secure_Controller
             $password = (string) ($this->config['msg_pwd'] ?? '');
         }
 
-        $batch_save_data = [
+        $batchSaveData = [
             'msg_msg' => $this->request->getPost('msg_msg'),
             'msg_uid' => $this->request->getPost('msg_uid'),
             'msg_pwd' => $password,
             'msg_src' => $this->request->getPost('msg_src')
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -692,9 +692,9 @@ class Config extends Secure_Controller
                 : (string) ($this->config['mailchimp_list_id'] ?? '');
         }
 
-        $batch_save_data = ['mailchimp_api_key' => $api_key, 'mailchimp_list_id' => $list_id];
+        $batchSaveData = ['mailchimp_api_key' => $api_key, 'mailchimp_list_id' => $list_id];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -707,7 +707,7 @@ class Config extends Secure_Controller
      */
     public function getStockLocations(): string
     {
-        $stock_locations = $this->stock_location->get_all()->getResultArray();
+        $stock_locations = $this->stock_location->getAll()->getResultArray();
 
         return view('partial/stock_locations', ['stock_locations' => $stock_locations]);
     }
@@ -770,30 +770,27 @@ class Config extends Secure_Controller
      */
     public function postSaveLocations(): ResponseInterface
     {
-        $this->db->transStart();
+        $submittedLocations = $this->request->getPost('stock_location') ?? [];
+        $submittedNewLocations = $this->request->getPost('stock_location_new') ?? [];
 
-        $not_to_delete = [];
-        foreach ($this->request->getPost() as $key => $value) {
-            if (str_contains($key, 'stock_location')) {
-                // Save or update
-                foreach ($value as $location_id => $location_name) {
-                    $location_data = ['location_name' => $location_name];
-                    if ($this->stock_location->save_value($location_data, $location_id)) {
-                        $location_id = $this->stock_location->get_location_id($location_name);
-                        $not_to_delete[] = $location_id;
-                        $this->_clear_session_state();
-                    }
-                }
-            }
+        if (!is_array($submittedLocations) || !is_array($submittedNewLocations) || (empty($submittedLocations) && empty($submittedNewLocations))) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Config.saved_unsuccessfully')]);
         }
 
-        // All locations not available in post will be deleted now
-        $deleted_locations = $this->stock_location->get_all()->getResultArray();
+        $submittedLocations = $this->sanitizeSubmittedLocations($submittedLocations);
+        $submittedNewLocations = $this->sanitizeSubmittedLocations($submittedNewLocations);
 
-        foreach ($deleted_locations as $location => $location_data) {
-            if (!in_array($location_data['location_id'], $not_to_delete)) {
-                $this->stock_location->delete($location_data['location_id']);
-            }
+        $this->db->transStart();
+
+        $submittedLocationIds = array_keys($submittedLocations);
+
+        // Delete removed locations first so a reused name doesn't collide with the old row's still-present permission_id.
+        $this->deleteRemovedLocations($submittedLocationIds);
+
+        $saveResult = $this->saveSubmittedLocations($submittedLocations, $submittedNewLocations);
+
+        if (!$saveResult['saveFailed']) {
+            $this->saveLocationOrderAndDefault($saveResult['notToDelete'], $saveResult['newlyInsertedIds']);
         }
 
         $this->db->transComplete();
@@ -801,6 +798,100 @@ class Config extends Secure_Controller
         $success = $this->db->transStatus();
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
+    }
+
+    /**
+     * Keeps only numeric-keyed (existing location_id) or plain-indexed (new row) entries, and trims names.
+     */
+    private function sanitizeSubmittedLocations(array $submittedLocations): array
+    {
+        $submittedLocations = array_filter(
+            $submittedLocations,
+            fn ($locationId) => is_numeric($locationId),
+            ARRAY_FILTER_USE_KEY
+        );
+
+        return array_map(
+            fn ($locationName) => is_string($locationName) ? trim($locationName) : '',
+            $submittedLocations
+        );
+    }
+
+    private function deleteRemovedLocations(array $submittedLocationIds): void
+    {
+        $existingLocations = $this->stock_location->getAll()->getResultArray();
+
+        foreach ($existingLocations as $locationData) {
+            if (!in_array((string) $locationData['location_id'], $submittedLocationIds)) {
+                $this->stock_location->delete($locationData['location_id']);
+            }
+        }
+    }
+
+    private function saveSubmittedLocations(array $submittedLocations, array $submittedNewLocations): array
+    {
+        $notToDelete = [];
+        $newlyInsertedIds = [];
+
+        foreach ($submittedLocations as $locationId => $locationName) {
+            if ($locationName === '') {
+                $notToDelete[] = (int) $locationId;
+
+                continue;
+            }
+
+            $locationData = ['location_name' => $locationName];
+            if (!$this->stock_location->saveValue($locationData, (int) $locationId)) {
+                return ['notToDelete' => $notToDelete, 'newlyInsertedIds' => $newlyInsertedIds, 'saveFailed' => true];
+            }
+
+            $notToDelete[] = (int) $locationId;
+            $this->_clear_session_state();
+        }
+
+        foreach ($submittedNewLocations as $locationName) {
+            if ($locationName === '') {
+                continue;
+            }
+
+            $locationData = ['location_name' => $locationName];
+            if (!$this->stock_location->saveValue($locationData, NEW_ENTRY)) {
+                return ['notToDelete' => $notToDelete, 'newlyInsertedIds' => $newlyInsertedIds, 'saveFailed' => true];
+            }
+
+            $savedLocationId = $locationData['location_id'];
+            $notToDelete[] = $savedLocationId;
+            $newlyInsertedIds[] = $savedLocationId;
+            $this->_clear_session_state();
+        }
+
+        return ['notToDelete' => $notToDelete, 'newlyInsertedIds' => $newlyInsertedIds, 'saveFailed' => false];
+    }
+
+    private function saveLocationOrderAndDefault(array $notToDelete, array $newlyInsertedIds): void
+    {
+        $sortOrder = $this->request->getPost('stock_location_order');
+        $submittedOrderTokens = $sortOrder ? explode(',', $sortOrder) : [];
+
+        // 'new-<n>' tokens resolve to real inserted ids in submission order.
+        $submittedOrderIds = array_map(
+            function ($token) use (&$newlyInsertedIds) {
+                return str_starts_with($token, 'new-') ? array_shift($newlyInsertedIds) : (int) $token;
+            },
+            $submittedOrderTokens
+        );
+
+        $orderedLocationIds = array_values(array_unique(array_intersect($submittedOrderIds, $notToDelete)));
+        $orderedLocationIds = array_merge($orderedLocationIds, array_diff($notToDelete, $orderedLocationIds));
+
+        if ($orderedLocationIds) {
+            $this->stock_location->saveSortOrder($orderedLocationIds);
+        }
+
+        $defaultLocationId = $this->request->getPost('stock_location_default', FILTER_SANITIZE_NUMBER_INT);
+        if ($defaultLocationId && in_array((int) $defaultLocationId, array_map('intval', $notToDelete), true)) {
+            $this->stock_location->setDefaultLocation((int) $defaultLocationId);
+        }
     }
 
     /**
@@ -859,13 +950,17 @@ class Config extends Secure_Controller
      */
     public function postSaveTax(): ResponseInterface
     {
-        $default_tax_1_rate = $this->request->getPost('default_tax_1_rate');
-        $default_tax_2_rate = $this->request->getPost('default_tax_2_rate');
+        $defaultTax1Rate = parse_tax(filter_var($this->request->getPost('default_tax_1_rate'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION));
+        $defaultTax2Rate = parse_tax(filter_var($this->request->getPost('default_tax_2_rate'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION));
 
-        $batch_save_data = [
-            'default_tax_1_rate'        => parse_tax(filter_var($default_tax_1_rate, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION)),
+        if ((is_numeric($defaultTax1Rate) && $defaultTax1Rate < 0) || (is_numeric($defaultTax2Rate) && $defaultTax2Rate < 0)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Config.default_tax_rate_non_negative')]);
+        }
+
+        $batchSaveData = [
+            'default_tax_1_rate'        => $defaultTax1Rate,
             'default_tax_1_name'        => $this->request->getPost('default_tax_1_name'),
-            'default_tax_2_rate'        => parse_tax(filter_var($default_tax_2_rate, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION)),
+            'default_tax_2_rate'        => $defaultTax2Rate,
             'default_tax_2_name'        => $this->request->getPost('default_tax_2_name'),
             'tax_included'              => $this->request->getPost('tax_included') != null,
             'use_destination_based_tax' => $this->request->getPost('use_destination_based_tax') != null,
@@ -875,7 +970,7 @@ class Config extends Secure_Controller
             'tax_id'                    => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT)
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         $message = lang('Config.saved_' . ($success ? '' : 'un') . 'successfully');
 
@@ -945,7 +1040,7 @@ class Config extends Secure_Controller
      */
     public function postSaveBarcode(): ResponseInterface
     {
-        $batch_save_data = [
+        $batchSaveData = [
             'barcode_type'              => $this->request->getPost('barcode_type'),
             'barcode_width'             => $this->request->getPost('barcode_width', FILTER_SANITIZE_NUMBER_INT),
             'barcode_height'            => $this->request->getPost('barcode_height', FILTER_SANITIZE_NUMBER_INT),
@@ -963,7 +1058,7 @@ class Config extends Secure_Controller
             'barcode_formats'           => json_encode($this->request->getPost('barcode_formats'))
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -977,7 +1072,7 @@ class Config extends Secure_Controller
      */
     public function postSaveReceipt(): ResponseInterface
     {
-        $batch_save_data = [
+        $batchSaveData = [
             'receipt_template'              => Sale_lib::isValidReceiptTemplate($this->request->getPost('receipt_template'))
                 ? $this->request->getPost('receipt_template')
                 : 'receipt_default',
@@ -1000,7 +1095,7 @@ class Config extends Secure_Controller
             'print_right_margin'            => $this->request->getPost('print_right_margin', FILTER_SANITIZE_NUMBER_INT)
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -1052,7 +1147,7 @@ class Config extends Secure_Controller
      */
     public function postSaveInvoice(): ResponseInterface
     {
-        $batch_save_data = [
+        $batchSaveData = [
             'invoice_enable'              => $this->request->getPost('invoice_enable') != null,
             'sales_invoice_format'        => $this->request->getPost('sales_invoice_format'),
             'sales_quote_format'          => $this->request->getPost('sales_quote_format'),
@@ -1071,13 +1166,13 @@ class Config extends Secure_Controller
                 : 'invoice'
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
-        // Update the register mode with the latest change so that if the user
-        // switches immediately back to the register the mode reflects the change
         if ($success) {
-            if ($this->config['invoice_enable']) {
-                $this->sale_lib->set_mode($this->config['default_register_mode']);
+            $settings = config(OSPOS::class)->settings;
+
+            if ($settings['invoice_enable']) {
+                $this->sale_lib->set_mode($settings['default_register_mode']);
             } else {
                 $this->sale_lib->set_mode('sale');
             }
