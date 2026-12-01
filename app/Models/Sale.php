@@ -40,10 +40,10 @@ class Sale extends Model
     /**
      * Get sale info
      */
-    public function get_info(int $sale_id): ResultInterface
+    public function getInfo(int $saleId): ResultInterface
     {
         $config = config(OSPOS::class)->settings;
-        $this->create_temp_table(['sale_id' => $sale_id]);
+        $this->create_temp_table(['sale_id' => $saleId]);
 
         $decimals = totals_decimals();
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
@@ -77,7 +77,8 @@ class Sale extends Model
                 MAX(IFnull(payments.sale_payment_amount, 0)) AS amount_tendered,
                 (MAX(payments.sale_payment_amount)) - ($sale_total) AS change_due,
                 " . '
-                MAX(payments.payment_type) AS payment_type';
+                MAX(payments.payment_type) AS payment_type,
+                MAX(payments.reference_code) AS reference_code';
 
         $builder = $this->db->table('sales_items AS sales_items');
         $builder->select($sql);
@@ -92,9 +93,9 @@ class Sale extends Model
             'LEFT OUTER'
         );
 
-        $builder->where('sales.sale_id', $sale_id);
+        $builder->where('sales.sale_id', $saleId);
 
-        $builder->groupBy('sales.sale_id');
+        $builder->groupBy('sales.sale_id, payments.reference_code');
         $builder->orderBy('sales.sale_time', 'asc');
 
         return $builder->get();
@@ -178,7 +179,7 @@ class Sale extends Model
         $builder->join('sales', '`sales_items`.`sale_id` = `' . $db_prefix . 'sales`.`sale_id`', 'inner');
         $builder->join('people AS customer_p', '`' . $db_prefix . 'sales`.`customer_id` = `customer_p`.`person_id`', 'LEFT');
         $builder->join('customers AS customer', '`' . $db_prefix . 'sales`.`customer_id` = `customer`.`person_id`', 'LEFT');
-        $builder->join('sales_payments_temp AS payments', '`' . $db_prefix . 'sales`.`sale_id` = `payments`.`sale_id`', 'LEFT OUTER');
+        $builder->join('sales_search_payments_temp AS payments', '`' . $db_prefix . 'sales`.`sale_id` = `payments`.`sale_id`', 'LEFT OUTER');
         $builder->join(
             'sales_items_taxes_temp AS sales_items_taxes',
             'sales_items.sale_id = sales_items_taxes.sale_id AND sales_items.item_id = sales_items_taxes.item_id AND sales_items.line = sales_items_taxes.line',
@@ -209,7 +210,7 @@ class Sale extends Model
     /**
      * Get the payment summary for the takings (sales/manage) view
      */
-    public function get_payments_summary(?string $search, array $filters): array
+    public function getPaymentsSummary(?string $search, array $filters): array
     {
         $config = config(OSPOS::class)->settings;
 
@@ -237,6 +238,9 @@ class Sale extends Model
                 $builder->orLike('customer_p.first_name', $search);    // Customer first name
                 $builder->orLike('CONCAT(customer_p.first_name, " ", customer_p.last_name)', $search);    // Customer first and last name
                 $builder->orLike('customer.company_name', $search);    // Customer company name
+                if (ctype_digit($search)) {
+                    $builder->orWhere('sales.sale_id', $search);    // Sale ID
+                }
                 $builder->groupEnd();
             }
         }
@@ -275,6 +279,14 @@ class Sale extends Model
 
         if ($filters['only_debit']) {
             $builder->like('payment_type', lang('Sales.debit'));
+        }
+
+        if ($filters['only_bank_transfer']) {
+            $builder->like('payment_type', lang('Sales.bank_transfer'));
+        }
+
+        if ($filters['only_wallet']) {
+            $builder->like('payment_type', lang('Sales.wallet'));
         }
 
         $builder->groupBy('payment_type');
@@ -319,7 +331,7 @@ class Sale extends Model
     {
         $suggestions = [];
 
-        if (!$this->is_valid_receipt($search)) {
+        if (!$this->isValidReceipt($search)) {
             $builder = $this->db->table('sales');
             $builder->distinct()->select('first_name, last_name');
             $builder->join('people', 'people.person_id = sales.customer_id');
@@ -400,21 +412,21 @@ class Sale extends Model
     /**
      * Checks if valid receipt
      */
-    public function is_valid_receipt(string|null &$receipt_sale_id): bool    // TODO: like the others, maybe this should be an array rather than a delimited string... either that or the parameter name needs to be changed. $receipt_sale_id implies that it's an int.
+    public function isValidReceipt(string|null &$receiptSaleId): bool    // TODO: like the others, maybe this should be an array rather than a delimited string... either that or the parameter name needs to be changed. $receipt_sale_id implies that it's an int.
     {
         $config = config(OSPOS::class)->settings;
 
-        if (!empty($receipt_sale_id)) {
+        if (!empty($receiptSaleId)) {
             // POS #
-            $pieces = explode(' ', $receipt_sale_id);
+            $pieces = explode(' ', trim($receiptSaleId));
 
-            if (count($pieces) == 2 && preg_match('/(POS)/i', $pieces[0])) {
-                return $this->exists($pieces[1]);
+            if (count($pieces) == 2 && strtoupper($pieces[0]) === 'POS' && ctype_digit($pieces[1])) {
+                return $this->exists((int)$pieces[1]);
             } elseif ($config['invoice_enable']) {
-                $sale_info = $this->get_sale_by_invoice_number($receipt_sale_id);
+                $saleInfo = $this->get_sale_by_invoice_number($receiptSaleId);
 
-                if ($sale_info->getNumRows() > 0) {
-                    $receipt_sale_id = 'POS ' . $sale_info->getRow()->sale_id;
+                if ($saleInfo->getNumRows() > 0) {
+                    $receiptSaleId = 'POS ' . $saleInfo->getRow()->sale_id;
 
                     return true;
                 }
@@ -427,10 +439,10 @@ class Sale extends Model
     /**
      * Checks if sale exists
      */
-    public function exists(int $sale_id): bool
+    public function exists(int $saleId): bool
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         return ($builder->get()->getNumRows() == 1);    // TODO: ===
     }
@@ -438,10 +450,10 @@ class Sale extends Model
     /**
      * Update sale
      */
-    public function update($sale_id = null, $sale_data = null): bool
+    public function update($saleId = null, $sale_data = null): bool
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
         $update_data = $sale_data;
         unset($update_data['payments']);
         $success = $builder->update($update_data);
@@ -465,12 +477,13 @@ class Sale extends Model
                 if ($payment_id == NEW_ENTRY && $payment_amount != 0) {
                     // Add a new payment transaction
                     $sales_payments_data = [
-                        'sale_id'         => $sale_id,
+                        'sale_id'         => $saleId,
                         'payment_type'    => $payment_type,
                         'payment_amount'  => $payment_amount,
                         'cash_refund'     => $cash_refund,
                         'cash_adjustment' => $cash_adjustment,
-                        'employee_id'     => $employee_id
+                        'employee_id'     => $employee_id,
+                        'reference_code'  => $payment['reference_code'] ?? null,
                     ];
                     $success = $builder->insert($sales_payments_data);
                 } elseif ($payment_id != NEW_ENTRY) {
@@ -505,186 +518,217 @@ class Sale extends Model
      * @throws ReflectionException
      */
     public function save_value(
-        int $sale_id,
-        string &$sale_status,
-        array &$items,
-        int $customer_id,
-        int $employee_id,
-        string $comment,
-        ?string $invoice_number,
-        ?string $work_order_number,
-        ?string $quote_number,
-        int $sale_type,
-        ?array $payments,
-        ?int $dinner_table_id,
-        ?array &$sales_taxes
+        int     $saleId,
+        string  &$saleStatus,
+        array   &$items,
+        int     $customerId,
+        int     $employeeId,
+        string  $comment,
+        ?string $invoiceNumber,
+        ?string $workOrderNumber,
+        ?string $quoteNumber,
+        int     $saleType,
+        ?array  $payments,
+        ?int    $dinnerTableId,
+        ?array  &$salesTaxes
     ): int {    // TODO: this method returns the sale_id but the override is expecting it to return a bool. The signature needs to be reworked.  Generally when there are more than 3 maybe 4 parameters, there's a good chance that an object needs to be passed rather than so many params.
         $config = config(OSPOS::class)->settings;
         $attribute = model(Attribute::class);
         $customer = model(Customer::class);
-        $giftcard = model(Giftcard::class);
         $inventory = model('Inventory');
         $item = model(Item::class);
 
-        $item_quantity = model(Item_quantity::class);
-
-        if ($sale_id != NEW_ENTRY) {
-            $this->clear_suspended_sale_detail($sale_id);
-        }
+        $itemQuantity = model(Item_quantity::class);
 
         if (count($items) == 0) {    // TODO: ===
             return -1;    // TODO: Replace -1 with a constant
         }
 
-        $sales_data = [
+        $salesData = [
             'sale_time'         => date('Y-m-d H:i:s'),
-            'customer_id'       => $customer->exists($customer_id) ? $customer_id : null,
-            'employee_id'       => $employee_id,
+            'customer_id'       => $customer->exists($customerId) ? $customerId : null,
+            'employee_id'       => $employeeId,
             'comment'           => $comment,
-            'sale_status'       => $sale_status,
-            'invoice_number'    => $invoice_number,
-            'quote_number'      => $quote_number,
-            'work_order_number' => $work_order_number,
-            'dinner_table_id'   => $dinner_table_id,
-            'sale_type'         => $sale_type
+            'sale_status'       => $saleStatus,
+            'invoice_number'    => $invoiceNumber,
+            'quote_number'      => $quoteNumber,
+            'work_order_number' => $workOrderNumber,
+            'dinner_table_id'   => $dinnerTableId,
+            'sale_type'         => $saleType
         ];
 
         // Run these queries as a transaction, we want to make sure we do all or nothing
         $this->db->transStart();
 
-        if ($sale_id == NEW_ENTRY) {
-            $builder = $this->db->table('sales');
-            $builder->insert($sales_data);
-            $sale_id = $this->db->insertID();
-        } else {
-            $builder = $this->db->table('sales');
-            $builder->where('sale_id', $sale_id);
-            $builder->update($sales_data);
+        if ($saleId != NEW_ENTRY) {
+            $this->clear_suspended_sale_detail($saleId);
         }
 
-        $total_amount = 0;
-        $total_amount_used = 0;
+        $builder = $this->db->table('sales');
+        if ($saleId == NEW_ENTRY) {
+            $builder->insert($salesData);
+            $saleId = $this->db->insertID();
+        } else {
+            $builder->where('sale_id', $saleId);
+            $builder->update($salesData);
+        }
 
-        foreach ($payments as $payment_id => $payment) {
-            if (!empty(strstr($payment['payment_type'], lang('Sales.giftcard')))) {
-                // We have a gift card, and we have to deduct the used value from the total value of the card.
-                $splitpayment = explode(':', $payment['payment_type']);    // TODO: this variable doesn't follow our naming conventions.  Probably should be refactored to split_payment.
-                $cur_giftcard_value = $giftcard->get_giftcard_value($splitpayment[1]);    // TODO: this should be refactored to $current_giftcard_value
-                $giftcard->update_giftcard_value($splitpayment[1], $cur_giftcard_value - $payment['payment_amount']);
-            } elseif (!empty(strstr($payment['payment_type'], lang('Sales.rewards')))) {
-                $cur_rewards_value = $customer->get_info($customer_id)->points;
-                $customer->update_reward_points_value($customer_id, $cur_rewards_value - $payment['payment_amount']);
-                $total_amount_used = floatval($total_amount_used) + floatval($payment['payment_amount']);
+        $totalAmount = 0;
+        $totalAmountUsed = 0;
+
+        foreach ($payments as $paymentId => $payment) {
+            $splitPayment = explode(':', $payment['payment_type'], 2);
+            $paymentPrefix = $splitPayment[0];
+
+            if ($paymentPrefix === lang('Sales.giftcard')) {
+                if (! $this->applyGiftcardPayment(
+                    $splitPayment[1] ?? null,
+                    (float) $payment['payment_amount'],
+                    $saleType,
+                    $saleStatus
+                )) {
+                    $this->db->transRollback();
+
+                    return INSUFFICIENT_GIFTCARD_BALANCE;
+                }
+            } elseif ($paymentPrefix === lang('Sales.rewards')) {
+                if (! $customer->adjustRewardPoints($customerId, -(float) $payment['payment_amount'])) {
+                    $this->db->transRollback();
+
+                    return INSUFFICIENT_REWARD_POINTS;
+                }
+
+                $totalAmountUsed = floatval($totalAmountUsed) + floatval($payment['payment_amount']);
             }
 
-            $sales_payments_data = [
-                'sale_id'         => $sale_id,
+            $salesPaymentsData = [
+                'sale_id'         => $saleId,
                 'payment_type'    => $payment['payment_type'],
                 'payment_amount'  => $payment['payment_amount'],
                 'cash_refund'     => $payment['cash_refund'],
                 'cash_adjustment' => $payment['cash_adjustment'],
-                'employee_id'     => $employee_id
+                'employee_id'     => $employeeId,
+                'reference_code'  => $payment['reference_code'] ?? '',
             ];
 
             $builder = $this->db->table('sales_payments');
-            $builder->insert($sales_payments_data);
+            $builder->insert($salesPaymentsData);
 
-            $total_amount = floatval($total_amount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
+            $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
         }
 
-        $this->save_customer_rewards($customer_id, $sale_id, $total_amount, $total_amount_used);
+        $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
 
-        $customer = $customer->get_info($customer_id);
+        $customer = $customer->getInfo($customerId);
 
-        foreach ($items as $line => $item_data) {
-            $cur_item_info = $item->get_info($item_data['item_id']);
+        foreach ($items as $line => $itemData) {
+            $curItemInfo = $item->getInfo($itemData['item_id']);
 
-            if ($item_data['price'] == 0.00) {
-                $item_data['discount'] = 0.00;
+            if ($itemData['price'] == 0.00) {
+                $itemData['discount'] = 0.00;
             }
 
-            $sales_items_data = [
-                'sale_id'            => $sale_id,
-                'item_id'            => $item_data['item_id'],
-                'line'               => $item_data['line'],
-                'description'        => character_limiter($item_data['description'], 255),
-                'serialnumber'       => character_limiter($item_data['serialnumber'], 30),
-                'quantity_purchased' => $item_data['quantity'],
-                'discount'           => $item_data['discount'],
-                'discount_type'      => $item_data['discount_type'],
-                'item_cost_price'    => $item_data['cost_price'],
-                'item_unit_price'    => $item_data['price'],
-                'item_location'      => $item_data['item_location'],
-                'print_option'       => $item_data['print_option']
+            $salesItemsData = [
+                'sale_id'            => $saleId,
+                'item_id'            => $itemData['item_id'],
+                'line'               => $itemData['line'],
+                'description'        => character_limiter($itemData['description'], 255),
+                'serialnumber'       => character_limiter($itemData['serialnumber'], 30),
+                'quantity_purchased' => $itemData['quantity'],
+                'discount'           => $itemData['discount'],
+                'discount_type'      => $itemData['discount_type'],
+                'item_cost_price'    => $itemData['cost_price'],
+                'item_unit_price'    => $itemData['price'],
+                'item_location'      => $itemData['item_location'],
+                'print_option'       => $itemData['print_option']
             ];
 
             $builder = $this->db->table('sales_items');
-            $builder->insert($sales_items_data);
+            $builder->insert($salesItemsData);
 
-            if ($cur_item_info->stock_type == HAS_STOCK && $sale_status == COMPLETED) {    // TODO: === ?
+            if ($curItemInfo->stock_type == HAS_STOCK && $saleStatus == COMPLETED) {    // TODO: === ?
                 // Update stock quantity if item type is a standard stock item and the sale is a standard sale
-                $item_quantity_data = $item_quantity->get_item_quantity($item_data['item_id'], $item_data['item_location']);
+                if (! $itemQuantity->changeQuantity(
+                    $itemData['item_id'],
+                    $itemData['item_location'],
+                    -(float) $itemData['quantity'],
+                )) {
+                    $this->db->transRollback();
 
-                $item_quantity->save_value(
-                    [
-                        'quantity'    => $item_quantity_data->quantity - $item_data['quantity'],
-                        'item_id'     => $item_data['item_id'],
-                        'location_id' => $item_data['item_location']
-                    ],
-                    $item_data['item_id'],
-                    $item_data['item_location']
-                );
+                    return INSUFFICIENT_STOCK;
+                }
 
                 // If an items was deleted but later returned it's restored with this rule
-                if ($item_data['quantity'] < 0) {
-                    $item->undelete($item_data['item_id']);
+                if ($itemData['quantity'] < 0) {
+                    $item->undelete($itemData['item_id']);
                 }
 
                 // Inventory Count Details
-                $sale_remarks = 'POS ' . $sale_id;    // TODO: Use string interpolation here.
-                $inv_data = [
+                $saleRemarks = 'POS ' . $saleId;    // TODO: Use string interpolation here.
+                $invData = [
                     'trans_date'      => date('Y-m-d H:i:s'),
-                    'trans_items'     => $item_data['item_id'],
-                    'trans_user'      => $employee_id,
-                    'trans_location'  => $item_data['item_location'],
-                    'trans_comment'   => $sale_remarks,
-                    'trans_inventory' => -$item_data['quantity']
+                    'trans_items'     => $itemData['item_id'],
+                    'trans_user'      => $employeeId,
+                    'trans_location'  => $itemData['item_location'],
+                    'trans_comment'   => $saleRemarks,
+                    'trans_inventory' => -$itemData['quantity']
                 ];
 
-                $inventory->insert($inv_data, false);
+                $inventory->insert($invData, false);
             }
 
-            $attribute->copy_attribute_links($item_data['item_id'], 'sale_id', $sale_id);
+            $attribute->copy_attribute_links($itemData['item_id'], 'sale_id', $saleId);
         }
 
-        if ($customer_id == NEW_ENTRY || $customer->taxable) {
-            $this->save_sales_tax($sale_id, $sales_taxes[0]);
-            $this->save_sales_items_taxes($sale_id, $sales_taxes[1]);
+        if ($customerId == NEW_ENTRY || $customer->taxable) {
+            $this->save_sales_tax($saleId, $salesTaxes[0]);
+            $this->save_sales_items_taxes($saleId, $salesTaxes[1]);
         }
 
         if ($config['dinner_table_enable']) {
-            $dinner_table = model(Dinner_table::class);
-            if ($sale_status == COMPLETED) {    // TODO: === ?
-                $dinner_table->release($dinner_table_id);
+            $dinnerTable = model(Dinner_table::class);
+            if ($saleStatus == COMPLETED) {    // TODO: === ?
+                $dinnerTable->release($dinnerTableId);
             } else {
-                $dinner_table->occupy($dinner_table_id);
+                $dinnerTable->occupy($dinnerTableId);
             }
         }
 
         $this->db->transComplete();
 
-        return $this->db->transStatus() ? $sale_id : -1;
+        return $this->db->transStatus() ? $saleId : -1;
+    }
+
+    private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
+    {
+        $isReturnCredit = $saleType === SALE_TYPE_RETURN && $amount < 0;
+
+        if ($isReturnCredit && $saleStatus != COMPLETED) {
+            return true;
+        }
+
+        if (empty($giftcardNumber)) {
+            return false;
+        }
+
+        $giftcard = model(Giftcard::class);
+
+        if ($isReturnCredit) {
+            return $giftcard->incrementGiftcardValue($giftcardNumber, abs($amount));
+        }
+
+        return $giftcard->decrementGiftcardValue($giftcardNumber, $amount);
     }
 
     /**
      * Saves sale tax
      */
-    public function save_sales_tax(int $sale_id, array $sales_taxes): void    // TODO: should we return the result of the insert here as a bool?
+    public function save_sales_tax(int $saleId, array $sales_taxes): void    // TODO: should we return the result of the insert here as a bool?
     {
         $builder = $this->db->table('sales_taxes');
 
         foreach ($sales_taxes as $line => $sales_tax) {
-            $sales_tax['sale_id'] = $sale_id;
+            $sales_tax['sale_id'] = $saleId;
             $builder->insert($sales_tax);
         }
     }
@@ -696,13 +740,13 @@ class Sale extends Model
      * of VAT tax which becomes a price component.  VAT taxes must still be reported
      * as a separate tax entry on the invoice.
      */
-    public function save_sales_items_taxes(int $sale_id, array $sales_item_taxes): void
+    public function save_sales_items_taxes(int $saleId, array $sales_item_taxes): void
     {
         $builder = $this->db->table('sales_items_taxes');
 
         foreach ($sales_item_taxes as $line => $tax_item) {
             $sales_items_taxes = [
-                'sale_id'           => $sale_id,
+                'sale_id'           => $saleId,
                 'item_id'           => $tax_item['item_id'],
                 'line'              => $tax_item['line'],
                 'name'              => $tax_item['name'],
@@ -723,10 +767,10 @@ class Sale extends Model
     /**
      * Return the taxes that were charged
      */
-    public function get_sales_taxes(int $sale_id): array
+    public function get_sales_taxes(int $saleId): array
     {
         $builder = $this->db->table('sales_taxes');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
         $builder->orderBy('print_sequence', 'asc');
 
         $query = $builder->get();
@@ -737,11 +781,11 @@ class Sale extends Model
     /**
      * Return the taxes applied to a sale for a particular item
      */
-    public function get_sales_item_taxes(int $sale_id, int $item_id): array
+    public function get_sales_item_taxes(int $saleId, int $item_id): array
     {
         $builder = $this->db->table('sales_items_taxes');
         $builder->select('item_id, name, percent');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
         $builder->where('item_id', $item_id);
 
         // Return an array of taxes for an item
@@ -756,8 +800,8 @@ class Sale extends Model
     {
         $result = true;
 
-        foreach ($sale_ids as $sale_id) {
-            $result &= $this->delete($sale_id, false, $update_inventory, $employee_id);
+        foreach ($sale_ids as $saleId) {
+            $result &= $this->delete($saleId, false, $update_inventory, $employee_id);
         }
 
         return $result;
@@ -768,8 +812,8 @@ class Sale extends Model
      */
     public function restore_list(array $sale_ids, int $employee_id, bool $update_inventory = true): bool    // TODO: $employee_id and $update_inventory are never used in the function.
     {
-        foreach ($sale_ids as $sale_id) {
-            $this->update_sale_status($sale_id, SUSPENDED);
+        foreach ($sale_ids as $saleId) {
+            $this->update_sale_status($saleId, SUSPENDED);
         }
 
         return true;
@@ -781,12 +825,12 @@ class Sale extends Model
      * However, if applicable the inventory still needs to be updated
      * @throws ReflectionException
      */
-    public function delete($sale_id = null, bool $purge = false, bool $update_inventory = true, $employee_id = null): bool
+    public function delete($saleId = null, bool $purge = false, bool $update_inventory = true, $employee_id = null): bool
     {
         // Start a transaction to assure data integrity
         $this->db->transStart();
 
-        $sale_status = $this->get_sale_status($sale_id);
+        $sale_status = $this->getSaleStatus($saleId);
 
         if ($update_inventory && $sale_status == COMPLETED) {
             // Defect, not all item deletions will be undone?
@@ -795,10 +839,10 @@ class Sale extends Model
             $item = model(Item::class);
             $item_quantity = model(Item_quantity::class);
 
-            $items = $this->get_sale_items($sale_id)->getResultArray();
+            $items = $this->getSaleItems($saleId)->getResultArray();
 
             foreach ($items as $item_data) {
-                $cur_item_info = $item->get_info($item_data['item_id']);
+                $cur_item_info = $item->getInfo($item_data['item_id']);
 
                 if ($cur_item_info->stock_type == HAS_STOCK) {
                     // Create query to update inventory tracking
@@ -806,7 +850,7 @@ class Sale extends Model
                         'trans_date'      => date('Y-m-d H:i:s'),
                         'trans_items'     => $item_data['item_id'],
                         'trans_user'      => $employee_id,
-                        'trans_comment'   => 'Deleting sale ' . $sale_id,
+                        'trans_comment'   => 'Deleting sale ' . $saleId,
                         'trans_location'  => $item_data['item_location'],
                         'trans_inventory' => $item_data['quantity_purchased']
                     ];
@@ -814,12 +858,12 @@ class Sale extends Model
                     $inventory->insert($inv_data, false);
 
                     // Update quantities
-                    $item_quantity->change_quantity($item_data['item_id'], $item_data['item_location'], $item_data['quantity_purchased']);
+                    $item_quantity->changeQuantity($item_data['item_id'], $item_data['item_location'], $item_data['quantity_purchased']);
                 }
             }
         }
 
-        $this->update_sale_status($sale_id, CANCELED);
+        $this->update_sale_status($saleId, CANCELED);
 
         // Execute transaction
         $this->db->transComplete();
@@ -830,10 +874,10 @@ class Sale extends Model
     /**
      * Gets sale item
      */
-    public function get_sale_items(int $sale_id): ResultInterface
+    public function getSaleItems(int $saleId): ResultInterface
     {
         $builder = $this->db->table('sales_items');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         return $builder->get();
     }
@@ -841,7 +885,7 @@ class Sale extends Model
     /**
      * Used by the invoice and receipt programs
      */
-    public function get_sale_items_ordered(int $sale_id): ResultInterface
+    public function get_sale_items_ordered(int $saleId): ResultInterface
     {
         $config = config(OSPOS::class)->settings;
         $item = model(Item::class);
@@ -865,7 +909,7 @@ class Sale extends Model
             item_type,
             stock_type');
         $builder->join('items AS items', 'sales_items.item_id = items.item_id');
-        $builder->where('sales_items.sale_id', $sale_id);
+        $builder->where('sales_items.sale_id', $saleId);
 
         // Entry sequence (this will render kits in the expected sequence)
         if ($config['line_sequence'] == '0') {    // TODO: Replace these with constants and this should be converted to a switch.
@@ -896,10 +940,10 @@ class Sale extends Model
     /**
      * Gets sale payments
      */
-    public function get_sale_payments(int $sale_id): ResultInterface
+    public function getSalePayments(int $saleId): ResultInterface
     {
         $builder = $this->db->table('sales_payments');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         return $builder->get();
     }
@@ -930,39 +974,39 @@ class Sale extends Model
     /**
      * Gets sale customer name
      */
-    public function get_customer(int $sale_id): object
+    public function get_customer(int $saleId): object
     {
         $customer = model(Customer::class);
 
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
-        return $customer->get_info($builder->get()->getRow()->customer_id);
+        return $customer->getInfo($builder->get()->getRow()->customer_id);
     }
 
     /**
      * Gets sale employee name
      */
-    public function get_employee(int $sale_id): object
+    public function get_employee(int $saleId): object
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         $employee = model(Employee::class);
 
-        return $employee->get_info($builder->get()->getRow()->employee_id);
+        return $employee->getInfo($builder->get()->getRow()->employee_id);
     }
 
     /**
      * Checks if quote number exists
      */
-    public function check_quote_number_exists(string $quote_number, string $sale_id = ''): bool
+    public function check_quote_number_exists(string $quote_number, string $saleId = ''): bool
     {
         $builder = $this->db->table('sales');
         $builder->where('quote_number', $quote_number);
 
-        if (!empty($sale_id)) {
-            $builder->where('sale_id !=', $sale_id);
+        if (!empty($saleId)) {
+            $builder->where('sale_id !=', $saleId);
         }
 
         return ($builder->get()->getNumRows() == 1);    // TODO: ===
@@ -971,13 +1015,13 @@ class Sale extends Model
     /**
      * Checks if invoice number exists
      */
-    public function check_invoice_number_exists(string $invoice_number, string $sale_id = ''): bool
+    public function check_invoice_number_exists(string $invoice_number, string $saleId = ''): bool
     {
         $builder = $this->db->table('sales');
         $builder->where('invoice_number', $invoice_number);
 
-        if (!empty($sale_id)) {
-            $builder->where('sale_id !=', $sale_id);
+        if (!empty($saleId)) {
+            $builder->where('sale_id !=', $saleId);
         }
 
         return ($builder->get()->getNumRows() == 1);    // TODO: ===
@@ -986,12 +1030,12 @@ class Sale extends Model
     /**
      * Checks if work order number exists
      */
-    public function check_work_order_number_exists(string $work_order_number, string $sale_id = ''): bool
+    public function check_work_order_number_exists(string $workOrderNumber, string $saleId = ''): bool
     {
         $builder = $this->db->table('sales');
-        $builder->where('invoice_number', $work_order_number);
-        if (!empty($sale_id)) {
-            $builder->where('sale_id !=', $sale_id);
+        $builder->where('invoice_number', $workOrderNumber);
+        if (!empty($saleId)) {
+            $builder->where('sale_id !=', $saleId);
         }
 
         return ($builder->get()->getNumRows() == 1);    // TODO: ===
@@ -1004,7 +1048,7 @@ class Sale extends Model
     {
         $giftcard = model(Giftcard::class);
 
-        if (!$giftcard->exists($giftcard->get_giftcard_id($giftcardNumber))) {    // TODO: camelCase is used here for the variable name but we are using _ everywhere else. CI4 moved to camelCase... we should pick one and do that.
+        if (!$giftcard->exists($giftcard->getGiftcardId($giftcardNumber))) {    // TODO: camelCase is used here for the variable name but we are using _ everywhere else. CI4 moved to camelCase... we should pick one and do that.
             return 0;
         }
 
@@ -1069,7 +1113,7 @@ class Sale extends Model
                 INNER JOIN ' . $this->db->prefixTable('sales_items') . ' AS sales_items
                     ON sales_items.sale_id = sales_items_taxes.sale_id AND sales_items.line = sales_items_taxes.line
                 WHERE ' . $where . '
-                GROUP BY sale_id, item_id, line
+                GROUP BY sales_items_taxes.sale_id, sales_items_taxes.item_id, sales_items_taxes.line
             )';
 
         $this->db->query($sql);
@@ -1082,7 +1126,8 @@ class Sale extends Model
                     SUM(CASE WHEN payments.cash_adjustment = 0 THEN payments.payment_amount ELSE 0 END) AS sale_payment_amount,
                     SUM(CASE WHEN payments.cash_adjustment = 1 THEN payments.payment_amount ELSE 0 END) AS sale_cash_adjustment,
                     SUM(payments.cash_refund) AS sale_cash_refund,
-                    GROUP_CONCAT(CONCAT(payments.payment_type, " ", (payments.payment_amount - payments.cash_refund)) SEPARATOR ", ") AS payment_type
+                    GROUP_CONCAT(CONCAT(payments.payment_type, " ", (payments.payment_amount - payments.cash_refund)) SEPARATOR ", ") AS payment_type,
+                    GROUP_CONCAT(NULLIF(payments.reference_code, "") SEPARATOR ", ") AS reference_code
                 FROM ' . $this->db->prefixTable('sales_payments') . ' AS payments
                 INNER JOIN ' . $this->db->prefixTable('sales') . ' AS sales
                     ON sales.sale_id = payments.sale_id
@@ -1154,7 +1199,7 @@ class Sale extends Model
                 LEFT OUTER JOIN ' . $this->db->prefixTable('sales_items_taxes_temp') . ' AS sales_items_taxes
                     ON sales_items.sale_id = sales_items_taxes.sale_id AND sales_items.item_id = sales_items_taxes.item_id AND sales_items.line = sales_items_taxes.line
                 WHERE ' . $where . '
-                GROUP BY sale_id, item_id, line
+                GROUP BY sales.sale_id, items.item_id, sales_items.line, sales_items.discount_type
             )';
 
         $this->db->query($sql);
@@ -1173,20 +1218,20 @@ class Sale extends Model
                 . $this->db->prefixTable('sales') . ' where sale_status = ' . SUSPENDED . ' AND customer_id = ' . $customer_id);
         }
 
-        return $query->getResultArray() ?: [];
+        return $query ? $query->getResultArray() : [];
     }
 
     /**
      * Gets the dinner table for the selected sale
      */
-    public function get_dinner_table(int $sale_id)    // TODO: this is returning null or the table_id.  We can keep it this way but multiple return types can't be declared until PHP 8.x
+    public function get_dinner_table(int $saleId)    // TODO: this is returning null or the table_id.  We can keep it this way but multiple return types can't be declared until PHP 8.x
     {
-        if ($sale_id == NEW_ENTRY) {
+        if ($saleId == NEW_ENTRY) {
             return null;
         }
 
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         return $builder->get()->getRow()->dinner_table_id;
     }
@@ -1194,10 +1239,10 @@ class Sale extends Model
     /**
      * Gets the sale type for the selected sale
      */
-    public function get_sale_type(int $sale_id)
+    public function get_sale_type(int $saleId)
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         return $builder->get()->getRow()->sale_type;
     }
@@ -1205,34 +1250,36 @@ class Sale extends Model
     /**
      * Gets the sale status for the selected sale
      */
-    public function get_sale_status(int $sale_id): int
+    public function getSaleStatus(int $saleId): ?int
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
-        return $builder->get()->getRow()->sale_status;
+        $row = $builder->get()->getRow();
+
+        return $row === null ? null : $row->sale_status;
     }
 
     /**
-     * @param int $sale_id
+     * @param int $saleId
      * @param int $sale_status
      * @return void
      */
-    public function update_sale_status(int $sale_id, int $sale_status): void
+    public function update_sale_status(int $saleId, int $sale_status): void
     {
         $builder = $this->db->table('sales');
 
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
         $builder->update(['sale_status' => $sale_status]);
     }
 
     /**
      * Gets the quote_number for the selected sale
      */
-    public function get_quote_number(int $sale_id): ?string
+    public function get_quote_number(int $saleId): ?string
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         $row = $builder->get()->getRow();
 
@@ -1246,10 +1293,10 @@ class Sale extends Model
     /**
      * Gets the work order number for the selected sale
      */
-    public function get_work_order_number(int $sale_id): ?string
+    public function get_work_order_number(int $saleId): ?string
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         $row = $builder->get()->getRow();
 
@@ -1263,10 +1310,10 @@ class Sale extends Model
     /**
      * Gets the quote_number for the selected sale
      */
-    public function get_comment(int $sale_id): ?string
+    public function get_comment(int $saleId): ?string
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         $row = $builder->get()->getRow();
 
@@ -1293,19 +1340,19 @@ class Sale extends Model
      * Removes a selected sale from the sales table.
      * This function should only be called for suspended sales that are being restored to the current cart
      */
-    public function delete_suspended_sale(int $sale_id): bool
+    public function delete_suspended_sale(int $saleId): bool
     {
         // Run these queries as a transaction, we want to make sure we do all or nothing
         $this->db->transStart();
         $config = config(OSPOS::class)->settings;
 
         if ($config['dinner_table_enable']) {
-            $dinner_table = model(Dinner_table::class);
-            $dinner_table_id = $this->get_dinner_table($sale_id);
-            $dinner_table->release($dinner_table_id);
+            $dinnerTable = model(Dinner_table::class);
+            $dinnerTableId = $this->get_dinner_table($saleId);
+            $dinnerTable->release($dinnerTableId);
         }
 
-        $this->update_sale_status($sale_id, CANCELED);
+        $this->update_sale_status($saleId, CANCELED);
 
         $this->db->transComplete();
 
@@ -1316,28 +1363,28 @@ class Sale extends Model
      * This clears the sales detail for a given sale_id before the detail is re-saved.
      * This allows us to reuse the same sale_id
      */
-    public function clear_suspended_sale_detail(int $sale_id): bool
+    public function clear_suspended_sale_detail(int $saleId): bool
     {
         $this->db->transStart();
         $config = config(OSPOS::class)->settings;
 
         if ($config['dinner_table_enable']) {
-            $dinner_table = model(Dinner_table::class);
-            $dinner_table_id = $this->get_dinner_table($sale_id);
-            $dinner_table->release($dinner_table_id);
+            $dinnerTable = model(Dinner_table::class);
+            $dinnerTableId = $this->get_dinner_table($saleId);
+            $dinnerTable->release($dinnerTableId);
         }
 
         $builder = $this->db->table('sales_payments');
-        $builder->delete(['sale_id' => $sale_id]);
+        $builder->delete(['sale_id' => $saleId]);
 
         $builder = $this->db->table('sales_items_taxes');
-        $builder->delete(['sale_id' => $sale_id]);
+        $builder->delete(['sale_id' => $saleId]);
 
         $builder = $this->db->table('sales_items');
-        $builder->delete(['sale_id' => $sale_id]);
+        $builder->delete(['sale_id' => $saleId]);
 
         $builder = $this->db->table('sales_taxes');
-        $builder->delete(['sale_id' => $sale_id]);
+        $builder->delete(['sale_id' => $saleId]);
 
         $this->db->transComplete();
 
@@ -1347,10 +1394,10 @@ class Sale extends Model
     /**
      * Gets suspended sale info
      */
-    public function get_suspended_sale_info(int $sale_id): ResultInterface
+    public function get_suspended_sale_info(int $saleId): ResultInterface
     {
         $builder = $this->db->table('sales');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
         $builder->join('people', 'people.person_id = sales.customer_id', 'LEFT');
         $builder->where('sale_status', SUSPENDED);
 
@@ -1359,34 +1406,31 @@ class Sale extends Model
 
     /**
      * @param int $customer_id
-     * @param int $sale_id
+     * @param int $saleId
      * @param float $total_amount
      * @param float $total_amount_used
      */
-    private function save_customer_rewards(int $customer_id, int $sale_id, float $total_amount, float $total_amount_used): void
+    private function save_customer_rewards(int $customer_id, int $saleId, float $total_amount, float $total_amount_used): void
     {
         $config = config(OSPOS::class)->settings;
 
         if (!empty($customer_id) && $config['customer_reward_enable']) {
             $customer = model(Customer::class);
-            $customer_rewards = model(Customer_rewards::class);
+            $customerRewards = model(Customer_rewards::class);
             $rewards = model(Rewards::class);
 
-            $package_id = $customer->get_info($customer_id)->package_id;
+            $packageId = $customer->getInfo($customer_id)->package_id;
 
-            if (!empty($package_id)) {
-                $points_percent = $customer_rewards->get_points_percent($package_id);
-                $points = $customer->get_info($customer_id)->points;
-                $points = ($points == null ? 0 : $points);
-                $points_percent = ($points_percent == null ? 0 : $points_percent);
-                $total_amount_earned = ($total_amount * $points_percent / 100);
-                $points = $points + $total_amount_earned;
+            if (! empty($packageId)) {
+                $pointsPercent     = $customerRewards->get_points_percent($packageId);
+                $pointsPercent     = ($pointsPercent === null ? 0 : $pointsPercent);
+                $totalAmountEarned = ($total_amount * $pointsPercent / 100);
 
-                $customer->update_reward_points_value($customer_id, $points);
+                $customer->adjustRewardPoints($customer_id, $totalAmountEarned);
 
-                $rewards_data = ['sale_id' => $sale_id, 'earned' => $total_amount_earned, 'used' => $total_amount_used];
+                $rewardsData = ['sale_id' => $saleId, 'earned' => $totalAmountEarned, 'used' => $total_amount_used];
 
-                $rewards->save_value($rewards_data);
+                $rewards->save_value($rewardsData);
             }
         }
     }
@@ -1404,18 +1448,20 @@ class Sale extends Model
             'payments.sale_id',
             'SUM(CASE WHEN `payments`.`cash_adjustment` = 0 THEN `payments`.`payment_amount` ELSE 0 END) AS sale_payment_amount',
             'SUM(CASE WHEN `payments`.`cash_adjustment` = 1 THEN `payments`.`payment_amount` ELSE 0 END) AS sale_cash_adjustment',
-            'GROUP_CONCAT(CONCAT(`payments`.`payment_type`, " ", (`payments`.`payment_amount` - `payments`.`cash_refund`)) SEPARATOR ", ") AS payment_type'
+            'SUM(`payments`.`cash_refund`) AS sale_cash_refund',
+            'GROUP_CONCAT(CONCAT(`payments`.`payment_type`, " ", (`payments`.`payment_amount` - `payments`.`cash_refund`)) SEPARATOR ", ") AS payment_type',
+            'GROUP_CONCAT(NULLIF(`payments`.`reference_code`, "") SEPARATOR ", ") AS reference_code'
         ]);
         $builder->join('sales', 'sales.sale_id = payments.sale_id', 'inner');
         $builder->where($where);
         $builder->groupBy('payments.sale_id');
 
-        $sub_query = $builder->getCompiledSelect();
-        log_message('error', $sub_query);
+        $subQuery = $builder->getCompiledSelect();
+        log_message('error', $subQuery);
 
         $this->db->query('CREATE TEMPORARY TABLE IF NOT EXISTS '
-            . $this->db->prefixTable('sales_payments_temp')
-            . ' (PRIMARY KEY(`sale_id`), INDEX(`sale_id`)) AS (' . $sub_query . ')');
+            . $this->db->prefixTable('sales_search_payments_temp')
+            . ' (PRIMARY KEY(`sale_id`), INDEX(`sale_id`)) AS (' . $subQuery . ')');
     }
 
     /**
@@ -1440,11 +1486,11 @@ class Sale extends Model
         $builder->join('sales_items', 'sales_items.sale_id = sales_items_taxes.sale_id AND sales_items.line = sales_items_taxes.line', 'inner');
         $builder->where($where);
         $builder->groupBy(['sale_id', 'item_id', 'line']);
-        $sub_query = $builder->getCompiledSelect();
+        $subQuery = $builder->getCompiledSelect();
 
         $this->db->query('CREATE TEMPORARY TABLE IF NOT EXISTS '
             . $this->db->prefixTable('sales_items_taxes_temp')
-            . ' (INDEX(sale_id), INDEX(item_id)) ENGINE=MEMORY AS (' . $sub_query . ')');
+            . ' (INDEX(sale_id), INDEX(item_id)) ENGINE=MEMORY AS (' . $subQuery . ')');
     }
 
     /**
@@ -1469,6 +1515,9 @@ class Sale extends Model
                 $builder->orLike('CONCAT(customer_p.first_name, " ", customer_p.last_name)', $search);
                 // Customer company name
                 $builder->orLike('customer.company_name', $search);
+                if (ctype_digit($search)) {
+                    $builder->orWhere('sales.sale_id', $search);    // Sale ID
+                }
                 $builder->groupEnd();
             }
         }
@@ -1508,6 +1557,14 @@ class Sale extends Model
 
         if ($filters['only_check']) {
             $builder->like('payments.payment_type', lang('Sales.check'));
+        }
+
+        if ($filters['only_bank_transfer']) {
+            $builder->like('payments.payment_type', lang('Sales.bank_transfer'));
+        }
+
+        if ($filters['only_wallet']) {
+            $builder->like('payments.payment_type', lang('Sales.wallet'));
         }
     }
 }

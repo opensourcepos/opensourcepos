@@ -3,7 +3,7 @@ use Config\OSPOS;
 
 $config = config(OSPOS::class)->settings; ?>
 
-var pickerconfig = function(config) {
+const pickerconfig = function(config) {
     return $.extend({
         format: "<?= $this->data["format"] ?? dateformat_bootstrap($config['dateformat']) . ' ' . dateformat_bootstrap($config['timeformat'])?>",
         <?php
@@ -58,7 +58,7 @@ $.fn.datetimepicker.dates['<?= $config['language'] ?>'] = {
         "<?= lang('Calendar.february') ?>",
         "<?= lang('Calendar.march') ?>",
         "<?= lang('Calendar.april') ?>",
-        "<?= lang('Calendar.may') ?>",
+        "<?= lang('Calendar.mayl') ?>",
         "<?= lang('Calendar.june') ?>",
         "<?= lang('Calendar.july') ?>",
         "<?= lang('Calendar.august') ?>",

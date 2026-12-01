@@ -32,10 +32,10 @@ class Module extends Model
         if ($query->getNumRows() == 1) {    // TODO: ===
             $row = $query->getRow();
 
-            return lang($row->name_lang_key);
+            return lang('Module.' . $row->module_id);
         }
 
-        return lang('Errors.unknown');
+        return lang('Error.unknown');
     }
 
     /**
@@ -50,10 +50,10 @@ class Module extends Model
         if ($query->getNumRows() == 1) {    // TODO: ===
             $row = $query->getRow();
 
-            return lang($row->desc_lang_key);
+            return lang('Module.' . $row->module_id . '_desc');
         }
 
-        return lang('Errors.unknown');
+        return lang('Error.unknown');
     }
 
     /**
@@ -125,6 +125,38 @@ class Module extends Model
         $builder->orderBy('sort', 'asc');
 
         return $builder->get();
+    }
+
+    /**
+     * Gets the allowed navigation modules for the selected menu group.
+     */
+    public function getNavigationModules(int $personId, ?string $menuGroup, bool $hasOfficeGrant): array
+    {
+        $allowedModules = $menuGroup == 'home'
+            ? $this->get_allowed_home_modules($personId)->getResult()
+            : $this->get_allowed_office_modules($personId)->getResult();
+
+        if ($menuGroup != 'home' || !empty($allowedModules) || !$hasOfficeGrant) {
+            return $allowedModules;
+        }
+
+        $officeModules = $this->get_allowed_office_modules($personId)->getResult();
+
+        if (empty($officeModules)) {
+            return $allowedModules;
+        }
+
+        // Office-only employees need an Office link, unless its navigation group is hidden.
+        $builder = $this->db->table('modules');
+        $builder->where('module_id', 'office');
+        $builder->where('sort !=', 0);
+        $officeModule = $builder->get()->getRow();
+
+        if ($officeModule !== null) {
+            $allowedModules[] = $officeModule;
+        }
+
+        return $allowedModules;
     }
 
     /**
