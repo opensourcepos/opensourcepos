@@ -36,7 +36,7 @@ class HomeTest extends CIUnitTestCase
     protected $migrate     = true;
     protected $migrateOnce = true;
     protected $refresh     = false;
-    protected $namespace   = null;
+    protected $namespace   = 'App';
 
     protected function setUp(): void
     {
@@ -268,6 +268,45 @@ class HomeTest extends CIUnitTestCase
         $admin = $employee->getInfo(1);
         $this->assertTrue(password_verify('pointofsale', $admin->password),
             'Single character password should be rejected (CVE fix)');
+    }
+
+    public function testGetIndex_ShowsOfficeLinkForOfficeOnlyEmployee(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'grants' => [
+                ['permission_id' => 'home', 'menu_group' => 'office'],
+                ['permission_id' => 'office', 'menu_group' => 'office'],
+                ['permission_id' => 'config', 'menu_group' => 'office']
+            ]
+        ]);
+
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/home');
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('href="' . base_url('office') . '"', $response->getBody());
+    }
+
+    public function testGetIndex_HidesOfficeLinkWithoutOfficeGrant(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'grants' => [
+                ['permission_id' => 'home', 'menu_group' => 'office'],
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+            ]
+        ]);
+
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/home');
+
+        $response->assertStatus(200);
+
+        $this->assertStringNotContainsString(
+            'href="' . base_url('office') . '"',
+            $response->getBody()
+        );
     }
 
     /**

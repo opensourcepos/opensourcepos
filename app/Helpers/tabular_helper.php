@@ -864,14 +864,14 @@ function getItemKitExportRow(object $itemKit): array
  */
 function parse_attribute_values(array $columns, array $row): array
 {
-    $attribute_values = [];
+    $attributeValues = [];
     foreach ($columns as $column) {
         if (array_key_exists($column, $row)) {
-            $attribute_value = explode('|', $row[$column]);
-            $attribute_values = array_merge($attribute_values, $attribute_value);
+            $attributeValue = explode('|', $row[$column]);
+            $attributeValues = array_merge($attributeValues, $attributeValue);
         }
     }
-    return $attribute_values;
+    return $attributeValues;
 }
 
 /**
@@ -932,31 +932,31 @@ function get_attribute_definition_manage_table_headers(): string
 }
 
 /**
- * @param object $attribute_row
+ * @param object $attributeRow
  * @return array
  */
-function get_attribute_definition_data_row(object $attribute_row): array
+function get_attribute_definition_data_row(object $attributeRow): array
 {
 
     $attribute = model(Attribute::class);
     $controller = get_controller();
 
     if (count($attribute->getDefinitionFlags()) == 0) {
-        $definition_flags = lang('Common.none_selected_text');
+        $definitionFlags = lang('Common.none_selected_text');
     } elseif ($attribute->definition_type == GROUP) {
-        $definition_flags = "-";
+        $definitionFlags = "-";
     } else {
-        $definition_flags = implode(', ', $attribute_row->definition_flags);
+        $definitionFlags = implode(', ', $attributeRow->definition_flags);
     }
 
     return [
-        'definition_id'    => $attribute_row->definition_id,
-        'definition_name'  => $attribute_row->definition_name,
-        'definition_type'  => $attribute_row->definition_type,
-        'definition_group' => $attribute_row->definition_group,
-        'definition_flags' => $definition_flags,
+        'definition_id'    => $attributeRow->definition_id,
+        'definition_name'  => $attributeRow->definition_name,
+        'definition_type'  => $attributeRow->definition_type,
+        'definition_group' => $attributeRow->definition_group,
+        'definition_flags' => $definitionFlags,
         'edit'             => anchor(
-            "$controller/view/$attribute_row->definition_id",
+            "$controller/view/$attributeRow->definition_id",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
