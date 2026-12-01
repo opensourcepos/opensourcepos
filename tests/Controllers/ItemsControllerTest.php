@@ -7,6 +7,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\OSPOS;
+use Config\Database;
 use App\Models\Item;
 use App\Models\Item_quantity;
 use App\Models\Inventory;
@@ -16,6 +17,7 @@ use App\Models\Stock_location;
 use App\Models\Supplier;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
+use Tests\Support\ItemFixtureTrait;
 
 class ItemsControllerTest extends CIUnitTestCase
 {
@@ -23,12 +25,13 @@ class ItemsControllerTest extends CIUnitTestCase
     use DatabaseBootstrapTrait;
     use FeatureTestTrait;
     use EmployeeFixtureTrait;
+    use ItemFixtureTrait;
 
     protected $migrate = true;
     protected $migrateOnce = true;
     protected $seedOnce = true;
     protected $refresh = false;
-    protected $namespace = null;
+    protected $namespace = 'App';
 
     protected $item;
     protected $item_quantity;
@@ -302,7 +305,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $stockLocations = ['Warehouse'];
         $attributes = [];
 
-        $csv = generate_import_items_csv($stockLocations, $attributes);
+        $csv = generateImportItemsCsv($stockLocations, $attributes);
 
         $this->assertStringContainsString('Id,Barcode,"Item Name"', $csv);
         $this->assertStringContainsString('Category,"Supplier ID"', $csv);
@@ -322,7 +325,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $stockLocations = ['Warehouse', 'Store', 'Backroom'];
         $attributes = [];
 
-        $csv = generate_import_items_csv($stockLocations, $attributes);
+        $csv = generateImportItemsCsv($stockLocations, $attributes);
 
         $this->assertStringContainsString('"location_Warehouse"', $csv);
         $this->assertStringContainsString('"location_Store"', $csv);
@@ -334,7 +337,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $stockLocations = ['Warehouse'];
         $attributes = ['Color', 'Size', 'Weight'];
 
-        $csv = generate_import_items_csv($stockLocations, $attributes);
+        $csv = generateImportItemsCsv($stockLocations, $attributes);
 
         $this->assertStringContainsString('"attribute_Color"', $csv);
         $this->assertStringContainsString('"attribute_Size"', $csv);
@@ -345,7 +348,7 @@ class ItemsControllerTest extends CIUnitTestCase
     {
         $locations = ['Warehouse', 'Store'];
 
-        $headers = generate_stock_location_headers($locations);
+        $headers = generateStockLocationHeaders($locations);
 
         $this->assertEquals(',"location_Warehouse","location_Store"', $headers);
     }
@@ -354,7 +357,7 @@ class ItemsControllerTest extends CIUnitTestCase
     {
         $attributes = ['Color', 'Size'];
 
-        $headers = generate_attribute_headers($attributes);
+        $headers = generateAttributeHeaders($attributes);
 
         $this->assertEquals(',"attribute_Color","attribute_Size"', $headers);
     }
@@ -364,7 +367,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $attributes = [-1 => 'None', 'Color' => 'Color'];
         unset($attributes[-1]);
 
-        $headers = generate_attribute_headers($attributes);
+        $headers = generateAttributeHeaders($attributes);
 
         $this->assertStringContainsString('"attribute_Color"', $headers);
     }
@@ -377,7 +380,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
 
         $this->assertCount(1, $rows);
         $this->assertEquals('', $rows[0]['Id']);
@@ -397,7 +402,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_bom_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
 
         $this->assertCount(1, $rows);
         $this->assertEquals('1', $rows[0]['Id']);
@@ -416,12 +423,38 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_multi_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
 
         $this->assertCount(3, $rows);
         $this->assertEquals('Item One', $rows[0]['Item Name']);
         $this->assertEquals('Item Two', $rows[1]['Item Name']);
         $this->assertEquals('Item Three', $rows[2]['Item Name']);
+
+        unlink($tempFile);
+    }
+
+    public function testGetCsvFile_PreservesRowIndicesAndRecordsMismatchedRows(): void
+    {
+        $csvContent = "Id,\"Item Name\",Category\n";
+        $csvContent .= "1,Item One,Cat A\n";
+        $csvContent .= "\n";
+        $csvContent .= "2,Too Few Columns\n";
+        $csvContent .= "3,Item Four,Cat D\n";
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_indices_');
+        file_put_contents($tempFile, $csvContent);
+
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
+
+        $this->assertSame(['Id', 'Item Name', 'Category'], $headers);
+        $this->assertSame([0, 3], array_keys($rows));
+        $this->assertSame('Item One', $rows[0]['Item Name']);
+        $this->assertSame('Item Four', $rows[3]['Item Name']);
+        $this->assertSame([4], $failedLines);
 
         unlink($tempFile);
     }
@@ -434,7 +467,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_ok_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
 
         $this->assertTrue(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -449,7 +484,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_bad_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -464,7 +501,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_no_supplier_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -479,7 +518,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_no_attribute_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, ['Warehouse'], ['Color']));
 
@@ -500,7 +541,7 @@ class ItemsControllerTest extends CIUnitTestCase
         file_put_contents($tempFile, $contentWithBom);
 
         $handle = fopen($tempFile, 'r');
-        $result = bom_exists($handle);
+        $result = bomExists($handle);
         fclose($handle);
 
         $this->assertTrue($result);
@@ -515,7 +556,7 @@ class ItemsControllerTest extends CIUnitTestCase
         file_put_contents($tempFile, $contentWithoutBom);
 
         $handle = fopen($tempFile, 'r');
-        $result = bom_exists($handle);
+        $result = bomExists($handle);
         fclose($handle);
 
         $this->assertFalse($result);
@@ -1313,7 +1354,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_location_test_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $failedLines = [];
+        $headers     = [];
+        $rows        = getCsvFile($tempFile, $failedLines, $headers);
         $this->assertCount(1, $rows);
 
         $row = $rows[0];
@@ -1875,5 +1918,318 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('424242', $html);
         $this->assertStringNotContainsString('987654', $html);
     }
-}
 
+    public function testPostSaveInventory_RejectsUnauthorizedStockLocation(): void
+    {
+        $suffixA = bin2hex(random_bytes(8));
+        $suffixB = bin2hex(random_bytes(8));
+
+        $locationA = ['location_name' => "AuthWarehouse_{$suffixA}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationA, NEW_ENTRY));
+
+        $locationB = ['location_name' => "UnauthWarehouse_{$suffixB}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationB, NEW_ENTRY));
+
+        $locAId = (int) $locationA['location_id'];
+        $locBId = (int) $locationB['location_id'];
+
+        $permA = 'items_' . $locationA['location_name'];
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => $permA, 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $itemId = $this->createTestItem();
+
+        $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locAId, 'quantity' => 10], $itemId, $locAId);
+        $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locBId, 'quantity' => 5], $itemId, $locBId);
+
+        $response = $this->post("/items/saveInventory/{$itemId}", [
+            'stock_location' => $locBId,
+            'newquantity'    => 3,
+            'trans_comment'  => 'unauthorized_test',
+        ]);
+
+        $response->assertStatus(403);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $qtyB = $this->item_quantity->get_item_quantity($itemId, $locBId);
+        $this->assertEquals(5, (int) $qtyB->quantity);
+    }
+
+    public function testPostSaveInventory_AcceptsAuthorizedStockLocation(): void
+    {
+        $suffix = bin2hex(random_bytes(8));
+        $locationA = ['location_name' => "AllowedWh_{$suffix}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationA, NEW_ENTRY));
+        $locAId = (int) $locationA['location_id'];
+
+        $permA = 'items_' . $locationA['location_name'];
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => $permA, 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $itemId = $this->createTestItem();
+
+        $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locAId, 'quantity' => 10], $itemId, $locAId);
+
+        $response = $this->post("/items/saveInventory/{$itemId}", [
+            'stock_location' => $locAId,
+            'newquantity'    => 5,
+            'trans_comment'  => 'authorized_test',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $qtyA = $this->item_quantity->get_item_quantity($itemId, $locAId);
+        $this->assertEquals(15, (int) $qtyA->quantity);
+    }
+
+    public function testPostSaveInventory_RejectsNonIntegerStockLocation(): void
+    {
+        $suffix = bin2hex(random_bytes(8));
+        $locationA = ['location_name' => "Wh{$suffix}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationA, NEW_ENTRY));
+        $locAId = (int) $locationA['location_id'];
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_' . $locationA['location_name'], 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $itemId = $this->createTestItem();
+
+        $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locAId, 'quantity' => 10], $itemId, $locAId);
+
+        $response = $this->post("/items/saveInventory/{$itemId}", [
+            'stock_location' => $locAId . '.9',
+            'newquantity'    => 3,
+        ]);
+
+        $response->assertStatus(403);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $qtyA = $this->item_quantity->get_item_quantity($itemId, $locAId);
+        $this->assertEquals(10, (int) $qtyA->quantity);
+    }
+
+    public function testPostSave_AcceptsOmittedStockLocationQuantity(): void
+    {
+        $suffixA = bin2hex(random_bytes(8));
+        $suffixB = bin2hex(random_bytes(8));
+
+        $locationA = ['location_name' => "KeepA_{$suffixA}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationA, NEW_ENTRY));
+
+        $locationB = ['location_name' => "KeepB_{$suffixB}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationB, NEW_ENTRY));
+
+        $locAId = (int) $locationA['location_id'];
+        $locBId = (int) $locationB['location_id'];
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_' . $locationA['location_name'], 'menu_group' => 'home'],
+                ['permission_id' => 'items_' . $locationB['location_name'], 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $itemData = $this->baseItemPostData();
+        $itemData['quantity_' . $locAId] = '1';
+
+        $response = $this->post('/items/save', $itemData);
+        $response->assertStatus(200);
+        $itemResult = json_decode($response->getJSON(), true);
+        $this->assertTrue($itemResult['success']);
+        $itemId = (int) $itemResult['id'];
+
+        $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locBId, 'quantity' => 10], $itemId, $locBId);
+
+        $updateData = $this->baseItemPostData();
+        $updateData['quantity_' . $locAId] = '2';
+
+        $response = $this->post("/items/save/{$itemId}", $updateData);
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $qtyA = $this->item_quantity->get_item_quantity($itemId, $locAId);
+        $qtyB = $this->item_quantity->get_item_quantity($itemId, $locBId);
+        $this->assertEquals(2, (int) $qtyA->quantity);
+        $this->assertEquals(10, (int) $qtyB->quantity);
+    }
+
+    public function testPostSave_RejectsMalformedStockLocationQuantity(): void
+    {
+        $suffix = bin2hex(random_bytes(8));
+        $locationA = ['location_name' => "InvalidQty_{$suffix}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationA, NEW_ENTRY));
+        $locAId = (int) $locationA['location_id'];
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_' . $locationA['location_name'], 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $itemData = $this->baseItemPostData();
+        $itemData['quantity_' . $locAId] = '5';
+
+        $response = $this->post('/items/save', $itemData);
+        $response->assertStatus(200);
+        $itemResult = json_decode($response->getJSON(), true);
+        $this->assertTrue($itemResult['success']);
+        $itemId = (int) $itemResult['id'];
+
+        $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locAId, 'quantity' => 10], $itemId, $locAId);
+
+        $updateData = $this->baseItemPostData();
+        $updateData['quantity_' . $locAId] = 'not-a-number';
+
+        $response = $this->post("/items/save/{$itemId}", $updateData);
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $qtyA = $this->item_quantity->get_item_quantity($itemId, $locAId);
+        $this->assertEquals(10, (int) $qtyA->quantity);
+    }
+
+    public function testPostSaveInventory_RejectsInvalidStockLocation(): void
+    {
+        $suffix = bin2hex(random_bytes(8));
+        $locationA = ['location_name' => "Guard{$suffix}", 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($locationA, NEW_ENTRY));
+        $locAId = (int) $locationA['location_id'];
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_' . $locationA['location_name'], 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $itemId = $this->createTestItem();
+        $this->item_quantity->save_value(['item_id' => $itemId, 'location_id' => $locAId, 'quantity' => 10], $itemId, $locAId);
+
+        $invalidLocations = ['0', '-1', '999999999', ['1', '2']];
+        foreach ($invalidLocations as $stockLocation) {
+            $response = $this->post("/items/saveInventory/{$itemId}", [
+                'stock_location' => $stockLocation,
+                'newquantity'    => 3,
+            ]);
+
+            $response->assertStatus(403);
+            $result = json_decode($response->getJSON(), true);
+            $this->assertFalse($result['success']);
+            $this->assertEquals(10, (int) $this->item_quantity->get_item_quantity($itemId, $locAId)->quantity);
+        }
+
+        $response = $this->post("/items/saveInventory/{$itemId}", ['newquantity' => 3]);
+        $response->assertStatus(403);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+        $this->assertEquals(10, (int) $this->item_quantity->get_item_quantity($itemId, $locAId)->quantity);
+    }
+
+    public function testPostImportCsvFile_RejectsMismatchedRowCountAndPreservesLineNumbers(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        session()->set('person_id', $employeeId);
+
+        $allowedLocations  = $this->stock_location->get_allowed_locations();
+        $attributeDefNames = $this->attribute->getDefinitionNames();
+        unset($attributeDefNames[NEW_ENTRY]);
+
+        $headerLine = trim(substr(generateImportItemsCsv($allowedLocations, $attributeDefNames), 3));
+        $headers    = str_getcsv($headerLine);
+
+        $buildRow = static function (array $overrides) use ($headers): string {
+            $values = [];
+            foreach ($headers as $header) {
+                $values[] = $overrides[$header] ?? '';
+            }
+
+            $stream = fopen('php://temp', 'r+');
+            fputcsv($stream, $values);
+            rewind($stream);
+            $line = (string) stream_get_contents($stream);
+            fclose($stream);
+
+            return $line;
+        };
+
+        $validName = 'ValidShouldRollback_' . uniqid();
+        $csv       = $headerLine . "\n"
+            . $buildRow([
+                'Barcode'       => 'BC-OK-' . uniqid(),
+                'Item Name'     => $validName,
+                'Category'      => 'Cat',
+                'Cost Price'    => '5.00',
+                'Unit Price'    => '10.00',
+                'Reorder Level' => '1',
+            ])
+            . "\n"
+            . "1,TooFewColumns\n"
+            . $buildRow([
+                'Barcode'       => 'BC-BAD-' . uniqid(),
+                'Item Name'     => '',
+                'Category'      => 'Cat',
+                'Cost Price'    => '5.00',
+                'Unit Price'    => '10.00',
+                'Reorder Level' => '1',
+            ]);
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
+        file_put_contents($tempFile, $csv);
+
+        $_FILES['file_path'] = [
+            'name'     => 'items.csv',
+            'type'     => 'text/csv',
+            'tmp_name' => $tempFile,
+            'error'    => UPLOAD_ERR_OK,
+            'size'     => filesize($tempFile),
+        ];
+
+        try {
+            $response = $this->post('/items/importCsvFile');
+            $response->assertStatus(200);
+            $body = json_decode($response->getJSON(), true);
+
+            $this->assertFalse($body['success']);
+            $this->assertStringContainsString('4, 5', $body['message']);
+
+            $rolledBackCount = Database::connect()->table('items')
+                ->where('name', $validName)
+                ->countAllResults();
+            $this->assertSame(0, $rolledBackCount);
+        } finally {
+            unset($_FILES['file_path']);
+            if (file_exists($tempFile)) {
+                unlink($tempFile);
+            }
+        }
+    }
+}
