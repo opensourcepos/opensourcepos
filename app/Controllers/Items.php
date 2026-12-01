@@ -114,13 +114,45 @@ class Items extends Secure_Controller
         $offset = $this->request->getGet('offset', FILTER_SANITIZE_NUMBER_INT);
         $order = $this->request->getGet('order', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-        $this->item_lib->set_item_location($this->request->getGet('stock_location'));
+        $stockLocation = $this->resolveSearchStockLocation($this->request->getGet('stock_location'));
+
+        if ($stockLocation === null) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Items.not_authorized')]);
+        }
+
+        $this->item_lib->set_item_location($stockLocation);
 
         $definitionNamesWithTypes = $this->attribute->getDefinitionsByFlags(Attribute::SHOW_IN_ITEMS, true);
         $definitionIds = array_keys($definitionNamesWithTypes);
 
         $sort = $this->sanitizeSortColumn(itemSortColumns($definitionIds), $this->request->getGet('sort', FILTER_SANITIZE_FULL_SPECIAL_CHARS), 'items.item_id');
 
+        $filters = $this->buildSearchFilters($definitionIds);
+
+        $items = $this->item->search($search, $filters, $limit, $offset, $sort, $order);
+        $itemResults = $items->getResult();
+        $totalRows = $this->item->get_found_rows($search, $filters);
+
+        return $this->response->setJSON(['total' => $totalRows, 'rows' => $this->buildSearchRows($itemResults, $definitionNamesWithTypes)]);
+    }
+
+    private function resolveSearchStockLocation(mixed $requestedLocation): ?string
+    {
+        if ($requestedLocation === null || $requestedLocation === '') {
+            $defaultLocationId = $this->stock_location->getDefaultLocationId();
+
+            return $defaultLocationId === null ? null : (string) (int) $defaultLocationId;
+        }
+
+        if (!is_scalar($requestedLocation) || !$this->stock_location->is_allowed_location((int) $requestedLocation, 'items')) {
+            return null;
+        }
+
+        return (string) (int) $requestedLocation;
+    }
+
+    private function buildSearchFilters(array $definitionIds): array
+    {
         $filters = [
             'start_date'        => $this->request->getGet('start_date'),
             'end_date'          => $this->request->getGet('end_date'),
@@ -132,24 +164,41 @@ class Items extends Secure_Controller
             'search_custom'     => false,
             'is_deleted'        => false,
             'temporary'         => false,
-            'definition_ids'    => $definitionIds
+            'definition_ids'    => $definitionIds,
         ];
 
-        // Check if any filter is set in the multiselect dropdown
-        $requestFilters = array_fill_keys($this->request->getGet('filters', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? [], true);
-        $filters = array_merge($filters, $requestFilters);
+        $allowedFilters = [
+            'empty_upc',
+            'low_inventory',
+            'is_serialized',
+            'no_description',
+            'search_custom',
+            'is_deleted',
+            'temporary',
+        ];
 
-        // When search_custom is enabled, include attributes that are searchable but may not be visible in table
+        $requestFilters = $this->request->getGet('filters', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? [];
+        if (is_array($requestFilters)) {
+            foreach ($requestFilters as $key => $value) {
+                $filterName = is_numeric($key) ? (string) $value : (string) $key;
+                if (in_array($filterName, $allowedFilters, true)) {
+                    $filters[$filterName] = true;
+                }
+            }
+        }
+
+        // search_custom also surfaces attributes that are searchable but hidden from the table
         if (!empty($filters['search_custom'])) {
             $searchableDefinitions = $this->attribute->getDefinitionsByFlags(Attribute::SHOW_IN_ITEMS | Attribute::SHOW_IN_SEARCH);
             $filters['definition_ids'] = array_keys($searchableDefinitions);
         }
 
-        $items = $this->item->search($search, $filters, $limit, $offset, $sort, $order);
-        $itemResults = $items->getResult();
-        $totalRows = $this->item->get_found_rows($search, $filters);
-        $taxPercentsByItemId = $this->buildTaxPercentsByItem($itemResults);
+        return $filters;
+    }
 
+    private function buildSearchRows(array $itemResults, array $definitionNamesWithTypes): array
+    {
+        $taxPercentsByItemId = $this->buildTaxPercentsByItem($itemResults);
         $dataRows = [];
 
         foreach ($itemResults as $item) {
@@ -160,7 +209,7 @@ class Items extends Secure_Controller
             }
         }
 
-        return $this->response->setJSON(['total' => $totalRows, 'rows' => $dataRows]);
+        return $dataRows;
     }
 
     /**
@@ -209,47 +258,47 @@ class Items extends Secure_Controller
 
     /**
      * AJAX function. Processes thumbnail of image. Called via tabular_helper
-     * @param string $pic_filename
+     * @param string $picFilename
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
-    public function getPicThumb(string $pic_filename): ResponseInterface
+    public function getPicThumb(string $picFilename): ResponseInterface
     {
         helper('file');
 
         // Security: Sanitize filename to prevent path traversal
         // Use basename() to strip directory components and prevent '../' attacks
-        $pic_filename = basename(rawurldecode($pic_filename));
-        $file_extension = strtolower(pathinfo($pic_filename, PATHINFO_EXTENSION));
+        $picFilename = basename(rawurldecode($picFilename));
+        $fileExtension = strtolower(pathinfo($picFilename, PATHINFO_EXTENSION));
 
         // Validate file extension against system-configured allowed image types
         // Handle both legacy pipe-separated and current comma-separated formats
         // Fallback to types that GD library can process for thumbnail generation
-        $allowed_types = $this->config['image_allowed_types'] ?? 'jpg,jpeg,gif,png,webp,bmp,tif,tiff';
-        $allowed_extensions = strpos($allowed_types, '|') !== false
-            ? explode('|', $allowed_types)
-            : explode(',', $allowed_types);
+        $allowedTypes = $this->config['image_allowed_types'] ?? 'jpg,jpeg,gif,png,webp,bmp,tif,tiff';
+        $allowedExtensions = strpos($allowedTypes, '|') !== false
+            ? explode('|', $allowedTypes)
+            : explode(',', $allowedTypes);
 
-        if (!in_array($file_extension, $allowed_extensions, true)) {
+        if (!in_array($fileExtension, $allowedExtensions, true)) {
             return $this->response->setStatusCode(400)->setBody('Invalid file type');
         }
 
-        $images = glob("./uploads/item_pics/$pic_filename");
-        $base_path = './uploads/item_pics/' . pathinfo($pic_filename, PATHINFO_FILENAME);
+        $images = glob("./uploads/item_pics/$picFilename");
+        $basePath = './uploads/item_pics/' . pathinfo($picFilename, PATHINFO_FILENAME);
 
         if (sizeof($images) > 0) {
-            $image_path = $images[0];
-            $thumb_path = $base_path . "_thumb.$file_extension";
+            $imagePath = $images[0];
+            $thumbPath = $basePath . "_thumb.$fileExtension";
 
-            if (sizeof($images) < 2 && !file_exists($thumb_path)) {
+            if (sizeof($images) < 2 && !file_exists($thumbPath)) {
                 $image = Services::image('gd2');
-                $image->withFile($image_path)
+                $image->withFile($imagePath)
                     ->resize(52, 32, true, 'height')
-                    ->save($thumb_path);
+                    ->save($thumbPath);
             }
 
-            $this->response->setContentType(mime_content_type($thumb_path));
-            $this->response->setBody(file_get_contents($thumb_path));
+            $this->response->setContentType(mime_content_type($thumbPath));
+            $this->response->setBody(file_get_contents($thumbPath));
         }
 
         return $this->response;
@@ -461,8 +510,8 @@ class Items extends Secure_Controller
 
         $data['logo_exists'] = $item_info->pic_filename !== null;
         if ($item_info->pic_filename != null) {
-            $file_extension = pathinfo($item_info->pic_filename, PATHINFO_EXTENSION);
-            if (empty($file_extension)) {
+            $fileExtension = pathinfo($item_info->pic_filename, PATHINFO_EXTENSION);
+            if (empty($fileExtension)) {
                 $images = glob("./uploads/item_pics/$item_info->pic_filename.*");
             } else {
                 $images = glob("./uploads/item_pics/$item_info->pic_filename");
@@ -539,18 +588,67 @@ class Items extends Secure_Controller
 
         $data['item_info'] = $item_info;
         $data['stock_locations'] = [];
+        $data['item_quantities'] = [];
+        $allowedLocations = $this->stock_location->get_allowed_locations('items');
         $stock_locations = $this->stock_location->getUndeletedAll()->getResultArray();
 
         foreach ($stock_locations as $location) {
+            if (!array_key_exists($location['location_id'], $allowedLocations)) {
+                continue;
+            }
             $quantity = $this->item_quantity->get_item_quantity($item_id, $location['location_id'])->quantity;
 
             $data['stock_locations'][$location['location_id']] = $location['location_name'];
             $data['item_quantities'][$location['location_id']] = $quantity;
         }
 
-        $data['stock_location'] = $this->stock_location->getDefaultLocationId();
+        $defaultLocation = $this->stock_location->getDefaultLocationId();
+        if ($defaultLocation !== null && array_key_exists($defaultLocation, $allowedLocations)) {
+            $data['stock_location'] = $defaultLocation;
+        } elseif (count($allowedLocations) > 0) {
+            $data['stock_location'] = array_key_first($allowedLocations);
+        } else {
+            $data['stock_location'] = null;
+        }
+
+        $data['initial_quantity'] = $this->resolveInitialQuantity($data['stock_location'], $data['item_quantities']);
+
+        $inventoryData = $this->buildInventoryData($item_id, array_keys($data['stock_locations']));
+        $data['inventory_data'] = $inventoryData['inventory_data'];
+        $data['employee_names'] = $inventoryData['employee_names'];
 
         return view('items/form_count_details', $data);
+    }
+
+    private function resolveInitialQuantity($stockLocation, array $itemQuantities)
+    {
+        if ($stockLocation !== null && isset($itemQuantities[$stockLocation])) {
+            return $itemQuantities[$stockLocation];
+        }
+
+        return current($itemQuantities) ?: 0;
+    }
+
+    private function buildInventoryData(int $itemId, array $allowedLocationIds): array
+    {
+        if (empty($allowedLocationIds)) {
+            return ['inventory_data' => [], 'employee_names' => []];
+        }
+
+        $allowedLocationIds = array_map('intval', $allowedLocationIds);
+
+        $inventoryData = array_values(array_filter(
+            $this->inventory->get_inventory_data_for_item($itemId)->getResultArray(),
+            fn ($row) => in_array((int) $row['trans_location'], $allowedLocationIds, true)
+        ));
+
+        $employeeNames = [];
+        foreach ($inventoryData as $row) {
+            $employee = $this->employee->getInfo($row['trans_user']);
+            $employeeNames[] = $employee->first_name . ' ' . $employee->last_name;
+        }
+
+        return ['inventory_data' => $inventoryData, 'employee_names' => $employeeNames];
     }
 
     /**
@@ -869,11 +967,34 @@ class Items extends Secure_Controller
 
             // Save item quantity
             $stockLocations = $this->stock_location->getUndeletedAll()->getResultArray();
+            $submittedQuantities = $this->request->getPost() ?? [];
+            $quantityError = null;
+
             foreach ($stockLocations as $location) {
-                $updatedQuantity = parse_quantity($this->request->getPost('quantity_' . $location['location_id']));
+                $quantityField = 'quantity_' . $location['location_id'];
 
                 if ($itemData['item_type'] == ITEM_TEMP) {
                     $updatedQuantity = 0;
+                } elseif (!array_key_exists($quantityField, $submittedQuantities)) {
+                    if ($newItem) {
+                        $updatedQuantity = 0;
+                    } else {
+                        continue;
+                    }
+                } else {
+                    $rawQuantity = $submittedQuantities[$quantityField];
+
+                    if (!is_int($rawQuantity) && !is_string($rawQuantity)) {
+                        $quantityError = lang('Items.quantity_number');
+                        break;
+                    }
+
+                    $updatedQuantity = parse_quantity((string) $rawQuantity);
+
+                    if ($updatedQuantity === false || $updatedQuantity === '' || $updatedQuantity === null) {
+                        $quantityError = lang('Items.quantity_number');
+                        break;
+                    }
                 }
 
                 $locationDetail = [
@@ -899,6 +1020,13 @@ class Items extends Secure_Controller
                     $success = $success && $this->inventory->insert($invData, false);
                 }
             }
+
+            if ($quantityError !== null) {
+                $db->transRollback();
+
+                return $this->response->setJSON(['success' => false, 'message' => $quantityError, 'id' => $itemId]);
+            }
+
             $success = $success && $this->saveItemAttributes($itemId);
         }
 
@@ -935,7 +1063,7 @@ class Items extends Secure_Controller
         }
 
         helper(['form']);
-        $validation_rule = [
+        $validationRule = [
             'items_image' => [
                 'label' => 'Item Image',
                 'rules' => [
@@ -949,7 +1077,7 @@ class Items extends Secure_Controller
             ]
         ];
 
-        if (!$this->validate($validation_rule)) {
+        if (!$this->validate($validationRule)) {
             return (['error' => $this->validator->getError('items_image')]);
         }
 
@@ -957,16 +1085,16 @@ class Items extends Secure_Controller
         $info = pathinfo($filename);
 
         // Sanitize filename to remove problematic characters like spaces
-        $sanitized_name = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $info['filename']);
+        $sanitizedName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $info['filename']);
 
-        $file_info = [
+        $fileInfo = [
             'orig_name' => $filename,
-            'raw_name'  => $sanitized_name,
+            'raw_name'  => $sanitizedName,
             'file_ext'  => $file->guessExtension()
         ];
 
-        $file->move(FCPATH . 'uploads/item_pics/', $file_info['raw_name'] . '.' . $file_info['file_ext'], true);
-        return ($file_info);
+        $file->move(FCPATH . 'uploads/item_pics/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
+        return ($fileInfo);
     }
 
 
@@ -1021,7 +1149,16 @@ class Items extends Secure_Controller
     {
         $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
         $cur_item_info = $this->item->getInfo($item_id);
-        $location_id = $this->request->getPost('stock_location');
+        $raw_location = $this->request->getPost('stock_location');
+        if (!is_string($raw_location) && !is_int($raw_location)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Items.not_authorized')]);
+        }
+
+        $location_id = filter_var($raw_location, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($location_id === false || !$this->stock_location->is_allowed_location($location_id, 'items')) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Items.not_authorized')]);
+        }
+
         $new_quantity = $this->request->getPost('newquantity');
         $inv_data = [
             'trans_date'      => date('Y-m-d H:i:s'),
@@ -1075,10 +1212,10 @@ class Items extends Secure_Controller
             $taxPercents = $this->request->getPost('tax_percents');
             $taxUpdated = false;
 
-            foreach ($taxPercents as $tax_percent) {
-                if (!empty($taxNames[$tax_percent]) && is_numeric($taxPercents[$tax_percent])) {
+            foreach ($taxPercents as $taxPercent) {
+                if (!empty($taxNames[$taxPercent]) && is_numeric($taxPercents[$taxPercent])) {
                     $taxUpdated = true;
-                    $itemsTaxesData[] = ['name' => $taxNames[$tax_percent], 'percent' => $taxPercents[$tax_percent]];
+                    $itemsTaxesData[] = ['name' => $taxNames[$taxPercent], 'percent' => $taxPercents[$taxPercent]];
                 }
             }
 
@@ -1121,7 +1258,7 @@ class Items extends Secure_Controller
         $name = 'import_items.csv';
         $allowed_locations = $this->stock_location->get_allowed_locations();
         $allowedAttributes = $this->attribute->getDefinitionNames();
-        $data = generate_import_items_csv($allowed_locations, $allowedAttributes);
+        $data = generateImportItemsCsv($allowed_locations, $allowedAttributes);
 
         return $this->response->download($name, $data);
     }
@@ -1151,11 +1288,15 @@ class Items extends Secure_Controller
                     set_time_limit(240);
 
                     $failCodes = [];
-                    $csvRows = get_csv_file($_FILES['file_path']['tmp_name']);
+                    $csvHeaders = [];
+                    $csvRows = getCsvFile($_FILES['file_path']['tmp_name'], $failCodes, $csvHeaders);
                     $allowedStockLocations = $this->stock_location->get_allowed_locations();
-                    $attributeDefinitionNames    = $this->attribute->getDefinitionNames();
+                    $attributeDefinitionNames = $this->attribute->getDefinitionNames();
+                    $headerCheckRows = !empty($csvRows)
+                        ? $csvRows
+                        : (!empty($failCodes) && !empty($csvHeaders) ? [array_fill_keys($csvHeaders, '')] : []);
 
-                    if (!csvImportHasRequiredItemHeaders($csvRows, $allowedStockLocations, $attributeDefinitionNames)) {
+                    if (!csvImportHasRequiredItemHeaders($headerCheckRows, $allowedStockLocations, $attributeDefinitionNames)) {
                         return $this->response->setJSON(['success' => false, 'message' => lang('Items.csv_import_nodata_wrongformat')]);
                     }
 
@@ -1164,7 +1305,6 @@ class Items extends Secure_Controller
                     unset($attributeDefinitionNames[NEW_ENTRY]);    // Removes the common_none_selected_text from the array
 
                     $attributeData = [];
-
 
                     foreach ($attributeDefinitionNames as $definitionName) {
                         $attributeData[$definitionName] = $this->attribute->getDefinitionByName($definitionName)[0];
@@ -1229,13 +1369,16 @@ class Items extends Secure_Controller
                             if (!$this->save_tax_data($row, $itemData)) {
                                 $isFailedRow = true;
                             }
+
                             if (!$this->save_inventory_quantities($row, $itemData, $allowedStockLocations, $employeeId)) {
                                 $isFailedRow = true;
                             }
+
                             $csvAttributeValues = $this->extractAttributeData($row);
                             if (!$this->attribute->saveCSVRowAttributeData($csvAttributeValues, $itemData, $attributeData)) {
                                 $isFailedRow = true;
                             }
+
                             if ($isFailedRow) {
                                 $failedRow = $key + 2;
                                 $failCodes[] = $failedRow;
@@ -1260,6 +1403,7 @@ class Items extends Secure_Controller
                     $csvRows = null;
 
                     if (count($failCodes) > 0) {
+                        sort($failCodes, SORT_NUMERIC);
                         $message = lang('Items.csv_import_partially_failed', [count($failCodes), implode(', ', $failCodes)]);
                         $db->transRollback();
                         return $this->response->setJSON(['success' => false, 'message' => $message]);
