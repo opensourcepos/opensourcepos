@@ -102,20 +102,21 @@ class AlignDatabaseCollation extends Migration
 
         $this->db->query('SET FOREIGN_KEY_CHECKS = 0');
 
-        try {
-            foreach ($tables as $table) {
-                $result = $this->db->query(
-                    'ALTER TABLE ' . $this->db->escapeIdentifiers($table)
-                    . ' CONVERT TO CHARACTER SET ' . self::CHARSET . ' COLLATE ' . self::COLLATION,
-                );
+        // Checks are deliberately not restored on failure: a partial run leaves related string keys
+        // with different collations, and re-enabling would make the session reject them. The setting
+        // is session-scoped, and a retry only converts the tables still misaligned.
+        foreach ($tables as $table) {
+            $result = $this->db->query(
+                'ALTER TABLE ' . $this->db->escapeIdentifiers($table)
+                . ' CONVERT TO CHARACTER SET ' . self::CHARSET . ' COLLATE ' . self::COLLATION,
+            );
 
-                if ($result === false) {
-                    throw new RuntimeException('Failed to convert ' . $table . ' to ' . self::COLLATION);
-                }
+            if ($result === false) {
+                throw new RuntimeException('Failed to convert ' . $table . ' to ' . self::COLLATION);
             }
-        } finally {
-            $this->db->query('SET FOREIGN_KEY_CHECKS = 1');
         }
+
+        $this->db->query('SET FOREIGN_KEY_CHECKS = 1');
     }
 
     /**
