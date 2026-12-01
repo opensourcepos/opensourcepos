@@ -77,10 +77,14 @@ class AlignDatabaseCollation extends Migration
     private function alignDatabaseDefault(): void
     {
         try {
-            $this->db->query(
+            $result = $this->db->query(
                 'ALTER DATABASE ' . $this->db->escapeIdentifiers($this->db->getDatabase())
                 . ' CHARACTER SET ' . self::CHARSET . ' COLLATE ' . self::COLLATION,
             );
+
+            if ($result === false) {
+                throw new RuntimeException((string) ($this->db->error()['message'] ?? 'unknown error'));
+            }
         } catch (Throwable $exception) {
             log_message('warning', 'Could not set the database default collation to ' . self::COLLATION
                 . '; skipping ALTER DATABASE: ' . $exception->getMessage());
