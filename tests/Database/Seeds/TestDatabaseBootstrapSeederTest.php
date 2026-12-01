@@ -11,9 +11,9 @@ class TestDatabaseBootstrapSeederTest extends CIUnitTestCase
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
 
-    protected $migrate     = true;
-    protected $migrateOnce = true;
-    protected $seedOnce    = true;
+    protected $migrate     = false;
+    protected $migrateOnce = false;
+    protected $seedOnce    = false;
     protected $refresh     = false;
     protected $namespace   = 'App';
 
