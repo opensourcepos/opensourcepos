@@ -22,7 +22,7 @@ class LoginTest extends CIUnitTestCase
     protected $migrate     = true;
     protected $migrateOnce = true;
     protected $refresh     = false;
-    protected $namespace   = null;
+    protected $namespace   = 'App';
 
     private array $usedKeys = [];
 
@@ -207,5 +207,21 @@ class LoginTest extends CIUnitTestCase
         $this->assertSame(1, substr_count($html, 'id="addon-password"'));
         $this->assertMatchesRegularExpression('/<input\b[^>]*\bid="input-username"[^>]*\baria-describedby="addon-username"/', $html);
         $this->assertMatchesRegularExpression('/<input\b[^>]*\bid="input-password"[^>]*\baria-describedby="addon-password"/', $html);
+    }
+
+    public function testIndex_RejectsInvalidCredentialsBeforeMigration(): void
+    {
+        $this->injectOsposSettings([
+            'company'    => 'OSPOS',
+            'theme'      => 'flatly',
+            'login_form' => 'default',
+        ]);
+
+        $response = $this->post('/login', [
+            'username' => 'wrong_user',
+            'password' => 'wrong_pass',
+        ]);
+
+        $response->assertStatus(200);
     }
 }
