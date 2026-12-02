@@ -1880,7 +1880,7 @@ class Sales extends Secure_Controller
                 $this->session->set('sale_id', NEW_ENTRY);
             }
             // Cancelled: a Nano quote saved when it was suspended is done with.
-            $this->sale_lib->discard_suspended_nano_quote((int)$sale_id);
+            $this->sale_lib->discard_suspended_nano_quote((int)$saleId);
         } else {
             $this->sale_lib->remove_temp_items();
         }
