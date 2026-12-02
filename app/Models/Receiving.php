@@ -56,7 +56,7 @@ class Receiving extends Model
      * @param string $receipt_receiving_id
      * @return bool
      */
-    public function is_valid_receipt(string $receipt_receiving_id): bool    // TODO: maybe receipt_receiving_id should be an array rather than a space delimited string
+    public function is_valid_receipt(string $receipt_receiving_id): bool
     {
         if (!empty($receipt_receiving_id)) {
             // RECV #
@@ -100,7 +100,7 @@ class Receiving extends Model
     /**
      * @throws ReflectionException
      */
-    public function save_value(array $items, int $supplier_id, int $employeeId, string $comment, string $reference, ?string $payment_type, int $receivingId = NEW_ENTRY): int    // TODO: $receivingId gets overwritten before it's evaluated. It doesn't make sense to pass this here.
+    public function save_value(array $items, int $supplier_id, int $employeeId, string $comment, string $reference, ?string $payment_type, int $receivingId = NEW_ENTRY): int
     {
         $attribute = model(Attribute::class);
         $inventory = model('Inventory');
@@ -109,7 +109,7 @@ class Receiving extends Model
         $supplier = model(Supplier::class);
 
         if (count($items) == 0) {
-            return -1;    // TODO: Replace -1 with a constant
+            return -1;
         }
 
         $receivings_data = [
@@ -221,7 +221,6 @@ class Receiving extends Model
         $this->db->transStart();
 
         if ($updateInventory) {
-            // TODO: defect, not all item deletions will be undone? get array with all the items involved in the sale to update the inventory tracking
             $items = $this->get_receiving_items($receivingId)->getResultArray();
 
             $inventory = model('Inventory');

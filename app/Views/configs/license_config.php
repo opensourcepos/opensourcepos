@@ -17,7 +17,7 @@
                     <div class="col-xs-9 col-lg-8">
                         <?= form_textarea([
                             'name'     => 'license',
-                            'id'       => 'license_' . $counter++,    // TODO: String Interpolation
+                            'id'       => 'license_' . $counter++,
                             'class'    => 'form-control font-monospace',
                             'style'    => 'resize: vertical',
                             'rows'     => '14',
