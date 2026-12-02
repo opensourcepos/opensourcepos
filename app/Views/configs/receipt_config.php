@@ -19,7 +19,7 @@
                         [
                             'receipt_default' => lang('Config.receipt_default'),
                             'receipt_short'   => lang('Config.receipt_short'),
-                            'receipt_58mm'   => lang('Config.receipt_58mm')
+                            'receipt_58mm'    => lang('Config.receipt_58mm')
                         ],
                         $config['receipt_template'],
                         'class="form-control input-sm"'
