@@ -208,4 +208,20 @@ class LoginTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/<input\b[^>]*\bid="input-username"[^>]*\baria-describedby="addon-username"/', $html);
         $this->assertMatchesRegularExpression('/<input\b[^>]*\bid="input-password"[^>]*\baria-describedby="addon-password"/', $html);
     }
+
+    public function testIndex_RejectsInvalidCredentialsBeforeMigration(): void
+    {
+        $this->injectOsposSettings([
+            'company'    => 'OSPOS',
+            'theme'      => 'flatly',
+            'login_form' => 'default',
+        ]);
+
+        $response = $this->post('/login', [
+            'username' => 'wrong_user',
+            'password' => 'wrong_pass',
+        ]);
+
+        $response->assertStatus(200);
+    }
 }
