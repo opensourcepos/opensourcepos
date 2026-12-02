@@ -54,8 +54,23 @@ class Jobs extends Secure_Controller
         $data['coreQueues'] = $data['queues'];
         $data['table_headers'] = get_jobs_manage_table_headers();
         $data['batch_table_headers'] = get_batch_table_headers();
+        $data['retention_policy'] = $this->buildRetentionPolicyMessage();
 
         return view('jobs/manage', $data);
+    }
+
+    private function buildRetentionPolicyMessage(): string
+    {
+        $jobsConfig = config(JobsConfig::class);
+
+        if (!(bool)($this->config['jobs_auto_purge'] ?? $jobsConfig->autoPurge)) {
+            return lang('Jobs.retention_policy_auto_purge_off');
+        }
+
+        return lang('Jobs.retention_policy', [
+            'batchPeriod'  => lang('Jobs.retention_period', ['days' => (int)($this->config['jobs_retention_days'] ?? $jobsConfig->retentionDays)]),
+            'failedPeriod' => lang('Jobs.retention_period', ['days' => (int)($this->config['jobs_failed_retention_days'] ?? $jobsConfig->failedRetentionDays)]),
+        ]);
     }
 
     /**
@@ -167,8 +182,10 @@ class Jobs extends Secure_Controller
         $queues = $this->request->getGet('queues', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? [];
         $statuses = $this->request->getGet('statuses', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? [];
 
-        $jobs = $this->jobQueueManage->search($search, $queues, $limit, $offset, $sort, $order, false, $statuses);
-        $total_rows = $this->jobQueueManage->getFoundRows($search, $queues, $statuses);
+        [$dateFrom, $dateTo] = $this->parseDateRange();
+
+        $jobs = $this->jobQueueManage->search($search, $queues, $limit, $offset, $sort, $order, false, $statuses, $dateFrom, $dateTo);
+        $total_rows = $this->jobQueueManage->getFoundRows($search, $queues, $statuses, $dateFrom, $dateTo);
 
         $data_rows = [];
 
@@ -178,6 +195,38 @@ class Jobs extends Secure_Controller
         }
 
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
+    }
+
+    /**
+     * Reads start_date / end_date from the query string as inclusive Unix
+     * timestamps. A date without a time component covers the whole end day.
+     * Unparseable or missing values come back as null (no bound).
+     *
+     * @return array{0: ?int, 1: ?int}
+     */
+    private function parseDateRange(): array
+    {
+        $parse = static function (mixed $value, bool $endOfDay): ?int {
+            if (!is_string($value) || trim($value) === '') {
+                return null;
+            }
+
+            $value = trim(rawurldecode($value));
+            $timestamp = strtotime($value);
+
+            if ($timestamp === false) {
+                return null;
+            }
+
+            $isDateOnly = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1;
+
+            return $endOfDay && $isDateOnly ? $timestamp + 86399 : $timestamp;
+        };
+
+        return [
+            $parse($this->request->getGet('start_date'), false),
+            $parse($this->request->getGet('end_date'), true),
+        ];
     }
 
     /**
@@ -198,6 +247,10 @@ class Jobs extends Secure_Controller
         $allowedStatuses = ['pending', 'processing', 'completed', 'partial'];
         $statuses = array_values(array_intersect((array)$statuses, $allowedStatuses));
 
+        $types = $this->request->getGet('types', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? [];
+        $types = array_values(array_intersect((array)$types, ['items', 'customers']));
+        [$dateFrom, $dateTo] = $this->parseDateRange();
+
         $sortable = ['type', 'total', 'completed', 'failed', 'status', 'date'];
         $sort = in_array($sort, $sortable, true) ? $sort : 'created_at';
         $sort = $sort === 'date' ? 'created_at' : $sort;
@@ -217,6 +270,18 @@ class Jobs extends Secure_Controller
 
         if ($statuses !== []) {
             $query->whereIn('status', $statuses);
+        }
+
+        if ($types !== []) {
+            $query->whereIn('type', $types);
+        }
+
+        if ($dateFrom !== null) {
+            $query->where('created_at >=', date('Y-m-d H:i:s', $dateFrom));
+        }
+
+        if ($dateTo !== null) {
+            $query->where('created_at <=', date('Y-m-d H:i:s', $dateTo));
         }
 
         $totalRows = $query->countAllResults(false);
@@ -622,6 +687,7 @@ class Jobs extends Secure_Controller
             'web_max_seconds'       => 'required|is_natural',
             'task_max_seconds'      => 'required|is_natural',
             'retry_limit'           => 'required|is_natural_no_zero|less_than_equal_to[255]',
+            'retry_delay'           => 'required|is_natural|less_than_equal_to[86400]',
             'auto_purge'            => 'permit_empty|in_list[0,1]',
             'retention_days'        => 'required|is_natural',
             'failed_retention_days' => 'required|is_natural',
@@ -634,6 +700,10 @@ class Jobs extends Secure_Controller
             'retry_limit'           => [
                 'is_natural_no_zero'  => lang('Jobs.retry_limit_invalid'),
                 'less_than_equal_to' => lang('Jobs.retry_limit_invalid'),
+            ],
+            'retry_delay'           => [
+                'is_natural'         => lang('Jobs.retry_delay_invalid'),
+                'less_than_equal_to' => lang('Jobs.retry_delay_invalid'),
             ],
             'retention_days'        => ['is_natural' => lang('Jobs.retention_days_invalid')],
             'failed_retention_days' => ['is_natural' => lang('Jobs.failed_retention_days_invalid')],
@@ -648,6 +718,7 @@ class Jobs extends Secure_Controller
             'jobs_web_max_seconds'       => $this->request->getPost('web_max_seconds', FILTER_SANITIZE_NUMBER_INT),
             'jobs_task_max_seconds'      => $this->request->getPost('task_max_seconds', FILTER_SANITIZE_NUMBER_INT),
             'jobs_retry_limit'           => $this->request->getPost('retry_limit', FILTER_SANITIZE_NUMBER_INT),
+            'jobs_retry_delay'           => $this->request->getPost('retry_delay', FILTER_SANITIZE_NUMBER_INT),
             'jobs_auto_purge'            => $this->request->getPost('auto_purge') ? '1' : '0',
             'jobs_retention_days'        => $this->request->getPost('retention_days', FILTER_SANITIZE_NUMBER_INT),
             'jobs_failed_retention_days' => $this->request->getPost('failed_retention_days', FILTER_SANITIZE_NUMBER_INT),

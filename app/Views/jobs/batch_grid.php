@@ -13,6 +13,11 @@ use App\Models\Employee;
         $employee = model(Employee::class);
         ?>
 
+        <?= view('partial/daterangepicker', ['pickerId' => 'batch_daterangepicker']) ?>
+
+        $('#batch_daterangepicker').data('daterangepicker').setStartDate("<?= date($config['dateformat'], mktime(0, 0, 0, 01, 01, 2010)) ?>");
+        start_date = "<?= date('Y-m-d', mktime(0, 0, 0, 01, 01, 2010)) ?>";
+
         const bindBatchActions = function() {
             $('.batch_drill_down').off('click').on('click', function(event) {
                 event.preventDefault();
@@ -117,7 +122,10 @@ use App\Models\Employee;
                 queryParamsType: 'limit',
                 queryParams: function(params) {
                     return $.extend(params, {
-                        statuses: $('#batch_statuses').val()
+                        statuses: $('#batch_statuses').val(),
+                        types: $('#batch_types').val(),
+                        start_date: start_date,
+                        end_date: end_date
                     });
                 },
                 iconSize: 'sm',
@@ -133,7 +141,11 @@ use App\Models\Employee;
                 loadingFontSize: '1em'
             });
 
-        $('#batch_statuses').on('hidden.bs.select', function() {
+        $('#batch_statuses, #batch_types').on('hidden.bs.select', function() {
+            $('#batch_table').bootstrapTable('refresh');
+        });
+
+        $('#batch_daterangepicker').on('apply.daterangepicker', function() {
             $('#batch_table').bootstrapTable('refresh');
         });
     });
@@ -141,6 +153,19 @@ use App\Models\Employee;
 
 <div id="batch_toolbar">
     <div class="pull-left form-inline" role="toolbar">
+        <?= form_input(['name' => 'batch_daterangepicker', 'class' => 'form-control input-sm', 'id' => 'batch_daterangepicker']) ?>
+        <?php $batchTypeOptions = [
+            'items'     => lang('Jobs.batch_type_items'),
+            'customers' => lang('Jobs.batch_type_customers'),
+        ] ?>
+        <?= form_multiselect('batch_types[]', $batchTypeOptions, [], [
+            'id'                        => 'batch_types',
+            'class'                     => 'selectpicker show-menu-arrow',
+            'data-none-selected-text'   => lang('Jobs.all_types'),
+            'data-selected-text-format' => 'count > 1',
+            'data-style'                => 'btn-default btn-sm',
+            'data-width'                => 'fit'
+        ]) ?>
         <?php $batchStatusOptions = [
             'pending'    => lang('Jobs.batch_status_pending'),
             'processing' => lang('Jobs.batch_status_processing'),

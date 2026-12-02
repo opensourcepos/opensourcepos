@@ -2,13 +2,12 @@
 
 namespace App\Filters;
 
-use App\Jobs\BoundedQueueWorker;
+use App\Jobs\JobLock;
+use App\Jobs\WebJobProcessor;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Jobs;
 use Config\OSPOS;
-use Config\Tasks;
 use Throwable;
 
 /**
@@ -21,9 +20,16 @@ use Throwable;
  * after-filters, so it can't be sent early from here). Under PHP-FPM,
  * fastcgi_finish_request() closes the client connection first so task
  * processing happens without the client waiting on it.
+ *
+ * Where fastcgi_finish_request() does not exist (e.g. Apache mod_php), the
+ * client would wait for the run, so a fire-and-forget self-request to
+ * jobs_async/process does the work instead, at most once per minute.
  */
 class JobRunner implements FilterInterface
 {
+    private const ASYNC_DISPATCH_CACHE_KEY = 'jobs_async_dispatched';
+    private const ASYNC_DISPATCH_TTL_SECONDS = 60;
+
     public function before(RequestInterface $request, $arguments = null)
     {
         return null;
@@ -38,90 +44,58 @@ class JobRunner implements FilterInterface
         }
 
         $throttleKey = 'job_runner_web_' . date('YmdHi');
-        $lockHandle = $this->acquireLock($throttleKey);
+        $lockHandle = JobLock::acquire($throttleKey);
 
         if ($lockHandle === null) {
             return null;
         }
 
-        $maxSeconds = (int)($config['jobs_web_max_seconds'] ?? config('Jobs')->webMaxSeconds);
-        $taskMaxSeconds = (int)($config['jobs_task_max_seconds'] ?? config('Jobs')->taskMaxSeconds);
+        if (!$this->canFinishRequest()) {
+            $this->dispatchAsync($lockHandle);
 
-        register_shutdown_function(static function () use ($maxSeconds, $taskMaxSeconds, $lockHandle): void {
+            return null;
+        }
+
+        $processor = WebJobProcessor::fromSettings();
+
+        register_shutdown_function(static function () use ($processor, $lockHandle): void {
             if (function_exists('fastcgi_finish_request')) {
                 fastcgi_finish_request();
             }
 
-            $start = microtime(true);
-
             try {
-                config(Tasks::class)->init(service('scheduler'));
-
-                $deadline = $start + $maxSeconds;
-
-                if (microtime(true) - $start < $maxSeconds) {
-                    $runner = new BoundedTaskRunner($deadline, $taskMaxSeconds);
-                    $runner->run();
-                }
-
-                if (microtime(true) < $deadline) {
-                    $worker = new BoundedQueueWorker(config(Jobs::class)->coreQueues, $deadline);
-                    $worker->run();
-                }
-            } catch (Throwable $e) {
-                log_message('error', 'JobRunner filter failed: ' . $e->getMessage());
+                $processor->run();
             } finally {
-                flock($lockHandle, LOCK_UN);
-                fclose($lockHandle);
+                JobLock::release($lockHandle);
             }
         });
 
         return null;
     }
 
-    /**
-     * Atomically claims the per-minute run slot via an exclusive, non-blocking
-     * flock() on a lock file named after the throttle key. Only the request
-     * that wins the lock gets a handle back; concurrent requests get null and
-     * must not schedule work. The handle is kept open (and unlocked/closed in
-     * the shutdown function) so the lock is held for the life of the request,
-     * not just this check.
-     */
-    private function acquireLock(string $throttleKey)
+    protected function canFinishRequest(): bool
     {
-        $lockFile = WRITEPATH . 'jobs/' . preg_replace('/[^A-Za-z0-9_-]/', '_', $throttleKey) . '.lock';
-
-        if (!is_dir(dirname($lockFile))) {
-            mkdir(dirname($lockFile), 0755, true);
-        }
-
-        $handle = fopen($lockFile, 'c');
-
-        if ($handle === false) {
-            return null;
-        }
-
-        if (!flock($handle, LOCK_EX | LOCK_NB)) {
-            fclose($handle);
-
-            return null;
-        }
-
-        $this->pruneStaleLocks(dirname($lockFile));
-
-        return $handle;
+        return function_exists('fastcgi_finish_request');
     }
 
     /**
-     * Removes lock files older than 1 hour so writable/jobs/ doesn't
-     * accumulate one file per minute forever.
+     * @param resource $lockHandle
      */
-    private function pruneStaleLocks(string $dir): void
+    private function dispatchAsync($lockHandle): void
     {
-        foreach (glob($dir . '/*.lock') ?: [] as $file) {
-            if (is_file($file) && filemtime($file) < time() - 3600) {
-                @unlink($file);
+        try {
+            $cache = cache();
+
+            if ($cache->get(self::ASYNC_DISPATCH_CACHE_KEY) !== null) {
+                return;
             }
+
+            $cache->save(self::ASYNC_DISPATCH_CACHE_KEY, 1, self::ASYNC_DISPATCH_TTL_SECONDS);
+            service('asyncJobTrigger')->dispatch();
+        } catch (Throwable $e) {
+            log_message('error', 'JobRunner async dispatch failed: ' . $e->getMessage());
+        } finally {
+            JobLock::release($lockHandle);
         }
     }
 }

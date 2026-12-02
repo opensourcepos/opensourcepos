@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
 use Config\Jobs as JobsConfig;
@@ -24,9 +25,9 @@ class JobQueueManage
         $this->db = Database::connect();
     }
 
-    public function search(string $search, array $queues, int $limit = 0, int $limitFrom = 0, string $sort = 'date', string $order = 'desc', bool $countOnly = false, array $statuses = []): array|int
+    public function search(string $search, array $queues, int $limit = 0, int $limitFrom = 0, string $sort = 'date', string $order = 'desc', bool $countOnly = false, array $statuses = [], ?int $dateFrom = null, ?int $dateTo = null): array|int
     {
-        $unionSql = $this->buildUnionSql($search, $queues, $statuses);
+        $unionSql = $this->buildUnionSql($search, $queues, $statuses, $dateFrom, $dateTo);
 
         if ($countOnly) {
             return (int)$this->db->query(
@@ -47,16 +48,16 @@ class JobQueueManage
         return $this->db->query($sql)->getResult();
     }
 
-    public function getFoundRows(string $search, array $queues, array $statuses = []): int
+    public function getFoundRows(string $search, array $queues, array $statuses = [], ?int $dateFrom = null, ?int $dateTo = null): int
     {
-        return $this->search($search, $queues, 0, 0, 'date', 'desc', true, $statuses);
+        return $this->search($search, $queues, 0, 0, 'date', 'desc', true, $statuses, $dateFrom, $dateTo);
     }
 
     /**
      * @param string[] $queues
      * @param string[] $statuses
      */
-    private function buildUnionSql(string $search, array $queues, array $statuses = []): string
+    private function buildUnionSql(string $search, array $queues, array $statuses = [], ?int $dateFrom = null, ?int $dateTo = null): string
     {
         $allowedStatuses = ['pending', 'reserved', 'paused', 'failed'];
         $statuses = array_values(array_intersect($statuses, $allowedStatuses));
@@ -83,6 +84,8 @@ class JobQueueManage
                 $queueJobs->where('status', 1);
             }
 
+            $this->applyDateRange($queueJobs, 'created_at', $dateFrom, $dateTo);
+
             if ($search !== '') {
                 $queueJobs->groupStart()
                     ->like('queue', $search)
@@ -99,6 +102,8 @@ class JobQueueManage
                 ->select("'failed' AS source", false)
                 ->select('queue, payload, priority, attempts, exception, failed_at AS date')
                 ->whereIn('queue', $queues);
+
+            $this->applyDateRange($failed, 'failed_at', $dateFrom, $dateTo);
 
             if ($search !== '') {
                 $failed->groupStart()
@@ -118,6 +123,8 @@ class JobQueueManage
                 ->select('queue, payload, priority, attempts, NULL AS exception, paused_at AS date')
                 ->whereIn('queue', $queues);
 
+            $this->applyDateRange($paused, 'paused_at', $dateFrom, $dateTo);
+
             if ($search !== '') {
                 $paused->groupStart()
                     ->like('queue', $search)
@@ -129,6 +136,17 @@ class JobQueueManage
         }
 
         return implode(' UNION ', $parts);
+    }
+
+    private function applyDateRange(BaseBuilder $builder, string $column, ?int $dateFrom, ?int $dateTo): void
+    {
+        if ($dateFrom !== null) {
+            $builder->where($column . ' >=', $dateFrom);
+        }
+
+        if ($dateTo !== null) {
+            $builder->where($column . ' <=', $dateTo);
+        }
     }
 
     /**

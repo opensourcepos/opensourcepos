@@ -97,6 +97,20 @@
             </div>
 
             <div class="form-group form-group-sm">
+                <?= form_label(lang('Jobs.retry_delay'), 'retry_delay', ['class' => 'required control-label col-xs-4 col-sm-3 col-md-2']) ?>
+                <div class="col-xs-4 col-sm-3 col-md-2">
+                    <?= form_input([
+                        'type'  => 'number',
+                        'min'   => 0,
+                        'name'  => 'retry_delay',
+                        'id'    => 'retry_delay',
+                        'class' => 'form-control input-sm required digits',
+                        'value' => $config['jobs_retry_delay'] ?? 60
+                    ]) ?>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
                 <?= form_label(lang('Jobs.auto_purge'), 'auto_purge', ['class' => 'control-label col-xs-4 col-sm-3 col-md-2']) ?>
                 <div class="col-xs-4 col-sm-3 col-md-2">
                     <?= form_checkbox('auto_purge', '1', (bool)($config['jobs_auto_purge'] ?? true), ['id' => 'auto_purge']) ?>

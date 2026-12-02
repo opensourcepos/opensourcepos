@@ -15,6 +15,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Database;
+use Config\OSPOS;
 use Config\Queue as QueueConfig;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\FailingCommitConnection;
@@ -53,6 +54,22 @@ class JobsControllerTest extends CIUnitTestCase
         $this->db->table('import_batches')->truncate();
     }
 
+    protected function tearDown(): void
+    {
+        $this->setJobsSettings(['jobs_retention_days' => '7', 'jobs_failed_retention_days' => '30', 'jobs_auto_purge' => '1']);
+
+        parent::tearDown();
+    }
+
+    private function setJobsSettings(array $settings): void
+    {
+        foreach ($settings as $key => $value) {
+            $this->db->table('app_config')->where('key', $key)->update(['value' => $value]);
+        }
+
+        config(OSPOS::class)->update_settings();
+    }
+
     protected function loginAsAdmin(): void
     {
         $this->withSession([
@@ -69,6 +86,47 @@ class JobsControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
         $response->assertSee(lang('Jobs.settings'));
+    }
+
+    public function testGetIndex_ShowsRetentionPolicyFromSettings(): void
+    {
+        $this->loginAsAdmin();
+        $this->setJobsSettings(['jobs_retention_days' => '14', 'jobs_failed_retention_days' => '45', 'jobs_auto_purge' => '1']);
+
+        $response = $this->get('/jobs');
+
+        $response->assertSee('Finished import batches are kept for 14 days. Failed jobs are kept for 45 days.');
+        $response->assertSee(lang('Jobs.retention_policy_settings_link'));
+    }
+
+    public function testGetIndex_ShowsSingularDayForOneDayRetention(): void
+    {
+        $this->loginAsAdmin();
+        $this->setJobsSettings(['jobs_retention_days' => '1', 'jobs_failed_retention_days' => '30', 'jobs_auto_purge' => '1']);
+
+        $response = $this->get('/jobs');
+
+        $response->assertSee('Finished import batches are kept for 1 day. Failed jobs are kept for 30 days.');
+    }
+
+    public function testGetIndex_ShowsUntilDeletedForZeroDayRetention(): void
+    {
+        $this->loginAsAdmin();
+        $this->setJobsSettings(['jobs_retention_days' => '0', 'jobs_failed_retention_days' => '0', 'jobs_auto_purge' => '1']);
+
+        $response = $this->get('/jobs');
+
+        $response->assertSee('Finished import batches are kept until deleted. Failed jobs are kept until deleted.');
+    }
+
+    public function testGetIndex_ShowsAutoDeleteOffNoticeWhenAutoPurgeDisabled(): void
+    {
+        $this->loginAsAdmin();
+        $this->setJobsSettings(['jobs_auto_purge' => '0']);
+
+        $response = $this->get('/jobs');
+
+        $response->assertSee(lang('Jobs.retention_policy_auto_purge_off'));
     }
 
     public function testPostSaveSettingsRejectsInvalidMode(): void
@@ -110,6 +168,7 @@ class JobsControllerTest extends CIUnitTestCase
             'web_max_seconds'        => 10,
             'task_max_seconds'       => 20,
             'retry_limit'            => 5,
+            'retry_delay'            => 120,
             'auto_purge'             => '1',
             'retention_days'         => 14,
             'failed_retention_days'  => 60,
@@ -123,9 +182,29 @@ class JobsControllerTest extends CIUnitTestCase
         $this->seeInDatabase('app_config', ['key' => 'jobs_web_max_seconds', 'value' => '10']);
         $this->seeInDatabase('app_config', ['key' => 'jobs_task_max_seconds', 'value' => '20']);
         $this->seeInDatabase('app_config', ['key' => 'jobs_retry_limit', 'value' => '5']);
+        $this->seeInDatabase('app_config', ['key' => 'jobs_retry_delay', 'value' => '120']);
         $this->seeInDatabase('app_config', ['key' => 'jobs_auto_purge', 'value' => '1']);
         $this->seeInDatabase('app_config', ['key' => 'jobs_retention_days', 'value' => '14']);
         $this->seeInDatabase('app_config', ['key' => 'jobs_failed_retention_days', 'value' => '60']);
+    }
+
+    public function testPostSaveSettingsRejectsRetryDelayAboveMaximum(): void
+    {
+        $this->loginAsAdmin();
+
+        $response = $this->post('/jobs/saveSettings', [
+            'mode'                  => 'web',
+            'web_max_seconds'       => 5,
+            'task_max_seconds'      => 30,
+            'retry_limit'           => 3,
+            'retry_delay'           => 86401,
+            'retention_days'        => 7,
+            'failed_retention_days' => 30,
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
     }
 
     public function testPostSaveThrottlesSavesAndDeletesMissingThrottles(): void
@@ -461,6 +540,73 @@ class JobsControllerTest extends CIUnitTestCase
 
         $this->assertSame(1, $result['total']);
         $this->assertSame('batch-done', $result['rows'][0]['batch_id']);
+    }
+
+    public function testGetSearchBatches_TypeFilter_ExcludesNonMatchingRows(): void
+    {
+        $this->loginAsAdmin();
+
+        $this->createBatch('batch-items', 'items');
+        $this->createBatch('batch-customers', 'customers');
+
+        $response = $this->get('/jobs/searchBatches?limit=25&offset=0&types[]=customers');
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+
+        $this->assertSame(1, $result['total']);
+        $this->assertSame('batch-customers', $result['rows'][0]['batch_id']);
+    }
+
+    public function testGetSearchBatches_DateRange_ExcludesRowsOutsideRange(): void
+    {
+        $this->loginAsAdmin();
+
+        $this->createBatch('batch-old');
+        $this->createBatch('batch-new');
+        $this->db->table('import_batches')->where('id', 'batch-old')->update(['created_at' => date('Y-m-d H:i:s', time() - 30 * 86400)]);
+
+        $start = date('Y-m-d', time() - 86400);
+        $end = date('Y-m-d');
+        $response = $this->get("/jobs/searchBatches?limit=25&offset=0&start_date=$start&end_date=$end");
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+
+        $this->assertSame(1, $result['total']);
+        $this->assertSame('batch-new', $result['rows'][0]['batch_id']);
+    }
+
+    public function testGetSearch_DateRange_ExcludesRowsOutsideRange(): void
+    {
+        $this->loginAsAdmin();
+
+        $oldId = $this->createPendingJob('default');
+        $this->createPendingJob('default');
+        $this->db->table('queue_jobs')->where('id', $oldId)->update(['created_at' => time() - 30 * 86400]);
+
+        $start = date('Y-m-d', time() - 86400);
+        $end = date('Y-m-d');
+        $response = $this->get("/jobs/search?limit=25&offset=0&start_date=$start&end_date=$end");
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+
+        $this->assertSame(1, $result['total']);
+    }
+
+    public function testGetSearch_InvalidDateRange_IsIgnored(): void
+    {
+        $this->loginAsAdmin();
+
+        $this->createPendingJob('default');
+
+        $response = $this->get('/jobs/search?limit=25&offset=0&start_date=garbage&end_date=nonsense');
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+
+        $this->assertSame(1, $result['total']);
     }
 
     public function testGetSearchBatches_Pagination_TotalExceedsPageRows(): void

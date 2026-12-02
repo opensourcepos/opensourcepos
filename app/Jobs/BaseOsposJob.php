@@ -26,6 +26,13 @@ abstract class BaseOsposJob extends BaseJob implements BatchableJob
         return max(1, min(self::MAX_TRIES, (int)($appConfig['jobs_retry_limit'] ?? config(JobsConfig::class)->retryLimit)));
     }
 
+    public function getRetryAfter(): int
+    {
+        $appConfig = config(OSPOS::class)->settings;
+
+        return max(0, (int)($appConfig['jobs_retry_delay'] ?? config(JobsConfig::class)->retryDelaySeconds));
+    }
+
     public function maxBatchSize(): int
     {
         return 1;

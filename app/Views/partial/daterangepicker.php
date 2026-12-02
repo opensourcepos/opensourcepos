@@ -1,15 +1,17 @@
 <?php
 /**
  * @var array $config
+ * @var string|null $pickerId
  */
+$pickerId = $pickerId ?? 'daterangepicker';
 ?>
 
 <?php if (empty($config['date_or_time_format'])) { ?>
-    $('#daterangepicker').css("width", "180");
+    $('#<?= esc($pickerId, 'js') ?>').css("width", "180");
     let start_date = "<?= date('Y-m-d') ?>";
     let end_date = "<?= date('Y-m-d') ?>";
 
-    $('#daterangepicker').daterangepicker({
+    $('#<?= esc($pickerId, 'js') ?>').daterangepicker({
     "ranges": {
     "<?= lang('Datepicker.today') ?>": [
     "<?= date($config['dateformat'], mktime(0, 0, 0, date("m"), date("d"), date("Y"))) ?>",
@@ -110,15 +112,15 @@
     start_date = start.format('YYYY-MM-DD');
     end_date = end.format('YYYY-MM-DD');
     });
-    $('#daterangepicker').on('apply.daterangepicker', function(ev, picker) {
+    $('#<?= esc($pickerId, 'js') ?>').on('apply.daterangepicker', function(ev, picker) {
     start_date = picker.startDate.format('YYYY-MM-DD');
     end_date = picker.endDate.format('YYYY-MM-DD');
     });
 <?php } else { ?>
-    $('#daterangepicker').css("width", "305");
+    $('#<?= esc($pickerId, 'js') ?>').css("width", "305");
     let start_date = "<?= date('Y-m-d H:i:s', mktime(0, 0, 0, date("m"), date("d"), date("Y"))) ?>";
     let end_date = "<?= date('Y-m-d H:i:s', mktime(23, 59, 59, date("m"), date("d"), date("Y"))) ?>";
-    $('#daterangepicker').daterangepicker({
+    $('#<?= esc($pickerId, 'js') ?>').daterangepicker({
     "ranges": {
     "<?= lang('Datepicker.today') ?>": [
     "<?= date($config['dateformat'] . ' ' . $config['dateformat'], mktime(0, 0, 0, date("m"), date("d"), date("Y"))) ?>",
@@ -221,7 +223,7 @@
     start_date = start.format('YYYY-MM-DD HH:mm:ss');
     end_date = end.format('YYYY-MM-DD HH:mm:ss');
     });
-    $('#daterangepicker').on('apply.daterangepicker', function(ev, picker) {
+    $('#<?= esc($pickerId, 'js') ?>').on('apply.daterangepicker', function(ev, picker) {
     start_date = picker.startDate.format('YYYY-MM-DD HH:mm:ss');
     end_date = picker.endDate.format('YYYY-MM-DD HH:mm:ss');
     });

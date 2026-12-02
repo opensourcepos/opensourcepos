@@ -181,7 +181,13 @@ If you want `auto` mode under Docker, pick one of the following:
 
 **Option 1: separate worker container (recommended)**
 
-Add a second service to your `docker-compose.yml` pointing at the same database. This one service is all you need: each `spark tasks:run` also drains the core queues (`jobs_queue_worker` in `app/Config/Tasks.php`), so no separate `queue:work` container is required. Draining only happens when Mode is set to **Auto** on the Job Queue → Settings tab; in Web or Manual mode the worker only runs the scheduler, not the queues.
+The bundled `docker-compose.yml` already defines this `worker` service under the opt-in `auto` profile, so it does nothing unless you ask for it. After setting Mode to **Auto** on the Job Queue → Settings tab, start it with:
+
+```bash
+docker compose --profile auto up -d
+```
+
+If you maintain your own compose file, add a second service like the one below, pointing at the same database. This one service is all you need: each `spark tasks:run` also drains the core queues (`jobs_queue_worker` in `app/Config/Tasks.php`), so no separate `queue:work` container is required. Draining only happens when Mode is set to **Auto** on the Job Queue → Settings tab; in Web or Manual mode the worker only runs the scheduler, not the queues.
 
 ```yaml
 worker:
@@ -322,7 +328,7 @@ OSPOS has a background job queue (Office → Job Queue) for long-running tasks s
 
 The three trigger modes below control how/when queued jobs are processed:
 
-- **Web** (default) — no setup required. Due tasks and any pending core-queue jobs are processed via a request hook after page loads, using `fastcgi_finish_request()` where available. Works out of the box on shared hosting, VPS, and Docker.
+- **Web** (default) — no setup required. Due tasks and any pending core-queue jobs are processed via a request hook after page loads, using `fastcgi_finish_request()` where available. Works out of the box on shared hosting, VPS, and Docker. Where `fastcgi_finish_request()` is not available (Apache `mod_php`, including the OSPOS Docker image), the request hook instead fires a background self-request to `jobs_async/process` at most once per minute, so page loads are not delayed. The request is authenticated with a short-lived token derived from the encryption key. If the app cannot reach itself at its public URL from inside the server (for example a Docker port mapping such as `8080:80`), set `jobs.asyncBaseUrl` in `.env` to an address that works from inside, e.g. `jobs.asyncBaseUrl = http://localhost/`.
 - **Auto** — a single cron entry (Linux/Mac) or Task Scheduler task (Windows) runs `spark tasks:run` on a fixed interval, which drains the core queues itself (see `jobs_queue_worker` in `app/Config/Tasks.php`) as well as running scheduled tasks. Recommended for VPS/dedicated servers with cron access.
 - **Manual** — `php spark tasks:run` can be invoked by hand to run the scheduler once. The "Process All Jobs" / "Process Selected Jobs" buttons on the Job Queue → Utilities tab drain the core queues synchronously.
 

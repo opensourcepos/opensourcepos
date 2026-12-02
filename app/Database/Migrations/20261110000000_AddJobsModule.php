@@ -162,6 +162,7 @@ class AddJobsModule extends Migration
             ['key' => 'jobs_retention_days', 'value' => '7'],
             ['key' => 'jobs_auto_purge', 'value' => '1'],
             ['key' => 'jobs_retry_limit', 'value' => '3'],
+            ['key' => 'jobs_retry_delay', 'value' => '60'],
             ['key' => 'jobs_manual_max_seconds', 'value' => '30'],
             ['key' => 'table_polling_frequency', 'value' => '0'],
         ];
@@ -253,6 +254,7 @@ class AddJobsModule extends Migration
             'jobs_retention_days',
             'jobs_auto_purge',
             'jobs_retry_limit',
+            'jobs_retry_delay',
             'jobs_manual_max_seconds',
             'table_polling_frequency',
         ];

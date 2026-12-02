@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Jobs\AsyncJobTrigger;
 use App\Jobs\JobThrottleGate;
 use App\Libraries\ImportBatchService;
 use App\Libraries\MY_Language;
@@ -111,5 +112,14 @@ class Services extends BaseService
         }
 
         return new JobThrottleGate(model(JobThrottle::class));
+    }
+
+    public static function asyncJobTrigger(bool $getShared = true): AsyncJobTrigger
+    {
+        if ($getShared) {
+            return static::getSharedInstance('asyncJobTrigger');
+        }
+
+        return new AsyncJobTrigger();
     }
 }

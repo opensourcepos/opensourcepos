@@ -1,6 +1,7 @@
 <?php
 /**
  * @var string $table_headers
+ * @var string $retention_policy
  * @var array $queues
  * @var array $config
  */
@@ -14,6 +15,20 @@ use App\Models\Employee;
         echo view('partial/bootstrap_tables_locale');
         $employee = model(Employee::class);
         ?>
+
+        <?= view('partial/daterangepicker', ['pickerId' => 'daterangepicker']) ?>
+
+        $('#daterangepicker').data('daterangepicker').setStartDate("<?= date($config['dateformat'], mktime(0, 0, 0, 01, 01, 2010)) ?>");
+        start_date = "<?= date('Y-m-d', mktime(0, 0, 0, 01, 01, 2010)) ?>";
+
+        $('#daterangepicker').on('apply.daterangepicker', function() {
+            table_support.refresh();
+        });
+
+        $('#retention_settings_link').on('click', function(event) {
+            event.preventDefault();
+            $('a[data-toggle="tab"][href="#settings_tab"]').tab('show');
+        });
 
         let lastQueryParams = null;
 
@@ -147,7 +162,9 @@ use App\Models\Employee;
             queryParams: function() {
                 const params = $.extend(arguments[0], {
                     "queues": $("#queues").val(),
-                    "statuses": $("#statuses").val()
+                    "statuses": $("#statuses").val(),
+                    "start_date": start_date,
+                    "end_date": end_date
                 });
                 lastQueryParams = params;
                 return params;
@@ -244,6 +261,7 @@ use App\Models\Employee;
         <button id="delete" class="btn btn-default btn-sm print_hide">
             <span class="glyphicon glyphicon-trash">&nbsp;</span><?= lang('Common.delete') ?>
         </button>
+        <?= form_input(['name' => 'daterangepicker', 'class' => 'form-control input-sm', 'id' => 'daterangepicker']) ?>
         <?= form_multiselect('queues[]', array_combine($queues, $queues), [], [
             'id'                        => 'queues',
             'class'                     => 'selectpicker show-menu-arrow',
@@ -268,6 +286,11 @@ use App\Models\Employee;
         ]) ?>
     </div>
 </div>
+
+<p id="retention_policy" class="text-muted">
+    <?= esc($retention_policy) ?>
+    <a href="#settings_tab" id="retention_settings_link"><?= lang('Jobs.retention_policy_settings_link') ?></a>
+</p>
 
 <div id="table_holder">
     <table id="table"></table>

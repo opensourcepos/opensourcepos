@@ -79,15 +79,15 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             'honeypot',
-            'isLoggedIn' => ['except' => ['login', 'migrate']],
-            'csrf' => ['except' => ['login', 'migrate']],
+            'isLoggedIn' => ['except' => ['login', 'migrate', 'jobs_async/process']],
+            'csrf' => ['except' => ['login', 'migrate', 'jobs_async/process']],
             'invalidchars',
         ],
         'after' => [
             'toolbar',
             'honeypot',
             'secureheaders',
-            'jobrunner',
+            'jobrunner' => ['except' => ['jobs_async/process']],
         ],
     ];
 

@@ -231,6 +231,27 @@ class JobQueueManageTest extends CIUnitTestCase
         }
     }
 
+    public function testSearch_DateRange_ExcludesRowsOutsideRange(): void
+    {
+        $this->insertPending();
+        $this->insertFailed();
+        $this->db->table('queue_jobs')->update(['created_at' => time() - 10 * 86400]);
+
+        $rows = $this->model->search('', [], 100, 0, 'date', 'desc', false, [], time() - 86400, time() + 86400);
+
+        $this->assertSame(['failed'], array_map(fn($row) => $row->source, $rows));
+    }
+
+    public function testGetFoundRows_RespectsDateRange(): void
+    {
+        $this->insertPending();
+        $this->insertPaused();
+        $this->db->table('queue_jobs_paused')->update(['paused_at' => time() - 10 * 86400]);
+
+        $this->assertSame(1, $this->model->getFoundRows('', [], [], time() - 86400, time() + 86400));
+        $this->assertSame(2, $this->model->getFoundRows('', [], [], null, null));
+    }
+
     public function testGetFoundRows_RespectsStatusFilter(): void
     {
         $this->insertPending();

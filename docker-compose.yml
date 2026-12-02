@@ -35,3 +35,30 @@ services:
             - MYSQL_PASSWORD=pointofsale
             - MYSQL_DB_NAME=ospos
             - MYSQL_HOST_NAME=mysql
+
+    # Opt-in background job worker for Auto mode (Job Queue -> Settings).
+    # One worker drains every core queue. Start it with:
+    #   docker compose --profile auto up -d
+    worker:
+        image: jekkos/opensourcepos:master
+        profiles: ["auto"]
+        restart: unless-stopped
+        depends_on:
+            - mysql
+        networks:
+            - app_net
+        command: ["sh", "-c", "while true; do php spark tasks:run; sleep 60; done"]
+        volumes:
+            - type: bind
+              source: ./.env
+              target: /app/.env
+              bind:
+                  create_host_path: false
+            - logs:/app/writable/logs
+        environment:
+            - CI_ENVIRONMENT=production
+            - PHP_TIMEZONE=UTC
+            - MYSQL_USERNAME=admin
+            - MYSQL_PASSWORD=pointofsale
+            - MYSQL_DB_NAME=ospos
+            - MYSQL_HOST_NAME=mysql
