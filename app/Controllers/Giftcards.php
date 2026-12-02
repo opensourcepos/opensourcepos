@@ -101,7 +101,7 @@ class Giftcards extends Secure_Controller
             $data['giftcard_number'] = $giftcard_id > 0 ? $giftcard_info->giftcard_number : '';
         } else {
             $max_number_obj = $this->giftcard->get_max_number();
-            $max_giftnumber = isset($max_number_obj) ? $this->giftcard->get_max_number()->giftcard_number : 0;    // TODO: variable does not follow naming standard.
+            $max_giftnumber = isset($max_number_obj) ? $this->giftcard->get_max_number()->giftcard_number : 0;
             $data['giftcard_number'] = $giftcard_id > 0 ? $giftcard_info->giftcard_number : $max_giftnumber + 1;
         }
         $data['giftcard_id'] = $giftcard_id;
@@ -131,7 +131,7 @@ class Giftcards extends Secure_Controller
 
         if ($this->giftcard->save_value($giftcard_data, $giftcard_id)) {
             // New giftcard
-            if ($giftcard_id == NEW_ENTRY) {    // TODO: Constant needed
+            if ($giftcard_id == NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Giftcards.successful_adding') . ' ' . $giftcard_data['giftcard_number'],

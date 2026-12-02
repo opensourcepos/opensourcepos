@@ -32,11 +32,11 @@ class Giftcard extends Model
         $builder->where('giftcard_id', $giftcardId);
         $builder->where('deleted', 0);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
-     * Gets max gift card number    // TODO: This isn't entirely accurate.  It returns the object and the results then pulls the giftcard_number
+     * Gets max gift card number
      */
     public function get_max_number(): ?object
     {
@@ -72,9 +72,9 @@ class Giftcard extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {    // TODO: No need for this else statement.  Just put it's contents outside of the else since the if has a return in it.
+        } else {
             return $this->getEmptyObject('giftcards');
         }
     }
@@ -160,7 +160,7 @@ class Giftcard extends Model
     /**
      * Updates multiple giftcards at once
      */
-    public function update_multiple(array $giftcardData, array $giftcard_ids): bool    // TODO: This function appears to never be used in the code.
+    public function update_multiple(array $giftcardData, array $giftcard_ids): bool
     {
         $builder = $this->db->table('giftcards');
         $builder->whereIn('giftcard_id', $giftcard_ids);
@@ -258,7 +258,7 @@ class Giftcard extends Model
         $builder = $this->db->table('giftcards');
 
         // get_found_rows case
-        if ($count_only) {    // TODO: replace this with `if ($count_only)`
+        if ($count_only) {
             $builder->select('COUNT(giftcard_id) as count');
         }
 
@@ -289,7 +289,7 @@ class Giftcard extends Model
     /**
      * Gets gift card value
      */
-    public function get_giftcard_value(string $giftcardNumber): float    // TODO: we may need to do a search for all float values and for currencies cast them to strings at the point where we get them from the database.
+    public function get_giftcard_value(string $giftcardNumber): float
     {
         if (!$this->exists($this->getGiftcardId($giftcardNumber))) {
             return 0;
@@ -304,7 +304,7 @@ class Giftcard extends Model
     /**
      * Updates gift card value
      */
-    public function update_giftcard_value(string $giftcardNumber, float $value): void    // TODO: Should we return the value of update like other similar functions do?
+    public function update_giftcard_value(string $giftcardNumber, float $value): void
     {
         $builder = $this->db->table('giftcards');
         $builder->where('giftcard_number', $giftcardNumber);
@@ -351,7 +351,7 @@ class Giftcard extends Model
         $builder->where('giftcard_number', $giftcardName);
         $builder->where('deleted', 0);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
