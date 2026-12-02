@@ -353,14 +353,14 @@ The Task Scheduler GUI's fastest repeat interval is 5 minutes. To match the once
    - `-ProjectPath`: the OSPOS project root — the directory containing the `spark` file.
    - Optionally pass `-TaskName` to override the default task name of `OSPOS Task Runner`.
 3. Verify the task in Task Scheduler: it should show a 1-minute repeat interval, and the **General** tab should show "Run whether user is logged on or not" with "Do not store password" checked.
-4. Verify the registered task fires correctly:
+4. Verify the registered task fires correctly. In the commands below, replace `[TASK NAME]` with the name you passed to `-TaskName`, or `OSPOS Task Runner` if you did not pass one:
    - **Start it now** (PowerShell as Administrator):
      ```powershell
-     Start-ScheduledTask -TaskName 'OSPOS Task Runner'
+     Start-ScheduledTask -TaskName '[TASK NAME]'
      ```
    - **Check its last result** — `0x0` means success:
      ```powershell
-     Get-ScheduledTaskInfo -TaskName 'OSPOS Task Runner' | Select-Object LastRunTime, LastTaskResult
+     Get-ScheduledTaskInfo -TaskName '[TASK NAME]' | Select-Object LastRunTime, LastTaskResult
      ```
    - **Confirm the heartbeat** — `LastTaskResult: 0x0` above is the primary success signal. A timestamped `Job Queue heartbeat` line also appears in `writable/logs/` **only when debug logging is enabled** (`logger.threshold=8` or `CI_ENVIRONMENT=development` in `.env`); in production the log level filters it out, so a missing log line is expected and does not indicate failure.
    - If the last result is non-zero, open `cmd.exe`, `cd` to the OSPOS project root, and run `php.exe spark tasks:run` interactively to see the raw output (`Running Tasks...` → `Completed Running Tasks`).
