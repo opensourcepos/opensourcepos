@@ -22,7 +22,7 @@ class Attribute extends Model
     protected $primaryKey = 'definition_id';
     protected $useAutoIncrement = true;
     protected $useSoftDeletes = false;
-    protected $allowedFields = [    // TODO: This model may not be well designed... The model accesses three different tables (attribute_definitions, attribute_links, attribute_values). Should that be more than one model? According to CodeIgniter, these are meant to model a single table https://codeigniter.com/user_guide/models/model.html#models
+    protected $allowedFields = [
         'definition_name',
         'definition_type',
         'definition_unit',
@@ -270,7 +270,7 @@ class Attribute extends Model
     public function getDefinitionsByFlags(int $definitionFlags, bool $include_types = false): array
     {
         $builder = $this->db->table('attribute_definitions');
-        $builder->where(new RawSql("definition_flags & $definitionFlags"));    // TODO: we need to heed CI warnings to escape properly
+        $builder->where(new RawSql("definition_flags & $definitionFlags"));
         $builder->where('deleted', 0);
         $builder->where('definition_type <>', GROUP);
         $builder->orderBy('definition_id');
@@ -446,7 +446,7 @@ class Attribute extends Model
                 }
             } elseif ($toType === DROPDOWN) {
                 $success = true;
-            } elseif ($toType === CHECKBOX) {    // TODO: duplicated code.
+            } elseif ($toType === CHECKBOX) {
                 $checkboxAttributeValues = $this->checkbox_attribute_values($definitionId);
 
                 $this->db->transStart();
@@ -458,7 +458,6 @@ class Attribute extends Model
                 $query .= 'WHERE definition_id = ' . $this->db->escape($definitionId);
                 $success = $this->db->query($query);
 
-                // TODO: In order to convert this query to QueryBuilder, CI needs to fix their issue with JOINs being ignored in UPDATE queries and ideally fix their issue with backticks and dbprefix not being prepended when SQL functions are used.
                 // Replace the code above with the code below when it's fixed.
                 // $db_prefix = $this->db->getPrefix();
                 // $builder = $this->db->table('attribute_links');
@@ -471,7 +470,7 @@ class Attribute extends Model
             }
         } elseif ($fromType === DROPDOWN) {
             if (in_array($toType, [TEXT, CHECKBOX], true)) {
-                if ($toType === CHECKBOX) {    // TODO: Duplicated code.
+                if ($toType === CHECKBOX) {
                     $checkboxAttributeValues = $this->checkbox_attribute_values($definitionId);
 
                     $this->db->transStart();
@@ -483,7 +482,6 @@ class Attribute extends Model
                     $query .= 'WHERE definition_id = ' . $this->db->escape($definitionId);
                     $success = $this->db->query($query);
 
-                    // TODO: Same issue here. Replace the code above with the code below when it's fixed.
                     // $builder = $this->db->table('attribute_links');
                     // $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id', 'inner');
                     // $builder->set('attribute_links.attribute_id', "IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), $checkboxAttributeValues[0], $checkboxAttributeValues[1])", false);
@@ -808,7 +806,7 @@ class Attribute extends Model
      * @param int $itemId
      * @return array
      */
-    public function get_attribute_values(int $itemId): array    // TODO: Is this function used anywhere in the code?
+    public function get_attribute_values(int $itemId): array
     {
         $builder = $this->db->table('attribute_links');
         $builder->select('attribute_values.attribute_value, attribute_values.attribute_decimal, attribute_values.attribute_date, attribute_links.definition_id');

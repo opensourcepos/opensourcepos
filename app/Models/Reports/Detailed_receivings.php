@@ -101,7 +101,7 @@ class Detailed_receivings extends Report
             $builder->where('item_location', $inputs['location_id']);
         }
 
-        if ($inputs['receiving_type'] == 'receiving') {    // TODO: These if statements should be replaced with a switch statement
+        if ($inputs['receiving_type'] == 'receiving') {
             $builder->where('quantity_purchased >', 0);
         } elseif ($inputs['receiving_type'] == 'returns') {
             $builder->where('quantity_purchased <', 0);

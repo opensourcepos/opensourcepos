@@ -82,7 +82,6 @@ function dropForeignKeyConstraints(array $foreignKeys, string $table): void
 
 /**
  * Removes the database prefix from the current database connection.
- * TODO: This function should be moved to a more global location since it may be needed outside of migrations.
  * @return string The prefix before overriding.
  */
 function overridePrefix(string $prefix = '', ?BaseConnection $db = null): string {

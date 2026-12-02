@@ -32,7 +32,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
         $builder->where('tax_code', $tax_code);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: this should be === since getNumRows returns an int
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -76,7 +76,7 @@ class Tax_code extends Model
     /**
      *  Returns all rows from the table
      */
-    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface    // TODO: $no_deleted should be something like $is_deleted and flip the logic.
+    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface
     {
         $builder = $this->db->table('tax_codes');
         if ($no_deleted) {
@@ -112,7 +112,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
 
         if (!$this->exists($tax_code_data['tax_code'])) {
-            if ($builder->insert($tax_code_data)) {    // TODO: this should be refactored to return $builder->insert($tax_code_data); in the same way that $builder->update() below is the return.  Look for this in the other save functions as well.
+            if ($builder->insert($tax_code_data)) {
                 return true;
             }
             return false;
@@ -126,7 +126,7 @@ class Tax_code extends Model
     /**
      * Saves changes to the tax codes table
      */
-    public function save_tax_codes(array $array_save): bool    // TODO: Need to rename $array_save to probably $tax_codes
+    public function save_tax_codes(array $array_save): bool
     {
         $this->db->transStart();
 
@@ -244,7 +244,7 @@ class Tax_code extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow()->tax_code_id;
         }
 
@@ -255,7 +255,7 @@ class Tax_code extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: this should be ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow()->tax_code_id;
         } else {
             return $config['default_tax_code'];
