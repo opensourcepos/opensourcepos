@@ -75,9 +75,8 @@
 
         <div class="totals_58">
         	<?php if($config['receipt_show_total_discount'] && $discount > 0) { ?>
-            	<div><?= lang('Sales.sub_total') ?>&nbsp;<?= to_currency($subtotal) ?></div>
+            	<div><?= lang('Sales.sub_total') ?>&nbsp;<?= to_currency($prediscount_subtotal) ?></div>
             	<div><?= lang('Sales.discount') ?>: <?= to_currency($discount * -1) ?></div>
-                
             <?php } ?>
        </div>
        <div class="totals_58"> 	
