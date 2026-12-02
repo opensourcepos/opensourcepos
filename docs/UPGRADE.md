@@ -163,14 +163,15 @@ for the full setup guide.
    password) and database.
 3. **Preserve** your existing `.env` file — do **not** overwrite it with
    `.env.example`.
-4. **Migrate legacy keys (if needed):** if you have pre-CI4 encrypted secrets,
-   run provisioning with the legacy key before restarting:
+4. **Pull** the new image: `docker compose pull`.
+5. **Migrate legacy keys (if needed):** if you have pre-CI4 encrypted secrets,
+   add the legacy key to `.env` before running provisioning:
    ```bash
-   export ENCRYPTION_KEY=<your-legacy-ci3-key>
+   # Add this line to your existing .env file:
+   encryption.key=<your-legacy-ci3-key>
    docker compose run --rm ospos php spark env:provision
    ```
    This rotates the key and re-encrypts stored secrets.
-5. **Pull** the new image: `docker compose pull`.
 6. **Restart** the stack: `docker compose up -d`.
 7. **Verify:** check the service logs (`docker compose logs`) for success
    messages.
@@ -193,16 +194,11 @@ The `env:provision` command handles migration:
 ### After migration
 
 Once the key has been rotated, the 64-character hex key will be in your `.env`
-file. For Docker deployments, supply the key via the `ENCRYPTION_KEY` environment
-variable in your shell or via a Compose `.env` file:
+file. The container reads keys from the mounted `.env` file — no environment
+variables are needed.
 
 ```bash
-# Set the variables in your shell
-export ENCRYPTION_KEY=<the-64-char-key-from-.env>
-export THROTTLE_KEY=<the-64-char-key-from-.env>
-
 # Start the stack
 docker compose up -d
 ```
 
-This passes the keys directly to the container without needing filesystem writes.
