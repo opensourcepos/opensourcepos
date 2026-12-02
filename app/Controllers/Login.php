@@ -50,12 +50,12 @@ class Login extends BaseController
 
             $data = [
                 'hasErrors'       => false,
-                'isNewInstall'   => $currentVersion === 0,
+                'isNewInstall'    => $currentVersion === 0,
                 'isLatest'        => $latestVersion === $currentVersion && !service('pluginManager')->hasPendingMigrations(),
                 'latestVersion'   => $latestVersion,
                 'gcaptchaEnabled' => $gcaptchaEnabled,
-                'config'           => $config,
-                'validation'       => $validation
+                'config'          => $config,
+                'validation'      => $validation
             ];
 
             if ($this->request->getMethod() !== 'POST') {
@@ -63,6 +63,24 @@ class Login extends BaseController
             }
 
             if (!$data['isLatest'] || $data['isNewInstall']) {
+                // For non-new installs, validate credentials before running migration.
+                // New installs have no existing credentials to validate against.
+                if (!$data['isNewInstall']) {
+                    $rules = ['username' => 'required|login_check[data]'];
+                    $messages = [
+                        'username' => [
+                            'required'    => lang('Login.required_username'),
+                            'login_check' => lang('Login.invalid_username_and_password'),
+                        ]
+                    ];
+
+                    if (!$this->validate($rules, $messages)) {
+                        $data['hasErrors'] = !empty($validation->getErrors());
+                        Services::session()->destroy();
+                        return view('login', $data);
+                    }
+                }
+
                 ignore_user_abort(true);
                 set_time_limit(3600);
 
@@ -72,6 +90,7 @@ class Login extends BaseController
                     if (str_contains($e->getMessage(), 'Migration already in progress')) {
                         $data['hasErrors'] = true;
                         $validation->addError('username', lang('Login.migration_running'));
+                        Services::session()->destroy();
                         return view('login', $data);
                     }
                     throw $e;
