@@ -9,7 +9,7 @@ class Summary_discounts extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function _get_data_columns(): array
     {
         return [
             ['discount' => lang('Reports.discount'), 'sorter' => 'number_sorter'],
@@ -42,7 +42,7 @@ class Summary_discounts extends Summary_report
 
         $builder->join('sales AS sales', 'sales_items.sale_id = sales.sale_id', 'inner');
 
-        $this->_where($inputs, $builder);    // TODO: Hungarian notation
+        $this->_where($inputs, $builder);
 
         return $builder->get()->getResultArray();
     }

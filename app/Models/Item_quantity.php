@@ -34,7 +34,7 @@ class Item_quantity extends Model
         $builder->where('item_id', $item_id);
         $builder->where('location_id', $location_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -73,7 +73,7 @@ class Item_quantity extends Model
             // Get empty base parent object, as $item_id is NOT an item
             $result = model(Item_quantity::class);
 
-            // Get all the fields from items table (TODO: to be reviewed)
+            // Get all the fields from items table
             foreach ($this->db->getFieldNames('item_quantities') as $field) {
                 $result->$field = '';
             }
