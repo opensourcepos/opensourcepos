@@ -3,6 +3,8 @@
 namespace Tests\Support;
 
 use App\Models\ImportBatch;
+use CodeIgniter\Config\Factories;
+use Config\Queue as QueueConfig;
 
 trait QueueJobFixtureTrait
 {
@@ -35,6 +37,18 @@ trait QueueJobFixtureTrait
         return $this->insertQueueJobRow($queue, 1, $batchId);
     }
 
+    protected function createHandlerJob(string $handler, string $queue = 'default'): int
+    {
+        return $this->insertQueueJobRow($queue, 0, null, ['job' => $handler, 'data' => []]);
+    }
+
+    protected function injectJobHandlers(array $handlers): void
+    {
+        $queueConfig = new QueueConfig();
+        $queueConfig->jobHandlers = $handlers;
+        Factories::injectMock('config', 'Queue', $queueConfig);
+    }
+
     protected function createPausedJob(string $queue = 'imports', ?string $batchId = null): int
     {
         static $nextId = 1;
@@ -64,13 +78,13 @@ trait QueueJobFixtureTrait
         return $row ?: null;
     }
 
-    private function insertQueueJobRow(string $queue, int $status, ?string $batchId): int
+    private function insertQueueJobRow(string $queue, int $status, ?string $batchId, ?array $payload = null): int
     {
         $now = time();
         $this->db->table('queue_jobs')->insert([
             'queue'        => $queue,
             'batch_id'     => $batchId,
-            'payload'      => json_encode(['job' => 'item_import', 'data' => []]),
+            'payload'      => json_encode($payload ?? ['job' => 'item_import', 'data' => []]),
             'priority'     => 'normal',
             'status'       => $status,
             'attempts'     => 0,

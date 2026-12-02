@@ -20,6 +20,8 @@ use Config\Queue as QueueConfig;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\FailingCommitConnection;
 use Tests\Support\Jobs\BatchProgressTestJob;
+use Tests\Support\Jobs\ReportingFailureTestJob;
+use Tests\Support\Jobs\SucceedingTestJob;
 use Tests\Support\QueueJobFixtureTrait;
 use Throwable;
 
@@ -320,6 +322,134 @@ class JobsControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
         $this->assertTrue($result['success']);
+    }
+
+    public function testPostProcessJobs_ProcessesPendingJobsInAllCoreQueues(): void
+    {
+        $this->loginAsAdmin();
+        $this->injectJobHandlers(['success' => SucceedingTestJob::class]);
+        $defaultJobId = $this->createHandlerJob('success', 'default');
+        $importsJobId = $this->createHandlerJob('success', 'imports');
+
+        $result = json_decode($this->post('/jobs/processJobs', ['scope' => 'all'])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(lang('Jobs.processed_jobs_result', ['processed' => 2, 'failed' => 0]), $result['message']);
+        $this->dontSeeInDatabase('queue_jobs', ['id' => $defaultJobId]);
+        $this->dontSeeInDatabase('queue_jobs', ['id' => $importsJobId]);
+
+        Factories::reset('config');
+    }
+
+    public function testPostProcessJobs_SelectedScopeOnlyDrainsSelectedQueues(): void
+    {
+        $this->loginAsAdmin();
+        $this->injectJobHandlers(['success' => SucceedingTestJob::class]);
+        $defaultJobId = $this->createHandlerJob('success', 'default');
+        $importsJobId = $this->createHandlerJob('success', 'imports');
+
+        $result = json_decode($this->post('/jobs/processJobs', ['scope' => 'selected', 'selected_jobs' => ['imports']])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(lang('Jobs.processed_jobs_result', ['processed' => 1, 'failed' => 0]), $result['message']);
+        $this->dontSeeInDatabase('queue_jobs', ['id' => $importsJobId]);
+        $this->seeInDatabase('queue_jobs', ['id' => $defaultJobId, 'status' => 0]);
+
+        Factories::reset('config');
+    }
+
+    public function testPostProcessJobs_ReportsFailedJobsWhenRetriesExhausted(): void
+    {
+        $this->loginAsAdmin();
+        $this->injectJobHandlers(['failure' => ReportingFailureTestJob::class]);
+        $jobId = $this->createHandlerJob('failure');
+        $this->db->table('queue_jobs')->where('id', $jobId)->update(['attempts' => 2]);
+
+        $result = json_decode($this->post('/jobs/processJobs', ['scope' => 'all'])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(lang('Jobs.processed_jobs_result', ['processed' => 0, 'failed' => 1]), $result['message']);
+        $this->dontSeeInDatabase('queue_jobs', ['id' => $jobId]);
+        $this->seeInDatabase('queue_jobs_failed', ['queue' => 'default']);
+
+        Factories::reset('config');
+    }
+
+    public function testPostProcessJobs_LeavesPausedJobsUntouched(): void
+    {
+        $this->loginAsAdmin();
+        $this->injectJobHandlers(['success' => SucceedingTestJob::class]);
+        $pausedId = $this->createPausedJob('default');
+
+        $result = json_decode($this->post('/jobs/processJobs', ['scope' => 'all'])->getJSON(), true);
+
+        $this->assertSame(lang('Jobs.processed_jobs_result', ['processed' => 0, 'failed' => 0]), $result['message']);
+        $this->seeInDatabase('queue_jobs_paused', ['id' => $pausedId]);
+
+        Factories::reset('config');
+    }
+
+    public function testPostProcessJob_ProcessesPendingJob(): void
+    {
+        $this->loginAsAdmin();
+        $this->injectJobHandlers(['success' => SucceedingTestJob::class]);
+        $jobId = $this->createHandlerJob('success');
+
+        $result = json_decode($this->post('/jobs/processJob', ['id' => "pending:$jobId"])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(lang('Jobs.job_processed'), $result['message']);
+        $this->dontSeeInDatabase('queue_jobs', ['id' => $jobId]);
+
+        Factories::reset('config');
+    }
+
+    public function testPostProcessJob_RejectsMalformedUid(): void
+    {
+        $this->loginAsAdmin();
+
+        $result = json_decode($this->post('/jobs/processJob', ['id' => 'garbage'])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_job'), $result['message']);
+    }
+
+    public function testPostResumeJobs_SelectedScopeOnlyResumesSelectedQueues(): void
+    {
+        $this->loginAsAdmin();
+        $defaultPausedId = $this->createPausedJob('default');
+        $importsPausedId = $this->createPausedJob('imports');
+
+        $result = json_decode($this->post('/jobs/resumeJobs', ['scope' => 'selected', 'selected_jobs' => ['imports']])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(lang('Jobs.resumed_jobs_result', ['count' => 1]), $result['message']);
+        $this->dontSeeInDatabase('queue_jobs_paused', ['id' => $importsPausedId]);
+        $this->seeInDatabase('queue_jobs_paused', ['id' => $defaultPausedId]);
+        $this->seeInDatabase('queue_jobs', ['queue' => 'imports', 'status' => 0]);
+    }
+
+    public function testPostResumeJobs_RejectsEmptySelection(): void
+    {
+        $this->loginAsAdmin();
+        $pausedId = $this->createPausedJob('default');
+
+        $result = json_decode($this->post('/jobs/resumeJobs', ['scope' => 'selected'])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.no_queues_selected'), $result['message']);
+        $this->seeInDatabase('queue_jobs_paused', ['id' => $pausedId]);
+    }
+
+    public function testPostResumeJob_RejectsNonPausedUid(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $result = json_decode($this->post('/jobs/resumeJob', ['id' => "pending:$jobId"])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_job'), $result['message']);
     }
 
     public function testPostPauseJobsMovesPendingJobToPausedTable(): void
@@ -1465,5 +1595,131 @@ class JobsControllerTest extends CIUnitTestCase
         $result = json_decode($this->post('/jobs/delete', ['ids' => ["pending:$jobId"]])->getJSON(), true);
         $this->assertTrue($result['success']);
         $this->dontSeeInDatabase('queue_jobs', ['id' => $jobId]);
+    }
+
+    public function testGetEditJob_RendersFormForPendingJob(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob('imports');
+
+        $response = $this->get("/jobs/editJob/pending/$jobId");
+
+        $response->assertStatus(200);
+        $response->assertSeeElement('#job_form');
+        $response->assertSee('item_import');
+    }
+
+    public function testGetEditJob_Returns404ForFailedSource(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $this->get("/jobs/editJob/failed/$jobId")->assertStatus(404);
+    }
+
+    public function testGetEditJob_Returns404ForUnknownJob(): void
+    {
+        $this->loginAsAdmin();
+
+        $this->get('/jobs/editJob/pending/999999')->assertStatus(404);
+    }
+
+    public function testPostSaveJob_SavesValidPayloadAndPriority(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $result = json_decode($this->post("/jobs/saveJob/pending/$jobId", [
+            'payload'      => json_encode(['job' => 'customer_import', 'data' => ['row' => 1]]),
+            'priority'     => 'high',
+            'available_at' => '2030-01-02T03:04',
+        ])->getJSON(), true);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame("pending:$jobId", $result['id']);
+        $row = $this->db->table('queue_jobs')->where('id', $jobId)->get()->getRowArray();
+        $this->assertSame('high', $row['priority']);
+        $this->assertSame('customer_import', json_decode($row['payload'], true)['job']);
+    }
+
+    public function testPostSaveJob_RejectsFailedSource(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $result = json_decode($this->post("/jobs/saveJob/failed/$jobId", [
+            'payload'  => json_encode(['job' => 'item_import', 'data' => []]),
+            'priority' => 'normal',
+        ])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_job'), $result['message']);
+    }
+
+    public function testPostSaveJob_RejectsUnknownJob(): void
+    {
+        $this->loginAsAdmin();
+
+        $result = json_decode($this->post('/jobs/saveJob/pending/999999', [
+            'payload'  => json_encode(['job' => 'item_import', 'data' => []]),
+            'priority' => 'normal',
+        ])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_job'), $result['message']);
+    }
+
+    public function testPostSaveJob_RejectsInvalidPayloadJson(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $result = json_decode($this->post("/jobs/saveJob/pending/$jobId", ['payload' => '{not json', 'priority' => 'normal'])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_payload_json'), $result['message']);
+    }
+
+    public function testPostSaveJob_RejectsUnregisteredJobIdentifier(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $result = json_decode($this->post("/jobs/saveJob/pending/$jobId", [
+            'payload'  => json_encode(['job' => 'No\\Such\\Class', 'data' => []]),
+            'priority' => 'normal',
+        ])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_payload_job'), $result['message']);
+    }
+
+    public function testPostSaveJob_RejectsNonArrayPayloadData(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $result = json_decode($this->post("/jobs/saveJob/pending/$jobId", [
+            'payload'  => json_encode(['job' => 'item_import', 'data' => 'scalar']),
+            'priority' => 'normal',
+        ])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_payload_data'), $result['message']);
+    }
+
+    public function testPostSaveJob_RejectsPriorityNotAllowedForQueue(): void
+    {
+        $this->loginAsAdmin();
+        $jobId = $this->createPendingJob();
+
+        $result = json_decode($this->post("/jobs/saveJob/pending/$jobId", [
+            'payload'  => json_encode(['job' => 'item_import', 'data' => []]),
+            'priority' => 'urgent',
+        ])->getJSON(), true);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(lang('Jobs.invalid_priority'), $result['message']);
+        $this->seeInDatabase('queue_jobs', ['id' => $jobId, 'priority' => 'normal']);
     }
 }
