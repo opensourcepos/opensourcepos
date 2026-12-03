@@ -135,7 +135,7 @@ class Appconfig extends Model
     /**
      * @return bool
      */
-    public function delete_all(): bool    // TODO: This function is never used in the code. Consider removing it.
+    public function delete_all(): bool
     {
         $builder = $this->db->table('app_config');
         return $builder->emptyTable();

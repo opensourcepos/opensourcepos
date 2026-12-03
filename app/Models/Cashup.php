@@ -42,13 +42,13 @@ class Cashup extends Model
         $builder = $this->db->table('cash_up');
         $builder->where('cashup_id', $cashupId);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
      * Gets employee info
      */
-    public function get_employee(int $cashupId): object    // TODO: This function is never called and if it were called, would not yield proper results.  There is no employee_id field in the cash_up table.
+    public function get_employee(int $cashupId): object
     {
         $builder = $this->db->table('cash_up');
         $builder->where('cashup_id', $cashupId);
@@ -136,7 +136,7 @@ class Cashup extends Model
 
         $builder->where('cash_up.deleted', $filters['is_deleted']);
 
-        if (empty($config['date_or_time_format'])) {    // TODO: convert this to ternary notation.
+        if (empty($config['date_or_time_format'])) {
             $builder->where('DATE_FORMAT(cash_up.open_date, "%Y-%m-%d") BETWEEN ' . $this->db->escape($filters['start_date']) . ' AND ' . $this->db->escape($filters['end_date']));
         } else {
             $builder->where('cash_up.open_date BETWEEN ' . $this->db->escape(rawurldecode($filters['start_date'])) . ' AND ' . $this->db->escape(rawurldecode($filters['end_date'])));
@@ -190,7 +190,7 @@ class Cashup extends Model
         $builder->where('cashup_id', $cashupId);
 
         $query = $builder->get();
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         } else {
             return $this->getEmptyObject('cash_up');

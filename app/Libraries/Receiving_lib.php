@@ -74,7 +74,7 @@ class Receiving_lib
     public function get_supplier(): int
     {
         if (!$this->session->get('recv_supplier')) {
-            $this->set_supplier(-1);    // TODO: Replace -1 with a constant.
+            $this->set_supplier(-1);
         }
 
         return $this->session->get('recv_supplier');
@@ -121,7 +121,7 @@ class Receiving_lib
     /**
      * @return void
      */
-    public function clear_mode(): void    // TODO: This function verb is inconsistent from the others.  Consider refactoring to remove_mode()
+    public function clear_mode(): void
     {
         $this->session->remove('recv_mode');
     }
@@ -163,7 +163,7 @@ class Receiving_lib
     /**
      * @return void
      */
-    public function clear_comment(): void    // TODO: This function verb is inconsistent from the others.  Consider refactoring to remove_comment()
+    public function clear_comment(): void
     {
         $this->session->remove('recv_comment');
     }
@@ -188,7 +188,7 @@ class Receiving_lib
     /**
      * @return void
      */
-    public function clear_reference(): void    // TODO: This function verb is inconsistent from the others.  Consider refactoring to remove_reference()
+    public function clear_reference(): void
     {
         $this->session->remove('recv_reference');
     }
@@ -259,7 +259,6 @@ class Receiving_lib
     {
         $this->session->remove('recv_stock_destination');
     }
-    // TODO: This array signature needs to be reworked.  It's way too long. Perhaps an object needs to be passed rather than these?
 
     /**
      * @param string $itemId
@@ -394,7 +393,7 @@ class Receiving_lib
             $this->set_cart($items);
         }
 
-        return false;    // TODO: This function will always return false.
+        return false;
     }
 
     /**
@@ -416,7 +415,7 @@ class Receiving_lib
         // RECV #
         $pieces = explode(' ', $receiptReceivingId);
 
-        if (preg_match("/(RECV|KIT)/", $pieces[0])) {    // TODO: this needs to be converted to ternary notation.
+        if (preg_match("/(RECV|KIT)/", $pieces[0])) {
             $receivingId = $pieces[1];
         } else {
             $receivingId = $this->receiving->get_receiving_by_reference($receiptReceivingId)->getRow()->receiving_id;
@@ -465,7 +464,7 @@ class Receiving_lib
         }
 
         $this->set_supplier((int) $this->receiving->get_supplier($receivingId)->person_id);
-        // $this->set_reference($this->receiving->get_info($receivingId)->getRow()->reference);    // TODO: If this code won't be added back in, then let's delete it.
+        // $this->set_reference($this->receiving->get_info($receivingId)->getRow()->reference);
     }
 
     /**
@@ -494,7 +493,7 @@ class Receiving_lib
         $total = bcmul($extended_quantity, $price);
         $discount_amount = $discount;
 
-        if ($discountType == PERCENT) {    // TODO: === ?
+        if ($discountType == PERCENT) {
             $discount_fraction = bcdiv($discount, 100);
             $discount_amount = bcmul($total, $discount_fraction);
         }

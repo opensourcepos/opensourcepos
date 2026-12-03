@@ -27,7 +27,7 @@
     "require": {
         "php": ">=8.2.36 <8.3 || >=8.3.37 <8.4 || >=8.4.28 <8.5 || >=8.5.13 <8.6",
         "ext-intl": "*",
-        "codeigniter4/framework": "^4.7.6",
+        "codeigniter4/framework": "4.7.6",
         "dompdf/dompdf": "^3.1.6",
         "ezyang/htmlpurifier": "^4.19",
         "picqer/php-barcode-generator": "^2.4.0",
