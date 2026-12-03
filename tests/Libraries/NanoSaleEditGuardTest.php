@@ -92,6 +92,20 @@ final class NanoSaleEditGuardTest extends TestCase
         $this->assertNotNull($this->refusal([$this->row(99, self::NANO, 12.5)]));
     }
 
+    public function testACashRowCarryingAnotherSalesPaymentIdIsRefused(): void
+    {
+        // Sale::update writes by payment id; a foreign id could reach another
+        // sale's row (a Nano one included) even when posted as Cash.
+        $this->assertNotNull($this->refusal([$this->row(99, 'Cash', 0.0)]));
+        $this->assertNotNull($this->refusal([$this->row(99, 'Cash', 5.0)]));
+    }
+
+    public function testASaleWithNoNanoRowRefusesAForeignId(): void
+    {
+        $stored = [['payment_id' => '3', 'payment_type' => 'Cash', 'payment_amount' => '4.00', 'cash_refund' => '0.00']];
+        $this->assertNotNull(SaleEditGuard::refusal($stored, [$this->row(4, 'Cash', 1.0)], self::NANO, self::NEW));
+    }
+
     public function testASaleWithNoNanoRowIsUntouched(): void
     {
         $stored = [['payment_id' => '3', 'payment_type' => 'Cash', 'payment_amount' => '4.00', 'cash_refund' => '0.00']];

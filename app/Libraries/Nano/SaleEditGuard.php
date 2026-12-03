@@ -48,6 +48,14 @@ final class SaleEditGuard
             $id = (int) ($row['payment_id'] ?? $newEntry);
             $postedType = (string) ($row['payment_type'] ?? '');
             $before = $id === $newEntry ? null : ($stored[$id] ?? null);
+
+            // An existing id that is not one of this sale's rows is refused
+            // whatever its type: Sale::update writes by payment id, so it could
+            // otherwise reach a row of another sale, a Nano row included.
+            if ($id !== $newEntry && $before === null) {
+                return 'payment ' . $id . ' is not a payment of this sale';
+            }
+
             $wasNano = $before !== null && self::isNanoRow($before, $nanoType, $isClaimedBlock);
 
             if (!$wasNano && !self::isNanoRow($row, $nanoType, $isClaimedBlock)) {
@@ -59,10 +67,6 @@ final class SaleEditGuard
                     continue; // an empty "new payment" line is never saved
                 }
                 return 'a Nano payment is only taken in the register, where its block is verified';
-            }
-
-            if ($before === null) {
-                return 'payment ' . $id . ' is not a payment of this sale';
             }
 
             if (!$wasNano) {

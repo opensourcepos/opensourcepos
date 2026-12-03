@@ -67,7 +67,9 @@ block is claimed without its hash kept on the sale.
 In sale edit a Nano row stays read-only, and the server refuses any change to
 its type, amount, refund or cash-adjustment flag. A row is known as Nano by its
 type label or by a reference that is a block hash in the claims ledger, so a
-row saved under another language's label is guarded too.
+row saved under another language's label is guarded too. A posted payment id
+that is not a row of the sale being edited is refused, and `Sale::update`
+updates or deletes a payment only within its own sale.
 
 ## Design
 

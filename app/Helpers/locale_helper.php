@@ -1,5 +1,6 @@
 <?php
 
+use App\Libraries\Nano\PaymentGateway;
 use App\Models\Employee;
 use Config\OSPOS;
 
@@ -295,7 +296,7 @@ function get_reference_code_payment_types(): array
 
     // When Nano is on, the Nano block hash is entered in the same reference-code
     // field, so the register shows the field for it with no extra view code.
-    if (App\Libraries\Nano\PaymentGateway::isEnabled(config(OSPOS::class)->settings)) {
+    if (PaymentGateway::isEnabled(config(OSPOS::class)->settings)) {
         $types[] = lang('Sales.nano');
     }
 
