@@ -263,7 +263,7 @@ return [
     'quick_cash_enable'                         => 'Activar Botones de Efectivo',
     'quote_default_comments'                    => 'Comentario inicial de cotizaciones',
     'receipt'                                   => 'Recibo',
-    'receipt_58mm'                              => '',
+    'receipt_58mm'                              => 'Recibo 58 mm',
     'receipt_category'                          => 'Recibo con categoría',
     'receipt_configuration'                     => 'Parámetros de Impresión',
     'receipt_default'                           => 'Normal',
