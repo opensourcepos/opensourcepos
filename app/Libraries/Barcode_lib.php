@@ -155,7 +155,7 @@ class Barcode_lib
             return $display_table;
         }
 
-        return "Item number or Item ID not found in the item array.";    // TODO: this needs to be run through the translation engine.
+        return "Item number or Item ID not found in the item array.";
     }
 
     /**
@@ -194,9 +194,9 @@ class Barcode_lib
      * @param string $folder
      * @return array
      */
-    public function listfonts(string $folder): array    // TODO: This function does not follow naming conventions.
+    public function listfonts(string $folder): array
     {
-        $array = [];    // TODO: Naming of this variable should be changed.  The variable should never be named the data type.  $fonts would be a better name.
+        $array = [];
 
         if (($handle = opendir($folder)) !== false) {
             while (($file = readdir($handle)) !== false) {

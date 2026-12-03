@@ -242,20 +242,19 @@ function get_payment_options(): array
     $payments = [];
     $config = config(OSPOS::class)->settings;
 
-    // TODO: This needs to be switched to a switch statement
-    if ($config['payment_options_order'] == 'debitcreditcash') {    // TODO: ===
+    if ($config['payment_options_order'] == 'debitcreditcash') {
         $payments[lang('Sales.debit')] = lang('Sales.debit');
         $payments[lang('Sales.credit')] = lang('Sales.credit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
-    } elseif ($config['payment_options_order'] == 'debitcashcredit') {    // TODO: ===
+    } elseif ($config['payment_options_order'] == 'debitcashcredit') {
         $payments[lang('Sales.debit')] = lang('Sales.debit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
         $payments[lang('Sales.credit')] = lang('Sales.credit');
-    } elseif ($config['payment_options_order'] == 'creditdebitcash') {    // TODO: ===
+    } elseif ($config['payment_options_order'] == 'creditdebitcash') {
         $payments[lang('Sales.credit')] = lang('Sales.credit');
         $payments[lang('Sales.debit')] = lang('Sales.debit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
-    } elseif ($config['payment_options_order'] == 'creditcashdebit') {    // TODO: ===
+    } elseif ($config['payment_options_order'] == 'creditcashdebit') {
         $payments[lang('Sales.credit')] = lang('Sales.credit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
         $payments[lang('Sales.debit')] = lang('Sales.debit');
@@ -401,7 +400,7 @@ function to_currency_tax(?string $number): string
 {
     $config = config(OSPOS::class)->settings;
 
-    if ($config['tax_included']) {    // TODO: ternary notation
+    if ($config['tax_included']) {
         return to_decimals($number, 'tax_decimals', NumberFormatter::CURRENCY);
     } else {
         return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
@@ -414,10 +413,6 @@ function to_currency_tax(?string $number): string
  */
 function to_tax_decimals($number): string
 {
-    // TODO: When the tax array is empty the value passed in is an empty string,  For now I "untyped" it to get past
-    // the issue because I don't understand why an empty string is being passed in when I know the array is empty.
-    // It looks like it must be creating a String value on the fly because the form is referring to the index 0 when
-    // there IS no index[0] row in the table
 
     // Taxes that are null, '' or 0 don't need to be displayed
     // NOTE: do not remove this line otherwise the items edit form will show a tax with 0, and it will save it
@@ -678,7 +673,7 @@ function isValidDate(string $candidate): bool
  * @param string $decimal
  * @return bool
  */
-function valid_decimal(string $decimal): bool    // TODO: need a better name for $decimal.  Perhaps $candidate. Also the function name would be better as is_valid_decimal()
+function valid_decimal(string $decimal): bool
 {
     return (preg_match('/^(\d*\.)?\d+$/', $decimal) === 1);
 }
