@@ -606,12 +606,13 @@ class Sales extends Secure_Controller
      * must set so the send block belongs to this one sale (binding option C). The
      * order reference and the exact raw are stored with the sale so postAddPayment
      * checks the block against the amount the payer was shown. Used in
-     * app/Views/sales/register.php; auto-routed to GET sales/nanoPaymentRequest.
+     * app/Views/sales/register.php; auto-routed to POST sales/nanoPaymentRequest
+     * (POST because it creates and stores the quote, so it carries the CSRF token).
      *
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
-    public function getNanoPaymentRequest(): ResponseInterface
+    public function postNanoPaymentRequest(): ResponseInterface
     {
         if (!PaymentGateway::isEnabled($this->config)) {
             return $this->response->setStatusCode(404)->setJSON(['error' => lang('Sales.nano_not_enabled')]);

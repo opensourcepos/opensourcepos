@@ -26,7 +26,7 @@ Set these OSPOS settings (keys in `app_config`; defaults in
 ## How a sale is paid
 
 1. The cashier selects **Nano (XNO)** as the payment type.
-2. The register calls `GET sales/nanoPaymentRequest`, which returns the exact
+2. The register calls `POST sales/nanoPaymentRequest`, which returns the exact
    amount to send — in XNO and in **raw** (1 XNO = 10^30 raw), derived from the
    sale total and your price with no floating-point rounding — and the
    **representative account** the payer must set on their send block. That

@@ -941,7 +941,7 @@ helper('url');
         $("#nano_payment_request_details").hide();
         $(".nano-payment-request").show();
 
-        $.get("<?= site_url('sales/nanoPaymentRequest') ?>")
+        $.post("<?= site_url('sales/nanoPaymentRequest') ?>")
             .done(function(response) {
                 $("#nano_amount_xno").text(response.amount_xno);
                 $("#nano_amount_raw").text(response.amount_raw);
