@@ -11,21 +11,23 @@ services:
             - "80:80"
         networks:
             - app_net
-        command: ["sh", "-c", "php spark env:provision && exec apache2-foreground"]
+        command: ["sh", "-c", "exec apache2-foreground"]
         volumes:
-            # .env holds the two runtime-generated secrets (encryption.key +
-            # throttle.key), persisted as a single host file so the same keys
-            # survive container recreation (a named volume is a directory and
-            # forces .env to be a directory, breaking atomicWriteFile's rename).
-            # create_host_path is explicitly false so a missing host file fails
-            # startup instead of being auto-created as a directory (see docs/INSTALL.md).
+            # Mount the project root as a directory bind mount.
+            # This lets env:provision atomically replace .env via rename()
+            # (single-file mounts block rename on Linux). The writable
+            # overrides (uploads, logs) are applied on top so the app can
+            # still write there despite the read-only default of bind mounts.
+            # The .env file is visible here so the application reads it directly.
             - type: bind
-              source: ./.env
-              target: /app/.env
-              bind:
-                  create_host_path: false
-            - uploads:/app/public/uploads
-            - logs:/app/writable/logs
+              source: .
+              target: /app
+            - type: volume
+              source: uploads
+              target: /app/public/uploads
+            - type: volume
+              source: logs
+              target: /app/writable/logs
         environment:
             - CI_ENVIRONMENT=production
             - ALLOWED_HOSTNAMES=localhost
