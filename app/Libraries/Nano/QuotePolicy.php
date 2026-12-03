@@ -56,6 +56,18 @@ final class QuotePolicy
     }
 
     /**
+     * Whether the Nano quote saved with a suspended sale may be forgotten after
+     * the sale was cancelled or discarded. Only when the sale's status, read
+     * back after the change, is known and is no longer suspended: if the status
+     * change did not land, or the row could not be read, the sale can still be
+     * unsuspended, and a payer's block needs its quote then.
+     */
+    public static function mayDiscardSavedQuote(?int $statusAfter, int $suspended): bool
+    {
+        return $statusAfter !== null && $statusAfter !== $suspended;
+    }
+
+    /**
      * A non-negative plain decimal with leading and trailing zeros removed
      * ("01.50" -> "1.5", "2.00" -> "2"), or null for anything else, so two
      * amounts compare exactly with no float.

@@ -176,4 +176,13 @@ final class NanoQuotePolicyTest extends TestCase
         $this->assertTrue(QuotePolicy::hasNanoPayment(['Nano' => ['payment_type' => 'Nano', 'payment_amount' => '1']], 'Nano'));
         $this->assertTrue(QuotePolicy::hasNanoPayment(['x' => ['payment_type' => 'Nano']], 'Nano'));
     }
+
+    public function testASavedQuoteIsDiscardedOnlyOnceTheSaleLeftSuspended(): void
+    {
+        $suspended = 1;
+        $this->assertTrue(QuotePolicy::mayDiscardSavedQuote(2, $suspended));  // cancelled
+        $this->assertTrue(QuotePolicy::mayDiscardSavedQuote(0, $suspended));  // completed
+        $this->assertFalse(QuotePolicy::mayDiscardSavedQuote($suspended, $suspended)); // the status change did not land
+        $this->assertFalse(QuotePolicy::mayDiscardSavedQuote(null, $suspended)); // the row could not be read
+    }
 }

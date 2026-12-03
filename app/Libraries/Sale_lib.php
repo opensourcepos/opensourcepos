@@ -2,6 +2,7 @@
 
 namespace app\Libraries;
 
+use App\Libraries\Nano\AtomicFile;
 use App\Models\Attribute;
 use App\Models\Customer;
 use App\Models\Dinner_table;
@@ -1081,15 +1082,11 @@ class Sale_lib
             return $this->discard_suspended_nano_quote($sale_id);
         }
 
-        $path = $this->suspended_nano_quote_path($sale_id);
-        $dir = dirname($path);
-        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
-            return false;
-        }
-
         $json = json_encode($quote);
 
-        return $json !== false && @file_put_contents($path, $json, LOCK_EX) === strlen($json);
+        // Written to a temporary file and renamed over the saved copy, so a
+        // failed write keeps the last good quote rather than a truncated one.
+        return $json !== false && AtomicFile::write($this->suspended_nano_quote_path($sale_id), $json);
     }
 
     /**

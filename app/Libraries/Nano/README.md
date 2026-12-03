@@ -53,6 +53,9 @@ refused until Nano is selected again. Nano is offered only in the register
 with a suspended sale and restored on every unsuspend until the sale is
 completed or cancelled, or the quote is paid or replaced. If the quote cannot
 be saved, the suspend is reported as failed and the sale stays in the register.
+The saved quote is written to a temporary file and renamed into place, so a
+failed write keeps the last good copy; it is forgotten on cancel or discard only
+once the sale is read back as no longer suspended.
 
 The quote keeps the account the payer was shown, and the block is checked
 against that account, so changing `nano_account` or `nano_xno_price` does not
@@ -60,6 +63,11 @@ strand a block already sent: selecting Nano again while the amount due is
 unchanged shows the stored quote as it was, never a re-priced one. A sale
 takes one Nano payment; a second is refused before the node is read, so no
 block is claimed without its hash kept on the sale.
+
+In sale edit a Nano row stays read-only, and the server refuses any change to
+its type, amount, refund or cash-adjustment flag. A row is known as Nano by its
+type label or by a reference that is a block hash in the claims ledger, so a
+row saved under another language's label is guarded too.
 
 ## Design
 
@@ -73,5 +81,7 @@ own, with the node read and the clock injected (`tests/Libraries/NanoPaymentTest
 - `Verifier` — accepts/refuses a `block_info` reply; no key, no network of its own.
 - `ClaimsFile` — the restart-proof, single-lock claim ledger.
 - `PaymentGateway` — the thin register adapter that ties them together.
-- `QuotePolicy` — when a stored quote is shown again, and one Nano payment per sale
-  (`tests/Libraries/NanoQuotePolicyTest.php`).
+- `QuotePolicy` — when a stored quote is shown again, one Nano payment per sale,
+  and when a saved quote may be forgotten (`tests/Libraries/NanoQuotePolicyTest.php`).
+- `SaleEditGuard` — what sale edit may not change (`tests/Libraries/NanoSaleEditGuardTest.php`).
+- `AtomicFile` — all-or-nothing rewrite of the saved quote (`tests/Libraries/NanoAtomicFileTest.php`).

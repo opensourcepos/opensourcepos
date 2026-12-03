@@ -40,6 +40,23 @@ final class PaymentGateway
     private $clock;
 
     /**
+     * Where the durable claims ledger lives. Static so the sale edit form can
+     * ask whether a block was claimed even while Nano is switched off.
+     *
+     * @param array<string, mixed> $settings the OSPOS settings array
+     */
+    public static function claimsPath(array $settings): string
+    {
+        $claimsPath = trim((string) ($settings['nano_claims_path'] ?? ''));
+        if ($claimsPath === '') {
+            $base = defined('WRITEPATH') ? WRITEPATH : sys_get_temp_dir() . '/';
+            $claimsPath = $base . 'nano/claims.log';
+        }
+
+        return $claimsPath;
+    }
+
+    /**
      * @param array<string, mixed>                      $settings   the OSPOS settings array
      * @param (callable(string): array<string, mixed>)? $fetchBlock given a 64-hex block hash, returns the node's block_info reply
      * @param (callable(): int)?                         $clock      current unix time (injected in tests)
@@ -67,12 +84,7 @@ final class PaymentGateway
         $this->nodeUrl = $nodeUrl;
         $this->xnoPrice = $xnoPrice;
         $this->replayWindowSeconds = $window > 0 ? $window : 86400;
-        $claimsPath = trim((string) ($settings['nano_claims_path'] ?? ''));
-        if ($claimsPath === '') {
-            $base = defined('WRITEPATH') ? WRITEPATH : sys_get_temp_dir() . '/';
-            $claimsPath = $base . 'nano/claims.log';
-        }
-        $this->claims = new ClaimsFile($claimsPath);
+        $this->claims = new ClaimsFile(self::claimsPath($settings));
         $this->fetchBlock = $fetchBlock ?? fn (string $hash): array => $this->fetchFromNode($hash);
         $this->clock = $clock ?? static fn (): int => time();
     }

@@ -98,4 +98,70 @@ final class NanoSaleEditGuardTest extends TestCase
         $posted = [$this->row(3, 'Debit Card', 4.0, 1.0), $this->row(self::NEW, 'Cash', 2.0)];
         $this->assertNull(SaleEditGuard::refusal($stored, $posted, self::NANO, self::NEW));
     }
+
+    public function testChangingTheCashAdjustmentFlagOfANanoRowIsRefused(): void
+    {
+        $row = $this->row(7, self::NANO, 12.5);
+        $row['cash_adjustment'] = 1;
+        $this->assertNotNull($this->refusal([$row]));
+    }
+
+    public function testANanoRowPostedWithItsStoredFlagsIsAllowed(): void
+    {
+        $row = $this->row(7, self::NANO, 12.5);
+        $row['cash_adjustment'] = 0;
+        $this->assertNull($this->refusal([$row]));
+    }
+
+    /** A Nano row stored under another language's label, known only by its claimed block hash. */
+    private function storedUnderOtherLabel(): array
+    {
+        return [
+            ['payment_id' => '7', 'payment_type' => 'Nano (XNO) DE', 'payment_amount' => '12.50', 'cash_refund' => '0.00', 'cash_adjustment' => '0', 'reference_code' => strtolower(self::HASH)],
+            ['payment_id' => '8', 'payment_type' => 'Cash', 'payment_amount' => '3.00', 'cash_refund' => '0.00', 'cash_adjustment' => '0', 'reference_code' => null],
+        ];
+    }
+
+    private const HASH = '991CF190094C00F0B68E2E5F75F6BEE95A2E0BD93CEAA4A6734DB9F19B728948';
+
+    private function claimed(): callable
+    {
+        return static fn (string $hash): bool => $hash === self::HASH;
+    }
+
+    public function testARowKnownOnlyByItsClaimedBlockIsGuarded(): void
+    {
+        $edited = $this->row(7, 'Cash', 12.5);
+        $edited['reference_code'] = self::HASH;
+        $this->assertNotNull(SaleEditGuard::refusal($this->storedUnderOtherLabel(), [$edited], self::NANO, self::NEW, $this->claimed()));
+    }
+
+    public function testARowKnownOnlyByItsClaimedBlockPostedBackUnchangedIsAllowed(): void
+    {
+        $same = $this->row(7, 'Nano (XNO) DE', 12.5);
+        $same['reference_code'] = self::HASH;
+        $this->assertNull(SaleEditGuard::refusal($this->storedUnderOtherLabel(), [$same, $this->row(8, 'Debit Card', 3.0)], self::NANO, self::NEW, $this->claimed()));
+    }
+
+    public function testWithoutTheLookupTheOtherLabelIsNotRecognised(): void
+    {
+        // The old behaviour, kept when no ledger lookup is passed.
+        $edited = $this->row(7, 'Cash', 12.5);
+        $this->assertNull(SaleEditGuard::refusal($this->storedUnderOtherLabel(), [$edited], self::NANO, self::NEW));
+    }
+
+    public function testANewRowCarryingAClaimedBlockIsRefused(): void
+    {
+        $new = $this->row(self::NEW, 'Cash', 5.0);
+        $new['reference_code'] = self::HASH;
+        $this->assertNotNull(SaleEditGuard::refusal($this->stored(), [$new], self::NANO, self::NEW, $this->claimed()));
+    }
+
+    public function testAnUnclaimedHashIsNotNano(): void
+    {
+        $row = ['payment_type' => 'Check', 'reference_code' => str_repeat('A', 64)];
+        $this->assertFalse(SaleEditGuard::isNanoRow($row, self::NANO, $this->claimed()));
+        $this->assertTrue(SaleEditGuard::isNanoRow(['payment_type' => 'Check', 'reference_code' => self::HASH], self::NANO, $this->claimed()));
+        $this->assertTrue(SaleEditGuard::isNanoRow(['payment_type' => self::NANO], self::NANO));
+    }
 }

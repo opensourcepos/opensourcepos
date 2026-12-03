@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
 use App\Libraries\Email_lib;
+use App\Libraries\Nano\ClaimsFile;
 use App\Libraries\Nano\PaymentGateway;
 use App\Libraries\Nano\QuotePolicy;
 use App\Libraries\Nano\SaleEditGuard;
@@ -1653,11 +1654,14 @@ class Sales extends Secure_Controller
         }
 
         $data['payments'] = [];
+        $nanoBlockLookup = $this->nanoBlockLookup();
 
         foreach ($this->sale->getSalePayments($saleId)->getResult() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
                 $payment->$property = $value;
             }
+            // Shown read-only in the form; SaleEditGuard enforces it in postSave.
+            $payment->nano_verified = SaleEditGuard::isNanoRow((array)$payment, lang('Sales.nano'), $nanoBlockLookup);
             $data['payments'][] = $payment;
         }
 
@@ -1871,7 +1875,8 @@ class Sales extends Secure_Controller
             $this->sale->getSalePayments($saleId)->getResultArray(),
             $saleData['payments'] ?? [],
             lang('Sales.nano'),
-            NEW_ENTRY
+            NEW_ENTRY,
+            $this->nanoBlockLookup()
         );
         if ($nanoRefusal !== null) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Sales.nano_payment_refused', [$nanoRefusal]), 'id' => $saleId]);
@@ -1912,8 +1917,9 @@ class Sales extends Secure_Controller
                 $this->sale->delete($saleId);
                 $this->session->set('sale_id', NEW_ENTRY);
             }
-            // Cancelled: a Nano quote saved when it was suspended is done with.
-            $this->sale_lib->discard_suspended_nano_quote((int)$saleId);
+            // Cancelled: a Nano quote saved when it was suspended is done with,
+            // but only once the sale is read back as no longer suspended.
+            $this->discardSavedNanoQuoteIfCancelled((int)$saleId);
         } else {
             $this->sale_lib->remove_temp_items();
         }
@@ -1933,8 +1939,46 @@ class Sales extends Secure_Controller
         $suspended_id = $this->sale_lib->get_suspended_id();
         $this->sale_lib->clear_all();
         $this->sale->delete_suspended_sale($suspended_id);
-        $this->sale_lib->discard_suspended_nano_quote((int)$suspended_id);
+        $this->discardSavedNanoQuoteIfCancelled((int)$suspended_id);
         return $this->reload();
+    }
+
+    /**
+     * Forget the Nano quote saved with a suspended sale once the sale has left
+     * SUSPENDED. The status is read back rather than assumed: when the change
+     * did not land, the sale can still be unsuspended and its quote is kept.
+     */
+    private function discardSavedNanoQuoteIfCancelled(int $saleId): void
+    {
+        if ($saleId <= 0) {
+            return;
+        }
+
+        $status = $this->sale->getSaleStatus($saleId);
+        if (QuotePolicy::mayDiscardSavedQuote($status === null ? null : (int)$status, SUSPENDED)) {
+            $this->sale_lib->discard_suspended_nano_quote($saleId);
+        }
+    }
+
+    /**
+     * Ask the claims ledger whether a block hash was claimed by the register,
+     * so a Nano row is recognised without relying on its type label.
+     *
+     * @return callable(string): bool
+     */
+    private function nanoBlockLookup(): callable
+    {
+        $claims = new ClaimsFile(PaymentGateway::claimsPath($this->config));
+
+        return static function (string $blockHash) use ($claims): bool {
+            try {
+                return $claims->isClaimed($blockHash);
+            } catch (Throwable) {
+                // Ledger unreadable: treat a block-hash reference as Nano, so
+                // the row stays read-only rather than editable unchecked.
+                return true;
+            }
+        };
     }
 
     /**
