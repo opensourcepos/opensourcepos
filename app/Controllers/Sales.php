@@ -576,23 +576,39 @@ class Sales extends Secure_Controller
                     $data['error'] = lang('Sales.nano_payment_refused', ['This sale already has a Nano payment.']);
                 } elseif ($quote === null || !isset($quote['order_ref'], $quote['price_raw'], $quote['amount_due'])) {
                     $data['error'] = lang('Sales.nano_not_initiated');
-                } elseif (bccomp((string)$quote['amount_due'], $this->sale_lib->get_amount_due(), totals_decimals()) !== 0) {
-                    // The sale changed after the payer was shown the amount; the
-                    // quote no longer describes this sale, so nothing is verified.
-                    $data['error'] = lang('Sales.nano_quote_changed');
                 } else {
                     try {
                         $gateway = new PaymentGateway($this->config);
-                        // Checked against the account the payer was shown with the
-                        // quote, so a later change of the configured account does
-                        // not strand a block already sent.
-                        $result  = $gateway->verify($blockHash, (string)$quote['order_ref'], (string)$quote['price_raw'], isset($quote['account']) ? (string)$quote['account'] : null);
-                        if ($result['ok']) {
-                            $this->sale_lib->addPayment($paymentType, (string)$quote['amount_due'], strtoupper(trim($blockHash)));
+                        // Every quote the payer was shown for this sale is
+                        // tried, the current one first: a re-price (the sale or
+                        // the XNO price changed) must not orphan a block already
+                        // sent from an earlier quote. Each quote's representative
+                        // commits to its own raw amount, so one block pays at most
+                        // one of them, and it is credited at that quote's own
+                        // sale-currency amount. Each is checked against the
+                        // account the payer was shown with it.
+                        $result = null;
+                        $paid = null;
+                        foreach (QuotePolicy::candidates($quote) as $candidate) {
+                            $attempt = $gateway->verify($blockHash, (string)$quote['order_ref'], $candidate['price_raw'], $candidate['account'] ?? null);
+                            $result ??= $attempt;
+                            if ($attempt['ok']) {
+                                $paid = $candidate;
+                                break;
+                            }
+                        }
+                        if ($paid !== null) {
+                            $this->sale_lib->addPayment($paymentType, $paid['amount_due'], strtoupper(trim($blockHash)));
                             $this->sale_lib->clear_nano_quote();
                             // The quote is paid; a copy saved when this sale was
                             // suspended must not come back on a later unsuspend.
                             $this->sale_lib->discard_suspended_nano_quote((int)$this->sale_lib->get_sale_id());
+                        } elseif ($result === null) {
+                            $data['error'] = lang('Sales.nano_not_initiated');
+                        } elseif (bccomp((string)$quote['amount_due'], $this->sale_lib->get_amount_due(), totals_decimals()) !== 0) {
+                            // Nothing verified and the sale changed after the
+                            // payer was shown the amount: say so.
+                            $data['error'] = lang('Sales.nano_quote_changed');
                         } else {
                             $data['error'] = lang('Sales.nano_payment_refused', [$result['error']]);
                         }
@@ -654,7 +670,9 @@ class Sales extends Secure_Controller
         // so postAddPayment credits exactly what the block pays, checks it
         // against the account the payer was shown, and can tell when the sale
         // changed.
-        $this->sale_lib->set_nano_quote(['order_ref' => $orderRef, 'price_raw' => $request['amount_raw'], 'amount_due' => (string)$amountDue, 'account' => $request['account']]);
+        // The quotes shown before this one stay with it (QuotePolicy::supersede),
+        // so a block the payer already sent from one of them is still credited.
+        $this->sale_lib->set_nano_quote(QuotePolicy::supersede($quote, ['order_ref' => $orderRef, 'price_raw' => $request['amount_raw'], 'amount_due' => (string)$amountDue, 'account' => $request['account']]));
 
         return $this->response->setJSON($request);
     }

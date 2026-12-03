@@ -39,6 +39,142 @@ final class QuotePolicy
         return $stored !== null && $stored === $current;
     }
 
+    /** How many earlier quotes of one sale stay creditable after a re-price. */
+    public const KEEP_EARLIER = 3;
+
+    /**
+     * The quote to store when $new replaces $old for the same sale: $new, with
+     * the quotes the payer was shown before it under 'earlier' (newest first,
+     * at most KEEP_EARLIER, malformed ones dropped). A payer may already have
+     * sent the block an earlier quote asked for, so a re-price (the sale's
+     * amount changed, or the XNO price did) must not orphan it.
+     *
+     * @param array<string, mixed>|null $old
+     * @param array<string, mixed>      $new
+     * @return array<string, mixed>
+     */
+    public static function supersede(?array $old, array $new): array
+    {
+        $earlier = [];
+        // Earlier quotes are kept only for the same order reference: the
+        // representative of each block commits to it, so a quote of another
+        // order could never be paid under this one.
+        if ($old !== null && isset($old['order_ref'], $new['order_ref']) && (string) $old['order_ref'] === (string) $new['order_ref']) {
+            $own = self::entry($old);
+            if ($own !== null) {
+                $earlier[] = $own;
+            }
+            foreach (self::earlierOf($old) as $entry) {
+                $earlier[] = $entry;
+            }
+        }
+
+        $kept = [];
+        $newEntry = self::entry($new);
+        foreach ($earlier as $entry) {
+            if ($newEntry !== null && self::sameQuote($entry, $newEntry)) {
+                continue;
+            }
+            foreach ($kept as $k) {
+                if (self::sameQuote($k, $entry)) {
+                    continue 2;
+                }
+            }
+            $kept[] = $entry;
+            if (count($kept) >= self::KEEP_EARLIER) {
+                break;
+            }
+        }
+
+        unset($new['earlier']);
+        if ($kept !== []) {
+            $new['earlier'] = $kept;
+        }
+
+        return $new;
+    }
+
+    /**
+     * The valid earlier quotes stored with $quote (see supersede()).
+     *
+     * @param array<string, mixed> $quote
+     * @return list<array{price_raw: string, amount_due: string, account?: string}>
+     */
+    public static function earlierOf(array $quote): array
+    {
+        if (!isset($quote['earlier']) || !is_array($quote['earlier'])) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($quote['earlier'] as $item) {
+            $entry = is_array($item) ? self::entry($item) : null;
+            if ($entry !== null) {
+                $out[] = $entry;
+            }
+            if (count($out) >= self::KEEP_EARLIER) {
+                break;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The quotes a block entered for this sale may pay, in the order they are
+     * checked: the current one, then the earlier ones, newest first. Each is
+     * credited at its own sale-currency amount, the value its block carries.
+     *
+     * @param array<string, mixed> $quote
+     * @return list<array{price_raw: string, amount_due: string, account?: string}>
+     */
+    public static function candidates(array $quote): array
+    {
+        $out = [];
+        $own = self::entry($quote);
+        if ($own !== null) {
+            $out[] = $own;
+        }
+
+        return array_merge($out, self::earlierOf($quote));
+    }
+
+    /**
+     * One quote reduced to what verifies and credits it, or null when it is
+     * not a usable quote.
+     *
+     * @param array<string, mixed> $quote
+     * @return array{price_raw: string, amount_due: string, account?: string}|null
+     */
+    private static function entry(array $quote): ?array
+    {
+        if (!isset($quote['price_raw'], $quote['amount_due']) || !is_scalar($quote['price_raw']) || !is_scalar($quote['amount_due'])) {
+            return null;
+        }
+
+        $raw = (string) $quote['price_raw'];
+        $due = (string) $quote['amount_due'];
+        if (!Amount::isRaw($raw) || Amount::normalizeRaw($raw) === '0' || self::normalizeDecimal($due) === null) {
+            return null;
+        }
+
+        $entry = ['price_raw' => Amount::normalizeRaw($raw), 'amount_due' => $due];
+        if (isset($quote['account']) && is_string($quote['account']) && $quote['account'] !== '') {
+            $entry['account'] = $quote['account'];
+        }
+
+        return $entry;
+    }
+
+    /**
+     * @param array{price_raw: string, amount_due: string, account?: string} $a
+     * @param array{price_raw: string, amount_due: string, account?: string} $b
+     */
+    private static function sameQuote(array $a, array $b): bool
+    {
+        return $a['price_raw'] === $b['price_raw'] && ($a['account'] ?? null) === ($b['account'] ?? null);
+    }
+
     /**
      * True when the sale's payments already hold a Nano payment.
      *

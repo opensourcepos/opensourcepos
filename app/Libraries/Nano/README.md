@@ -47,8 +47,11 @@ Set these OSPOS settings (keys in `app_config`; defaults in
 The payment is recorded in your own sale currency, exactly like any other
 non-cash payment; the Nano block hash is its reference. The amount credited is
 the sale amount the quote was made for, kept on the server, never the amount
-typed in the register; if the sale changes after the quote, the payment is
-refused until Nano is selected again. Nano is offered only in the register
+typed in the register. When the sale or the XNO price changes and Nano is
+selected again, the new quote keeps the last three the payer was shown for the
+same sale: a block sent from any of them is still accepted and credited at the
+sale amount of the quote it pays (the rest stays due, or shows as change), and
+a block that pays none of them is refused. Nano is offered only in the register
 (not in sale edit, receivings or expenses), and an outstanding quote is kept
 with a suspended sale and restored on every unsuspend until the sale is
 completed or cancelled, or the quote is paid or replaced. If the quote cannot
@@ -83,7 +86,7 @@ own, with the node read and the clock injected (`tests/Libraries/NanoPaymentTest
 - `Verifier` — accepts/refuses a `block_info` reply; no key, no network of its own.
 - `ClaimsFile` — the restart-proof, single-lock claim ledger.
 - `PaymentGateway` — the thin register adapter that ties them together.
-- `QuotePolicy` — when a stored quote is shown again, one Nano payment per sale,
-  and when a saved quote may be forgotten (`tests/Libraries/NanoQuotePolicyTest.php`).
+- `QuotePolicy` — when a stored quote is shown again, which earlier quotes a
+  block may still pay, one Nano payment per sale, and when a saved quote may be forgotten (`tests/Libraries/NanoQuotePolicyTest.php`).
 - `SaleEditGuard` — what sale edit may not change (`tests/Libraries/NanoSaleEditGuardTest.php`).
 - `AtomicFile` — all-or-nothing rewrite of the saved quote (`tests/Libraries/NanoAtomicFileTest.php`).

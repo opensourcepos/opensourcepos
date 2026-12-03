@@ -3,6 +3,7 @@
 namespace app\Libraries;
 
 use App\Libraries\Nano\AtomicFile;
+use App\Libraries\Nano\QuotePolicy;
 use App\Models\Attribute;
 use App\Models\Customer;
 use App\Models\Dinner_table;
@@ -1146,6 +1147,12 @@ class Sale_lib
             // account when the block is verified.
             if (isset($quote['account']) && is_string($quote['account']) && $quote['account'] !== '') {
                 $restored['account'] = $quote['account'];
+            }
+            // The quotes shown before it come back too, so a block sent from
+            // one of them before the sale was suspended is still credited.
+            $earlier = QuotePolicy::earlierOf($quote);
+            if ($earlier !== []) {
+                $restored['earlier'] = $earlier;
             }
             $this->session->set('sales_nano_quote', $restored);
         }

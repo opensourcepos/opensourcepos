@@ -177,6 +177,93 @@ final class NanoQuotePolicyTest extends TestCase
         $this->assertTrue(QuotePolicy::hasNanoPayment(['x' => ['payment_type' => 'Nano']], 'Nano'));
     }
 
+    /**
+     * What the register does with a block hash: try each quote the payer was
+     * shown, current first, and return the one the block pays (or null).
+     *
+     * @param array<string, mixed> $quote
+     * @return array<string, string>|null
+     */
+    private function creditedQuote(PaymentGateway $gateway, array $quote, string $hash): ?array
+    {
+        foreach (QuotePolicy::candidates($quote) as $candidate) {
+            if ($gateway->verify($hash, (string) $quote['order_ref'], $candidate['price_raw'], $candidate['account'] ?? null)['ok']) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    public function testARepricedQuoteKeepsTheEarlierOneCreditable(): void
+    {
+        // Shown 0.05 XNO for 1.00; then a price-only change makes it 1.40 and
+        // Nano is selected again, at 0.07 XNO. The payer had already sent 0.05.
+        $first = ['order_ref' => self::ORDER, 'price_raw' => self::PRICE_RAW, 'amount_due' => '1.00', 'account' => self::BURN];
+        $second = QuotePolicy::supersede($first, ['order_ref' => self::ORDER, 'price_raw' => '70000000000000000000000000000', 'amount_due' => '1.40', 'account' => self::BURN]);
+
+        $this->assertSame([['price_raw' => self::PRICE_RAW, 'amount_due' => '1.00', 'account' => self::BURN]], $second['earlier']);
+
+        $gateway = new PaymentGateway(
+            $this->settings(),
+            fn (string $h): array => $this->sendTo(self::BURN),
+            static fn (): int => 1763200100
+        );
+
+        // The 0.05 block pays the earlier quote and is credited at its 1.00,
+        // not at the 1.40 now due.
+        $paid = $this->creditedQuote($gateway, $second, str_repeat('7', 64));
+        $this->assertNotNull($paid);
+        $this->assertSame('1.00', $paid['amount_due']);
+
+        // A retry of the same block for the same sale settles the same quote
+        // (the claim is idempotent; the register takes one Nano payment).
+        $this->assertSame($paid, $this->creditedQuote($gateway, $second, str_repeat('7', 64)));
+    }
+
+    public function testABlockForNoShownQuoteIsStillRefused(): void
+    {
+        // The block sends 0.05 XNO, but the payer was only ever shown 0.07.
+        $quote = QuotePolicy::supersede(null, ['order_ref' => self::ORDER, 'price_raw' => '70000000000000000000000000000', 'amount_due' => '1.40', 'account' => self::BURN]);
+        $this->assertFalse(array_key_exists('earlier', $quote));
+
+        $gateway = new PaymentGateway(
+            $this->settings(),
+            fn (string $h): array => $this->sendTo(self::BURN),
+            static fn (): int => 1763200100
+        );
+        $this->assertNull($this->creditedQuote($gateway, $quote, str_repeat('8', 64)));
+    }
+
+    public function testEarlierQuotesAreCappedDedupedAndKeptToOneOrder(): void
+    {
+        $q = null;
+        foreach (['1', '2', '3', '4', '5'] as $i) {
+            $q = QuotePolicy::supersede($q, ['order_ref' => self::ORDER, 'price_raw' => $i . '0000000000000000000000000000', 'amount_due' => $i . '.00']);
+        }
+        // Newest first, at most KEEP_EARLIER.
+        $this->assertSame(['4.00', '3.00', '2.00'], array_column($q['earlier'], 'amount_due'));
+
+        // Re-showing an earlier price does not list it twice or beside itself.
+        $again = QuotePolicy::supersede($q, ['order_ref' => self::ORDER, 'price_raw' => '40000000000000000000000000000', 'amount_due' => '4.00']);
+        $this->assertSame(['5.00', '3.00', '2.00'], array_column($again['earlier'], 'amount_due'));
+
+        // Another order reference starts with no earlier quotes.
+        $other = QuotePolicy::supersede($q, ['order_ref' => 'order-0002', 'price_raw' => '60000000000000000000000000000', 'amount_due' => '6.00']);
+        $this->assertFalse(array_key_exists('earlier', $other));
+
+        // Malformed stored entries (restored from a file) are dropped.
+        $restored = ['order_ref' => self::ORDER, 'price_raw' => self::PRICE_RAW, 'amount_due' => '1.00', 'earlier' => [
+            ['price_raw' => '0.05', 'amount_due' => '1.00'],
+            ['price_raw' => '0', 'amount_due' => '1.00'],
+            ['price_raw' => self::PRICE_RAW, 'amount_due' => '-1'],
+            'junk',
+            ['price_raw' => '20000000000000000000000000000', 'amount_due' => '0.40'],
+        ]];
+        $this->assertSame([['price_raw' => '20000000000000000000000000000', 'amount_due' => '0.40']], QuotePolicy::earlierOf($restored));
+        $this->assertSame(2, count(QuotePolicy::candidates($restored)));
+    }
+
     public function testASavedQuoteIsDiscardedOnlyOnceTheSaleLeftSuspended(): void
     {
         $suspended = 1;
