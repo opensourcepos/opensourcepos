@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Libraries\Barcode_lib;
 use App\Libraries\Email_lib;
 use App\Libraries\Nano\PaymentGateway;
+use App\Libraries\Nano\QuotePolicy;
 use App\Libraries\Nano\SaleEditGuard;
 use App\Libraries\Sale_lib;
 use App\Libraries\Tax_lib;
@@ -567,7 +568,12 @@ class Sales extends Secure_Controller
                 $blockHash = (string)$this->request->getPost('reference_code');
                 $quote = $this->sale_lib->get_nano_quote();
 
-                if ($quote === null || !isset($quote['order_ref'], $quote['price_raw'], $quote['amount_due'])) {
+                if (QuotePolicy::hasNanoPayment($this->sale_lib->getPayments(), $paymentType)) {
+                    // One Nano payment per sale: payments are keyed by type, so a
+                    // second block would be merged into the first row and its hash
+                    // lost. Refused before the node read, so nothing is claimed.
+                    $data['error'] = lang('Sales.nano_payment_refused', ['This sale already has a Nano payment.']);
+                } elseif ($quote === null || !isset($quote['order_ref'], $quote['price_raw'], $quote['amount_due'])) {
                     $data['error'] = lang('Sales.nano_not_initiated');
                 } elseif (bccomp((string)$quote['amount_due'], $this->sale_lib->get_amount_due(), totals_decimals()) !== 0) {
                     // The sale changed after the payer was shown the amount; the
@@ -576,7 +582,10 @@ class Sales extends Secure_Controller
                 } else {
                     try {
                         $gateway = new PaymentGateway($this->config);
-                        $result  = $gateway->verify($blockHash, (string)$quote['order_ref'], (string)$quote['price_raw']);
+                        // Checked against the account the payer was shown with the
+                        // quote, so a later change of the configured account does
+                        // not strand a block already sent.
+                        $result  = $gateway->verify($blockHash, (string)$quote['order_ref'], (string)$quote['price_raw'], isset($quote['account']) ? (string)$quote['account'] : null);
                         if ($result['ok']) {
                             $this->sale_lib->addPayment($paymentType, (string)$quote['amount_due'], strtoupper(trim($blockHash)));
                             $this->sale_lib->clear_nano_quote();
@@ -618,6 +627,10 @@ class Sales extends Secure_Controller
             return $this->response->setStatusCode(404)->setJSON(['error' => lang('Sales.nano_not_enabled')]);
         }
 
+        if (QuotePolicy::hasNanoPayment($this->sale_lib->getPayments(), lang('Sales.nano'))) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => 'This sale already has a Nano payment.']);
+        }
+
         $amountDue = $this->sale_lib->get_amount_due();
 
         $quote = $this->sale_lib->get_nano_quote();
@@ -625,14 +638,22 @@ class Sales extends Secure_Controller
 
         try {
             $gateway = new PaymentGateway($this->config);
+            if (QuotePolicy::reusable($quote, (string)$amountDue)) {
+                // Same sale, same amount due: show the stored quote unchanged
+                // (its raw amount and destination), never a re-priced one, so a
+                // block the payer already sent from it still verifies.
+                return $this->response->setJSON($gateway->requestFor($orderRef, (string)$quote['price_raw'], isset($quote['account']) ? (string)$quote['account'] : null));
+            }
             $request = $gateway->quote($orderRef, (string)$amountDue);
         } catch (Throwable $e) {
             return $this->response->setStatusCode(422)->setJSON(['error' => $e->getMessage()]);
         }
 
-        // The sale-currency amount is kept with the quote so postAddPayment
-        // credits exactly what the block pays and can tell when the sale changed.
-        $this->sale_lib->set_nano_quote(['order_ref' => $orderRef, 'price_raw' => $request['amount_raw'], 'amount_due' => (string)$amountDue]);
+        // The sale-currency amount and the destination are kept with the quote
+        // so postAddPayment credits exactly what the block pays, checks it
+        // against the account the payer was shown, and can tell when the sale
+        // changed.
+        $this->sale_lib->set_nano_quote(['order_ref' => $orderRef, 'price_raw' => $request['amount_raw'], 'amount_due' => (string)$amountDue, 'account' => $request['account']]);
 
         return $this->response->setJSON($request);
     }

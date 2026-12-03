@@ -1021,11 +1021,12 @@ class Sale_lib
 
     /**
      * The Nano (XNO) payment quote held with the in-progress sale: the random
-     * per-sale order reference and the exact raw amount the payer was quoted.
-     * Storing it means the amount checked against the block is the amount the
-     * payer was shown, and the representative binds the block to this one sale.
+     * per-sale order reference, the exact raw amount the payer was quoted and
+     * the account they were shown. Storing it means the amount and destination
+     * checked against the block are the ones the payer was shown, and the
+     * representative binds the block to this one sale.
      *
-     * @return array{order_ref: string, price_raw: string, amount_due: string}|null
+     * @return array{order_ref: string, price_raw: string, amount_due: string, account?: string}|null
      */
     public function get_nano_quote(): ?array
     {
@@ -1138,11 +1139,18 @@ class Sale_lib
         if (is_array($quote) && isset($quote['order_ref'], $quote['price_raw'], $quote['amount_due'])) {
             // Straight into the session: set_nano_quote() would treat this as
             // a replacement and delete the saved copy.
-            $this->session->set('sales_nano_quote', [
+            $restored = [
                 'order_ref'  => (string)$quote['order_ref'],
                 'price_raw'  => (string)$quote['price_raw'],
                 'amount_due' => (string)$quote['amount_due'],
-            ]);
+            ];
+            // The destination the payer was shown comes back with the quote;
+            // a copy saved before it was stored falls back to the configured
+            // account when the block is verified.
+            if (isset($quote['account']) && is_string($quote['account']) && $quote['account'] !== '') {
+                $restored['account'] = $quote['account'];
+            }
+            $this->session->set('sales_nano_quote', $restored);
         }
     }
 

@@ -120,24 +120,60 @@ final class PaymentGateway
     }
 
     /**
+     * The payment request for a quote already stored with the sale, rebuilt
+     * from the stored order reference, raw amount and destination - not priced
+     * again. Showing Nano a second time for an unchanged sale must give the
+     * payer the very request they may already have paid, even if the
+     * operator's XNO price or account was changed in between.
+     *
+     * @return array{order_ref: string, account: string, amount_xno: string, amount_raw: string, representative: string}
+     */
+    public function requestFor(string $orderRef, string $priceRaw, ?string $payTo = null): array
+    {
+        $account = $this->destination($payTo);
+        $raw = Amount::normalizeRaw($priceRaw);
+
+        if ($raw === '0') {
+            throw new InvalidArgumentException('A Nano payment must be for more than zero.');
+        }
+
+        return [
+            'order_ref'      => $orderRef,
+            'account'        => $account,
+            'amount_xno'     => Amount::rawToXno($raw),
+            'amount_raw'     => $raw,
+            'representative' => Binding::representativeAccount($orderRef, $account, $raw),
+        ];
+    }
+
+    /**
      * Read the block the cashier entered and decide whether it settles this
      * sale. On success the block is recorded in the durable claims ledger so it
      * can never be replayed. $priceRaw is the exact raw from the quote stored
      * with the sale, so the amount the payer was quoted is the amount checked.
+     * $payTo is the account stored with that quote (the one the payer was
+     * shown); null, for a quote saved before the account was stored with it,
+     * means the configured account.
      *
      * @return array{ok: bool, error: string, amount: ?string, payer: ?string}
      */
-    public function verify(string $blockHash, string $orderRef, string $priceRaw): array
+    public function verify(string $blockHash, string $orderRef, string $priceRaw, ?string $payTo = null): array
     {
         $hash = strtoupper(trim($blockHash));
         if (preg_match('/^[0-9A-F]{64}$/', $hash) !== 1) {
             return ['ok' => false, 'error' => 'A Nano block hash is 64 hex characters.', 'amount' => null, 'payer' => null];
         }
 
-        $representative = Binding::representativeAccount($orderRef, $this->account, Amount::normalizeRaw($priceRaw));
+        try {
+            $account = $this->destination($payTo);
+        } catch (InvalidArgumentException $e) {
+            return ['ok' => false, 'error' => $e->getMessage(), 'amount' => null, 'payer' => null];
+        }
+
+        $representative = Binding::representativeAccount($orderRef, $account, Amount::normalizeRaw($priceRaw));
 
         $blockInfo = ($this->fetchBlock)($hash);
-        $result = Verifier::verify($blockInfo, $this->account, $priceRaw, $representative, $this->replayWindowSeconds, ($this->clock)());
+        $result = Verifier::verify($blockInfo, $account, $priceRaw, $representative, $this->replayWindowSeconds, ($this->clock)());
 
         if (!$result['ok']) {
             return $result;
@@ -155,6 +191,24 @@ final class PaymentGateway
         }
 
         return $result;
+    }
+
+    /**
+     * The account a quote pays: the one stored with it, checksum-validated,
+     * or the configured account when the quote has none stored.
+     */
+    private function destination(?string $payTo): string
+    {
+        if ($payTo === null || trim($payTo) === '') {
+            return $this->account;
+        }
+
+        $account = trim($payTo);
+        if (!Address::isValid($account)) {
+            throw new InvalidArgumentException('The Nano account stored with this quote is not a valid nano_ address.');
+        }
+
+        return $account;
     }
 
     private function normalizeAmount(string $amountDue): string

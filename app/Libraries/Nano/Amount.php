@@ -40,6 +40,22 @@ final class Amount
     }
 
     /**
+     * The decimal XNO amount for an integer raw amount, the exact inverse of
+     * xnoToRaw() ("50000000000000000000000000000" -> "0.05"), with no float.
+     * Used to show a stored quote again without pricing it a second time.
+     */
+    public static function rawToXno(string $raw): string
+    {
+        $digits = str_pad(self::normalizeRaw($raw), self::RAW_DECIMALS + 1, '0', STR_PAD_LEFT);
+        $intPart = ltrim(substr($digits, 0, -self::RAW_DECIMALS), '0');
+        $fracPart = rtrim(substr($digits, -self::RAW_DECIMALS), '0');
+
+        $intPart = $intPart === '' ? '0' : $intPart;
+
+        return $fracPart === '' ? $intPart : $intPart . '.' . $fracPart;
+    }
+
+    /**
      * Exact product of two non-negative decimal strings, returned as a decimal
      * string with no float anywhere. Used to turn a sale total and a price
      * (XNO per one unit of the sale currency) into the XNO amount owed.
