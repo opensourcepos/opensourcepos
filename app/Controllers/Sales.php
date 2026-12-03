@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Libraries\Barcode_lib;
 use App\Libraries\Email_lib;
 use App\Libraries\Nano\PaymentGateway;
+use App\Libraries\Nano\SaleEditGuard;
 use App\Libraries\Sale_lib;
 use App\Libraries\Tax_lib;
 use App\Libraries\Token_lib;
@@ -1842,6 +1843,18 @@ class Sales extends Secure_Controller
                 'employee_id'     => $employeeId,
                 'reference_code'  => $referenceCodeNew,
             ];
+        }
+
+        // A Nano payment was verified against its block when it was taken; this
+        // form has no node check, so it may neither change one nor make one.
+        $nanoRefusal = SaleEditGuard::refusal(
+            $this->sale->getSalePayments($saleId)->getResultArray(),
+            $saleData['payments'] ?? [],
+            lang('Sales.nano'),
+            NEW_ENTRY
+        );
+        if ($nanoRefusal !== null) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.nano_payment_refused', [$nanoRefusal]), 'id' => $saleId]);
         }
 
         $inventory->update('POS ' . $saleId, ['trans_date' => $saleTime]);    // TODO: Reflection Exception
