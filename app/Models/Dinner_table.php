@@ -63,7 +63,7 @@ class Dinner_table extends Model
 
         $emptyTables = $builder->get()->getResultArray();
 
-        $emptyTablesArray = [];    // TODO: Variable names should not contain the name of the datatype.
+        $emptyTablesArray = [];
         foreach ($emptyTables as $emptyTable) {
             $emptyTablesArray[$emptyTable['dinner_table_id']] = $emptyTable['name'];
         }
@@ -79,7 +79,7 @@ class Dinner_table extends Model
     {
         if (empty($dinner_table_id)) {
             return '';
-        } else {    // TODO: No need for this else statement.  Just put it's contents outside of the else since the if has a return in it.
+        } else {
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
 
@@ -95,11 +95,11 @@ class Dinner_table extends Model
     {
         if (empty($dinner_table_id)) {
             return false;
-        } else {    // TODO: No need for this else statement.  Just put it's contents outside of the else since the if has a return in it.
+        } else {
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
 
-            return ($builder->get()->getRow()->status == 1);    // TODO: === ?
+            return ($builder->get()->getRow()->status == 1);
         }
     }
 
@@ -135,7 +135,7 @@ class Dinner_table extends Model
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
             return $builder->update(['status' => 1]);
-        } else {    // TODO: THIS ELSE STATEMENT ISN'T NEEDED.  JUST DO THE IF AND THEN RETURN true AFTER IT.
+        } else {
             return true;
         }
     }

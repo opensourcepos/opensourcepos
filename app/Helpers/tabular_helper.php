@@ -29,7 +29,7 @@ function transform_headers_readonly(array $headers): string
 /**
  * Basic tabular headers function
  */
-function transform_headers(array $headers, bool $readonly = false, bool $editable = true): string    // TODO: $array needs to be refactored to a new name.  Perhaps $headers?
+function transform_headers(array $headers, bool $readonly = false, bool $editable = true): string
 {
     $result = [];
 
@@ -41,7 +41,7 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
         $headers[] = ['edit' => ''];
     }
 
-    foreach ($headers as $element) {    // TODO: This might be clearer to refactor this to `foreach($headers as $header)`
+    foreach ($headers as $element) {
         reset($element);
         $result[] = [
             'field'      => key($element),
@@ -243,7 +243,7 @@ function get_person_data_row(object $person): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . '.update')    // TODO: String interpolation
+                'title'           => lang(ucfirst($controller) . '.update')
             ]
         )
     ];
@@ -491,7 +491,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
         'item_number'   => $item->item_number,
         'name'          => $item->name,
         'category'      => $item->category,
-        'company_name'  => $item->company_name,    // TODO: This isn't in the items table. Should this be here?
+        'company_name'  => $item->company_name,
         'cost_price'    => to_currency($item->cost_price),
         'unit_price'    => to_currency($item->unit_price),
         'quantity'      => to_quantity_decimals($item->quantity),
@@ -828,7 +828,7 @@ function get_expenses_data_row(object $expense): array
  */
 function get_expenses_data_last_row(object $expense): array
 {
-    $table_data_rows = '';    // TODO: This variable is never used
+    $table_data_rows = '';
     $sum_amount_expense = 0;
     $sum_tax_amount_expense = 0;
 
@@ -848,7 +848,7 @@ function get_expenses_data_last_row(object $expense): array
 /**
  * Get the expense payments summary
  */
-function get_expenses_manage_payments_summary(array $payments, ResultInterface $expenses): string    // TODO: $expenses is passed but never used.
+function get_expenses_manage_payments_summary(array $payments, ResultInterface $expenses): string
 {
     $table = '<div id="report_summary">';
 

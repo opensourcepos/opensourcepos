@@ -195,7 +195,7 @@ class Sale_lib
 
         $filteredCart = [];
 
-        foreach ($cart as $k => $v) {    // TODO: We should not be using single-letter variable names for readability.  Several of these foreach loops should be refactored.
+        foreach ($cart as $k => $v) {
             if ($v['print_option'] == PRINT_YES) {
                 if ($v['price'] == 0.0) {
                     $v['discount'] = 0.0;
@@ -208,7 +208,6 @@ class Sale_lib
             return $filteredCart;
         }
 
-        // TODO: This set of if/elseif/else needs to be converted to a switch statement
         // Entry sequence (this will render kits in the expected sequence)
         if ($this->config['line_sequence'] == '0') {
             $sort = [];
@@ -218,7 +217,7 @@ class Sale_lib
             array_multisort($sort['line'], SORT_ASC, $filteredCart);
         }
         // Group by Stock Type (nonstock first - type 1, stock next - type 0)
-        elseif ($this->config['line_sequence'] == '1') {    // TODO: Need to change these to constants
+        elseif ($this->config['line_sequence'] == '1') {
             $sort = [];
             foreach ($filteredCart as $k => $v) {
                 $sort['stock_type'][$k] = $v['stock_type'];
@@ -228,7 +227,7 @@ class Sale_lib
             array_multisort($sort['stock_type'], SORT_DESC, $sort['description'], SORT_ASC, $sort['name'], SORT_ASC, $filteredCart);
         }
         // Group by Item Category
-        elseif ($this->config['line_sequence'] == '2') {    // TODO: Need to change these to constants
+        elseif ($this->config['line_sequence'] == '2') {
             $sort = [];
             foreach ($filteredCart as $k => $v) {
                 $sort['category'][$k] = $v['stock_type'];
@@ -274,7 +273,7 @@ class Sale_lib
         // Loop through the cart items and delete temporary items specific to this sale
         $cart = $this->get_cart();
         foreach ($cart as $line => $item) {
-            if ($item['item_type'] == ITEM_TEMP) {    // TODO: === ?
+            if ($item['item_type'] == ITEM_TEMP) {
                 $this->item->delete($item['item_id']);
             }
         }
@@ -456,9 +455,9 @@ class Sale_lib
     /**
      * @return bool
      */
-    public function is_sale_by_receipt_mode(): bool    // TODO: This function is not called anywhere in the code.
+    public function is_sale_by_receipt_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'sale');    // TODO: === ?
+        return ($this->session->get('sales_mode') == 'sale');
     }
 
     /**
@@ -466,7 +465,7 @@ class Sale_lib
      */
     public function is_quote_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'sale_quote');    // TODO: === ?
+        return ($this->session->get('sales_mode') == 'sale_quote');
     }
 
     /**
@@ -474,7 +473,7 @@ class Sale_lib
      */
     public function is_return_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'return');    // TODO: === ?
+        return ($this->session->get('sales_mode') == 'return');
     }
 
     /**
@@ -482,7 +481,7 @@ class Sale_lib
      */
     public function is_work_order_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'sale_work_order');    // TODO: === ?
+        return ($this->session->get('sales_mode') == 'sale_work_order');
     }
 
     /**
@@ -499,8 +498,8 @@ class Sale_lib
      */
     public function is_price_work_orders(): bool
     {
-        return ($this->session->get('sales_price_work_orders') == 'true'    // TODO: === ?
-            || $this->session->get('sales_price_work_orders') == '1');    // TODO: === ?
+        return ($this->session->get('sales_price_work_orders') == 'true'
+            || $this->session->get('sales_price_work_orders') == '1');
     }
 
     /**
@@ -516,14 +515,14 @@ class Sale_lib
      * @return bool
      */
     public function is_print_after_sale(): bool
-    {   // TODO: this needs to be converted to a switch statement
-        if ($this->config['print_receipt_check_behaviour'] == 'always') {    // TODO: 'behaviour' is the british spelling, but the rest of the code is in American English.  Not a big deal, but noticed. Also ===
+    {
+        if ($this->config['print_receipt_check_behaviour'] == 'always') {
             return true;
-        } elseif ($this->config['print_receipt_check_behaviour'] == 'never') {    // TODO: === ?
+        } elseif ($this->config['print_receipt_check_behaviour'] == 'never') {
             return false;
         } else { // Remember last setting, session based though
-            return ($this->session->get('sales_print_after_sale') == 'true'    // TODO: === ?
-                || $this->session->get('sales_print_after_sale') == '1');    // TODO: === ?
+            return ($this->session->get('sales_print_after_sale') == 'true'
+                || $this->session->get('sales_print_after_sale') == '1');
         }
     }
 
@@ -548,14 +547,14 @@ class Sale_lib
      * @return bool
      */
     public function is_email_receipt(): bool
-    {   // TODO: this needs to be converted to a switch statement
-        if ($this->config['email_receipt_check_behaviour'] == 'always') {    // TODO: 'behaviour' is the british spelling, but the rest of the code is in American English.  Not a big deal, but noticed. Also ===
+    {
+        if ($this->config['email_receipt_check_behaviour'] == 'always') {
             return true;
-        } elseif ($this->config['email_receipt_check_behaviour'] == 'never') {    // TODO: === ?
+        } elseif ($this->config['email_receipt_check_behaviour'] == 'never') {
             return false;
         } else { // Remember last setting, session based though
-            return ($this->session->get('sales_email_receipt') == 'true'    // TODO: === ?
-                || $this->session->get('sales_email_receipt') == '1');    // TODO: === ?
+            return ($this->session->get('sales_email_receipt') == 'true'
+                || $this->session->get('sales_email_receipt') == '1');
         }
     }
 
@@ -649,11 +648,11 @@ class Sale_lib
         $cash_rounding = $this->reset_cash_rounding();
 
         if ($cash_rounding) {
-            if ($decoded_payment_id == lang('Sales.cash')) {    // TODO: === ?
+            if ($decoded_payment_id == lang('Sales.cash')) {
                 unset($payments[lang('Sales.cash_adjustment')]);
             }
 
-            if ($decoded_payment_id == lang('Sales.cash_adjustment')) {    // TODO: === ?
+            if ($decoded_payment_id == lang('Sales.cash_adjustment')) {
                 unset($payments[lang('Sales.cash')]);
             }
         }
@@ -663,7 +662,7 @@ class Sale_lib
     /**
      * Multiple Payments
      */
-    public function empty_payments(): void    // TODO: function verbs are very inconsistent in these libraries.
+    public function empty_payments(): void
     {
         $this->session->remove('sales_payments');
     }
@@ -686,7 +685,7 @@ class Sale_lib
             }
         }
 
-        if ($cash_mode_eligible && $this->session->get('cash_rounding')) {    // TODO: $cache_mode_eligible will always evaluate to true
+        if ($cash_mode_eligible && $this->session->get('cash_rounding')) {
             $this->session->set('cash_mode', CASH_MODE_TRUE);
         }
 
@@ -760,7 +759,7 @@ class Sale_lib
         $cash_amount_due = bcsub($cash_total, $payment_total);
         $totals['cash_amount_due'] = $cash_amount_due;
 
-        if ($cash_mode) {    // TODO: Convert to ternary notation
+        if ($cash_mode) {
             $current_due = $cash_amount_due;
         } else {
             $current_due = $amount_due;
@@ -769,7 +768,7 @@ class Sale_lib
         // 0 decimal -> 1 / 2 = 0.5, 1 decimals -> 0.1 / 2 = 0.05, 2 decimals -> 0.01 / 2 = 0.005
         $threshold = bcpow('10', (string)-totals_decimals()) / 2;
 
-        if ($this->get_mode() == 'return') {    // TODO: Convert to ternary notation.
+        if ($this->get_mode() == 'return') {
             $totals['payments_cover_total'] = $current_due > -$threshold;
         } else {
             $totals['payments_cover_total'] = $current_due < $threshold;
@@ -783,7 +782,7 @@ class Sale_lib
             $totals['cash_adjustment_amount'] = round($cash_total - $totals['total'], totals_decimals(), PHP_ROUND_HALF_UP);
         }
 
-        $cash_mode = $this->session->get('cash_mode');    // TODO: This variable is never used.
+        $cash_mode = $this->session->get('cash_mode');
 
         return $totals;
     }
@@ -798,10 +797,10 @@ class Sale_lib
         $sales_total = $this->get_total();
         $amount_due = bcsub($sales_total, $payment_total);
         $precision = totals_decimals();
-        $rounded_due = bccomp((string)round((float)$amount_due, $precision, PHP_ROUND_HALF_UP), '0', $precision);    // TODO: Is round() currency safe?
+        $rounded_due = bccomp((string)round((float)$amount_due, $precision, PHP_ROUND_HALF_UP), '0', $precision);
 
         // Take care of rounding error introduced by round tripping payment amount to the browser
-        return $rounded_due == 0 ? '0' : $amount_due;    // TODO: ===
+        return $rounded_due == 0 ? '0' : $amount_due;
     }
 
     /**
@@ -810,7 +809,7 @@ class Sale_lib
     public function get_customer(): int
     {
         if (!$this->session->get('sales_customer')) {
-            $this->set_customer(-1);    // TODO: Replace -1 with a constant
+            $this->set_customer(-1);
         }
 
         return $this->session->get('sales_customer');
@@ -839,7 +838,7 @@ class Sale_lib
     public function get_employee(): int
     {
         if (!$this->session->get('sales_employee')) {
-            $this->set_employee(-1);    // TODO: Replace -1 with a constant
+            $this->set_employee(-1);
         }
 
         return $this->session->get('sales_employee');
@@ -897,7 +896,7 @@ class Sale_lib
     {
         if (!$this->session->get('dinner_table')) {
             if ($this->config['dinner_table_enable']) {
-                $this->set_dinner_table(1);    // TODO: Replace 1 with constant
+                $this->set_dinner_table(1);
             }
         }
 
@@ -1020,7 +1019,6 @@ class Sale_lib
         $this->session->remove('sales_rewards_remainder');
     }
 
-    // TODO: this function needs to be reworked... way too many parameters.  Also, optional parameters must go after mandatory parameters.
 
     /**
      * @param string $item_id
@@ -1064,19 +1062,19 @@ class Sale_lib
         if ($price_mode == PRICE_MODE_KIT) {
             if (!($kitPriceOption == PRICE_OPTION_ALL
                 || $kitPriceOption == PRICE_OPTION_KIT  && $item_type == ITEM_KIT
-                || $kitPriceOption == PRICE_OPTION_KIT_STOCK && $stock_type == HAS_STOCK))    // TODO: === ?
+                || $kitPriceOption == PRICE_OPTION_KIT_STOCK && $stock_type == HAS_STOCK))
             {
                 $price = '0.00';
                 $applied_discount = '0.00';
             }
 
             // If price is zero do not include a discount regardless of type
-            if ($price == '0.00') {    // TODO: === ?
+            if ($price == '0.00') {
                 $applied_discount = '0.00';
             }
 
             // If fixed discount then apply no more than the item price
-            if ($discountType == FIXED) {    // TODO: === ?
+            if ($discountType == FIXED) {
                 if ($applied_discount > $price) {
                     $applied_discount = $price;
                     $discount -= $applied_discount;
@@ -1097,19 +1095,19 @@ class Sale_lib
         // item to the cart. Since items can be deleted, we can't use a count. we use the highest key + 1.
 
         $maxkey = 0;                   // Highest key so far
-        $itemalreadyinsale = false;    // We did not find the item yet. // TODO: variable naming here does not match the convention
-        $insertkey = 0;                // Key to use for new entry.     // TODO: $insertkey is never used
+        $itemalreadyinsale = false;    // We did not find the item yet.
+        $insertkey = 0;                // Key to use for new entry.
         $updatekey = 0;                // Key to use to update(quantity)
 
         foreach ($items as $item) {
             // We primed the loop so maxkey is 0 the first time.
             // Also, we have stored the key in the element itself so we can compare.
 
-            if ($maxkey <= $item['line']) {    // TODO: variable naming here does not match the convention
+            if ($maxkey <= $item['line']) {
                 $maxkey = $item['line'];
             }
 
-            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {    // TODO: === ?
+            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {
                 $itemalreadyinsale = true;
                 $updatekey = $item['line'];
                 if (!$item_info->is_serialized) {
@@ -1118,21 +1116,21 @@ class Sale_lib
             }
         }
 
-        $insertkey = $maxkey + 1; // TODO: Does not follow naming conventions.
+        $insertkey = $maxkey + 1;
         // Array/cart records are identified by $insertkey and item_id is just another field.
 
-        if ($price_mode == PRICE_MODE_KIT) {    // TODO: === ?
-            if ($kitPrintOption == PRINT_ALL) {    // TODO: === ?
+        if ($price_mode == PRICE_MODE_KIT) {
+            if ($kitPrintOption == PRINT_ALL) {
                 $print_option_selected = PRINT_YES;
-            } elseif ($kitPrintOption == PRINT_KIT && $item_type == ITEM_KIT) {    // TODO: === ?
+            } elseif ($kitPrintOption == PRINT_KIT && $item_type == ITEM_KIT) {
                 $print_option_selected = PRINT_YES;
-            } elseif ($kitPrintOption == PRINT_PRICED && $price > 0) {    // TODO: === ?
+            } elseif ($kitPrintOption == PRINT_PRICED && $price > 0) {
                 $print_option_selected = PRINT_YES;
             } else {
                 $print_option_selected = PRINT_NO;
             }
-        } else {    // TODO: Convert this to ternary notation
-            if ($print_option != null) {    // TODO: === ?
+        } else {
+            if ($print_option != null) {
                 $print_option_selected = $print_option;
             } else {
                 $print_option_selected = PRINT_YES;
@@ -1202,10 +1200,10 @@ class Sale_lib
     public function out_of_stock(int $item_id, int $itemLocation): string
     {
         // Make sure item exists
-        if ($item_id != -1) {    // TODO: !== ?.  Also Replace -1 with a constant
+        if ($item_id != -1) {
             $item_info = $this->item->get_info_by_id_or_number($item_id);
 
-            if ($item_info->stock_type == HAS_STOCK) {    // TODO: === ?
+            if ($item_info->stock_type == HAS_STOCK) {
                 $item_quantity = $this->item_quantity->get_item_quantity($item_id, $itemLocation)->quantity;
                 $quantity_added = $this->get_quantity_already_added($item_id, $itemLocation);
 
@@ -1230,8 +1228,8 @@ class Sale_lib
         $items = $this->get_cart();
         $quantity_already_added = '0.0';
         foreach ($items as $item) {
-            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {    // TODO: === ?
-                $quantity_already_added += $item['quantity'];    // TODO: for precision we likely need to use bcadd() since we are using that everywhere else for quantity
+            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {
+                $quantity_already_added += $item['quantity'];
             }
         }
 
@@ -1252,7 +1250,7 @@ class Sale_lib
             }
         }
 
-        return -1;    // TODO: Replace -1 with constant
+        return -1;
     }
 
     /* @param string $line
@@ -1289,7 +1287,7 @@ class Sale_lib
             $this->set_cart($items);
         }
 
-        return false;    // TODO: This function will always return false.
+        return false;
     }
 
     /**
@@ -1382,7 +1380,6 @@ class Sale_lib
                     $cash_types_only = false;
                 }
             }
-            // TODO: Consider converting to ternary notation.
             //$cash_types_only
             // ? $this->session->set('cash_mode', CASH_MODE_TRUE)
             // : $this->session->set('cash_mode', CASH_MODE_FALSE);
@@ -1421,7 +1418,7 @@ class Sale_lib
      */
     public function clear_all(): void
     {
-        $this->session->set('sale_id', -1);    // TODO: Replace -1 with constant
+        $this->session->set('sale_id', -1);
         $this->clear_mode();
         $this->clear_table();
         $this->empty_cart();
@@ -1456,10 +1453,10 @@ class Sale_lib
     {
         $cash_rounding_code = $this->config['cash_rounding_code'];
 
-        if (cash_decimals() < totals_decimals() || $cash_rounding_code == Rounding_mode::HALF_FIVE) {    // TODO: convert to ternary notation.
-            $cash_rounding = 1;    // TODO: Replace with constant
+        if (cash_decimals() < totals_decimals() || $cash_rounding_code == Rounding_mode::HALF_FIVE) {
+            $cash_rounding = 1;
         } else {
-            $cash_rounding = 0;    // TODO: Replace with constant
+            $cash_rounding = 0;
         }
         $this->session->set('cash_rounding', $cash_rounding);
         $this->session->set('cash_mode', CASH_MODE_FALSE);
@@ -1470,13 +1467,13 @@ class Sale_lib
     /**
      * @return bool
      */
-    public function is_customer_taxable(): bool    // TODO: This function is never called in the code
+    public function is_customer_taxable(): bool
     {
         $customerId = $this->get_customer();
         $customer = $this->customer->getInfo($customerId);
 
         // Do not charge sales tax if we have a customer that is not taxable
-        return $customer->taxable or $customerId == -1;    // TODO: Replace with constant.  Also, I'm not sure we should be using the or operator instead of || here. $a || $b guarantees that the result of those two get returned.  It's possible that return $a or $b could return just the result of $a since `or` has a lower precedence.
+        return $customer->taxable or $customerId == -1;
     }
 
     /**
@@ -1494,7 +1491,7 @@ class Sale_lib
             $price = $item['price'];
 
             // Set a new discount only if the current one is 0
-            if ($item['discount'] == 0.0) {    // TODO: === ?
+            if ($item['discount'] == 0.0) {
                 $item['discount'] = $discount;
                 $item['discount_type'] = $discountType;
                 $item['total'] = $this->get_item_total($quantity, $price, $discount, $discountType);
@@ -1554,7 +1551,6 @@ class Sale_lib
         return $item_total;
     }
 
-    // TODO: This function doesn't seem to be called anywhere in the code.
 
     /**
      * @param int $item_id
@@ -1633,13 +1629,13 @@ class Sale_lib
     public function get_item_discount(string $quantity, string $price, string $discount, int $discountType): string
     {
         $total = bcmul($quantity, $price);
-        if ($discountType == PERCENT) {    // TODO: === ?.  Also, ternary notation
+        if ($discountType == PERCENT) {
             $discount = bcmul($total, bcdiv($discount, '100'));
         } else {
             $discount = bcmul($quantity, $discount);
         }
 
-        return (string)round((float)$discount, totals_decimals(), PHP_ROUND_HALF_UP);    // TODO: is this safe with monetary amounts?
+        return (string)round((float)$discount, totals_decimals(), PHP_ROUND_HALF_UP);
     }
 
     /**

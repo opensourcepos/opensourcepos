@@ -6,7 +6,7 @@ use ReflectionClass;
 
 class Rounding_mode
 {
-    public const HALF_UP = PHP_ROUND_HALF_UP;  // TODO: These constants need to be moved to constants.php
+    public const HALF_UP = PHP_ROUND_HALF_UP;
     public const HALF_DOWN = PHP_ROUND_HALF_DOWN;
     public const HALF_EVEN = PHP_ROUND_HALF_EVEN;
     public const HALF_ODD = PHP_ROUND_HALF_ODD;
@@ -68,7 +68,7 @@ class Rounding_mode
      * @return string
      */
     public static function round_number(int $rounding_mode, float $amount, int $decimals): string
-    {   // TODO: this needs to be replaced with a switch statement
+    {
         if ($rounding_mode == Rounding_mode::ROUND_UP) {
             $fig = pow(10, $decimals);
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
