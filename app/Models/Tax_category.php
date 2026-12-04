@@ -30,7 +30,7 @@ class Tax_category extends Model
         $builder = $this->db->table('tax_categories');
         $builder->where('tax_category_id', $tax_category_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: probably should be ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -54,7 +54,7 @@ class Tax_category extends Model
         $builder->where('deleted', 0);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: probably should be === since getNumRows returns an int
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         } else {
             // Get empty base parent object
@@ -62,7 +62,7 @@ class Tax_category extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_category_obj->$field = '';    // TODO: This logic doesn't make sense to me... it appears that each field is being assigned to '' rather than the result.  Shouldn't this be $tax_category_obj->field = $field;?
+                $tax_category_obj->$field = '';
             }
             return $tax_category_obj;
         }
@@ -71,8 +71,7 @@ class Tax_category extends Model
     /**
      *  Returns all rows from the table
      */
-    // TODO: I think we should work toward having all these get_all functions with the same signature.  It makes it easier to use them.  This signature is different from the others.
-    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface    // TODO: $no_deleted needs a new name.  $not_deleted is the correct grammar, but it's a bit confusing by naming the variable a negative.  Probably better to name it is_deleted and flip the logic
+    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface
     {
         $builder = $this->db->table('tax_categories');
         if ($no_deleted) {
@@ -126,7 +125,7 @@ class Tax_category extends Model
     /**
      * Saves changes to the tax categories table
      */
-    public function save_categories(array $array_save): bool    // TODO: $array_save probably needs to be renamed here to $categories or something similar.  Datatype in the variable name is a code smell.
+    public function save_categories(array $array_save): bool
     {
         $this->db->transStart();
 

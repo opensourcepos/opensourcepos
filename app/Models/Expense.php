@@ -37,32 +37,32 @@ class Expense extends Model
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
      * Gets category info
      */
-    public function get_expense_category(int $expense_id): object    // TODO: This function is never called in the code
+    public function get_expense_category(int $expense_id): object
     {
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
         $expense_category = model(Expense_category::class);
-        return $expense_category->get_info($builder->get()->getRow()->expense_category_id);    // TODO: refactor out the nested function call.
+        return $expense_category->get_info($builder->get()->getRow()->expense_category_id);
     }
 
     /**
      * Gets employee info
      */
-    public function get_employee(int $expense_id): object    // TODO: This function is never called in the code
+    public function get_employee(int $expense_id): object
     {
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
         $employee = model(Employee::class);
 
-        return $employee->getInfo($builder->get()->getRow()->employee_id);    // TODO: refactor out the nested function call.
+        return $employee->getInfo($builder->get()->getRow()->employee_id);
     }
 
     /**
@@ -176,7 +176,7 @@ class Expense extends Model
             $builder->like('expenses.payment_type', lang('Expenses.check'));
         }
 
-        if ($count_only) {    // TODO: replace this with `if ($count_only)`
+        if ($count_only) {
             return $builder->get()->getRow()->count;
         }
 
@@ -222,7 +222,7 @@ class Expense extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         }
 
@@ -300,7 +300,7 @@ class Expense extends Model
     /**
      * Gets the payment summary for the expenses (expenses/manage) view
      */
-    public function get_payments_summary(string $search, array $filters): array    // TODO: $search is passed but never used in the function
+    public function get_payments_summary(string $search, array $filters): array
     {
         $config = config(OSPOS::class)->settings;
 
