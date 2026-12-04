@@ -134,7 +134,7 @@ class Stock_location extends Model
         $builder->where('stock_locations.location_id', $location_id);
         $builder->where('deleted', 0);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -278,7 +278,7 @@ class Stock_location extends Model
             $locationId = $this->db->insertID();
             $locationData['location_id'] = $locationId;
 
-            $this->_insert_new_permission('items', $locationId, $locationName);    // TODO: need to refactor out the hungarian notation.
+            $this->_insert_new_permission('items', $locationId, $locationName);
             $this->_insert_new_permission('sales', $locationId, $locationName);
             $this->_insert_new_permission('receivings', $locationId, $locationName);
 
@@ -324,10 +324,10 @@ class Stock_location extends Model
      * @param string $location_name
      * @return void
      */
-    private function _insert_new_permission(string $module, int $location_id, string $location_name): void    // TODO: refactor out hungarian notation
+    private function _insert_new_permission(string $module, int $location_id, string $location_name): void
     {
         // Insert new permission for stock location
-        $permission_id = $module . '_' . str_replace(' ', '_', $location_name);    // TODO: String interpolation
+        $permission_id = $module . '_' . str_replace(' ', '_', $location_name);
         $permission_data = ['permission_id' => $permission_id, 'module_id' => $module, 'location_id' => $location_id];
 
         $builder = $this->db->table('permissions');

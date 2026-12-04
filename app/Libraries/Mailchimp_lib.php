@@ -24,14 +24,14 @@ class MailchimpConnector
      *
      * @var    string[]
      */
-    private $_api_key = '';    // TODO: Hungarian notation
+    private $_api_key = '';
 
     /**
      * API Endpoint
      *
      * @var    string[]
      */
-    private $_api_endpoint = 'https://<dc>.api.mailchimp.com/3.0/';    // TODO: Hungarian notation
+    private $_api_endpoint = 'https://<dc>.api.mailchimp.com/3.0/';
 
     /**
      * Constructor
@@ -52,11 +52,11 @@ class MailchimpConnector
                 : $apiKey;
         }
 
-        if (!empty($this->_api_key)) {    // TODO: Hungarian notation
+        if (!empty($this->_api_key)) {
             // Replace <dc> with correct datacenter obtained from the last part of the api key
-            $strings = explode('-', $this->_api_key);    // TODO: Hungarian notation
+            $strings = explode('-', $this->_api_key);
             if (is_array($strings) && !empty($strings[1])) {
-                $this->_api_endpoint = str_replace('<dc>', $strings[1], $this->_api_endpoint);    // TODO: Hungarian notation
+                $this->_api_endpoint = str_replace('<dc>', $strings[1], $this->_api_endpoint);
             }
         }
     }
@@ -70,8 +70,8 @@ class MailchimpConnector
      */
     public function call(string $method, string $httpVerb = 'POST', array $args = []): bool|array
     {
-        if (!empty($this->_api_key)) {    // TODO: Hungarian notation
-            return $this->_request($httpVerb, $method, $args);    // TODO: Hungarian notation
+        if (!empty($this->_api_key)) {
+            return $this->_request($httpVerb, $method, $args);
         }
 
         return false;
@@ -84,13 +84,13 @@ class MailchimpConnector
      * @param  array  $args     Assoc array of parameters to be passed
      * @return string           Request URL
      */
-    private function _build_request_url(string $method, string $httpVerb = 'POST', array $args = []): string    // TODO: Hungarian notation.
+    private function _build_request_url(string $method, string $httpVerb = 'POST', array $args = []): string
     {
         if ($httpVerb == 'GET') {
-            return $this->_api_endpoint . $method . '?' . http_build_query($args);    // TODO: Hungarian notation
+            return $this->_api_endpoint . $method . '?' . http_build_query($args);
         }
 
-        return $this->_api_endpoint . $method;    // TODO: Hungarian notation
+        return $this->_api_endpoint . $method;
     }
 
     /**
@@ -100,7 +100,7 @@ class MailchimpConnector
      * @param array $args Assoc array of parameters to be passed
      * @return bool|array Assoc array of decoded result or False
      */
-    private function _request(string $httpVerb, string $method, array $args = []): bool|array    // TODO: Hungarian notation
+    private function _request(string $httpVerb, string $method, array $args = []): bool|array
     {
         $result = false;
 
@@ -132,9 +132,9 @@ class MailchimpConnector
  * Inspired by the work of ThinkShout: https://github.com/thinkshout/mailchimp-api-php
  */
 
-class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file principle.
+class Mailchimp_lib
 {
-    private $_connector;    // TODO: Hungarian notation
+    private $_connector;
 
     /**
      * @param array $params
@@ -157,7 +157,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
      */
     public function getLists(array $parameters = ['fields' => 'lists.id,lists.name,lists.stats.member_count,lists.stats.merge_field_count']): bool|array
     {
-        return $this->_connector->call('/lists', 'GET', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call('/lists', 'GET', $parameters);
     }
 
     /**
@@ -171,7 +171,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
      */
     public function getList(string $list_id, array $parameters = ['fields' => 'id,name,stats.member_count,stats.merge_field_count']): bool|array
     {
-        return $this->_connector->call("/lists/$list_id", 'GET', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id", 'GET', $parameters);
     }
 
     /**
@@ -191,7 +191,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
             'offset' => $offset
         ];
 
-        return $this->_connector->call("/lists/$list_id/members", 'GET', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id/members", 'GET', $parameters);
     }
 
     /**
@@ -208,7 +208,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
      */
     public function getMemberInfoById(string $list_id, string $md5id, array $parameters = ['fields' => 'email_address,status,merge_fields']): bool|array
     {
-        return $this->_connector->call("/lists/$list_id/members/$md5id", 'GET', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id/members/$md5id", 'GET', $parameters);
     }
 
     /**
@@ -239,7 +239,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
      */
     public function getMemberActivity(string $list_id, string $email, array $parameters = []): bool|array
     {
-        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)) . '/activity', 'GET', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)) . '/activity', 'GET', $parameters);
     }
 
     /**
@@ -265,7 +265,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
             ]
         ];
 
-        return $this->_connector->call("/lists/$list_id/members/", 'POST', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id/members/", 'POST', $parameters);
     }
 
     /**
@@ -280,7 +280,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
      */
     public function removeMember(string $list_id, string $email): bool|array
     {
-        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)), 'DELETE');    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)), 'DELETE');
     }
 
     /**
@@ -305,7 +305,7 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
             ]
         ];
 
-        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)), 'PATCH', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)), 'PATCH', $parameters);
     }
 
     /**
@@ -335,6 +335,6 @@ class Mailchimp_lib    // TODO: IMO We need to stick to the one class per file p
             $parameters['status'] = $status;
         }
 
-        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)), 'PUT', $parameters);    // TODO: Hungarian notation
+        return $this->_connector->call("/lists/$list_id/members/" . md5(strtolower($email)), 'PUT', $parameters);
     }
 }

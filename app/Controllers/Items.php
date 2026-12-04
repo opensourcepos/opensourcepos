@@ -383,7 +383,7 @@ class Items extends Secure_Controller
      * @param string $itemIds
      * @return ResponseInterface
      */
-    public function getRow(string $itemIds): ResponseInterface    // TODO: An array would be better for parameter.
+    public function getRow(string $itemIds): ResponseInterface
     {
         $locationId = $this->item_lib->get_item_location();
         $itemInfos = $this->item->getMultipleInfo(explode(':', $itemIds), $locationId === null ? null : (int) $locationId);
@@ -405,7 +405,7 @@ class Items extends Secure_Controller
      * @param int $item_id
      * @return string
      */
-    public function getView(int $item_id = NEW_ENTRY): string    // TODO: Long function. Perhaps we need to refactor out some methods.
+    public function getView(int $item_id = NEW_ENTRY): string
     {
         $item_id ??= NEW_ENTRY;
 
@@ -549,7 +549,7 @@ class Items extends Secure_Controller
      */
     public function getInventory(int $item_id = NEW_ENTRY): string
     {
-        $item_info = $this->item->getInfo($item_id);    // TODO: Duplicate code
+        $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
             $item_info->$property = $value;
@@ -578,7 +578,7 @@ class Items extends Secure_Controller
      */
     public function getCountDetails(int $item_id = NEW_ENTRY): string
     {
-        $item_info = $this->item->getInfo($item_id);    // TODO: Duplicate code
+        $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
             $item_info->$property = $value;
@@ -656,7 +656,7 @@ class Items extends Secure_Controller
      * @return string
      * @noinspection PhpUnused
      */
-    public function getGenerateBarcodes(string $item_ids): string    // TODO: Passing these through as a string instead of an array limits the contents of the item_ids. Perhaps a better approach would to serialize as JSON in an array and pass through post variables?
+    public function getGenerateBarcodes(string $item_ids): string
     {
         $item_ids = explode(':', $item_ids);
         $locationId = $this->item_lib->get_item_location();
@@ -1108,10 +1108,10 @@ class Items extends Secure_Controller
      *
      * @return ResponseInterface
      */
-    public function check_kit_exists(): ResponseInterface    // TODO: This function appears to be never called in the code.  Need to confirm.
+    public function check_kit_exists(): ResponseInterface
     {
         if ($this->request->getPost('item_number') === NEW_ENTRY) {
-            $exists = $this->item_kit->item_kit_exists_for_name($this->request->getPost('name'));    // TODO: item_kit_exists_for_name doesn't exist in Item_kit.  I looked at the blame and it appears to have never existed.
+            $exists = $this->item_kit->item_kit_exists_for_name($this->request->getPost('name'));
         } else {
             $exists = false;
         }

@@ -28,11 +28,13 @@ class TestDatabaseBootstrapSeeder extends Seeder
             'DBDriver' => $group['DBDriver'],
             'database' => null,
             'charset'  => $group['charset'] ?? 'utf8mb4',
-            'DBCollat' => $group['DBCollat'] ?? 'utf8mb4_general_ci',
+            'DBCollat' => $group['DBCollat'] ?? 'utf8mb4_unicode_520_ci',
         ], false);
 
         $serverConn->query("DROP DATABASE IF EXISTS `{$dbName}`");
-        $serverConn->query("CREATE DATABASE IF NOT EXISTS `{$dbName}`");
+        $charset   = $serverConn->escapeString($group['charset'] ?? 'utf8mb4');
+        $collation = $serverConn->escapeString($group['DBCollat'] ?? 'utf8mb4_unicode_520_ci');
+        $serverConn->query("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET {$charset} COLLATE {$collation}");
         $serverConn->close();
 
         // The application's shared 'tests' connection caches listTables()
