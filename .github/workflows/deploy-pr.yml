@@ -38,10 +38,14 @@ jobs:
           PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           SHA="${PR_SHA:0:6}"
-          BRANCH="$(printf '%s' "$PR_BRANCH" | LC_ALL=C tr -c 'A-Za-z0-9_.-' '_')"
-          BRANCH="${BRANCH:0:$((128 - ${#SHA} - 1))}"
-          [[ "$BRANCH" == [-.]* ]] && BRANCH="_${BRANCH:1}"
-          echo "tag=${BRANCH}-${SHA}" >> "$GITHUB_OUTPUT"
+          if [ "$PR_BRANCH" = "master" ]; then
+            echo "tag=${SHA}" >> "$GITHUB_OUTPUT"
+          else
+            BRANCH="$(printf '%s' "$PR_BRANCH" | LC_ALL=C tr -c 'A-Za-z0-9_.-' '_')"
+            BRANCH="${BRANCH:0:$((128 - ${#SHA} - 1))}"
+            [[ "$BRANCH" == [-.]* ]] && BRANCH="_${BRANCH:1}"
+            echo "tag=${BRANCH}-${SHA}" >> "$GITHUB_OUTPUT"
+          fi
 
   deploy:
     name: Deploy to staging
