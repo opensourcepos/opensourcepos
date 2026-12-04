@@ -49,7 +49,7 @@ class Customers extends Persons
         $person = $this->customer->getInfo($row_id);
 
         // Retrieve the total amount the customer spent so far together with min, max and average values
-        $stats = $this->customer->get_stats($person->person_id);    // TODO: This and the next 11 lines are duplicated in search().  Extract a method.
+        $stats = $this->customer->get_stats($person->person_id);
 
         if (empty($stats)) {
             // Create object with empty properties.
@@ -88,7 +88,7 @@ class Customers extends Persons
 
         foreach ($customers->getResult() as $person) {
             // Retrieve the total amount the customer spent so far together with min, max and average values
-            $stats = $this->customer->get_stats($person->person_id);    // TODO: duplicated... see above
+            $stats = $this->customer->get_stats($person->person_id);
             if (empty($stats)) {
                 // Create object with empty properties.
                 $stats = new stdClass();

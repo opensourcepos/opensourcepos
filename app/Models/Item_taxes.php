@@ -94,7 +94,7 @@ class Item_taxes extends Model
     /**
      * Saves taxes for multiple items
      */
-    public function save_multiple(array &$items_taxes_data, string $item_ids): bool    // TODO: investigate why this is sent as a : delimited string rather than an array.
+    public function save_multiple(array &$items_taxes_data, string $item_ids): bool
     {
         $success = true;
 

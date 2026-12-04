@@ -73,7 +73,7 @@ class Config extends Secure_Controller
     /**
      * This function loads all the licenses starting with the first one being OSPOS one
      */
-    private function _licenses(): array    // TODO: remove hungarian notation.  Super long function.  Perhaps we need to refactor out functions?
+    private function _licenses(): array
     {
         $i = 0;
         $composer = false;
@@ -91,7 +91,7 @@ class Config extends Secure_Controller
 
         $dir = new DirectoryIterator('license');    // Read all the files in the dir license
 
-        foreach ($dir as $fileinfo) {    // TODO: $fileinfo doesn't match our variable naming convention
+        foreach ($dir as $fileinfo) {
             // License files must be in couples: .version (name & version) & .license (license text)
             if ($fileinfo->isFile()) {
                 if ($fileinfo->getExtension() == 'version') {
@@ -208,14 +208,14 @@ class Config extends Secure_Controller
      * This function loads all the available themes in the dist/bootswatch directory
      * @return array
      */
-    private function _themes(): array    // TODO: Hungarian notation
+    private function _themes(): array
     {
         $themes = [];
 
         // Read all themes in the dist folder
         $dir = new DirectoryIterator('resources/bootswatch');
 
-        foreach ($dir as $dirinfo) {    // TODO: $dirinfo doesn't follow naming convention
+        foreach ($dir as $dirinfo) {
             if ($dirinfo->isDir() && !$dirinfo->isDot() && $dirinfo->getFileName() != 'fonts') {
                 $file = $dirinfo->getFileName();
                 $themes[$file] = ucfirst($file);
@@ -635,7 +635,7 @@ class Config extends Secure_Controller
      *
      * @return string
      */
-    public function ajax_tax_categories(): string    // TODO: Is this function called anywhere in the code?
+    public function ajax_tax_categories(): string
     {
         $tax_categories = $this->tax->get_all_tax_categories()->getResultArray();
 
@@ -658,7 +658,7 @@ class Config extends Secure_Controller
     /**
      * @return void
      */
-    private function _clear_session_state(): void    // TODO: Hungarian notation
+    private function _clear_session_state(): void
     {
         $this->sale_lib->clear_sale_location();
         $this->sale_lib->clear_table();
@@ -818,7 +818,7 @@ class Config extends Secure_Controller
 
         if ($dinner_table_enable) {
             $not_to_delete = [];
-            foreach ($this->request->getPost() as $key => $value) {    // TODO: Not sure if this is the best way to filter the array
+            foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'dinner_table') && $key != 'dinner_table_enable') {
                     $dinner_table_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
                     $not_to_delete[] = $dinner_table_id;
@@ -826,7 +826,7 @@ class Config extends Secure_Controller
                     // Save or update
                     $table_data = ['name' => $value];
                     if ($this->dinner_table->save_value($table_data, $dinner_table_id)) {
-                        $this->_clear_session_state();    // TODO: Remove hungarian notation.
+                        $this->_clear_session_state();
                     }
                 }
             }
@@ -917,7 +917,7 @@ class Config extends Secure_Controller
                 foreach ($array_save as $key => $value) {
                     // Save or update
                     $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
-                    $this->customer_rewards->save_value($package_data, $key);    // TODO: reflection exception
+                    $this->customer_rewards->save_value($package_data, $key);
                 }
             }
 
