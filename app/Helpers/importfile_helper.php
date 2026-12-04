@@ -1,107 +1,122 @@
 <?php
 
-/**
- * @param array $stock_locations
- * @param array $attributes
- * @return string
- */
-function generate_import_items_csv(array $stock_locations, array $attributes): string
+function generateImportItemsCsv(array $stockLocations, array $attributes): string
 {
-	$csv_headers = pack('CCC',0xef,0xbb,0xbf);	//Encode the Byte-Order Mark (BOM) so that UTF-8 File headers display properly in Microsoft Excel
-	$csv_headers .= 'Id,Barcode,"Item Name",Category,"Supplier ID","Cost Price","Unit Price","Tax 1 Name","Tax 1 Percent","Tax 2 Name","Tax 2 Percent","Reorder Level",Description,"Allow Alt Description","Item has Serial Number",Image,HSN';
-	$csv_headers .= generate_stock_location_headers($stock_locations);
-	$csv_headers .= generate_attribute_headers($attributes);
+    $csvHeaders = pack('CCC', 0xef, 0xbb, 0xbf);    // Encode the Byte-Order Mark (BOM) so that UTF-8 File headers display properly in Microsoft Excel
+    $csvHeaders .= 'Id,Barcode,"Item Name",Category,"Supplier ID","Cost Price","Unit Price","Tax 1 Name","Tax 1 Percent","Tax 2 Name","Tax 2 Percent","Reorder Level",Description,"Allow Alt Description","Item has Serial Number",Image,HSN';
+    $csvHeaders .= generateStockLocationHeaders($stockLocations);
+    $csvHeaders .= generateAttributeHeaders($attributes);
 
-	return $csv_headers;
+    return $csvHeaders;
 }
 
-/**
- * @param array $locations
- * @return string
- */
-function generate_stock_location_headers(array $locations): string
+function generateStockLocationHeaders(array $locations): string
 {
-	$location_headers = '';
+    $locationHeaders = '';
 
-	foreach($locations as $location_name)
-	{
-		$location_headers .= ',"location_' . $location_name . '"';
-	}
+    foreach ($locations as $locationName) {
+        $locationHeaders .= ',"location_' . $locationName . '"';
+    }
 
-	return $location_headers;
+    return $locationHeaders;
 }
 
-/**
- * @param array $attribute_names
- * @return string
- */
-function generate_attribute_headers(array $attribute_names): string
+function generateAttributeHeaders(array $attributeNames): string
 {
-	$attribute_headers = '';
-	unset($attribute_names[-1]);
+    $attributeHeaders = '';
+    unset($attributeNames[-1]);
 
-	foreach($attribute_names as $attribute_name)
-	{
-		$attribute_headers .= ',"attribute_' . $attribute_name . '"';
-	}
+    foreach ($attributeNames as $attributeName) {
+        $attributeHeaders .= ',"attribute_' . $attributeName . '"';
+    }
 
-	return $attribute_headers;
+    return $attributeHeaders;
 }
 
 /**
  * Processes a CSV file and returns it.
- * @param string $file_name
+ * @param string $fileName
+ * @param array  $failedLines
+ * @param array  $headers
  * @return array A multidimensional array of rows found within the file and their associative key/value pairs.
  */
-function get_csv_file(string $file_name): array
+function getCsvFile(string $fileName, array &$failedLines = [], array &$headers = []): array
 {
-	$csv_rows = false;
+    $csvRows = [];
 
-	if(($csv_file = fopen($file_name,'r')) !== false)
-	{
-		helper('security');
+    if (($csvFile = fopen($fileName, 'r')) !== false) {
+        helper('security');
 
-		$csv_rows = [];
+        // Skip Byte-Order Mark
+        if (bomExists($csvFile)) {
+            fseek($csvFile, 3);
+        }
 
-		//Skip Byte-Order Mark
-		if(bom_exists($csv_file))
-		{
-			fseek($csv_file, 3);
-		}
+        $parsedHeaders = fgetcsv($csvFile);
 
-		$headers = fgetcsv($csv_file);
+        if (!is_array($parsedHeaders) || $parsedHeaders === [null]) {
+            fclose($csvFile);
 
-		while(($row = fgetcsv($csv_file)) !== false)
-		{
-			if($row !== [null])
-			{
-				$csv_rows[] = array_combine($headers, $row);
-			}
-		}
+            return $csvRows;
+        }
 
-		fclose($csv_file);
-	}
+        $headers = $parsedHeaders;
+        $rowIndex = 0;
 
-	return $csv_rows;
+        while (($row = fgetcsv($csvFile)) !== false) {
+            if ($row !== [null]) {
+                if (is_array($row) && count($headers) === count($row)) {
+                    $csvRows[$rowIndex] = array_combine($headers, $row);
+                } else {
+                    $failedLines[] = $rowIndex + 2;
+                }
+            }
+
+            ++$rowIndex;
+        }
+
+        fclose($csvFile);
+    }
+
+    return $csvRows;
+}
+
+function bomExists(mixed &$fileHandle): bool
+{
+    $candidate = fread($fileHandle, 3);
+
+    rewind($fileHandle);
+
+    $bom = pack('CCC', 0xef, 0xbb, 0xbf);
+
+    return 0 === strncmp($candidate, $bom, 3);
 }
 
 /**
- * @param $file_handle
- * @return bool
+ * Checks that the parsed item import rows expose the columns the current
+ * template requires. A file whose header row does not match the template
+ * (for example when the "Id" column is missing, an attribute column was
+ * renamed, or a stock location was added since the file was last downloaded)
+ * would otherwise trigger "Undefined array key" errors while building each
+ * item. The required columns are derived from generateImportItemsCsv(),
+ * the same function that builds the downloadable template, so location and
+ * attribute columns stay in sync automatically.
+ *
+ * @param array $csvRows Rows returned by getCsvFile().
+ * @param array $stockLocations Stock locations, as returned by Stock_location::get_allowed_locations().
+ * @param array $attributeNames Attribute definition names, as returned by Attribute::get_definition_names().
+ * @return bool True when the required columns are present.
  */
-function bom_exists(&$file_handle): bool
+function csvImportHasRequiredItemHeaders(array $csvRows, array $stockLocations, array $attributeNames): bool
 {
-	$result		= false;
-	$candidate	= fread($file_handle, 3);
+    if (empty($csvRows)) {
+        return false;
+    }
 
-	rewind($file_handle);
+    $templateHeaderLine = substr(generateImportItemsCsv($stockLocations, $attributeNames), 3);
+    $requiredHeaders = str_getcsv($templateHeaderLine, ',', '"', '\\');
 
-	$bom = pack('CCC', 0xef, 0xbb, 0xbf);
+    $presentHeaders = array_keys(reset($csvRows));
 
-	if (0 === strncmp($candidate, $bom, 3))
-	{
-		$result = true;
-	}
-
-	return $result;
+    return empty(array_diff($requiredHeaders, $presentHeaders));
 }

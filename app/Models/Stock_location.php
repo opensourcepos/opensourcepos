@@ -16,273 +16,375 @@ use CodeIgniter\Session\Session;
  */
 class Stock_location extends Model
 {
-	protected $table = 'stock_locations';
-	protected $primaryKey = 'location_id';
-	protected $useAutoIncrement = true;
-	protected $useSoftDeletes = false;
-	protected $allowedFields = [
-		'location_name',
-		'deleted'
-	];
+    protected $table = 'stock_locations';
+    protected $primaryKey = 'location_id';
+    protected $useAutoIncrement = true;
+    protected $useSoftDeletes = false;
+    protected $allowedFields = [
+        'location_name',
+        'deleted',
+        'is_default',
+        'sort_order'
+    ];
 
-	private Session $session;
-	private Employee $employee;
+    private Session $session;
+    private Employee $employee;
 
-	public function __construct()
-	{
-		parent::__construct();
+    public function __construct()
+    {
+        parent::__construct();
 
-		$this->session = session();
-	}
+        $this->session = session();
+    }
 
-	/**
-	 * @param int $location_id
-	 * @return bool
-	 */
-	public function exists(int $location_id = NEW_ENTRY): bool
-	{
-		$builder = $this->db->table('stock_locations');
-		$builder->where('location_id', $location_id);
+    /**
+     * @param int $location_id
+     * @return bool
+     */
+    public function exists(int $location_id = NEW_ENTRY): bool
+    {
+        $builder = $this->db->table('stock_locations');
+        $builder->where('location_id', $location_id);
 
-		return ($builder->get()->getNumRows() >= 1);
-	}
+        return ($builder->get()->getNumRows() >= 1);
+    }
 
-	/**
-	 * @return ResultInterface
-	 */
-	public function get_all(): ResultInterface
-	{
-		$builder = $this->db->table('stock_locations');
-		$builder->where('deleted', 0);
+    /**
+     * @return ResultInterface
+     */
+    public function getAll(): ResultInterface
+    {
+        $builder = $this->db->table('stock_locations');
+        $builder->where('deleted', 0);
+        $builder->orderBy('sort_order', 'ASC');
 
-		return $builder->get();
-	}
+        return $builder->get();
+    }
 
-	/**
-	 * @param string $module_id
-	 * @return ResultInterface
-	 */
-	public function get_undeleted_all(string $module_id = 'items'): ResultInterface
-	{
-		$builder = $this->db->table('stock_locations');
-		$builder->join('permissions AS permissions', 'permissions.location_id = stock_locations.location_id');
-		$builder->join('grants AS grants', 'grants.permission_id = permissions.permission_id');
-		$builder->where('person_id', $this->session->get('person_id'));
-		$builder->like('permissions.permission_id', $module_id, 'after');
-		$builder->where('deleted', 0);
+    /**
+     * @param string $moduleId
+     * @return ResultInterface
+     */
+    public function getUndeletedAll(string $moduleId = 'items'): ResultInterface
+    {
+        $builder = $this->db->table('stock_locations');
+        $builder->join('permissions AS permissions', 'permissions.location_id = stock_locations.location_id');
+        $builder->join('grants AS grants', 'grants.permission_id = permissions.permission_id');
+        $builder->where('person_id', $this->session->get('person_id'));
+        $builder->like('permissions.permission_id', $moduleId, 'after');
+        $builder->where('deleted', 0);
+        $builder->orderBy('stock_locations.sort_order', 'ASC');
 
-		return $builder->get();
-	}
+        return $builder->get();
+    }
 
-	/**
-	 * @param string $module_id
-	 * @return bool
-	 */
-	public function show_locations(string $module_id = 'items'): bool
-	{
-		$stock_locations = $this->get_allowed_locations($module_id);
+    /**
+     * @param string $module_id
+     * @return bool
+     */
+    public function showLocations(string $module_id = 'items'): bool
+    {
+        $stockLocations = $this->get_allowed_locations($module_id);
 
-		return count($stock_locations) > 1;
-	}
+        return count($stockLocations) > 1;
+    }
 
-	/**
-	 * @return bool
-	 */
-	public function multiple_locations(): bool
-	{
-		return $this->get_all()->getNumRows() > 1;
-	}
+    /**
+     * @return bool
+     */
+    public function multipleLocations(): bool
+    {
+        return $this->getAll()->getNumRows() > 1;
+    }
 
-	/**
-	 * @param string $module_id
-	 * @return array
-	 */
-	public function get_allowed_locations(string $module_id = 'items'): array
-	{
-		$stock = $this->get_undeleted_all($module_id)->getResultArray();
-		$stock_locations = [];
+    /**
+     * @param string $module_id
+     * @return array
+     */
+    public function get_allowed_locations(string $module_id = 'items'): array
+    {
+        $stock = $this->getUndeletedAll($module_id)->getResultArray();
+        $stockLocations = [];
 
-		foreach($stock as $location_data)
-		{
-			$stock_locations[$location_data['location_id']] = $location_data['location_name'];
-		}
+        foreach ($stock as $locationData) {
+            $stockLocations[$locationData['location_id']] = $locationData['location_name'];
+        }
 
-		return $stock_locations;
-	}
+        return $stockLocations;
+    }
 
-	/**
-	 * @param int $location_id
-	 * @param string $module_id
-	 * @return bool
-	 */
-	public function is_allowed_location(int $location_id, string $module_id = 'items'): bool
-	{
-		$builder = $this->db->table('stock_locations');
-		$builder->join('permissions AS permissions', 'permissions.location_id = stock_locations.location_id');
-		$builder->join('grants AS grants', 'grants.permission_id = permissions.permission_id');
-		$builder->where('person_id', $this->session->get('person_id'));
-		$builder->like('permissions.permission_id', $module_id, 'after');
-		$builder->where('stock_locations.location_id', $location_id);
-		$builder->where('deleted', 0);
+    /**
+     * @param int $location_id
+     * @param string $module_id
+     * @return bool
+     */
+    public function is_allowed_location(int $location_id, string $module_id = 'items'): bool
+    {
+        $builder = $this->db->table('stock_locations');
+        $builder->join('permissions AS permissions', 'permissions.location_id = stock_locations.location_id');
+        $builder->join('grants AS grants', 'grants.permission_id = permissions.permission_id');
+        $builder->where('person_id', $this->session->get('person_id'));
+        $builder->like('permissions.permission_id', $module_id, 'after');
+        $builder->where('stock_locations.location_id', $location_id);
+        $builder->where('deleted', 0);
 
-		return ($builder->get()->getNumRows() == 1);	//TODO: ===
-	}
+        return ($builder->get()->getNumRows() == 1);
+    }
 
-	/**
-	 * @param string $module_id
-	 * @return int
-	 */
-	public function get_default_location_id(string $module_id = 'items'): int
-	{
-		$builder = $this->db->table('stock_locations');
-		$builder->join('permissions AS permissions', 'permissions.location_id = stock_locations.location_id');
-		$builder->join('grants AS grants', 'grants.permission_id = permissions.permission_id');
-		$builder->where('person_id', $this->session->get('person_id'));
-		$builder->like('permissions.permission_id', $module_id, 'after');
-		$builder->where('deleted', 0);
-		$builder->limit(1);
+    /**
+     * @param string $moduleId
+     * @return int|null
+     */
+    public function getDefaultLocationId(string $moduleId = 'items'): ?int
+    {
+        $builder = $this->db->table('stock_locations');
+        $builder->join('permissions AS permissions', 'permissions.location_id = stock_locations.location_id');
+        $builder->join('grants AS grants', 'grants.permission_id = permissions.permission_id');
+        $builder->where('person_id', $this->session->get('person_id'));
+        $builder->like('permissions.permission_id', $moduleId, 'after');
+        $builder->where('deleted', 0);
+        $builder->orderBy('stock_locations.is_default', 'DESC');
+        $builder->orderBy('stock_locations.sort_order', 'ASC');
+        $builder->limit(1);
 
-		return $builder->get()->getRow()->location_id;	//TODO: this is puking. Trying to get property 'location_id' of non-object
-	}
+        $row = $builder->get()->getRow();
 
-	/**
-	 * @param int $location_id
-	 * @return string
-	 */
-	public function get_location_name(int $location_id): string
-	{
-		$builder = $this->db->table('stock_locations');
-		$builder->where('location_id', $location_id);
+        return $row?->location_id;
+    }
 
-		return $builder->get()->getRow()->location_name;
-	}
+    /**
+     * Marks a single stock location as the default, clearing the flag on all others.
+     * @param int $locationId
+     * @return bool
+     */
+    public function setDefaultLocation(int $locationId): bool
+    {
+        $exists = $this->db->table('stock_locations')
+            ->where('location_id', $locationId)
+            ->where('deleted', 0)
+            ->countAllResults();
 
-	/**
-	 * @param string $location_name
-	 * @return int
-	 */
-	public function get_location_id(string $location_name): int
-	{
-		$builder = $this->db->table('stock_locations');
-		$builder->where('location_name', $location_name);
+        if ($exists === 0) {
+            return false;
+        }
 
-		return $builder->get()->getRow()->location_id;
-	}
+        $this->db->transStart();
 
-	/**
-	 * @param array $location_data
-	 * @param int $location_id
-	 * @return bool
-	 */
-	public function save_value(array &$location_data, int $location_id): bool
-	{
-		$location_name = $location_data['location_name'];
+        $builder = $this->db->table('stock_locations');
+        $builder->update(['is_default' => 0]);
 
-		$location_data_to_save = ['location_name' => $location_name, 'deleted' => 0];
+        $builder = $this->db->table('stock_locations');
+        $builder->where('location_id', $locationId);
+        $builder->update(['is_default' => 1]);
 
-		if(!$this->exists($location_id))
-		{
-			$this->db->transStart();
+        $this->db->transComplete();
 
-			$builder = $this->db->table('stock_locations');
-			$builder->insert($location_data_to_save);
- 			$location_id = $this->db->insertID();
+        return $this->db->transStatus();
+    }
 
-			$this->_insert_new_permission('items', $location_id, $location_name);	//TODO: need to refactor out the hungarian notation.
-			$this->_insert_new_permission('sales', $location_id, $location_name);
-			$this->_insert_new_permission('receivings', $location_id, $location_name);
+    /**
+     * Saves sort order of locations.
+     * A rotation can still collide against the unique sort_order index mid-batch, so
+     * values are shifted to a temp range first, then to final. The temp offset only
+     * needs to clear count($orderedLocationIds), since active sort_order values are
+     * always kept as a dense 0..N-1 range (deleted rows are NULL, not part of it).
+     */
+    public function saveSortOrder(array $orderedLocationIds): bool
+    {
+        if (empty($orderedLocationIds)) {
+            return true;
+        }
 
-			// insert quantities for existing items
-			$item = model(Item::class);
-			$builder = $this->db->table('item_quantities');
-			$items = $item->get_all();
+        $table = $this->db->prefixTable('stock_locations');
+        $tempOffset = count($orderedLocationIds);
 
-			foreach($items->getResultArray() as $item)
-			{
-				$quantity_data = [
-					'item_id' => $item['item_id'],
-					'location_id' => $location_id,
-					'quantity' => 0
-				];
-				$builder->insert($quantity_data);
-			}
+        $this->db->transStart();
 
-			$this->db->transComplete();
+        $this->runSortOrderCaseUpdate($table, $orderedLocationIds, $tempOffset);
+        $this->runSortOrderCaseUpdate($table, $orderedLocationIds, 0);
 
-			return $this->db->transStatus();
-		}
+        $this->db->transComplete();
 
-		$original_location_name = $this->get_location_name($location_id);
+        return $this->db->transStatus();
+    }
 
-		if($original_location_name != $location_name)
-		{
-			$builder = $this->db->table('permissions');
-			$builder->delete(['location_id' => $location_id]);
+    /**
+     * @param string $table
+     * @param array $orderedLocationIds
+     * @param int $offset
+     * @return void
+     */
+    private function runSortOrderCaseUpdate(string $table, array $orderedLocationIds, int $offset): void
+    {
+        $caseSql = 'CASE location_id';
+        $bindings = [];
 
-			$this->_insert_new_permission('items', $location_id, $location_name);
-			$this->_insert_new_permission('sales', $location_id, $location_name);
-			$this->_insert_new_permission('receivings', $location_id, $location_name);
-		}
+        foreach ($orderedLocationIds as $index => $locationId) {
+            $caseSql .= ' WHEN ? THEN ?';
+            $bindings[] = $locationId;
+            $bindings[] = $index + $offset;
+        }
 
-		$builder = $this->db->table('stock_locations');
-		$builder->where('location_id', $location_id);
+        $caseSql .= ' END';
 
-		return $builder->update($location_data_to_save);
-	}
+        $placeholders = implode(',', array_fill(0, count($orderedLocationIds), '?'));
+        $bindings = array_merge($bindings, $orderedLocationIds);
 
-	/**
-	 * @param string $module
-	 * @param int $location_id
-	 * @param string $location_name
-	 * @return void
-	 */
-	private function _insert_new_permission(string $module, int $location_id, string $location_name): void	//TODO: refactor out hungarian notation
-	{
-		// insert new permission for stock location
-		$permission_id = $module . '_' . str_replace(' ', '_', $location_name);	//TODO: String interpolation
-		$permission_data = ['permission_id' => $permission_id, 'module_id' => $module, 'location_id' => $location_id];
+        $this->db->query(
+            "UPDATE $table SET sort_order = $caseSql WHERE location_id IN ($placeholders)",
+            $bindings
+        );
+    }
 
-		$builder = $this->db->table('permissions');
-		$builder->insert($permission_data);
+    /**
+     * @param int $location_id
+     * @return string
+     */
+    public function getLocationName(int $location_id): string
+    {
+        $builder = $this->db->table('stock_locations');
+        $builder->where('location_id', $location_id);
 
-		// insert grants for new permission
-		$employee = model(Employee::class);
-		$employees = $employee->get_all();
+        return $builder->get()->getRow()->location_name;
+    }
 
-		$builder = $this->db->table('grants');
+    /**
+     * @param array $locationData
+     * @param int $locationId
+     * @return bool
+     */
+    public function saveValue(array &$locationData, int $locationId): bool
+    {
+        $locationName = $locationData['location_name'];
 
-		foreach($employees->getResultArray() as $employee)
-		{
-			$this->employee = model(Employee::class);
+        $locationDataToSave = ['location_name' => $locationName, 'deleted' => 0];
 
-			// Retrieve the menu_group assigned to the grant for the module and use that for the new stock locations
-			$menu_group = $this->employee->get_menu_group($module, $employee['person_id']);
+        if (!$this->exists($locationId)) {
+            $table = $this->db->prefixTable('stock_locations');
 
-			$grants_data = ['permission_id' => $permission_id, 'person_id' => $employee['person_id'], 'menu_group' => $menu_group];
+            $this->db->transStart();
 
-			$builder->insert($grants_data);
-		}
-	}
+            $row = $this->db->query("SELECT COUNT(*) AS count FROM $table WHERE deleted = 0 FOR UPDATE")->getRow();
+            $locationDataToSave['sort_order'] = (int) $row->count;
 
-	/**
-	 * Deletes one item
-	 * @param int|null $location_id
-	 * @param bool $purge
-	 * @return bool
-	 */
-	public function delete($location_id = null, bool $purge = false): bool
-	{
-		$this->db->transStart();
+            $builder = $this->db->table('stock_locations');
+            $builder->insert($locationDataToSave);
+            $locationId = $this->db->insertID();
+            $locationData['location_id'] = $locationId;
 
-		$builder = $this->db->table('stock_locations');
-		$builder->where('location_id', $location_id);
-		$builder->update(['deleted' => 1]);
+            $this->_insert_new_permission('items', $locationId, $locationName);
+            $this->_insert_new_permission('sales', $locationId, $locationName);
+            $this->_insert_new_permission('receivings', $locationId, $locationName);
 
-		$builder = $this->db->table('permissions');
-		$builder->delete(['location_id' => $location_id]);
+            // Insert quantities for existing items
+            $item = model(Item::class);
+            $builder = $this->db->table('item_quantities');
+            $items = $item->get_all();
 
-		$this->db->transComplete();
+            foreach ($items->getResultArray() as $item) {
+                $quantityData = [
+                    'item_id'     => $item['item_id'],
+                    'location_id' => $locationId,
+                    'quantity'    => 0
+                ];
+                $builder->insert($quantityData);
+            }
 
-		return $this->db->transStatus();
-	}
+            $this->db->transComplete();
+
+            return $this->db->transStatus();
+        }
+
+        $originalLocationName = $this->getLocationName($locationId);
+
+        if ($originalLocationName != $locationName) {
+            $builder = $this->db->table('permissions');
+            $builder->delete(['location_id' => $locationId]);
+
+            $this->_insert_new_permission('items', $locationId, $locationName);
+            $this->_insert_new_permission('sales', $locationId, $locationName);
+            $this->_insert_new_permission('receivings', $locationId, $locationName);
+        }
+
+        $builder = $this->db->table('stock_locations');
+        $builder->where('location_id', $locationId);
+
+        return $builder->update($locationDataToSave);
+    }
+
+    /**
+     * @param string $module
+     * @param int $location_id
+     * @param string $location_name
+     * @return void
+     */
+    private function _insert_new_permission(string $module, int $location_id, string $location_name): void
+    {
+        // Insert new permission for stock location
+        $permission_id = $module . '_' . str_replace(' ', '_', $location_name);
+        $permission_data = ['permission_id' => $permission_id, 'module_id' => $module, 'location_id' => $location_id];
+
+        $builder = $this->db->table('permissions');
+        $builder->insert($permission_data);
+
+        // Insert grants for new permission
+        $employee = model(Employee::class);
+        $employees = $employee->get_all();
+
+        $builder = $this->db->table('grants');
+
+        foreach ($employees->getResultArray() as $employee) {
+            $this->employee = model(Employee::class);
+
+            // Retrieve the menu_group assigned to the grant for the module and use that for the new stock locations
+            $menu_group = $this->employee->get_menu_group($module, $employee['person_id']);
+
+            $grants_data = ['permission_id' => $permission_id, 'person_id' => $employee['person_id'], 'menu_group' => $menu_group];
+
+            $builder->insert($grants_data);
+        }
+    }
+
+    /**
+     * Deletes one item
+     * @param int|null $locationId
+     * @param bool $purge
+     * @return bool
+     */
+    public function delete($locationId = null, bool $purge = false): bool
+    {
+        $table = $this->db->prefixTable('stock_locations');
+
+        $this->db->transStart();
+
+        // Deleted rows don't occupy a sort position, so sort_order is cleared rather than
+        // pushed to some new high value. The remaining active rows are then compacted back
+        // to a dense 0..N-1 range so saveValue()'s COUNT(*)-based next sort_order can't
+        // collide with a surviving row left behind by a gap.
+        $builder = $this->db->table('stock_locations');
+        $builder->where('location_id', $locationId);
+        $builder->update(['deleted' => 1, 'sort_order' => null]);
+
+        $remainingIds = array_column(
+            $this->db->table('stock_locations')
+                ->select('location_id')
+                ->where('deleted', 0)
+                ->orderBy('sort_order', 'ASC')
+                ->get()
+                ->getResultArray(),
+            'location_id'
+        );
+
+        if (!empty($remainingIds)) {
+            $this->runSortOrderCaseUpdate($table, $remainingIds, count($remainingIds) + 1);
+            $this->runSortOrderCaseUpdate($table, $remainingIds, 0);
+        }
+
+        $builder = $this->db->table('permissions');
+        $builder->delete(['location_id' => $locationId]);
+
+        $this->db->transComplete();
+
+        return $this->db->transStatus();
+    }
 }

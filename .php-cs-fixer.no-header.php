@@ -29,8 +29,9 @@ $finder = Finder::create()
     ]);
 
 $overrides = [
-    // for updating to coding-standard
-    'modernize_strpos'    => true,
+    // For updating to coding-standard
+    'modernize_strpos'                  => true,
+    'not_operator_with_successor_space' => false,
 ];
 
 $options = [
