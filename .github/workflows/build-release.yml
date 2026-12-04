@@ -169,6 +169,7 @@ jobs:
 
       - name: Determine Docker tags
         id: tags
+        if: github.event_name == 'push'
         run: |
           REGISTRY="${{ secrets.DOCKER_USERNAME }}/opensourcepos"
           SHA="${{ needs.build.outputs.short-sha }}"
@@ -195,7 +196,7 @@ jobs:
           platforms: ${{ github.event_name == 'push' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
           pull: true
           push: ${{ github.event_name == 'push' }}
-          tags: ${{ steps.tags.outputs.tags }}
+          tags: ${{ steps.tags.outputs.tags || format('opensourcepos:pr-{0}', needs.build.outputs.short-sha) }}
 
   unstable-release:
     name: Create Unstable Release
@@ -311,4 +312,3 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REF_NAME: ${{ github.ref_name }}
-  
