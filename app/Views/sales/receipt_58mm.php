@@ -14,7 +14,11 @@
  * @var array $config
  */
 ?>
-<div id="receipt_wrapper_58" class="receipt_wrapper_58">
+<?php $receiptFontSize = $config['receipt_font_size'] ?? null; ?>
+<div id="receipt_wrapper_58" class="receipt_wrapper_58"
+    <?php if (is_numeric($receiptFontSize) && (float) $receiptFontSize >= 0) { ?>
+        style="font-size: <?= (float) $receiptFontSize ?>px;"
+    <?php } ?>>
     <div class="receipt">
         <div class="center_58">
         	<?php if($config['company_logo'] != '') { ?>
