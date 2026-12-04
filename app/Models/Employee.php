@@ -43,7 +43,7 @@ class Employee extends Person
         $builder->join('people', 'people.person_id = employees.person_id');
         $builder->where('employees.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -57,7 +57,7 @@ class Employee extends Person
         $builder->where('employees.username', $username);
         $builder->where('employees.person_id <>', $employee_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -89,19 +89,19 @@ class Employee extends Person
     /**
      * Gets information about a particular employee
      */
-    public function get_info(int $person_id): object
+    public function getInfo(int $person_id): object
     {
         $builder = $this->db->table('employees');
         $builder->join('people', 'people.person_id = employees.person_id');
         $builder->where('employees.person_id', $person_id);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         }
 
         // Get empty base parent object, as $employee_id is NOT an employee
-        $person_obj = parent::get_info(NEW_ITEM);
+        $person_obj = parent::getInfo(NEW_ITEM);
 
         // Get all the fields from employee table
         // Append those fields to base parent object, we have a complete empty object
@@ -432,7 +432,7 @@ class Employee extends Person
     public function get_logged_in_employee_info(): float|false|array|int|string|stdClass|null
     {
         if ($this->is_logged_in()) {
-            return $this->get_info($this->session->get('person_id'));
+            return $this->getInfo($this->session->get('person_id'));
         }
 
         return false;
@@ -463,7 +463,7 @@ class Employee extends Person
         $builder = $this->db->table('permissions');
         $builder->like('permission_id', $permission_id . '_', 'after');
 
-        return ($builder->get()->getNumRows() == 0);    // TODO: ===
+        return ($builder->get()->getNumRows() == 0);
     }
 
     /**
@@ -482,7 +482,7 @@ class Employee extends Person
         $builder = $this->db->table('grants');
         $query = $builder->getWhere(['person_id' => $person_id, 'permission_id' => $permission_id], 1);
 
-        return ($query->getNumRows() == 1);    // TODO: ===
+        return ($query->getNumRows() == 1);
     }
 
     /**
@@ -524,7 +524,7 @@ class Employee extends Person
         $builder = $this->db->table('employees');
         $query = $builder->getWhere(['username' => $username, 'deleted' => 0], 1);
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             $row = $query->getRow();
 
             if (password_verify($password, $row->password)) {

@@ -37,7 +37,7 @@ class Item_kit_items extends Model
     /**
      * Gets item kit items for a particular item kit
      */
-    public function get_info_for_sale(int $item_kit_id): array    // TODO: This function does not seem to be called anywhere in the code
+    public function get_info_for_sale(int $item_kit_id): array
     {
         $builder = $this->db->table('item_kit_items');
         $builder->where('item_kit_id', $item_kit_id);

@@ -31,7 +31,7 @@ class Supplier extends Person
         $builder->join('people', 'people.person_id = suppliers.person_id');
         $builder->where('suppliers.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -66,18 +66,17 @@ class Supplier extends Person
     /**
      * Gets information about a particular supplier
      */
-    public function get_info(?int $person_id): object
+    public function getInfo(?int $person_id): object
     {
         $builder = $this->db->table('suppliers');
         $builder->join('people', 'people.person_id = suppliers.person_id');
         $builder->where('suppliers.person_id', $person_id);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         } else {
-            // Get empty base parent object, as $supplier_id is NOT a supplier
-            $person_obj = parent::get_info(NEW_ENTRY);
+            $person_obj = parent::getInfo(NEW_ENTRY);
 
             // Get all the fields from supplier table
             // Append those fields to base parent object, we have a complete empty object
@@ -103,7 +102,7 @@ class Supplier extends Person
     }
 
     /**
-     * Inserts or updates a suppliers
+     * Inserts or updates a supplier
      */
     public function save_supplier(array &$person_data, array &$supplier_data, int $supplier_id = NEW_ENTRY): bool
     {
@@ -155,7 +154,7 @@ class Supplier extends Person
     /**
      * Get search suggestions to find suppliers
      */
-    public function get_search_suggestions(string $search, int $limit = 25, bool $unique = false): array    // TODO: Parent is looking for the 2nd parameter to be an int
+    public function get_search_suggestions(string $search, int $limit = 25, bool $unique = false): array
     {
         $suggestions = [];
 
@@ -228,7 +227,7 @@ class Supplier extends Person
         }
 
         // Only return $limit suggestions
-        if (count($suggestions) > $limit) {    // TODO: this can be replaced with return count($suggestions) > $limit ? array_slice($suggestions, 0, $limit) : $suggestions
+        if (count($suggestions) > $limit) {
             $suggestions = array_slice($suggestions, 0, $limit);
         }
 
@@ -271,7 +270,7 @@ class Supplier extends Person
         $builder->orLike('email', $search);
         $builder->orLike('phone_number', $search);
         $builder->orLike('account_number', $search);
-        $builder->orLike('CONCAT(first_name, " ", last_name)', $search);    // TODO: According to PHPStorm, this line down to the return is repeated in Customer.php and Employee.php... perhaps refactoring a method in a library could be helpful?
+        $builder->orLike('CONCAT(first_name, " ", last_name)', $search);
         $builder->groupEnd();
         $builder->where('deleted', 0);
 

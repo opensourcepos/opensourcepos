@@ -76,7 +76,7 @@ class Employees extends Persons
      */
     public function getView(int $employee_id = NEW_ENTRY): string
     {
-        $person_info = $this->employee->get_info($employee_id);
+        $person_info = $this->employee->getInfo($employee_id);
         $current_user = $this->employee->get_logged_in_employee_info();
 
         if ($employee_id != NEW_ENTRY && !$this->employee->canModifyEmployee($person_info->person_id, $current_user->person_id)) {
@@ -99,7 +99,7 @@ class Employees extends Persons
         $data['all_modules'] = $modules;
 
         $permissions = [];
-        foreach ($this->module->get_all_subpermissions()->getResult() as $permission) {    // TODO: subpermissions does not follow naming standards.
+        foreach ($this->module->get_all_subpermissions()->getResult() as $permission) {
             $permission->permission_id = str_replace(' ', '_', $permission->permission_id);
             $permission->grant = $this->employee->has_grant($permission->permission_id, $person_info->person_id);
 
@@ -119,7 +119,7 @@ class Employees extends Persons
         $currentUser = $this->employee->get_logged_in_employee_info();
 
         if ($employeeId != NEW_ENTRY) {
-            $targetEmployee = $this->employee->get_info($employeeId);
+            $targetEmployee = $this->employee->getInfo($employeeId);
             if (!$this->employee->canModifyEmployee($targetEmployee->person_id, $currentUser->person_id)) {
                 return $this->response->setJSON([
                     'success' => false,
@@ -129,7 +129,7 @@ class Employees extends Persons
             }
         }
 
-        $firstName = $this->request->getPost('first_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);    // TODO: duplicated code
+        $firstName = $this->request->getPost('first_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $lastName = $this->request->getPost('last_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $email = strtolower($this->request->getPost('email', FILTER_SANITIZE_EMAIL));
 
@@ -299,7 +299,7 @@ class Employees extends Persons
             }
         }
 
-        if ($this->employee->delete_list($employees_to_delete)) {    // TODO: this is passing a string, but delete_list expects an array
+        if ($this->employee->delete_list($employees_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
                 'message' => lang('Employees.successful_deleted') . ' ' . count($employees_to_delete) . ' ' . lang('Employees.one_or_multiple')

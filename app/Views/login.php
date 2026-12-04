@@ -21,7 +21,7 @@ $request = Services::request();
 <head>
     <meta charset="utf-8">
     <base href="<?= base_url() ?>">
-    <title><?= esc($config['company']) . '&nbsp;|&nbsp;' . esc(lang('Common.software_short')) . '&nbsp;|&nbsp;' . esc(lang('Login.login')) ?></title>
+    <title><?= esc($config['company']) . ' | OSPOS | ' . esc(lang('Login.login')) ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
@@ -45,7 +45,7 @@ $request = Services::request();
                     <img class="logo w-100" src="<?= base_url('uploads/' . esc($config['company_logo'], 'url')) ?>" alt="<?= esc(lang('Common.logo') . '&nbsp;' . $config['company']) ?>">
                 <?php else: ?>
                     <svg class="logo text-primary" role="img" viewBox="0 0 308.57998 308.57997" xmlns="http://www.w3.org/2000/svg">
-                        <title><?= lang('Common.software_title') . '&nbsp;' . lang('Common.logo') ?></title>
+                        <title><?= 'Open Source Point of Sale ' . lang('Common.logo') ?></title>
                         <circle cx="154.28999" cy="154.28999" r="154.28999" fill="currentColor" />
                         <path fill="#fff" d="M154.88998 145.66999c-.03-1.26-.03-3.29.19-4.29 4.6-11.1 15.57-18.82 28.3-18.82h.41v58.3c0 .12-.03.78-.04.9-.54 16.46-14.01 29.7-30.59 29.7v27.08c21 0 39.17-11.27 49.29-28.07l.07-.11c2.9.45 5.86.75 8.9.75 31.95 0 57.81-26 57.81-57.81 0-30.87-24.37-56.46-55.1-57.81h-30.74c-17.18 0-32.61 7.64-43.22 19.63-10.59-11.92-25.86-19.59-43.02-19.59-31.86 0-57.77 25.91-57.77 57.77 0 31.86 25.91 57.77 57.77 57.77 31.86 0 57.77-25.91 57.77-57.77v-3.68c-.01.01-.02-3.31-.03-3.95zm-57.75 38.33c-16.92 0-30.69-13.77-30.69-30.69s13.77-30.69 30.69-30.69 30.69 13.77 30.69 30.69-13.77 30.69-30.69 30.69zm142.96-19.87c-4.33 11.64-15.57 19.9-28.7 19.9h-.54v-61.47h.54c13.13 0 24.37 8.26 28.7 19.9 1.35 3.25 2.03 6.91 2.03 10.83s-.67 7.59-2.03 10.84z" />
                     </svg>
@@ -60,7 +60,7 @@ $request = Services::request();
                     <?php elseif (!$isLatest): ?>
                         <?= lang('Login.migration_required') ?>
                     <?php else: ?>
-                        <?= lang('Login.welcome', [lang('Common.software_short')]) ?>
+                        <?= lang('Login.welcome', ['OSPOS']) ?>
                     <?php endif; ?>
                 </h3>
 
@@ -77,7 +77,7 @@ $request = Services::request();
                 <?php if ($hasErrors): ?>
                     <?php foreach ($validation->getErrors() as $error): ?>
                         <div class="alert alert-danger mt-3">
-                            <?= $error ?>
+                            <?= esc($error) ?>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -115,22 +115,22 @@ $request = Services::request();
                         </div>
                     <?php elseif ('input_groups' == ($config['login_form'])): ?>
                         <div class="input-group mt-3">
-                            <span class="input-group-text" id="input-username">
+                            <span class="input-group-text" id="addon-username">
                                 <svg class="bi bi-person-fill" fill="currentColor" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                                     <title><?= lang('Common.icon') . '&nbsp;' . lang('Login.username') ?></title>
                                     <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6" />
                                 </svg>
                             </span>
-                            <input class="form-control" name="username" type="text" placeholder="<?= lang('Login.username'); ?>" aria-label="<?= lang('Login.username') ?>" aria-describedby="input-username" <?php if (ENVIRONMENT == "testing") echo 'value="admin"'; ?>>
+                            <input class="form-control" id="input-username" name="username" type="text" placeholder="<?= lang('Login.username'); ?>" aria-label="<?= lang('Login.username') ?>" aria-describedby="addon-username" <?php if (ENVIRONMENT == "testing") echo 'value="admin"'; ?>>
                         </div>
                         <div class="input-group mb-3">
-                            <span class="input-group-text" id="input-password">
+                            <span class="input-group-text" id="addon-password">
                                 <svg class="bi bi-key-fill" fill="currentColor" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                                     <title><?= lang('Common.icon') . '&nbsp;' . lang('Login.password') ?></title>
                                     <path d="M3.5 11.5a3.5 3.5 0 1 1 3.163-5H14L15.5 8 14 9.5l-1-1-1 1-1-1-1 1-1-1-1 1H6.663a3.5 3.5 0 0 1-3.163 2M2.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2" />
                                 </svg>
                             </span>
-                            <input class="form-control" name="password" type="password" placeholder="<?= lang('Login.password') ?>" aria-label="<?= lang('Login.password') ?>" aria-describedby="input-password" <?php if (ENVIRONMENT == "testing") echo 'value="pointofsale"'; ?>>
+                            <input class="form-control" id="input-password" name="password" type="password" placeholder="<?= lang('Login.password') ?>" aria-label="<?= lang('Login.password') ?>" aria-describedby="addon-password" <?php if (ENVIRONMENT == "testing") echo 'value="pointofsale"'; ?>>
                         </div>
                     <?php endif; ?>
 
@@ -160,12 +160,12 @@ $request = Services::request();
         <div class="footer container-fluid bg-body rounded shadow p-3 mb-md-4 mx-md-3">
             <span class="text-primary">
                 <svg height="1.25em" role="img" viewBox="0 0 308.57998 308.57997" xmlns="http://www.w3.org/2000/svg">
-                    <title><?= lang('Common.software_title') . '&nbsp;' . lang('Common.logo') ?></title>
+                    <title><?= 'Open Source Point of Sale ' . lang('Common.logo') ?></title>
                     <circle cx="154.28999" cy="154.28999" r="154.28999" fill="currentColor" />
                     <path fill="#fff" d="M154.88998 145.66999c-.03-1.26-.03-3.29.19-4.29 4.6-11.1 15.57-18.82 28.3-18.82h.41v58.3c0 .12-.03.78-.04.9-.54 16.46-14.01 29.7-30.59 29.7v27.08c21 0 39.17-11.27 49.29-28.07l.07-.11c2.9.45 5.86.75 8.9.75 31.95 0 57.81-26 57.81-57.81 0-30.87-24.37-56.46-55.1-57.81h-30.74c-17.18 0-32.61 7.64-43.22 19.63-10.59-11.92-25.86-19.59-43.02-19.59-31.86 0-57.77 25.91-57.77 57.77 0 31.86 25.91 57.77 57.77 57.77 31.86 0 57.77-25.91 57.77-57.77v-3.68c-.01.01-.02-3.31-.03-3.95zm-57.75 38.33c-16.92 0-30.69-13.77-30.69-30.69s13.77-30.69 30.69-30.69 30.69 13.77 30.69 30.69-13.77 30.69-30.69 30.69zm142.96-19.87c-4.33 11.64-15.57 19.9-28.7 19.9h-.54v-61.47h.54c13.13 0 24.37 8.26 28.7 19.9 1.35 3.25 2.03 6.91 2.03 10.83s-.67 7.59-2.03 10.84z" />
                 </svg>
             </span>
-            <span><?= lang('Common.software_title') ?></span>
+            <span>Open Source Point of Sale</span>
         </div>
     </footer>
 
@@ -186,7 +186,7 @@ $request = Services::request();
             migrateUrl: '<?= site_url('migrate') ?>',
             loginUrl: '<?= site_url('login') ?>',
             i18n: {
-                welcome: <?= json_encode(lang('Login.welcome', [lang('Common.software_short')])) ?>,
+                welcome: <?= json_encode(lang('Login.welcome', ['OSPOS'])) ?>,
                 initialize: <?= json_encode(lang('Login.initialize')) ?>,
                 initializationRequired: <?= json_encode(lang('Login.initialization_required')) ?>,
                 initializationMessage: <?= json_encode(lang('Login.initialization_message')) ?>,

@@ -136,7 +136,7 @@ class Sales extends Secure_Controller
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 
-        $saleInfo = $this->sale->get_info($rowId)->getRow();
+        $saleInfo = $this->sale->getInfo($rowId)->getRow();
         $dataRow = getSaleDataRow($saleInfo);
 
         return $this->response->setJSON($dataRow);
@@ -245,8 +245,8 @@ class Sales extends Secure_Controller
         $customer_id = (int)$this->request->getPost('customer', FILTER_SANITIZE_NUMBER_INT);
         if ($this->customer->exists($customer_id)) {
             $this->sale_lib->set_customer($customer_id);
-            $discount = $this->customer->get_info($customer_id)->discount;
-            $discount_type = $this->customer->get_info($customer_id)->discount_type;
+            $discount = $this->customer->getInfo($customer_id)->discount;
+            $discount_type = $this->customer->getInfo($customer_id)->discount_type;
 
             // Apply customer default discount to items that have 0 discount
             if ($discount != '') {
@@ -295,7 +295,6 @@ class Sales extends Secure_Controller
         $stock_location = $this->request->getPost('stock_location', FILTER_SANITIZE_NUMBER_INT);
 
         if (!$stock_location || $stock_location == $this->sale_lib->get_sale_location()) {
-            // TODO: The code below was removed in 2017 by @steveireland. We either need to reinstate some of it or remove this entire if block but we can't leave an empty if block
             //            $dinner_table = $this->request->getPost('dinner_table');
             //            $this->sale_lib->set_dinner_table($dinner_table);
         } elseif ($this->stock_location->is_allowed_location($stock_location, 'sales')) {
@@ -353,7 +352,7 @@ class Sales extends Secure_Controller
     /**
      * @return ResponseInterface
      */
-    public function postSetPaymentType(): ResponseInterface|string    // TODO: This function does not appear to be called anywhere in the code.
+    public function postSetPaymentType(): ResponseInterface|string
     {
         $this->sale_lib->set_payment_type($this->request->getPost('selected_payment_type', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
         return $this->reload();
@@ -493,9 +492,9 @@ class Sales extends Secure_Controller
                 }
             } elseif ($paymentType === lang('Sales.rewards')) {
                 $customerId = $this->sale_lib->get_customer();
-                $packageId = $this->customer->get_info($customerId)->package_id;
+                $packageId = $this->customer->getInfo($customerId)->package_id;
                 if (!empty($packageId)) {
-                    $points = $this->customer->get_info($customerId)->points;
+                    $points = $this->customer->getInfo($customerId)->points;
                     $points = ($points == null ? 0 : $points);
 
                     $payments = $this->sale_lib->getPayments();
@@ -568,8 +567,8 @@ class Sales extends Secure_Controller
         $customer_id = $this->sale_lib->get_customer();
         if ($customer_id != NEW_ENTRY) {
             // Load the customer discount if any
-            $customer_discount = $this->customer->get_info($customer_id)->discount;
-            $customer_discount_type = $this->customer->get_info($customer_id)->discount_type;
+            $customer_discount = $this->customer->getInfo($customer_id)->discount;
+            $customer_discount_type = $this->customer->getInfo($customer_id)->discount_type;
             if ($customer_discount != '') {
                 $discount = $customer_discount;
                 $discount_type = $customer_discount_type;
@@ -603,7 +602,7 @@ class Sales extends Secure_Controller
                 $discount_type = $item_kit_info->kit_discount_type;
             }
 
-            $print_option = PRINT_ALL; // Always include in list of items on invoice // TODO: This variable is never used in the code
+            $print_option = PRINT_ALL; // Always include in list of items on invoice
 
             if (!empty($kit_item_id)) {
                 if (!$this->sale_lib->add_item($kit_item_id, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option, $price)) {
@@ -689,8 +688,8 @@ class Sales extends Secure_Controller
 
             // sales_change_price grant is enforced server-side here; the UI-only "change_price" flag must not be trusted
             $current_price = $this->sale_lib->get_cart()[$line]['price'] ?? null;
-            $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
-            if ($current_price !== null && bccomp((string)$price, (string)$current_price, $precision) != 0 && !$this->employee->has_grant('sales_change_price', $employee_id)) {
+            $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
+            if ($current_price !== null && bccomp((string)$price, (string)$current_price, $precision) != 0 && !$this->employee->has_grant('sales_change_price', $employeeId)) {
                 $data['error'] = lang('Sales.not_authorized');
                 return $this->reload($data);
             }
@@ -716,14 +715,14 @@ class Sales extends Secure_Controller
     /**
      * Deletes an item specified in the parameter from the shopping cart. Used in app/Views/sales/register.php
      *
-     * @param int $item_id
+     * @param int $itemId
      * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
-    public function getDeleteItem(int $item_id): ResponseInterface|string
+    public function getDeleteItem(int $itemId): ResponseInterface|string
     {
-        $this->sale_lib->delete_item($item_id);
+        $this->sale_lib->delete_item($itemId);
 
         $this->sale_lib->empty_payments();
 
@@ -755,7 +754,7 @@ class Sales extends Secure_Controller
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
-    public function postComplete(): string    // TODO: this function is huge.  Probably should be refactored.
+    public function postComplete(): string
     {
         $saleId = $this->sale_lib->get_sale_id();
         $data = [];
@@ -767,10 +766,10 @@ class Sales extends Secure_Controller
         $time = time();
         $data['transaction_time'] = to_datetime($time);
         $data['transaction_date'] = to_date($time);
-        $data['show_stock_locations'] = $this->stock_location->show_locations('sales');
+        $data['show_stock_locations'] = $this->stock_location->showLocations('sales');
         $data['comments'] = $this->sale_lib->get_comment();
         $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
-        $employeeInfo = $this->employee->get_info($employeeId);
+        $employeeInfo = $this->employee->getInfo($employeeId);
         $data['employee'] = $employeeInfo->first_name . ' ' . mb_substr($employeeInfo->last_name, 0, 1);
 
         $data['company_info'] = implode("\n", [$this->config['address'], $this->config['phone']]);
@@ -802,7 +801,7 @@ class Sales extends Secure_Controller
             $data["customer_comments"] = $customerInfo->comments;
             $data['tax_id'] = $customerInfo->tax_id;
         }
-        $taxDetails = $this->tax_lib->get_taxes($data['cart']);    // TODO: Duplicated code
+        $taxDetails = $this->tax_lib->get_taxes($data['cart']);
         $data['taxes'] = $taxDetails[0];
         $data['discount'] = $this->sale_lib->get_discount();
         $data['payments'] = $this->sale_lib->getPayments();
@@ -814,7 +813,7 @@ class Sales extends Secure_Controller
         $data['payments_total'] = $totals['payment_total'];
         $data['payments_cover_total'] = $totals['payments_cover_total'];
         $data['cash_rounding'] = $this->session->get('cash_rounding');
-        $data['cash_mode'] = $this->session->get('cash_mode');    // TODO: Duplicated code
+        $data['cash_mode'] = $this->session->get('cash_mode');
         $data['prediscount_subtotal'] = $totals['prediscount_subtotal'];
         $data['cash_total'] = $totals['cash_total'];
         $data['non_cash_total'] = $totals['total'];
@@ -832,7 +831,15 @@ class Sales extends Secure_Controller
             return $this->reload($data);
         }
 
-        if ($data['cash_mode']) {    // TODO: Convert this to ternary notation
+        if ($this->sale_lib->get_mode() === 'return') {
+            $error = $this->validateGiftcardCreditForReturn($data['payments'], $totals['total']);
+            if ($error !== null) {
+                $data['error'] = $error;
+                return $this->reload($data);
+            }
+        }
+
+        if ($data['cash_mode']) {
             $data['amount_due'] = $totals['cash_amount_due'];
         } else {
             $data['amount_due'] = $totals['amount_due'];
@@ -1133,12 +1140,12 @@ class Sales extends Secure_Controller
      * @param bool $stats
      * @return array|stdClass|string|null
      */
-    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null    // TODO: Hungarian notation
+    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
     {
         $customer_info = '';
 
         if ($customer_id != NEW_ENTRY) {
-            $customer_info = $this->customer->get_info($customer_id);
+            $customer_info = $this->customer->getInfo($customer_id);
             $data['customer_id'] = $customer_id;
 
             if (!empty($customer_info->company_name)) {
@@ -1161,11 +1168,11 @@ class Sales extends Secure_Controller
             $data['customer_account_number'] = $customer_info->account_number;
             $data['customer_discount'] = $customer_info->discount;
             $data['customer_discount_type'] = $customer_info->discount_type;
-            $package_id = $this->customer->get_info($customer_id)->package_id;
+            $package_id = $this->customer->getInfo($customer_id)->package_id;
 
             if ($package_id != null) {
                 $package_name = $this->customer_rewards->get_name($package_id);
-                $points = $this->customer->get_info($customer_id)->points;
+                $points = $this->customer->getInfo($customer_id)->points;
                 $data['customer_rewards']['package_id'] = $package_id;
                 $data['customer_rewards']['points'] = empty($points) ? 0 : $points;
                 $data['customer_rewards']['package_name'] = $package_name;
@@ -1196,28 +1203,28 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param $sale_id
+     * @param $saleId
      * @return array
      */
-    private function _load_sale_data($sale_id): array    // TODO: Hungarian notation
+    private function _load_sale_data($saleId): array
     {
         $this->sale_lib->clear_all();
         $cash_rounding = $this->sale_lib->reset_cash_rounding();
         $data['cash_rounding'] = $cash_rounding;
 
-        $sale_info = $this->sale->get_info($sale_id)->getRowArray();
-        $this->sale_lib->copy_entire_sale($sale_id);
+        $sale_info = $this->sale->getInfo($saleId)->getRowArray();
+        $this->sale_lib->copy_entire_sale($saleId);
         $data = [];
         $data['cart'] = $this->sale_lib->get_cart();
         $data['payments'] = $this->sale_lib->getPayments();
         $data['selected_payment_type'] = $this->sale_lib->get_payment_type();
 
-        $tax_details = $this->tax_lib->get_taxes($data['cart'], $sale_id);
-        $data['taxes'] = $this->sale->get_sales_taxes($sale_id);
+        $tax_details = $this->tax_lib->get_taxes($data['cart'], $saleId);
+        $data['taxes'] = $this->sale->get_sales_taxes($saleId);
         $data['discount'] = $this->sale_lib->get_discount();
         $data['transaction_time'] = to_datetime(strtotime($sale_info['sale_time']));
         $data['transaction_date'] = to_date(strtotime($sale_info['sale_time']));
-        $data['show_stock_locations'] = $this->stock_location->show_locations('sales');
+        $data['show_stock_locations'] = $this->stock_location->showLocations('sales');
 
         $data['include_hsn'] = (bool)$this->config['include_hsn'];
 
@@ -1227,7 +1234,7 @@ class Sales extends Secure_Controller
         $data['subtotal'] = $totals['subtotal'];
         $data['payments_total'] = $totals['payment_total'];
         $data['payments_cover_total'] = $totals['payments_cover_total'];
-        $data['cash_mode'] = $this->session->get('cash_mode');    // TODO: Duplicated code.
+        $data['cash_mode'] = $this->session->get('cash_mode');
         $data['prediscount_subtotal'] = $totals['prediscount_subtotal'];
         $data['cash_total'] = $totals['cash_total'];
         $data['non_cash_total'] = $totals['total'];
@@ -1244,18 +1251,18 @@ class Sales extends Secure_Controller
 
         $data['amount_change'] = $data['amount_due'] * -1;
 
-        $employee_info = $this->employee->get_info($this->sale_lib->get_employee());
+        $employee_info = $this->employee->getInfo($this->sale_lib->get_employee());
         $data['employee'] = $employee_info->first_name . ' ' . mb_substr($employee_info->last_name, 0, 1);
         $this->_load_customer_data($this->sale_lib->get_customer(), $data);
 
-        $data['sale_id_num'] = $sale_id;
-        $data['sale_id'] = 'POS ' . $sale_id;
+        $data['sale_id_num'] = $saleId;
+        $data['sale_id'] = 'POS ' . $saleId;
         $data['comments'] = $sale_info['comment'];
         $data['invoice_number'] = $sale_info['invoice_number'];
         $data['quote_number'] = $sale_info['quote_number'];
         $data['sale_status'] = $sale_info['sale_status'];
 
-        $data['company_info'] = implode("\n", [$this->config['address'], $this->config['phone']]);    // TODO: Duplicated code.
+        $data['company_info'] = implode("\n", [$this->config['address'], $this->config['phone']]);
 
         if ($this->config['account_number']) {
             $data['company_info'] .= "\n" . lang('Sales.account_number') . ": " . $this->config['account_number'];
@@ -1268,7 +1275,7 @@ class Sales extends Secure_Controller
         $data['print_after_sale'] = false;
         $data['price_work_orders'] = false;
 
-        if ($this->sale_lib->get_mode() == 'sale_invoice') {    // TODO: Duplicated code.
+        if ($this->sale_lib->get_mode() == 'sale_invoice') {
             $data['mode_label'] = lang('Sales.invoice');
             $data['customer_required'] = lang('Sales.customer_required');
         } elseif ($this->sale_lib->get_mode() == 'sale_quote') {
@@ -1301,16 +1308,38 @@ class Sales extends Secure_Controller
         return $data;
     }
 
+    private function validateGiftcardCreditForReturn(array $payments, string $total): ?string
+    {
+        $precision = 0;
+        foreach (array_merge([$total], array_column($payments, 'payment_amount')) as $amount) {
+            $fraction = explode('.', (string) $amount, 2)[1] ?? '';
+            $precision = max($precision, strlen($fraction));
+        }
+
+        $giftcardCredit = '0';
+        foreach ($payments as $payment) {
+            $splitPayment = explode(':', $payment['payment_type'], 2);
+            if ($splitPayment[0] === lang('Sales.giftcard') && bccomp((string) $payment['payment_amount'], '0', $precision) < 0) {
+                $giftcardCredit = bcsub($giftcardCredit, (string) $payment['payment_amount'], $precision);
+            }
+        }
+
+        $returnTotal = bccomp($total, '0', $precision) < 0 ? bcmul($total, '-1', $precision) : $total;
+        return bccomp($giftcardCredit, $returnTotal, $precision) > 0
+            ? lang('Sales.giftcard_credit_exceeds_return')
+            : null;
+    }
+
     /**
      * @param array $data
      * @return void
      */
     private function reload(array $data = []): ResponseInterface|string
     {
-        $sale_id = $this->session->get('sale_id');    // TODO: This variable is never used
+        $saleId = $this->session->get('sale_id');
 
-        if ($sale_id == '') {
-            $sale_id = NEW_ENTRY;
+        if ($saleId == '') {
+            $saleId = NEW_ENTRY;
             $this->session->set('sale_id', NEW_ENTRY);
         }
         $cash_rounding = $this->sale_lib->reset_cash_rounding();
@@ -1328,7 +1357,7 @@ class Sales extends Secure_Controller
         $data['stock_locations'] = $this->stock_location->get_allowed_locations('sales');
         $data['stock_location'] = $this->sale_lib->get_sale_location();
         $data['tax_exclusive_subtotal'] = $this->sale_lib->get_subtotal(true, true);
-        $tax_details = $this->tax_lib->get_taxes($data['cart']);    // TODO: Duplicated code.
+        $tax_details = $this->tax_lib->get_taxes($data['cart']);
         $data['taxes'] = $tax_details[0];
         $data['discount'] = $this->sale_lib->get_discount();
         $data['payments'] = $this->sale_lib->getPayments();
@@ -1346,7 +1375,7 @@ class Sales extends Secure_Controller
         // cash_mode indicates whether this sale is going to be processed using cash_rounding
         $cash_mode = $this->session->get('cash_mode');
         $data['cash_mode'] = $cash_mode;
-        $data['prediscount_subtotal'] = $totals['prediscount_subtotal'];    // TODO: Duplicated code.
+        $data['prediscount_subtotal'] = $totals['prediscount_subtotal'];
         $data['cash_total'] = $totals['cash_total'];
         $data['non_cash_total'] = $totals['total'];
         $data['cash_amount_due'] = $totals['cash_amount_due'];
@@ -1396,8 +1425,7 @@ class Sales extends Secure_Controller
         $data['work_order_number'] = $this->sale_lib->get_work_order_number();
         $data['keyboardShortcuts'] = $this->sale_lib->getKeyShortcuts();
 
-        // TODO: the if/else set below should be converted to a switch
-        if ($this->sale_lib->get_mode() == 'sale_invoice') {    // TODO: Duplicated code.
+        if ($this->sale_lib->get_mode() == 'sale_invoice') {
             $data['mode_label'] = lang('Sales.invoice');
             $data['customer_required'] = lang('Sales.customer_required');
         } elseif ($this->sale_lib->get_mode() == 'sale_quote') {
@@ -1476,10 +1504,10 @@ class Sales extends Secure_Controller
 
         $data = [];
 
-        $saleInfo = $this->sale->get_info($saleId)->getRowArray();
+        $saleInfo = $this->sale->getInfo($saleId)->getRowArray();
         $data['selected_customer_id'] = $saleInfo['customer_id'];
         $data['selected_customer_name'] = $saleInfo['customer_name'];
-        $employeeInfo = $this->employee->get_info($saleInfo['employee_id']);
+        $employeeInfo = $this->employee->getInfo($saleInfo['employee_id']);
         $data['selected_employee_id'] = $saleInfo['employee_id'];
         $data['selected_employee_name'] = $employeeInfo->first_name . ' ' . $employeeInfo->last_name;
         $data['sale_info'] = $saleInfo;
@@ -1491,7 +1519,7 @@ class Sales extends Secure_Controller
 
         $data['payments'] = [];
 
-        foreach ($this->sale->get_sale_payments($saleId)->getResult() as $payment) {
+        foreach ($this->sale->getSalePayments($saleId)->getResult() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
                 $payment->$property = $value;
             }
@@ -1522,25 +1550,25 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $sale_id
+     * @param int $saleId
      * @return ResponseInterface
      * @throws ReflectionException
      */
-    public function postDelete(int $sale_id = NEW_ENTRY, bool $update_inventory = true): ResponseInterface
+    public function postDelete(int $saleId = NEW_ENTRY, bool $updateInventory = true): ResponseInterface
     {
-        $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
-        $has_grant = $this->employee->has_grant('sales_delete', $employee_id);
+        $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
+        $hasGrant = $this->employee->has_grant('sales_delete', $employeeId);
 
-        if (!$has_grant) {
+        if (!$hasGrant) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         } else {
-            $sale_ids = $sale_id == NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$sale_id];
+            $saleIds = $saleId == NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$saleId];
 
-            if ($this->sale->delete_list($sale_ids, $employee_id, $update_inventory)) {
+            if ($this->sale->delete_list($saleIds, $employeeId, $updateInventory)) {
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => lang('Sales.successfully_deleted') . ' ' . count($sale_ids) . ' ' . lang('Sales.one_or_multiple'),
-                    'ids'     => $sale_ids
+                    'message' => lang('Sales.successfully_deleted') . ' ' . count($saleIds) . ' ' . lang('Sales.one_or_multiple'),
+                    'ids'     => $saleIds
                 ]);
             } else {
                 return $this->response->setJSON(['success' => false, 'message' => lang('Sales.unsuccessfully_deleted')]);
@@ -1549,25 +1577,25 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $sale_id
-     * @param bool $update_inventory
+     * @param int $saleId
+     * @param bool $updateInventory
      * @return ResponseInterface
      */
-    public function restore(int $sale_id = NEW_ENTRY, bool $update_inventory = true): ResponseInterface
+    public function restore(int $saleId = NEW_ENTRY, bool $updateInventory = true): ResponseInterface
     {
-        $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
-        $has_grant = $this->employee->has_grant('sales_delete', $employee_id);
+        $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
+        $hasGrant = $this->employee->has_grant('sales_delete', $employeeId);
 
-        if (!$has_grant) {
+        if (!$hasGrant) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         } else {
-            $sale_ids = $sale_id == NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$sale_id];
+            $saleIds = $saleId == NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$saleId];
 
-            if ($this->sale->restore_list($sale_ids, $employee_id, $update_inventory)) {
+            if ($this->sale->restore_list($saleIds, $employeeId, $updateInventory)) {
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => lang('Sales.successfully_restored') . ' ' . count($sale_ids) . ' ' . lang('Sales.one_or_multiple'),
-                    'ids'     => $sale_ids
+                    'message' => lang('Sales.successfully_restored') . ' ' . count($saleIds) . ' ' . lang('Sales.one_or_multiple'),
+                    'ids'     => $saleIds
                 ]);
             } else {
                 return $this->response->setJSON(['success' => false, 'message' => lang('Sales.unsuccessfully_restored')]);
@@ -1646,7 +1674,7 @@ class Sales extends Secure_Controller
             }
 
             // Non-cash positive refund amounts
-            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0) {    // TODO: This if and the one below can be combined.
+            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0) {
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
                 $paymentAmount = $paymentAmount - $cashRefund;
@@ -1677,7 +1705,7 @@ class Sales extends Secure_Controller
             } else {
                 $cashAdjustment = CASH_ADJUSTMENT_FALSE;
                 $amountTendered += $paymentAmount;
-                $saleInfo = $this->sale->get_info($saleId)->getRowArray();
+                $saleInfo = $this->sale->getInfo($saleId)->getRowArray();
 
                 if ($amountTendered > $saleInfo['amount_due']) {
                     $cashRefund = $amountTendered - $saleInfo['amount_due'];
@@ -1695,7 +1723,7 @@ class Sales extends Secure_Controller
             ];
         }
 
-        $inventory->update('POS ' . $saleId, ['trans_date' => $saleTime]);    // TODO: Reflection Exception
+        $inventory->update('POS ' . $saleId, ['trans_date' => $saleTime]);
         if ($this->sale->update($saleId, $saleData)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Sales.successfully_updated'), 'id' => $saleId]);
         } else {
@@ -1715,8 +1743,8 @@ class Sales extends Secure_Controller
      */
     public function postCancel(): ResponseInterface|string
     {
-        $sale_id = $this->sale_lib->get_sale_id();
-        if ($sale_id != NEW_ENTRY && $sale_id != '') {
+        $saleId = $this->sale_lib->get_sale_id();
+        if ($saleId != NEW_ENTRY && $saleId != '') {
             $sale_type = $this->sale_lib->getSaleType();
 
             if ($this->config['dinner_table_enable']) {
@@ -1725,9 +1753,9 @@ class Sales extends Secure_Controller
             }
 
             if ($sale_type == SALE_TYPE_WORK_ORDER) {
-                $this->sale->update_sale_status($sale_id, CANCELED);
+                $this->sale->update_sale_status($saleId, CANCELED);
             } else {
-                $this->sale->delete($sale_id);
+                $this->sale->delete($saleId);
                 $this->session->set('sale_id', NEW_ENTRY);
             }
         } else {
@@ -1762,11 +1790,11 @@ class Sales extends Secure_Controller
      */
     public function postSuspend(): ResponseInterface|string
     {
-        $sale_id = $this->sale_lib->get_sale_id();
+        $saleId = $this->sale_lib->get_sale_id();
         $dinner_table = $this->sale_lib->get_dinner_table();
         $cart = $this->sale_lib->get_cart();
         $payments = $this->sale_lib->getPayments();
-        $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
+        $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
         $customer_id = $this->sale_lib->get_customer();
         $invoice_number = $this->sale_lib->get_invoice_number();
         $work_order_number = $this->sale_lib->get_work_order_number();
@@ -1783,7 +1811,7 @@ class Sales extends Secure_Controller
         $data = [];
         $sales_taxes = [[], []];
 
-        $saleIdNum = $this->sale->save_value($sale_id, $sale_status, $cart, $customer_id, $employee_id, $comment, $invoice_number, $work_order_number, $quote_number, $sale_type, $payments, $dinner_table, $sales_taxes);
+        $saleIdNum = $this->sale->save_value($saleId, $sale_status, $cart, $customer_id, $employeeId, $comment, $invoice_number, $work_order_number, $quote_number, $sale_type, $payments, $dinner_table, $sales_taxes);
 
         if ($saleIdNum === INSUFFICIENT_GIFTCARD_BALANCE) {
             $data['error'] = lang('Sales.insufficient_giftcard_balance');
@@ -1862,9 +1890,9 @@ class Sales extends Secure_Controller
      */
     public function postCheckInvoiceNumber(): ResponseInterface
     {
-        $sale_id = $this->request->getPost('sale_id', FILTER_SANITIZE_NUMBER_INT);
+        $saleId = $this->request->getPost('sale_id', FILTER_SANITIZE_NUMBER_INT);
         $invoice_number = $this->request->getPost('invoice_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $exists = !empty($invoice_number) && $this->sale->check_invoice_number_exists($invoice_number, $sale_id);
+        $exists = !empty($invoice_number) && $this->sale->check_invoice_number_exists($invoice_number, $saleId);
         return $this->response->setJSON(!$exists ? 'true' : 'false');
     }
 
@@ -1897,13 +1925,13 @@ class Sales extends Secure_Controller
      */
     public function postChangeItemNumber(): ResponseInterface
     {
-        $item_id = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
-        $item_number = $this->request->getPost('item_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $this->item->update_item_number($item_id, $item_number);
+        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
+        $itemNumber = $this->request->getPost('item_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $this->item->update_item_number($itemId, $itemNumber);
         $cart = $this->sale_lib->get_cart();
-        $x = $this->search_cart_for_item_id($item_id, $cart);
+        $x = $this->search_cart_for_item_id($itemId, $cart);
         if ($x !== null) {
-            $cart[$x]['item_number'] = $item_number;
+            $cart[$x]['item_number'] = $itemNumber;
         }
         $this->sale_lib->set_cart($cart);
         return $this->response->setJSON(['success' => true]);
@@ -1917,13 +1945,13 @@ class Sales extends Secure_Controller
      */
     public function postChangeItemName(): ResponseInterface
     {
-        $item_id = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
+        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
         $name = $this->request->getPost('item_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-        $this->item->update_item_name($item_id, $name);
+        $this->item->update_item_name($itemId, $name);
 
         $cart = $this->sale_lib->get_cart();
-        $x = $this->search_cart_for_item_id($item_id, $cart);
+        $x = $this->search_cart_for_item_id($itemId, $cart);
 
         if ($x !== null) {
             $cart[$x]['name'] = $name;
@@ -1941,13 +1969,13 @@ class Sales extends Secure_Controller
      */
     public function postChangeItemDescription(): ResponseInterface
     {
-        $item_id = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
+        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
         $description = $this->request->getPost('item_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-        $this->item->update_item_description($item_id, $description);
+        $this->item->update_item_description($itemId, $description);
 
         $cart = $this->sale_lib->get_cart();
-        $x = $this->search_cart_for_item_id($item_id, $cart);
+        $x = $this->search_cart_for_item_id($itemId, $cart);
 
         if ($x !== null) {
             $cart[$x]['description'] = $description;
@@ -1965,7 +1993,7 @@ class Sales extends Secure_Controller
     public function search_cart_for_item_id(int $search_item_id, array $shopping_cart): int|string|null
     {
         foreach ($shopping_cart as $key => $val) {
-            if ($val['item_id'] === $search_item_id) {
+            if ((string) $val['item_id'] === (string) $search_item_id) {
                 return $key;
             }
         }
@@ -1973,3 +2001,4 @@ class Sales extends Secure_Controller
         return null;
     }
 }
+# trigger-ci

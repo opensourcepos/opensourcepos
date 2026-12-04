@@ -49,7 +49,7 @@ abstract class Persons extends Secure_Controller
      */
     public function getRow(int $row_id): ResponseInterface
     {
-        $data_row = get_person_data_row($this->person->get_info($row_id));
+        $data_row = get_person_data_row($this->person->getInfo($row_id));
 
         return $this->response->setJSON($data_row);
     }
@@ -68,7 +68,6 @@ abstract class Persons extends Secure_Controller
     {
         $adjusted_name = str_name_case($input);
 
-        // TODO: Use preg_replace to match HTML entities and convert them to lowercase. This is a workaround for https://github.com/tamtamchik/namecase/issues/20
         return preg_replace_callback('/&[a-zA-Z0-9#]+;/', function ($matches) {
             return strtolower($matches[0]);
         }, $adjusted_name);

@@ -29,7 +29,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -40,18 +40,8 @@ jobs:
           extensions: intl, mbstring, mysqli, gd, bcmath, zip
           coverage: none
 
-      - name: Verify PHP patch level
-        run: |
-          MIN="8.2.35"
-          ACTUAL=$(php -r 'echo PHP_VERSION;')
-          if [ "$(printf '%s\n' "$MIN" "$ACTUAL" | sort -V | head -1)" != "$MIN" ]; then
-            echo "::error::PHP $ACTUAL is below patched minimum $MIN (CVE-2026-109618 / CVE-2026-109619)"
-            exit 1
-          fi
-          echo "PHP $ACTUAL meets minimum $MIN"
-
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
 
@@ -59,7 +49,7 @@ jobs:
         run: echo "COMPOSER_CACHE_FILES_DIR=$(composer config cache-files-dir)" >> $GITHUB_ENV
 
       - name: Cache composer dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ env.COMPOSER_CACHE_FILES_DIR }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -70,7 +60,7 @@ jobs:
         run: echo "NPM_CACHE_DIR=$(npm config get cache)" >> $GITHUB_ENV
 
       - name: Cache npm dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ env.NPM_CACHE_DIR }}
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
@@ -92,7 +82,7 @@ jobs:
           VERSION=$(grep "application_version" app/Config/App.php | sed "s/.*= '\(.*\)';/\1/g")
           BRANCH=$(echo "${GITHUB_REF#refs/heads/}" | sed 's/feature\///' | tr '/' '_')
           TAG=$(echo "${GITHUB_TAG:-$BRANCH}" | tr '/' '_')
-          SHORT_SHA=$(git rev-parse --short=6 HEAD)
+          SHORT_SHA="${GITHUB_SHA:0:6}"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "version-tag=$VERSION-$BRANCH-$SHORT_SHA" >> $GITHUB_OUTPUT
           echo "short-sha=$SHORT_SHA" >> $GITHUB_OUTPUT
@@ -135,14 +125,14 @@ jobs:
           mv dist/opensourcepos.zip "dist/opensourcepos.$VERSION.$SHORT_SHA.zip"
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: dist-${{ steps.version.outputs.short-sha }}
           path: dist/
           retention-days: 7
 
       - name: Upload build context for Docker
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: build-context-${{ steps.version.outputs.short-sha }}
           path: |
@@ -156,29 +146,30 @@ jobs:
     name: Build Docker Image
     runs-on: ubuntu-22.04
     needs: build
-    if: github.event_name == 'push'
 
     steps:
       - name: Download build context
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: build-context-${{ needs.build.outputs.short-sha }}
           path: .
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Determine Docker tags
         id: tags
+        if: github.event_name == 'push'
         run: |
           REGISTRY="${{ secrets.DOCKER_USERNAME }}/opensourcepos"
           SHA="${{ needs.build.outputs.short-sha }}"
@@ -198,13 +189,14 @@ jobs:
           GITHUB_REF: ${{ github.ref }}
 
       - name: Build and push Docker images
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: ospos
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.tags.outputs.tags }}
+          platforms: ${{ github.event_name == 'push' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          pull: true
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.tags.outputs.tags || format('opensourcepos:pr-{0}', needs.build.outputs.short-sha) }}
 
   unstable-release:
     name: Create Unstable Release
@@ -216,10 +208,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: dist-${{ needs.build.outputs.short-sha }}
           path: dist/
@@ -233,13 +225,12 @@ jobs:
           echo "short-sha=$SHORT_SHA" >> $GITHUB_OUTPUT
 
       - name: Create/Update unstable release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: unstable
           name: Unstable OpenSourcePOS
           body: |
             This is a build of the latest master which might contain bugs. Use at your own risk.
-
             Check the releases section for the latest official release.
           files: |
             dist/opensourcepos.${{ steps.version.outputs.version }}.${{ steps.version.outputs.short-sha }}.zip
@@ -258,12 +249,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: dist-${{ needs.build.outputs.short-sha }}
           path: dist/

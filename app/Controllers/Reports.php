@@ -29,6 +29,7 @@ use App\Models\Reports\Summary_taxes;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
+use Config\ReportPermissions;
 use Config\Services;
 
 class Reports extends Secure_Controller
@@ -59,7 +60,6 @@ class Reports extends Secure_Controller
         parent::__construct('reports');
         $request = Services::request();
         $methodName = urldecode($request->getUri()->getSegment(2));
-        $exploder = explode('_', $methodName);
 
         $this->attribute = config(Attribute::class);
         $this->config = config(OSPOS::class)->settings;
@@ -82,17 +82,25 @@ class Reports extends Secure_Controller
         $this->detailed_receivings = model(Detailed_receivings::class);
         $this->inventory_summary = model(Inventory_summary::class);
 
-        if (sizeof($exploder) > 1) {
-            preg_match('/(?:inventory)|([^_.]*)(?:_graph|_row)?$/', $methodName, $matches);
-            preg_match('/^(.*?)([sy])?$/', array_pop($matches), $matches);
-            $submoduleId = $matches[1] . ((count($matches) > 2) ? $matches[2] : 's');
-        } else {
-            $submoduleId = null;
+        $reportPermissions = config(ReportPermissions::class);
+
+        // Normalize the report name: strip HTTP method prefix, graphical_ prefix and _graph/_row suffixes, then lowercase
+        $reportName = $methodName;
+        $reportName = preg_replace('/^(get|post|put|delete|patch)_/i', '', $reportName);
+        if (str_starts_with($reportName, 'graphical_')) {
+            $reportName = substr($reportName, 10);
+        }
+        $reportName = preg_replace('/_(graph|row)$/', '', $reportName);
+        $reportName = strtolower($reportName);
+
+        $submoduleId = $reportPermissions->routes[$reportName] ?? null;
+
+        if ($submoduleId === null && !in_array($methodName, $reportPermissions->helperRoutes, true)) {
+            throw new RedirectException('no_access/index/reports/reports');
         }
 
-        // Check access to report submodule
-        if ($submoduleId !== null && !$this->employee->has_grant('reports_' . $submoduleId, $this->employee->get_logged_in_employee_info()->person_id)) {
-            throw new RedirectException('no_access/reports/reports_' . $submoduleId);
+        if ($submoduleId !== null && !$this->employee->has_grant($submoduleId, $this->employee->get_logged_in_employee_info()->person_id)) {
+            throw new RedirectException('no_access/index/reports/' . $submoduleId);
         }
 
         helper('report');
@@ -133,8 +141,8 @@ class Reports extends Secure_Controller
      * @param string $location_id
      * @return string
      */
-    public function summary_sales(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string    // TODO: Perhaps these need to be passed as an array?  Too many parameters in the signature.
-    {   // TODO: Duplicated code
+    public function summary_sales(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
+    {
         $this->clearCache();
 
         $inputs = [
@@ -181,7 +189,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function summary_categories(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -229,7 +237,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = ['start_date' => $start_date, 'end_date' => $end_date, 'sale_type' => $sale_type];    // TODO: Duplicated Code
+        $inputs = ['start_date' => $start_date, 'end_date' => $end_date, 'sale_type' => $sale_type];
 
         $report_data = $this->summary_expenses_categories->getData($inputs);
         $summary = $this->summary_expenses_categories->getSummaryData($inputs);
@@ -267,7 +275,7 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $inputs = [    // TODO: Duplicated Code
+        $inputs = [
             'start_date'  => $start_date,
             'end_date'    => $end_date,
             'sale_type'   => $sale_type,
@@ -312,7 +320,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function summary_suppliers(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -456,7 +464,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function summary_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicate Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -498,7 +506,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function summary_sales_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -558,7 +566,7 @@ class Reports extends Secure_Controller
      * @return string
      **/
     public function summary_discounts(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', int $discount_type = 0): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -658,7 +666,7 @@ class Reports extends Secure_Controller
      * @noinspection PhpUnused
      */
     public function date_input(): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $stock_locations = $data = $this->stock_location->get_allowed_locations('sales');
@@ -691,7 +699,7 @@ class Reports extends Secure_Controller
      * @noinspection PhpUnused
      */
     public function date_input_sales(): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $stock_locations = $data = $this->stock_location->get_allowed_locations('sales');
@@ -883,7 +891,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function graphical_summary_categories(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -926,7 +934,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function graphical_summary_suppliers(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -1015,7 +1023,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function graphical_summary_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -1059,7 +1067,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function graphical_summary_sales_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -1103,7 +1111,7 @@ class Reports extends Secure_Controller
      * @return string
      */
     public function graphical_summary_customers(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -1151,7 +1159,7 @@ class Reports extends Secure_Controller
      * @noinspection PhpUnused
      */
     public function graphical_summary_discounts(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', int $discount_type = 0): string
-    {   // TODO: Duplicated Code
+    {
         $this->clearCache();
 
         $inputs = [
@@ -1249,9 +1257,9 @@ class Reports extends Secure_Controller
         $customers = [];
         foreach ($this->customer->get_all()->getResult() as $customer) {
             if (isset($customer->company_name)) {
-                $customers[$customer->person_id] = $customer->first_name . ' ' . $customer->last_name . ' ' . ' [ ' . $customer->company_name . ' ] ';
+                $customers[$customer->person_id] = esc($customer->first_name) . ' ' . esc($customer->last_name) . ' ' . ' [ ' . esc($customer->company_name) . ' ] ';
             } else {
-                $customers[$customer->person_id] = $customer->first_name . ' ' . $customer->last_name;
+                $customers[$customer->person_id] = esc($customer->first_name) . ' ' . esc($customer->last_name);
             }
         }
         $data['specific_input_data'] = $customers;
@@ -1341,7 +1349,7 @@ class Reports extends Secure_Controller
                 )
             ];
 
-            foreach ($report_data['details'][$key] as $drow) {    // TODO: Duplicated Code
+            foreach ($report_data['details'][$key] as $drow) {
                 $details_data[$row['sale_id']][] = [
                     $drow['name'],
                     $drow['category'],
@@ -1364,12 +1372,11 @@ class Reports extends Secure_Controller
             }
         }
 
-        $customer_info = $this->customer->get_info($customer_id);
-        $customer_name = !empty($customer_info->company_name)    // TODO: This variable is not used anywhere in the code. Should it be or can it be deleted?
+        $customer_info = $this->customer->getInfo($customer_id);
+        $customer_name = !empty($customer_info->company_name)
             ? "[ $customer_info->company_name ]"
             : $customer_info->company_name;
 
-        // TODO: Duplicated Code
         $data = [
             'title'                => $customer_info->first_name . ' ' . $customer_info->last_name . ' ' . lang('Reports.report'),
             'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
@@ -1467,7 +1474,6 @@ class Reports extends Secure_Controller
                     ]
                 )
             ];
-            // TODO: Duplicated Code
             foreach ($report_data['details'][$key] as $drow) {
                 $details_data[$row['sale_id']][] = [
                     $drow['name'],
@@ -1491,8 +1497,7 @@ class Reports extends Secure_Controller
             }
         }
 
-        $employee_info = $this->employee->get_info($employee_id);
-        // TODO: Duplicated Code
+        $employee_info = $this->employee->getInfo($employee_id);
         $data = [
             'title'                => $employee_info->first_name . ' ' . $employee_info->last_name . ' ' . lang('Reports.report'),
             'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
@@ -1565,7 +1570,7 @@ class Reports extends Secure_Controller
         $details_data = [];
         $details_data_rewards = [];
 
-        foreach ($report_data['summary'] as $key => $row) {    // TODO: Duplicated Code
+        foreach ($report_data['summary'] as $key => $row) {
             if ($row['sale_status'] == CANCELED) {
                 $button_key = 'data-btn-restore';
                 $button_label = lang('Common.restore');
@@ -1599,7 +1604,6 @@ class Reports extends Secure_Controller
                     ]
                 )
             ];
-            // TODO: Duplicated Code
             foreach ($report_data['details'][$key] as $drow) {
                 $details_data[$row['sale_id']][] = [
                     $drow['name'],
@@ -1757,7 +1761,7 @@ class Reports extends Secure_Controller
             ];
         }
 
-        $supplier_info = $this->supplier->get_info((int) $supplier_id);
+        $supplier_info = $this->supplier->getInfo((int) $supplier_id);
         $data = [
             'title'        => $supplier_info->company_name . ' (' . $supplier_info->first_name . ' ' . $supplier_info->last_name . ') ' . lang('Reports.report'),
             'subtitle'     => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
@@ -1827,9 +1831,9 @@ class Reports extends Secure_Controller
         $details_data = [];
         $details_data_rewards = [];
 
-        $show_locations = $this->stock_location->multiple_locations();
+        $show_locations = $this->stock_location->multipleLocations();
 
-        foreach ($report_data['summary'] as $key => $row) {    // TODO: Duplicated Code
+        foreach ($report_data['summary'] as $key => $row) {
             if ($row['sale_status'] == CANCELED) {
                 $button_key = 'data-btn-restore';
                 $button_label = lang('Common.restore');
@@ -1867,7 +1871,7 @@ class Reports extends Secure_Controller
             foreach ($report_data['details'][$key] as $drow) {
                 $quantity_purchased = to_quantity_decimals($drow['quantity_purchased']);
                 if ($show_locations) {
-                    $quantity_purchased .= ' [' . $this->stock_location->get_location_name($drow['item_location']) . ']';
+                    $quantity_purchased .= ' [' . $this->stock_location->getLocationName($drow['item_location']) . ']';
                 }
 
                 $attribute_values = expand_attribute_values($definition_names, $drow);
@@ -2034,7 +2038,7 @@ class Reports extends Secure_Controller
         $summary_data = [];
         $details_data = [];
 
-        $show_locations = $this->stock_location->multiple_locations();
+        $show_locations = $this->stock_location->multipleLocations();
 
         foreach ($report_data['summary'] as $key => $row) {
             $summary_data[] = [
@@ -2063,7 +2067,7 @@ class Reports extends Secure_Controller
             foreach ($report_data['details'][$key] as $drow) {
                 $quantity_purchased = $drow['receiving_quantity'] > 1 ? to_quantity_decimals($drow['quantity_purchased']) . ' x ' . to_quantity_decimals($drow['receiving_quantity']) : to_quantity_decimals($drow['quantity_purchased']);
                 if ($show_locations) {
-                    $quantity_purchased .= ' [' . $this->stock_location->get_location_name($drow['item_location']) . ']';
+                    $quantity_purchased .= ' [' . $this->stock_location->getLocationName($drow['item_location']) . ']';
                 }
 
                 $attribute_values = expand_attribute_values($definition_names, $drow);
@@ -2190,7 +2194,7 @@ class Reports extends Secure_Controller
     /**
      * Returns subtitle for the reports
      */
-    private function _get_subtitle_report(array $inputs): string    // TODO: Hungarian Notation
+    private function _get_subtitle_report(array $inputs): string
     {
         $subtitle = '';
 

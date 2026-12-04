@@ -120,7 +120,7 @@
                         'name'    => 'price_option',
                         'type'    => 'radio',
                         'value'   => 2,
-                        'checked' => $item_kit_info->price_option == PRICE_KIT_ITEMS    // TODO: === for all of these?
+                        'checked' => $item_kit_info->price_option == PRICE_KIT_ITEMS
                     ]) ?> <?= lang('Item_kits.kit_and_stock') ?>
                 </label>
             </div>
@@ -286,7 +286,7 @@
             messages: {
                 name: "<?= lang('Items.name_required') ?>",
                 category: "<?= lang('Items.category_required') ?>",
-                item_kit_number: "<?= lang('Item_kits.item_number_duplicate') ?>"
+                item_kit_number: "<?= lang('Item_kits.item_kit_number_duplicate') ?>"
             }
         }, form_support.error));
     });
