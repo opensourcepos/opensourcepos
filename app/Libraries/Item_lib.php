@@ -50,7 +50,7 @@ class Item_lib
     /**
      * @return void
      */
-    public function clear_item_location(): void    // TODO: This isn't called from anywhere in the code.
+    public function clear_item_location(): void
     {
         $this->session->remove('item_location');
     }
