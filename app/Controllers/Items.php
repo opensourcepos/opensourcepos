@@ -3,7 +3,9 @@
 namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
+use App\Libraries\Image_lib;
 use App\Libraries\Item_lib;
+use App\Models\Appconfig;
 use App\Models\Attribute;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -41,6 +43,7 @@ class Items extends Secure_Controller
     private Stock_location $stock_location;
     private Supplier $supplier;
     private Tax_category $tax_category;
+    private Appconfig $appconfig;
     private array $config;
 
 
@@ -66,6 +69,7 @@ class Items extends Secure_Controller
         $this->stock_location = model(Stock_location::class);
         $this->supplier = model(Supplier::class);
         $this->tax_category = model(Tax_category::class);
+        $this->appconfig = model(Appconfig::class);
         $this->config = config(OSPOS::class)->settings;
     }
 
@@ -1074,19 +1078,29 @@ class Items extends Secure_Controller
             return (['error' => $this->validator->getError('items_image')]);
         }
 
-        $filename = $file->getClientName();
-        $info = pathinfo($filename);
+        $fileName = $file->getClientName();
+        $info = pathinfo($fileName);
 
         // Sanitize filename to remove problematic characters like spaces
         $sanitizedName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $info['filename']);
 
         $fileInfo = [
-            'orig_name' => $filename,
+            'orig_name' => $fileName,
             'raw_name'  => $sanitizedName,
             'file_ext'  => $file->guessExtension()
         ];
 
         $file->move(FCPATH . 'uploads/item_pics/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
+
+        $exifFieldsToKeep = array_filter(explode(',', $this->appconfig->get_value('exif_fields_to_keep', 'Copyright,Orientation,Software')));
+        if (!empty($exifFieldsToKeep)) {
+            $imageLib = new Image_lib();
+            $filePath = FCPATH . 'uploads/item_pics/' . $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'];
+            if (!$imageLib->stripEXIF($filePath, $exifFieldsToKeep)) {
+                log_message('warning', 'EXIF stripping failed for: ' . $filePath);
+            }
+        }
+
         return ($fileInfo);
     }
 
