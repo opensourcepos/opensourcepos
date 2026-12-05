@@ -1964,7 +1964,7 @@ class Sales extends Secure_Controller
         $itemInfo = $this->item->getInfo($itemId);
         $isTempItem = isset($itemInfo->item_type) && (int) $itemInfo->item_type === ITEM_TEMP;
 
-        if (!$isTempItem && !$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
+        if (!($isTempItem && $line !== null) && !$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 
