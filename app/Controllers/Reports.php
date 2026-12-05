@@ -84,12 +84,14 @@ class Reports extends Secure_Controller
 
         $reportPermissions = config(ReportPermissions::class);
 
-        // Normalize the report name: strip graphical_ prefix and _graph/_row suffixes
+        // Normalize the report name: strip HTTP method prefix, graphical_ prefix and _graph/_row suffixes, then lowercase
         $reportName = $methodName;
+        $reportName = preg_replace('/^(get|post|put|delete|patch)_/i', '', $reportName);
         if (str_starts_with($reportName, 'graphical_')) {
             $reportName = substr($reportName, 10);
         }
         $reportName = preg_replace('/_(graph|row)$/', '', $reportName);
+        $reportName = strtolower($reportName);
 
         $submoduleId = $reportPermissions->routes[$reportName] ?? null;
 
