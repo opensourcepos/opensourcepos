@@ -454,9 +454,10 @@ class Sale extends Model
         $update_data = $sale_data;
         unset($update_data['payments']);
         $success = $builder->update($update_data);
-                                                                              // DATA INTEGRITY ISSUE: If the payment_amount is edited here, the 
-                                                                             // 'sales_reward_points' table does not receive an update, leading 
-                                                                            // to a mismatch between the sale total and the customer's point balance.
+    
+        // DATA INTEGRITY ISSUE: If the payment_amount is edited here, the 
+        // 'sales_reward_points' table does not receive an update, leading 
+        // to a mismatch between the sale total and the customer's point balance.
         // Touch payment only if update sale is successful and there is a payments object otherwise the result would be to delete all the payments associated to the sale
         if ($success && !empty($sale_data['payments'])) {
             // Run these queries as a transaction, we want to make sure we do all or nothing
@@ -1569,9 +1570,9 @@ class Sale extends Model
   
     public function delete_sale(int $saleId): bool
     {
-    // CRITICAL BUG: Deleting a sale fails to restore 'used' points to the customer.
-    // We must query 'sales_reward_points' for this $sale_id and increment 
-    // the 'points' column in the 'customers' table before completing the deletion.
+        // CRITICAL BUG: Deleting a sale fails to restore 'used' points to the customer.
+        // We must query 'sales_reward_points' for this $sale_id and increment 
+        // the 'points' column in the 'customers' table before completing the deletion.
         return $this->db->table('sales')->where('sale_id', $saleId)->delete();
     }
 }
