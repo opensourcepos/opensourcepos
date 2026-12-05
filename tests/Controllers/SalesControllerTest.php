@@ -1013,7 +1013,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertNotSame($itemId, array_values($cart)[0]['item_id']);
     }
 
-    // ---- GHSA-chc7-2mwp-xwv7: Missing authorization in Sales postChangeItem* ----
+    // ---- Missing authorization in Sales postChangeItem* ----
 
     public function testPostChangeItemNameRejectsCashierWithoutItemsGrant(): void
     {

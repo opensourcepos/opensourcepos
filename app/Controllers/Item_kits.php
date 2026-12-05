@@ -28,7 +28,7 @@ class Item_kits extends Secure_Controller
     /**
      * Add the total cost and retail price to a passed item_kit retrieving the data from each singular item part of the kit
      */
-    private function _add_totals_to_item_kit(object $item_kit): object    // TODO: Hungarian notation
+    private function _add_totals_to_item_kit(object $item_kit): object
     {
         $kit_item_info = $this->item->getInfo($item_kit->kit_item_id ?? $item_kit->item_id);
 
