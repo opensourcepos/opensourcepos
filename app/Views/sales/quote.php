@@ -143,7 +143,7 @@ if (isset($error_message)) {
                 <?php if ($item['is_serialized']) { ?>
                     <tr class="item-row">
                         <td class="item-name" colspan="<?= $quote_columns - 1 ?>"></td>
-                        <td style="text-align: center;"><?= esc($item['serialnumber'])    // TODO: the variable serialnumber does not meet naming conventions for this project ?></td>
+                        <td style="text-align: center;"><?= esc($item['serialnumber']) ?></td>
                     </tr>
         <?php
                 }
@@ -152,7 +152,7 @@ if (isset($error_message)) {
         ?>
 
         <tr>
-            <td class="blank" colspan="<?= $quote_columns ?>" style="text-align: center;"><?= '&nbsp;' //TODO: align is deprecated. Also should replace the php echo for nbsp with simple html ?></td>
+            <td class="blank" colspan="<?= $quote_columns ?>" style="text-align: center;"><?= '&nbsp;' ?></td>
         </tr>
 
         <tr>

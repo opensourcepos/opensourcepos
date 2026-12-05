@@ -35,7 +35,7 @@ class Database extends Config
         'pConnect'     => false,
         'DBDebug'      => (ENVIRONMENT !== 'production'),
         'charset'      => 'utf8mb4',
-        'DBCollat'     => 'utf8mb4_general_ci',
+        'DBCollat'     => 'utf8mb4_unicode_520_ci',
         'swapPre'      => '',
         'encrypt'      => false,
         'compress'     => false,
@@ -67,7 +67,7 @@ class Database extends Config
         'pConnect'    => false,
         'DBDebug'     => (ENVIRONMENT !== 'production'),
         'charset'     => 'utf8mb4',
-        'DBCollat'    => 'utf8mb4_general_ci',
+        'DBCollat'    => 'utf8mb4_unicode_520_ci',
         'swapPre'     => '',
         'encrypt'     => false,
         'compress'    => false,
@@ -100,7 +100,7 @@ class Database extends Config
         'pConnect'     => false,
         'DBDebug'      => (ENVIRONMENT !== 'production'),
         'charset'      => 'utf8mb4',
-        'DBCollat'     => 'utf8mb4_general_ci',
+        'DBCollat'     => 'utf8mb4_unicode_520_ci',
         'swapPre'      => '',
         'encrypt'      => false,
         'compress'     => false,
@@ -127,7 +127,7 @@ class Database extends Config
             case 'testing':
                 $this->defaultGroup = 'tests';
                 break;
-            case 'development';
+            case 'development':
                 $this->defaultGroup = 'development';
                 break;
         }

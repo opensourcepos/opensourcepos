@@ -5,8 +5,8 @@ namespace Tests\Models;
 use App\Models\Customer;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use Config\Database;
 use Tests\Support\ConcurrentDbRaceTrait;
+use Tests\Support\DatabaseBootstrapTrait;
 
 /**
  * Regression tests: adjustRewardPoints() must apply
@@ -17,21 +17,18 @@ use Tests\Support\ConcurrentDbRaceTrait;
 class CustomerRewardPointsTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
+    use DatabaseBootstrapTrait;
     use ConcurrentDbRaceTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = true;
     protected $refresh     = false;
-    protected $namespace   = null;
-
-    public static function setUpBeforeClass(): void
-    {
-        $seeder = Database::seeder('tests');
-        $seeder->call('TestDatabaseBootstrapSeeder');
-    }
+    protected $namespace   = 'App';
 
     protected function setUp(): void
     {
+        $this->resetDatabaseOnce();
+
         parent::setUp();
     }
 

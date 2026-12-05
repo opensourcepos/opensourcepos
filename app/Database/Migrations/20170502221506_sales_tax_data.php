@@ -13,7 +13,7 @@ use CodeIgniter\Database\ResultInterface;
  */
 class Migration_Sales_Tax_Data extends Migration
 {
-    public const ROUND_UP = 5;    // TODO: These need to be moved to constants.php
+    public const ROUND_UP = 5;
     public const ROUND_DOWN = 6;
     public const HALF_FIVE = 7;
     public const YES = '1';
@@ -26,7 +26,6 @@ class Migration_Sales_Tax_Data extends Migration
         parent::__construct();
         $this->appconfig = model(Appconfig::class);
     }
-    // TODO: we need to figure out why we get a server error when uncommented portions of this migration run
 
     /**
      * Perform a migration step.
@@ -62,7 +61,7 @@ class Migration_Sales_Tax_Data extends Migration
         $tax_included = $this->appconfig->get_value('tax_included', Migration_Sales_Tax_Data::YES) == Migration_Sales_Tax_Data::YES;
         $customer_sales_tax_support = false;
 
-        if ($tax_included) {    // TODO: Convert to ternary notation.
+        if ($tax_included) {
             $tax_type = Migration_Sales_Tax_Data::VAT_TAX;
         } else {
             $tax_type = Migration_Sales_Tax_Data::SALES_TAX;
@@ -86,7 +85,7 @@ class Migration_Sales_Tax_Data extends Migration
             $tax_group_sequence++;
         }
         // Not sure when this would ever kick in, but this is technically the correct logic
-        if ($customer_sales_tax_support) {    // TODO: This will always evaluate to false
+        if ($customer_sales_tax_support) {
             $this->apply_invoice_taxing($sales_taxes);
         }
 
@@ -216,7 +215,7 @@ class Migration_Sales_Tax_Data extends Migration
         $discount_fraction = bcdiv($discount, 100);
         $discount = bcmul($total, $discount_fraction);
 
-        return round($discount, totals_decimals(), PHP_ROUND_HALF_UP);    // TODO: I don't think this is currency safe.  Round will cast it's first parameter to a float. It also returns a float.
+        return round($discount, totals_decimals(), PHP_ROUND_HALF_UP);
     }
 
     /**
@@ -281,7 +280,7 @@ class Migration_Sales_Tax_Data extends Migration
             $rounded_total = round($amount, $decimals, $rounding_mode);
         }
 
-        return $rounded_total;    // TODO: I don't think this is currency safe.  I think we need to be using bcmath() functions like we are in the rest of the code.
+        return $rounded_total;
     }
 
     /**
@@ -302,7 +301,7 @@ class Migration_Sales_Tax_Data extends Migration
     {
         $tax_group_index = $this->clean('X' . $tax_group);
         if (!array_key_exists($tax_group_index, $sales_taxes)) {
-            $insertkey = $tax_group_index;    // TODO: $insertkey does not follow naming conventions.
+            $insertkey = $tax_group_index;
             $sales_tax = [
                 $insertkey => [
                     'sale_id'         => $sale_id,
@@ -331,7 +330,7 @@ class Migration_Sales_Tax_Data extends Migration
      * @param string $string
      * @return string
      */
-    public function clean(string $string): string    // TODO: $string is not a good name for this variable
+    public function clean(string $string): string
     {
         $string = str_replace(' ', '-', $string); // Replaces all spaces with hyphens.
 
@@ -344,7 +343,7 @@ class Migration_Sales_Tax_Data extends Migration
      */
     public function apply_invoice_taxing(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {    // TODO: Duplicated code
+        if (!empty($sales_taxes)) {
             $sort = [];
 
             foreach ($sales_taxes as $key => $value) {

@@ -27,7 +27,7 @@ class ConvertToCI4 extends Migration
     {
         helper('migration');
 
-        if (!executeScript(APPPATH . 'Database/Migrations/sqlscripts/3.4.0_CI4Conversion.sql')) {
+        if (!executeScript(APPPATH . 'Database/Migrations/sqlscripts/3.4.0_CI4Conversion.sql', false, $this->db)) {
             throw new DatabaseException('Migration script 3.4.0_CI4Conversion.sql failed. Check logs for details.');
         }
 
@@ -92,7 +92,7 @@ class ConvertToCI4 extends Migration
 
             // Verify the round trip before committing so we never lose data.
             if (array_diff_assoc($plain, $converter->verifyAll($encrypted)) !== []) {
-                throw new RedirectException('login'); // TODO: Need to figure out how to pass the error to the Login controller so that it gets displayed.
+                throw new RedirectException('login');
             }
 
             $converter->saveAll($encrypted);

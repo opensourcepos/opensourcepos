@@ -23,7 +23,7 @@
     <head>
         <meta charset="utf-8">
         <title><?= lang('Sales.email_receipt') ?></title>
-        <link rel="stylesheet" href="<?= base_url('css/invoice_email.css') ?>">
+        <style><?= file_get_contents(ROOTPATH . 'public/css/invoice_email.css') ?></style>
     </head>
     <body>
         <?php
@@ -141,7 +141,7 @@
 
                 foreach ($payments as $payment_id => $payment) {
                     $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
-                    $splitpayment = explode(':', $payment['payment_type']);    // TODO: $splitpayment does not meet the variable naming conventions for this project
+                    $splitpayment = explode(':', $payment['payment_type']);
                     $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');
                 ?>
                     <tr>
