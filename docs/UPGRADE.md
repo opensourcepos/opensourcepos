@@ -164,18 +164,37 @@ for the full setup guide.
 3. **Preserve** your existing `.env` file — do **not** overwrite it with
    `.env.example`.
 4. **Pull** the new image: `docker compose pull`.
-5. **Migrate legacy keys (if needed):** if you have pre-CI4 encrypted secrets,
-   add the legacy key to `.env` before running provisioning:
+5. **Provision missing runtime keys:** run provisioning whenever `throttle.key`
+   is missing, even if you skip the legacy-key migration in the next step. The
+   login throttle filter calls `checkThrottleEncryption()` unguarded, so a
+   missing key makes login POSTs fail when the PHP process cannot write `.env`.
+   Either make `.env` writable by the PHP process, or supply the key through the
+   `THROTTLE_KEY` environment variable:
    ```bash
-    # Set encryption.key in your existing .env file. If the line already
-    # exists, change its value instead of adding a second line:
-    encryption.key=<your-legacy-ci3-key>
+   docker compose run --rm ospos php spark env:provision
+   ```
+6. **Migrate legacy keys (if needed):** if you have pre-CI4 encrypted secrets,
+   stop the running service first so it cannot store a secret encrypted with
+   the old key while the migration converts them:
+   ```bash
+   docker compose stop ospos
+   ```
+   Set the legacy key in your existing `.env` file:
+
+   ```
+   encryption.key=<your-legacy-ci3-key>
+   ```
+   If the `encryption.key` line already exists, change its value instead of
+   adding a second line. Then run provisioning:
+   ```bash
    docker compose run --rm ospos php spark env:provision
    ```
    This rotates the key and re-encrypts stored secrets.
-6. **Restart** the stack: `docker compose up -d`.
-7. **Verify:** check the service logs (`docker compose logs`) for success
-   messages.
+7. **Restart** the stack: `docker compose up -d`.
+8. **Verify:** check the output printed by the provisioning command in step 5
+   or 6 for the migration result. That output belongs to the disposable
+   container and is gone once it exits — the restarted service's logs
+   (`docker compose logs`) will not contain it.
 
 ### Encryption key migration (pre-CI4 → CI4)
 
@@ -189,8 +208,11 @@ The `env:provision` command handles migration:
 - **Short key (< 64 chars, CI3 format):** decrypts legacy secrets, generates a
   new 64-char CI4 key, re-encrypts the secrets, and verifies the round-trip.
 - **64-char key (valid CI4 key):** leaves it unchanged and exits.
-- **Missing or new key with legacy secrets:** generates a fresh CI4 key and
-  warns that old secrets cannot be recovered.
+- **Missing key with legacy secrets:** generates a fresh CI4 key and warns that
+  old secrets cannot be recovered.
+- **Existing 64-char key with legacy secrets:** returns early with no warning,
+  even though the legacy secrets stay unmigrated. Do not rely on a warning to
+  detect this case — inspect the `ospos_app_config` table directly.
 
 ### After migration
 
