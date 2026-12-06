@@ -167,8 +167,9 @@ for the full setup guide.
 5. **Migrate legacy keys (if needed):** if you have pre-CI4 encrypted secrets,
    add the legacy key to `.env` before running provisioning:
    ```bash
-   # Add this line to your existing .env file:
-   encryption.key=<your-legacy-ci3-key>
+    # Set encryption.key in your existing .env file. If the line already
+    # exists, change its value instead of adding a second line:
+    encryption.key=<your-legacy-ci3-key>
    docker compose run --rm ospos php spark env:provision
    ```
    This rotates the key and re-encrypts stored secrets.
