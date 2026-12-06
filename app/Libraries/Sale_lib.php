@@ -2,6 +2,8 @@
 
 namespace app\Libraries;
 
+use App\Libraries\Nano\AtomicFile;
+use App\Libraries\Nano\QuotePolicy;
 use App\Models\Attribute;
 use App\Models\Customer;
 use App\Models\Dinner_table;
@@ -1020,6 +1022,168 @@ class Sale_lib
         $this->session->remove('sales_rewards_remainder');
     }
 
+    /**
+     * The Nano (XNO) payment quote held with the in-progress sale: the random
+     * per-sale order reference, the exact raw amount the payer was quoted and
+     * the account they were shown. Storing it means the amount and destination
+     * checked against the block are the ones the payer was shown, and the
+     * representative binds the block to this one sale.
+     *
+     * @return array{order_ref: string, price_raw: string, amount_due: string, account?: string}|null
+     */
+    public function get_nano_quote(): ?array
+    {
+        $quote = $this->session->get('sales_nano_quote');
+
+        return is_array($quote) ? $quote : null;
+    }
+
+    /**
+     * @param array{order_ref: string, price_raw: string, amount_due: string} $quote
+     * @return void
+     */
+    public function set_nano_quote(array $quote): void
+    {
+        // A new quote replaces the one saved with this sale when it was
+        // suspended; that saved quote must never come back after this.
+        // Re-showing the same quote is not a replacement.
+        $sale_id = (int)$this->session->get('sale_id');
+        if ($sale_id > 0 && $this->get_nano_quote() !== $quote) {
+            $this->discard_suspended_nano_quote($sale_id);
+        }
+
+        $this->session->set('sales_nano_quote', $quote);
+    }
+
+    /**
+     * @return void
+     */
+    public function clear_nano_quote(): void
+    {
+        $this->session->remove('sales_nano_quote');
+    }
+
+    /**
+     * Keep an outstanding Nano quote with a suspended sale. The payer may already
+     * have sent a block whose representative commits to this quote's order
+     * reference and amount, so the quote must come back unchanged when the sale
+     * is unsuspended or that block could never be verified.
+     *
+     * @return bool false only when a quote was outstanding and could not be saved
+     */
+    public function suspend_nano_quote(int $sale_id): bool
+    {
+        if ($sale_id <= 0) {
+            return true;
+        }
+
+        $quote = $this->get_nano_quote();
+        if ($quote === null) {
+            // No quote is outstanding now (none was started, or it was paid):
+            // a quote saved by an earlier suspension of this sale is stale.
+            return $this->discard_suspended_nano_quote($sale_id);
+        }
+
+        $json = json_encode($quote);
+
+        // Written to a temporary file and renamed over the saved copy, so a
+        // failed write keeps the last good quote rather than a truncated one.
+        return $json !== false && AtomicFile::write($this->suspended_nano_quote_path($sale_id), $json);
+    }
+
+    /**
+     * Finish suspending the in-progress sale once it is saved as $sale_id:
+     * keep its outstanding Nano quote with it, then reset the register.
+     *
+     * When the quote cannot be saved nothing is reset - the cart and the quote
+     * stay in the register so the payer's block can still be verified - and
+     * the register is pointed at the saved suspended row, so a retry updates
+     * that row rather than creating a second one.
+     *
+     * @return bool true when the sale is suspended and the register was reset
+     */
+    public function finish_suspend(int $sale_id): bool
+    {
+        if (!$this->suspend_nano_quote($sale_id)) {
+            if ($sale_id > 0) {
+                $this->session->set('sale_id', $sale_id);
+            }
+
+            return false;
+        }
+
+        $this->clear_all();
+
+        return true;
+    }
+
+    /**
+     * Bring back the Nano quote saved with a suspended sale, if there is one.
+     *
+     * The saved copy is kept: if the sale is suspended again, or the session
+     * is lost before the payer's block is verified, the quote must still be
+     * there. It is removed only when the sale is completed or cancelled, or
+     * the quote is replaced (see discard_suspended_nano_quote()).
+     *
+     * @return void
+     */
+    public function restore_nano_quote(int $sale_id): void
+    {
+        $path = $this->suspended_nano_quote_path($sale_id);
+        if ($sale_id <= 0 || !is_file($path)) {
+            return;
+        }
+
+        $quote = json_decode((string)file_get_contents($path), true);
+        if (is_array($quote) && isset($quote['order_ref'], $quote['price_raw'], $quote['amount_due'])) {
+            // Straight into the session: set_nano_quote() would treat this as
+            // a replacement and delete the saved copy.
+            $restored = [
+                'order_ref'  => (string)$quote['order_ref'],
+                'price_raw'  => (string)$quote['price_raw'],
+                'amount_due' => (string)$quote['amount_due'],
+            ];
+            // The destination the payer was shown comes back with the quote;
+            // a copy saved before it was stored falls back to the configured
+            // account when the block is verified.
+            if (isset($quote['account']) && is_string($quote['account']) && $quote['account'] !== '') {
+                $restored['account'] = $quote['account'];
+            }
+            // The quotes shown before it come back too, so a block sent from
+            // one of them before the sale was suspended is still credited.
+            $earlier = QuotePolicy::earlierOf($quote);
+            if ($earlier !== []) {
+                $restored['earlier'] = $earlier;
+            }
+            $this->session->set('sales_nano_quote', $restored);
+        }
+    }
+
+    /**
+     * Forget the Nano quote saved with a suspended sale. Called once that quote
+     * can no longer be paid: the sale was completed or cancelled, the quote was
+     * paid or replaced by a new one.
+     *
+     * @return bool false only when a saved quote exists and could not be removed
+     */
+    public function discard_suspended_nano_quote(int $sale_id): bool
+    {
+        if ($sale_id <= 0) {
+            return true;
+        }
+
+        $path = $this->suspended_nano_quote_path($sale_id);
+        if (!is_file($path)) {
+            return true;
+        }
+
+        return unlink($path) || !is_file($path);
+    }
+
+    private function suspended_nano_quote_path(int $sale_id): string
+    {
+        return WRITEPATH . 'nano/suspended/' . $sale_id . '.json';
+    }
 
     /**
      * @param string $item_id
@@ -1430,6 +1594,7 @@ class Sale_lib
         $this->clear_work_order_number();
         $this->clear_sale_type();
         $this->clear_giftcard_remainder();
+        $this->clear_nano_quote();
         $this->empty_payments();
         $this->remove_customer();
         $this->clear_cash_flags();

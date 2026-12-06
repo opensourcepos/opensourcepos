@@ -4,6 +4,10 @@ namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
 use App\Libraries\Email_lib;
+use App\Libraries\Nano\ClaimsFile;
+use App\Libraries\Nano\PaymentGateway;
+use App\Libraries\Nano\QuotePolicy;
+use App\Libraries\Nano\SaleEditGuard;
 use App\Libraries\Sale_lib;
 use App\Libraries\Tax_lib;
 use App\Libraries\Token_lib;
@@ -25,6 +29,7 @@ use Config\Services;
 use Config\OSPOS;
 use ReflectionException;
 use stdClass;
+use Throwable;
 
 class Sales extends Secure_Controller
 {
@@ -423,12 +428,39 @@ class Sales extends Secure_Controller
             return $this->reload($data);
         }
 
+        // A Nano payment is only ever recorded after its block is verified, so a
+        // posted Nano type is refused outright while Nano is turned off rather
+        // than falling through to the generic, unverified payment path.
+        if ($paymentType === lang('Sales.nano') && !PaymentGateway::isEnabled($this->config)) {
+            $data['error'] = lang('Sales.nano_not_enabled');
+
+            return $this->reload($data);
+        }
+
         $isReturnMode = $this->sale_lib->get_mode() === 'return';
         $amountTenderedRule = $isReturnMode ? 'trim|required|decimal_locale' : 'trim|required|decimal_locale|nonNegativeDecimal';
 
         if ($paymentType === lang('Sales.giftcard')) {
             $rules    = ['amount_tendered' => 'trim|required|integer'];
             $messages = ['amount_tendered' => lang('Sales.must_enter_numeric_giftcard')];
+        } elseif ($paymentType === lang('Sales.nano')) {
+            // The Nano reference code is a 64-hex block hash, longer than the
+            // generic reference-code limits, so it only has to be present here;
+            // the gateway checks it is a valid hash and reports a clear message.
+            $rules    = [
+                'amount_tendered' => $amountTenderedRule,
+                'reference_code'  => 'trim|required',
+            ];
+            $messages = [
+                'amount_tendered' => [
+                    'required'           => lang('Sales.must_enter_numeric'),
+                    'decimal_locale'     => lang('Sales.must_enter_numeric'),
+                    'nonNegativeDecimal' => lang('Sales.negative_amount_tendered'),
+                ],
+                'reference_code'  => [
+                    'required' => lang('Sales.must_enter_reference_code'),
+                ],
+            ];
         } elseif (in_array($paymentType, get_reference_code_payment_types())) {
             $min      = (int)($this->config['payment_reference_code_min'] ?? 3);
             $max      = (int)($this->config['payment_reference_code_max'] ?? 20);
@@ -524,6 +556,66 @@ class Sales extends Secure_Controller
                     $this->session->set('cash_mode', CASH_MODE_TRUE);
                     $this->sale_lib->addPayment(lang('Sales.cash_adjustment'), $cashAdjustmentAmount, null, CASH_ADJUSTMENT_TRUE);
                 }
+            } elseif ($paymentType === lang('Sales.nano')) {
+                // Read the entered block from the operator's node and credit the
+                // sale only if it is a confirmed send of the exact quoted amount,
+                // to the configured account, bound to this sale, and not already
+                // spent. A durable claims ledger refuses any replay.
+                //
+                // The amount credited is the sale-currency amount stored with the
+                // quote on the server, never the posted amount_tendered: the block
+                // pays exactly that quote, so a larger posted tender cannot create
+                // change the payer never sent.
+                $blockHash = (string)$this->request->getPost('reference_code');
+                $quote = $this->sale_lib->get_nano_quote();
+
+                if (QuotePolicy::hasNanoPayment($this->sale_lib->getPayments(), $paymentType)) {
+                    // One Nano payment per sale: payments are keyed by type, so a
+                    // second block would be merged into the first row and its hash
+                    // lost. Refused before the node read, so nothing is claimed.
+                    $data['error'] = lang('Sales.nano_payment_refused', ['This sale already has a Nano payment.']);
+                } elseif ($quote === null || !isset($quote['order_ref'], $quote['price_raw'], $quote['amount_due'])) {
+                    $data['error'] = lang('Sales.nano_not_initiated');
+                } else {
+                    try {
+                        $gateway = new PaymentGateway($this->config);
+                        // Every quote the payer was shown for this sale is
+                        // tried, the current one first: a re-price (the sale or
+                        // the XNO price changed) must not orphan a block already
+                        // sent from an earlier quote. Each quote's representative
+                        // commits to its own raw amount, so one block pays at most
+                        // one of them, and it is credited at that quote's own
+                        // sale-currency amount. Each is checked against the
+                        // account the payer was shown with it.
+                        $result = null;
+                        $paid = null;
+                        foreach (QuotePolicy::candidates($quote) as $candidate) {
+                            $attempt = $gateway->verify($blockHash, (string)$quote['order_ref'], $candidate['price_raw'], $candidate['account'] ?? null);
+                            $result ??= $attempt;
+                            if ($attempt['ok']) {
+                                $paid = $candidate;
+                                break;
+                            }
+                        }
+                        if ($paid !== null) {
+                            $this->sale_lib->addPayment($paymentType, $paid['amount_due'], strtoupper(trim($blockHash)));
+                            $this->sale_lib->clear_nano_quote();
+                            // The quote is paid; a copy saved when this sale was
+                            // suspended must not come back on a later unsuspend.
+                            $this->sale_lib->discard_suspended_nano_quote((int)$this->sale_lib->get_sale_id());
+                        } elseif ($result === null) {
+                            $data['error'] = lang('Sales.nano_not_initiated');
+                        } elseif (bccomp((string)$quote['amount_due'], $this->sale_lib->get_amount_due(), totals_decimals()) !== 0) {
+                            // Nothing verified and the sale changed after the
+                            // payer was shown the amount: say so.
+                            $data['error'] = lang('Sales.nano_quote_changed');
+                        } else {
+                            $data['error'] = lang('Sales.nano_payment_refused', [$result['error']]);
+                        }
+                    } catch (Throwable $e) {
+                        $data['error'] = lang('Sales.nano_payment_refused', [$e->getMessage()]);
+                    }
+                }
             } else {
                 $amountTendered = parse_decimals($this->request->getPost('amount_tendered'));
                 $referenceCode = $this->request->getPost('reference_code');
@@ -532,6 +624,57 @@ class Sales extends Secure_Controller
         }
 
         return $this->reload($data);
+    }
+
+    /**
+     * Returns the Nano (XNO) payment request for the in-progress sale: the exact
+     * amount to send (in XNO and in raw) and the representative account the payer
+     * must set so the send block belongs to this one sale (binding option C). The
+     * order reference and the exact raw are stored with the sale so postAddPayment
+     * checks the block against the amount the payer was shown. Used in
+     * app/Views/sales/register.php; auto-routed to POST sales/nanoPaymentRequest
+     * (POST because it creates and stores the quote, so it carries the CSRF token).
+     *
+     * @return ResponseInterface
+     * @noinspection PhpUnused
+     */
+    public function postNanoPaymentRequest(): ResponseInterface
+    {
+        if (!PaymentGateway::isEnabled($this->config)) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => lang('Sales.nano_not_enabled')]);
+        }
+
+        if (QuotePolicy::hasNanoPayment($this->sale_lib->getPayments(), lang('Sales.nano'))) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => 'This sale already has a Nano payment.']);
+        }
+
+        $amountDue = $this->sale_lib->get_amount_due();
+
+        $quote = $this->sale_lib->get_nano_quote();
+        $orderRef = ($quote !== null && !empty($quote['order_ref'])) ? (string)$quote['order_ref'] : bin2hex(random_bytes(16));
+
+        try {
+            $gateway = new PaymentGateway($this->config);
+            if (QuotePolicy::reusable($quote, (string)$amountDue)) {
+                // Same sale, same amount due: show the stored quote unchanged
+                // (its raw amount and destination), never a re-priced one, so a
+                // block the payer already sent from it still verifies.
+                return $this->response->setJSON($gateway->requestFor($orderRef, (string)$quote['price_raw'], isset($quote['account']) ? (string)$quote['account'] : null));
+            }
+            $request = $gateway->quote($orderRef, (string)$amountDue);
+        } catch (Throwable $e) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => $e->getMessage()]);
+        }
+
+        // The sale-currency amount and the destination are kept with the quote
+        // so postAddPayment credits exactly what the block pays, checks it
+        // against the account the payer was shown, and can tell when the sale
+        // changed.
+        // The quotes shown before this one stay with it (QuotePolicy::supersede),
+        // so a block the payer already sent from one of them is still credited.
+        $this->sale_lib->set_nano_quote(QuotePolicy::supersede($quote, ['order_ref' => $orderRef, 'price_raw' => $request['amount_raw'], 'amount_due' => (string)$amountDue, 'account' => $request['account']]));
+
+        return $this->response->setJSON($request);
     }
 
     /**
@@ -909,6 +1052,8 @@ class Sales extends Secure_Controller
                     return $this->reload($data);
                 } else {
                     $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['sale_id']);
+                    // Completed: a Nano quote saved when it was suspended is done with.
+                    $this->sale_lib->discard_suspended_nano_quote((int)$data['sale_id_num']);
                     $this->sale_lib->clear_all();
                     return view('sales/' . $invoiceView, $data);
                 }
@@ -1031,6 +1176,8 @@ class Sales extends Secure_Controller
                 }
                 $data['receipt_template_view'] = $receiptTemplate;
 
+                // Completed: a Nano quote saved when it was suspended is done with.
+                $this->sale_lib->discard_suspended_nano_quote((int)$data['sale_id_num']);
                 $this->sale_lib->clear_all();
                 return view('sales/receipt', $data);
             }
@@ -1402,6 +1549,13 @@ class Sales extends Secure_Controller
             $data['payment_options'] = $this->sale->get_payment_options();
         }
 
+        // Nano (XNO) is offered only here, in the register, where every Nano
+        // payment is checked against the node; the shared payment list used by
+        // sale edit, receivings and expenses never includes it.
+        if (PaymentGateway::isEnabled($this->config)) {
+            $data['payment_options'][lang('Sales.nano')] = lang('Sales.nano');
+        }
+
         $data['reference_code_payment_types'] = get_reference_code_payment_types();
 
         $data['items_module_allowed'] = $this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id);
@@ -1518,11 +1672,14 @@ class Sales extends Secure_Controller
         }
 
         $data['payments'] = [];
+        $nanoBlockLookup = $this->nanoBlockLookup();
 
         foreach ($this->sale->getSalePayments($saleId)->getResult() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
                 $payment->$property = $value;
             }
+            // Shown read-only in the form; SaleEditGuard enforces it in postSave.
+            $payment->nano_verified = SaleEditGuard::isNanoRow((array)$payment, lang('Sales.nano'), $nanoBlockLookup);
             $data['payments'][] = $payment;
         }
 
@@ -1635,6 +1792,13 @@ class Sales extends Secure_Controller
         // Validate reference_code for the new payment if applicable
         $paymentTypeNewCheck = $this->request->getPost('payment_type_new', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $paymentAmountNewCheck = $this->request->getPost('payment_amount_new');
+
+        // A Nano payment is only taken in the register, where its block is
+        // verified; sale edit has no node check, so it never adds one.
+        if ($paymentTypeNewCheck === lang('Sales.nano') && !empty($paymentAmountNewCheck)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.nano_not_enabled'), 'id' => $saleId]);
+        }
+
         if ($paymentTypeNewCheck != PAYMENT_TYPE_UNASSIGNED && !empty($paymentAmountNewCheck)
             && in_array($paymentTypeNewCheck, get_reference_code_payment_types())) {
             $min = (int)($this->config['payment_reference_code_min'] ?? 3);
@@ -1723,6 +1887,19 @@ class Sales extends Secure_Controller
             ];
         }
 
+        // A Nano payment was verified against its block when it was taken; this
+        // form has no node check, so it may neither change one nor make one.
+        $nanoRefusal = SaleEditGuard::refusal(
+            $this->sale->getSalePayments($saleId)->getResultArray(),
+            $saleData['payments'] ?? [],
+            lang('Sales.nano'),
+            NEW_ENTRY,
+            $this->nanoBlockLookup()
+        );
+        if ($nanoRefusal !== null) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.nano_payment_refused', [$nanoRefusal]), 'id' => $saleId]);
+        }
+
         $inventory->update('POS ' . $saleId, ['trans_date' => $saleTime]);
         if ($this->sale->update($saleId, $saleData)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Sales.successfully_updated'), 'id' => $saleId]);
@@ -1758,6 +1935,9 @@ class Sales extends Secure_Controller
                 $this->sale->delete($saleId);
                 $this->session->set('sale_id', NEW_ENTRY);
             }
+            // Cancelled: a Nano quote saved when it was suspended is done with,
+            // but only once the sale is read back as no longer suspended.
+            $this->discardSavedNanoQuoteIfCancelled((int)$saleId);
         } else {
             $this->sale_lib->remove_temp_items();
         }
@@ -1777,7 +1957,46 @@ class Sales extends Secure_Controller
         $suspended_id = $this->sale_lib->get_suspended_id();
         $this->sale_lib->clear_all();
         $this->sale->delete_suspended_sale($suspended_id);
+        $this->discardSavedNanoQuoteIfCancelled((int)$suspended_id);
         return $this->reload();
+    }
+
+    /**
+     * Forget the Nano quote saved with a suspended sale once the sale has left
+     * SUSPENDED. The status is read back rather than assumed: when the change
+     * did not land, the sale can still be unsuspended and its quote is kept.
+     */
+    private function discardSavedNanoQuoteIfCancelled(int $saleId): void
+    {
+        if ($saleId <= 0) {
+            return;
+        }
+
+        $status = $this->sale->getSaleStatus($saleId);
+        if (QuotePolicy::mayDiscardSavedQuote($status === null ? null : (int)$status, SUSPENDED)) {
+            $this->sale_lib->discard_suspended_nano_quote($saleId);
+        }
+    }
+
+    /**
+     * Ask the claims ledger whether a block hash was claimed by the register,
+     * so a Nano row is recognised without relying on its type label.
+     *
+     * @return callable(string): bool
+     */
+    private function nanoBlockLookup(): callable
+    {
+        $claims = new ClaimsFile(PaymentGateway::claimsPath($this->config));
+
+        return static function (string $blockHash) use ($claims): bool {
+            try {
+                return $claims->isClaimed($blockHash);
+            } catch (Throwable) {
+                // Ledger unreadable: treat a block-hash reference as Nano, so
+                // the row stays read-only rather than editable unchecked.
+                return true;
+            }
+        };
     }
 
     /**
@@ -1820,9 +2039,16 @@ class Sales extends Secure_Controller
         } elseif ($saleIdNum === NEW_ENTRY) {
             $data['error'] = lang('Sales.unsuccessfully_suspended_sale');
             $this->sale_lib->clear_all();
+        } elseif (!$this->sale_lib->finish_suspend($saleIdNum)) {
+            // An outstanding Nano quote must stay with the suspended sale so a
+            // block the payer already sent still verifies after unsuspend. It
+            // could not be saved, so the suspension is not reported as done:
+            // the register keeps the sale and its quote, pointed at the saved
+            // row so a retry updates it instead of creating a duplicate.
+            log_message('error', "Could not save the Nano quote of suspended sale $saleIdNum.");
+            $data['error'] = lang('Sales.unsuccessfully_suspended_sale');
         } else {
             $data['success'] = lang('Sales.successfully_suspended_sale');
-            $this->sale_lib->clear_all();
         }
 
         return $this->reload($data);
@@ -1861,6 +2087,7 @@ class Sales extends Secure_Controller
         if ($saleId > 0 && $this->sale->getSaleStatus($saleId) == SUSPENDED) {
             $this->sale_lib->clear_all();
             $this->sale_lib->copy_entire_sale($saleId);
+            $this->sale_lib->restore_nano_quote((int)$saleId);
         }
 
         // Set current register mode to reflect that of unsuspended order type

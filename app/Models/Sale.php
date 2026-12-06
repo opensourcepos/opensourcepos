@@ -494,10 +494,11 @@ class Sale extends Model
                         ];
 
                         $builder->where('payment_id', $payment_id);
+                        $builder->where('sale_id', $saleId);
                         $success = $builder->update($sales_payments_data);
                     } else {
                         // Remove existing payment transactions with a payment amount of zero
-                        $success = $builder->delete(['payment_id' => $payment_id]);
+                        $success = $builder->delete(['payment_id' => $payment_id, 'sale_id' => $saleId]);
                     }
                 }
             }
