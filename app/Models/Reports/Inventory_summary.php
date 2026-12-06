@@ -84,7 +84,7 @@ class Inventory_summary extends Report
      */
     public function getSummaryData(array $inputs): array
     {
-        $return = [    // TODO: This variable name should be refactored to reflect what it is... perhaps summary_data
+        $return = [
             'total_inventory_value'   => 0,
             'total_quantity'          => 0,
             'total_low_sell_quantity' => 0,

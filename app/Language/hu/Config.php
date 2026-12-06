@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => '',
     'receipt'                                   => 'Nyugta',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Nyomtatási beállitások',
     'receipt_default'                           => 'Alapértelmezett',

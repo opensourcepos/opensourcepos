@@ -17,7 +17,7 @@ class Summary_sales_taxes extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: hungarian notation
+    protected function _get_data_columns(): array
     {
         return [
             ['reporting_authority' => lang('Reports.authority')],

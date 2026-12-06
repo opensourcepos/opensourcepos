@@ -24,21 +24,28 @@ jobs:
       image_tag: ${{ steps.image.outputs.tag }}
       sha: ${{ github.event.pull_request.head.sha }}
       pr_number: ${{ github.event.pull_request.number }}
-    
+
     steps:
       - name: Checkout PR
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      
+
       - name: Get image tag
         id: image
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
           PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          IMAGE_TAG="pr-${PR_NUMBER}-${PR_SHA:0:7}"
-          echo "tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+          SHA="${PR_SHA:0:6}"
+          if [ "$PR_BRANCH" = "master" ]; then
+            echo "tag=${SHA}" >> "$GITHUB_OUTPUT"
+          else
+            BRANCH="$(printf '%s' "$PR_BRANCH" | LC_ALL=C tr -c 'A-Za-z0-9_.-' '_')"
+            BRANCH="${BRANCH:0:$((128 - ${#SHA} - 1))}"
+            [[ "$BRANCH" == [-.]* ]] && BRANCH="_${BRANCH:1}"
+            echo "tag=${BRANCH}-${SHA}" >> "$GITHUB_OUTPUT"
+          fi
 
   deploy:
     name: Deploy to staging
@@ -62,7 +69,7 @@ jobs:
       PR_NUMBER: ${{ needs.prepare.outputs.pr_number }}
       REF_SHA: ${{ needs.prepare.outputs.sha }}
       STATUS: ${{ needs.deploy.outputs.status }}
-    
+
     steps:
       - name: Comment on PR
         run: |
@@ -73,7 +80,7 @@ jobs:
             BODY=$(jq -nr --arg url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
               '"❌ **Staging deployment failed**\n\nCheck the [workflow logs](\($url)) for details."')
           fi
-          
+
           gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
             -X POST \
             -f body="$BODY"
