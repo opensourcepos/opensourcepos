@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Comentarii implicite pe ofertă',
     'receipt'                                   => 'Bon',
+    'receipt_58mm'                              => '58 mm',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Setări imprimare bonuri',
     'receipt_default'                           => 'Implicit',

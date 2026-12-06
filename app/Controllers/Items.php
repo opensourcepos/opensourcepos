@@ -257,47 +257,47 @@ class Items extends Secure_Controller
 
     /**
      * AJAX function. Processes thumbnail of image. Called via tabular_helper
-     * @param string $pic_filename
+     * @param string $picFilename
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
-    public function getPicThumb(string $pic_filename): ResponseInterface
+    public function getPicThumb(string $picFilename): ResponseInterface
     {
         helper('file');
 
         // Security: Sanitize filename to prevent path traversal
         // Use basename() to strip directory components and prevent '../' attacks
-        $pic_filename = basename(rawurldecode($pic_filename));
-        $file_extension = strtolower(pathinfo($pic_filename, PATHINFO_EXTENSION));
+        $picFilename = basename(rawurldecode($picFilename));
+        $fileExtension = strtolower(pathinfo($picFilename, PATHINFO_EXTENSION));
 
         // Validate file extension against system-configured allowed image types
         // Handle both legacy pipe-separated and current comma-separated formats
         // Fallback to types that GD library can process for thumbnail generation
-        $allowed_types = $this->config['image_allowed_types'] ?? 'jpg,jpeg,gif,png,webp,bmp,tif,tiff';
-        $allowed_extensions = strpos($allowed_types, '|') !== false
-            ? explode('|', $allowed_types)
-            : explode(',', $allowed_types);
+        $allowedTypes = $this->config['image_allowed_types'] ?? 'jpg,jpeg,gif,png,webp,bmp,tif,tiff';
+        $allowedExtensions = strpos($allowedTypes, '|') !== false
+            ? explode('|', $allowedTypes)
+            : explode(',', $allowedTypes);
 
-        if (!in_array($file_extension, $allowed_extensions, true)) {
+        if (!in_array($fileExtension, $allowedExtensions, true)) {
             return $this->response->setStatusCode(400)->setBody('Invalid file type');
         }
 
-        $images = glob("./uploads/item_pics/$pic_filename");
-        $base_path = './uploads/item_pics/' . pathinfo($pic_filename, PATHINFO_FILENAME);
+        $images = glob("./uploads/item_pics/$picFilename");
+        $basePath = './uploads/item_pics/' . pathinfo($picFilename, PATHINFO_FILENAME);
 
         if (sizeof($images) > 0) {
-            $image_path = $images[0];
-            $thumb_path = $base_path . "_thumb.$file_extension";
+            $imagePath = $images[0];
+            $thumbPath = $basePath . "_thumb.$fileExtension";
 
-            if (sizeof($images) < 2 && !file_exists($thumb_path)) {
+            if (sizeof($images) < 2 && !file_exists($thumbPath)) {
                 $image = Services::image('gd2');
-                $image->withFile($image_path)
+                $image->withFile($imagePath)
                     ->resize(52, 32, true, 'height')
-                    ->save($thumb_path);
+                    ->save($thumbPath);
             }
 
-            $this->response->setContentType(mime_content_type($thumb_path));
-            $this->response->setBody(file_get_contents($thumb_path));
+            $this->response->setContentType(mime_content_type($thumbPath));
+            $this->response->setBody(file_get_contents($thumbPath));
         }
 
         return $this->response;
@@ -384,7 +384,7 @@ class Items extends Secure_Controller
      * @param string $itemIds
      * @return ResponseInterface
      */
-    public function getRow(string $itemIds): ResponseInterface    // TODO: An array would be better for parameter.
+    public function getRow(string $itemIds): ResponseInterface
     {
         $locationId = $this->item_lib->get_item_location();
         $itemInfos = $this->item->getMultipleInfo(explode(':', $itemIds), $locationId === null ? null : (int) $locationId);
@@ -406,7 +406,7 @@ class Items extends Secure_Controller
      * @param int $item_id
      * @return string
      */
-    public function getView(int $item_id = NEW_ENTRY): string    // TODO: Long function. Perhaps we need to refactor out some methods.
+    public function getView(int $item_id = NEW_ENTRY): string
     {
         $item_id ??= NEW_ENTRY;
 
@@ -509,8 +509,8 @@ class Items extends Secure_Controller
 
         $data['logo_exists'] = $item_info->pic_filename !== null;
         if ($item_info->pic_filename != null) {
-            $file_extension = pathinfo($item_info->pic_filename, PATHINFO_EXTENSION);
-            if (empty($file_extension)) {
+            $fileExtension = pathinfo($item_info->pic_filename, PATHINFO_EXTENSION);
+            if (empty($fileExtension)) {
                 $images = glob("./uploads/item_pics/$item_info->pic_filename.*");
             } else {
                 $images = glob("./uploads/item_pics/$item_info->pic_filename");
@@ -550,7 +550,7 @@ class Items extends Secure_Controller
      */
     public function getInventory(int $item_id = NEW_ENTRY): string
     {
-        $item_info = $this->item->getInfo($item_id);    // TODO: Duplicate code
+        $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
             $item_info->$property = $value;
@@ -579,7 +579,7 @@ class Items extends Secure_Controller
      */
     public function getCountDetails(int $item_id = NEW_ENTRY): string
     {
-        $item_info = $this->item->getInfo($item_id);    // TODO: Duplicate code
+        $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
             $item_info->$property = $value;
@@ -657,7 +657,7 @@ class Items extends Secure_Controller
      * @return string
      * @noinspection PhpUnused
      */
-    public function getGenerateBarcodes(string $item_ids): string    // TODO: Passing these through as a string instead of an array limits the contents of the item_ids. Perhaps a better approach would to serialize as JSON in an array and pass through post variables?
+    public function getGenerateBarcodes(string $item_ids): string
     {
         $item_ids = explode(':', $item_ids);
         $locationId = $this->item_lib->get_item_location();
@@ -966,7 +966,7 @@ class Items extends Secure_Controller
 
             // Save item quantity
             $stockLocations = $this->stock_location->getUndeletedAll()->getResultArray();
-            $submittedQuantities = $this->request->getPost(null, true) ?? [];
+            $submittedQuantities = $this->request->getPost() ?? [];
             $quantityError = null;
 
             foreach ($stockLocations as $location) {
@@ -1056,7 +1056,7 @@ class Items extends Secure_Controller
         }
 
         helper(['form']);
-        $validation_rule = [
+        $validationRule = [
             'items_image' => [
                 'label' => 'Item Image',
                 'rules' => [
@@ -1070,7 +1070,7 @@ class Items extends Secure_Controller
             ]
         ];
 
-        if (!$this->validate($validation_rule)) {
+        if (!$this->validate($validationRule)) {
             return (['error' => $this->validator->getError('items_image')]);
         }
 
@@ -1078,16 +1078,16 @@ class Items extends Secure_Controller
         $info = pathinfo($filename);
 
         // Sanitize filename to remove problematic characters like spaces
-        $sanitized_name = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $info['filename']);
+        $sanitizedName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $info['filename']);
 
-        $file_info = [
+        $fileInfo = [
             'orig_name' => $filename,
-            'raw_name'  => $sanitized_name,
+            'raw_name'  => $sanitizedName,
             'file_ext'  => $file->guessExtension()
         ];
 
-        $file->move(FCPATH . 'uploads/item_pics/', $file_info['raw_name'] . '.' . $file_info['file_ext'], true);
-        return ($file_info);
+        $file->move(FCPATH . 'uploads/item_pics/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
+        return ($fileInfo);
     }
 
 
@@ -1109,10 +1109,10 @@ class Items extends Secure_Controller
      *
      * @return ResponseInterface
      */
-    public function check_kit_exists(): ResponseInterface    // TODO: This function appears to be never called in the code.  Need to confirm.
+    public function check_kit_exists(): ResponseInterface
     {
         if ($this->request->getPost('item_number') === NEW_ENTRY) {
-            $exists = $this->item_kit->item_kit_exists_for_name($this->request->getPost('name'));    // TODO: item_kit_exists_for_name doesn't exist in Item_kit.  I looked at the blame and it appears to have never existed.
+            $exists = $this->item_kit->item_kit_exists_for_name($this->request->getPost('name'));
         } else {
             $exists = false;
         }
@@ -1205,10 +1205,10 @@ class Items extends Secure_Controller
             $taxPercents = $this->request->getPost('tax_percents');
             $taxUpdated = false;
 
-            foreach ($taxPercents as $tax_percent) {
-                if (!empty($taxNames[$tax_percent]) && is_numeric($taxPercents[$tax_percent])) {
+            foreach ($taxPercents as $taxPercent) {
+                if (!empty($taxNames[$taxPercent]) && is_numeric($taxPercents[$taxPercent])) {
                     $taxUpdated = true;
-                    $itemsTaxesData[] = ['name' => $taxNames[$tax_percent], 'percent' => $taxPercents[$tax_percent]];
+                    $itemsTaxesData[] = ['name' => $taxNames[$taxPercent], 'percent' => $taxPercents[$taxPercent]];
                 }
             }
 
@@ -1279,11 +1279,15 @@ class Items extends Secure_Controller
                     set_time_limit(240);
 
                     $failCodes = [];
-                    $csvRows = get_csv_file($_FILES['file_path']['tmp_name']);
+                    $csvHeaders = [];
+                    $csvRows = getCsvFile($_FILES['file_path']['tmp_name'], $failCodes, $csvHeaders);
                     $allowedStockLocations = $this->stock_location->get_allowed_locations();
-                    $attributeDefinitionNames    = $this->attribute->getDefinitionNames();
+                    $attributeDefinitionNames = $this->attribute->getDefinitionNames();
+                    $headerCheckRows = !empty($csvRows)
+                        ? $csvRows
+                        : (!empty($failCodes) && !empty($csvHeaders) ? [array_fill_keys($csvHeaders, '')] : []);
 
-                    if (!csvImportHasRequiredItemHeaders($csvRows, $allowedStockLocations, $attributeDefinitionNames)) {
+                    if (!csvImportHasRequiredItemHeaders($headerCheckRows, $allowedStockLocations, $attributeDefinitionNames)) {
                         return $this->response->setJSON(['success' => false, 'message' => lang('Items.csv_import_nodata_wrongformat')]);
                     }
 
@@ -1293,7 +1297,6 @@ class Items extends Secure_Controller
 
                     $attributeData = [];
 
-
                     foreach ($attributeDefinitionNames as $definitionName) {
                         $attributeData[$definitionName] = $this->attribute->getDefinitionByName($definitionName);
 
@@ -1302,7 +1305,7 @@ class Items extends Secure_Controller
                         }
                     }
                     $db = db_connect();
-                    $db->transBegin();    // TODO: This section needs to be reworked so that the data array is being created then passed to the Item model because $db doesn't exist in the controller without being instantiated, but database operations should be restricted to the model
+                    $db->transBegin();
 
                     foreach ($csvRows as $key => $row) {
                         $isFailedRow = false;
@@ -1356,13 +1359,16 @@ class Items extends Secure_Controller
                             if (!$this->save_tax_data($row, $itemData)) {
                                 $isFailedRow = true;
                             }
+
                             if (!$this->save_inventory_quantities($row, $itemData, $allowedStockLocations, $employeeId)) {
                                 $isFailedRow = true;
                             }
+
                             $csvAttributeValues = $this->extractAttributeData($row);
                             if (!$this->attribute->saveCSVRowAttributeData($csvAttributeValues, $itemData, $attributeData)) {
                                 $isFailedRow = true;
                             }
+
                             if ($isFailedRow) {
                                 $failedRow = $key + 2;
                                 $failCodes[] = $failedRow;
@@ -1385,6 +1391,7 @@ class Items extends Secure_Controller
                     $csvRows = null;
 
                     if (count($failCodes) > 0) {
+                        sort($failCodes, SORT_NUMERIC);
                         $message = lang('Items.csv_import_partially_failed', [count($failCodes), implode(', ', $failCodes)]);
                         $db->transRollback();
                         return $this->response->setJSON(['success' => false, 'message' => $message]);
@@ -1452,7 +1459,7 @@ class Items extends Secure_Controller
      * @param array $attributeData
      * @return    bool    Returns false if all data checks out and true when there is an error in the data
      */
-    private function validateCSVData(array $row, array $itemData, array $allowedStockLocations, array $definitionNames, array $attributeData): bool    // TODO: Long function and large number of parameters in the declaration... perhaps refactoring is needed
+    private function validateCSVData(array $row, array $itemData, array $allowedStockLocations, array $definitionNames, array $attributeData): bool
     {
         $itemId = $row['Id'];
         $isUpdate = (bool)$itemId;

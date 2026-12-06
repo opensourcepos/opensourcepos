@@ -145,7 +145,6 @@ class MY_Migration extends MigrationRunner
      */
     public function up(): void
     {
-        // TODO: Implement up() method.
     }
 
     /**
@@ -153,7 +152,6 @@ class MY_Migration extends MigrationRunner
      */
     public function down(): void
     {
-        // TODO: Implement down() method.
     }
 
     /**
