@@ -2153,6 +2153,67 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertEquals(10, (int) $this->item_quantity->get_item_quantity($itemId, $locAId)->quantity);
     }
 
+    public function testRemoveLogoRequiresPost(): void
+    {
+        $empId = $this->createEmployee(
+            first_name: 'RemoveLogo',
+            last_name:  'Test',
+            email:      'removelogo' . uniqid() . '@test.com',
+            username:   'removelogo_' . uniqid(),
+        );
+        $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
+
+        $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class);
+        $this->get("/items/removeLogo/1");
+    }
+
+    public function testRemoveLogoRejectsUnauthorizedPost(): void
+    {
+        $empId = $this->createEmployee(
+            first_name: 'RemoveLogoDenied',
+            last_name:  'Test',
+            email:      'removelogo' . uniqid() . '@test.com',
+            username:   'removelogo_' . uniqid(),
+        );
+        $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
+
+        $itemId = $this->createTestItem();
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['pic_filename' => 'logo.png']);
+
+        $this->post("/items/removeLogo/{$itemId}");
+
+        $row = Database::connect()->table('items')->where('item_id', $itemId)->get()->getRow();
+        $this->assertNotNull($row);
+        $this->assertSame('logo.png', $row->pic_filename);
+    }
+
+    public function testRemoveLogoAcceptsAuthorizedPost(): void
+    {
+        $empId = $this->createEmployee(
+            first_name: 'RemoveLogoOk',
+            last_name:  'Test',
+            email:      'removelogo' . uniqid() . '@test.com',
+            username:   'removelogo_' . uniqid(),
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_stock', 'menu_group' => 'home'],
+            ],
+        );
+        $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
+
+        $itemId = $this->createTestItem();
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['pic_filename' => 'logo.png']);
+
+        $response = $this->post("/items/removeLogo/{$itemId}");
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $row = Database::connect()->table('items')->where('item_id', $itemId)->get()->getRow();
+        $this->assertNotNull($row);
+        $this->assertNull($row->pic_filename);
+    }
+
     public function testPostImportCsvFile_RejectsMismatchedRowCountAndPreservesLineNumbers(): void
     {
         $employeeId = $this->createItemsEmployee();
