@@ -52,6 +52,7 @@ class EnvProvision extends BaseCommand
 
         if ($key !== '' && strlen($key) >= 64) {
             CLI::write('encryption.key     : CI4 key already present', 'green');
+            $this->makeEnvReadableByWebServer();
             CLI::newLine();
 
             return;
@@ -93,9 +94,29 @@ class EnvProvision extends BaseCommand
             }
         }
 
+        $this->makeEnvReadableByWebServer();
+
         CLI::newLine();
         CLI::write('env:provision complete.', 'green');
         CLI::newLine();
+    }
+
+    /**
+     * In Docker the provisioning process runs as root, so the atomically
+     * written .env would be owned root:root 0640 and unreadable by the
+     * apache worker (www-data). Re-group it to www-data and restore 0640 so
+     * the web runtime can load the keys. Best-effort: on bare metal the group
+     * may not exist or the process may not be root, in which case the change
+     * is a no-op rather than a fatal error.
+     */
+    private function makeEnvReadableByWebServer(): void
+    {
+        $envPath = config('SecurityEnv')->envPath;
+
+        if (is_file($envPath) && function_exists('chgrp')) {
+            @chgrp($envPath, 'www-data');
+            @chmod($envPath, 0640);
+        }
     }
 
     private function anyNonEmpty(array $plain): bool

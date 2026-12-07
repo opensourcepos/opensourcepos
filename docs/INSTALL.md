@@ -77,18 +77,18 @@ Docker runs natively on Mac and Linux. Windows requires WSL2 to be installed. Pl
 ### Quick start
 
 ```bash
-# 1. Copy the example env file (skip if .env already exists)
-[ -f .env ] || cp .env.example .env
+# 1. Create the config directory that holds .env (kept out of the image)
+mkdir -p docker-config
 
 # 2. Generate the two runtime secrets (encryption.key and throttle.key)
-#    --rm creates a disposable container that writes keys into the host .env
+#    --rm creates a disposable container that writes the keys into docker-config/.env
 docker compose run --rm ospos php spark env:provision
 
 # 3. Start the stack
 docker compose up -d
 ```
 
-The `env:provision` command writes the secrets to the host `.env` file (mounted into the container). Once generated, the keys persist across container recreation and image upgrades.
+The `env:provision` command writes the secrets to `docker-config/.env`, which is bind-mounted into the container at `/run/ospos-config`. Once generated, the keys persist across container recreation and image upgrades.
 
 ### Throttle and encryption keys
 
@@ -101,14 +101,14 @@ Both are required for a working installation. You can either supply them yoursel
 
 #### Supply the keys manually
 
-Generate two strong, unique 256-bit keys (64 hex characters each) on the host and add them to `.env`:
+Generate two strong, unique 256-bit keys (64 hex characters each) on the host and add them to `docker-config/.env`:
 
 ```bash
 export THROTTLE_KEY="$(openssl rand -hex 32)"
 export ENCRYPTION_KEY="$(openssl rand -hex 32)"
 ```
 
-Add them to your `.env` file:
+Add them to your `docker-config/.env` file:
 
 ```
 encryption.key=<your-encryption-key>
@@ -119,7 +119,7 @@ If you are **upgrading** an existing installation, do **not** generate a new `EN
 
 #### Automatic generation
 
-Or let `env:provision` generate them for you (as shown in the quick start above). The keys are written to the host `.env` file and read by the container at startup.
+Or let `env:provision` generate them for you (as shown in the quick start above). The keys are written to `docker-config/.env` and read by the container at startup.
 
 ### Key-change and backup caveats
 
