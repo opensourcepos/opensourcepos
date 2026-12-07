@@ -147,6 +147,9 @@ The provisioning step is run separately before the first start (or when keys
 need to be migrated). See [INSTALL.md#local-install-using-docker](INSTALL.md#local-install-using-docker)
 for the full setup guide.
 
+> [!IMPORTANT]
+> **The compose file now reads `.env` from `docker-config/`, not the repository root.** Before provisioning, move your existing `.env` into place: `mkdir -p docker-config && mv .env docker-config/.env`. If you skip this, `env:provision` generates a fresh `encryption.key` and your stored secrets become unreadable.
+
 > [!CAUTION]
 > **Preserve your legacy `ENCRYPTION_KEY` before restarting.** If your old
 > pre-CI4 compose file set `ENCRYPTION_KEY`, that value is required to decrypt
@@ -179,7 +182,7 @@ for the full setup guide.
    ```bash
    docker compose stop ospos
    ```
-   Set the legacy key in your existing `.env` file:
+   Set the legacy key in your `docker-config/.env` file:
 
    ```
    encryption.key=<your-legacy-ci3-key>
@@ -216,9 +219,9 @@ The `env:provision` command handles migration:
 
 ### After migration
 
-Once the key has been rotated, the 64-character hex key will be in your `.env`
-file. The container reads keys from the mounted `.env` file — no environment
-variables are needed.
+Once the key has been rotated, the 64-character hex key will be in your
+`docker-config/.env` file. The container reads keys from the mounted config
+directory — no environment variables are needed.
 
 ```bash
 # Start the stack
