@@ -167,35 +167,31 @@ for the full setup guide.
 3. **Preserve** your existing `.env` file — do **not** overwrite it with
    `.env.example`.
 4. **Pull** the new image: `docker compose pull`.
-5. **Provision missing runtime keys:** run provisioning whenever `throttle.key`
-   is missing, even if you skip the legacy-key migration in the next step. The
-   login throttle filter calls `checkThrottleEncryption()` unguarded, so a
-   missing key makes login POSTs fail when the PHP process cannot write `.env`.
-   Either make `.env` writable by the PHP process, or supply the key through the
-   `THROTTLE_KEY` environment variable:
-   ```bash
-   docker compose run --rm ospos php spark env:provision
-   ```
-6. **Migrate legacy keys (if needed):** if you have pre-CI4 encrypted secrets,
-   stop the running service first so it cannot store a secret encrypted with
-   the old key while the migration converts them:
+5. **Stop the service** before provisioning so it cannot store a secret encrypted
+   with the old key while the migration converts them:
    ```bash
    docker compose stop ospos
    ```
-   Set the legacy key in your `docker-config/.env` file:
+6. **Set the legacy key (if needed):** if you have pre-CI4 encrypted secrets,
+   set the legacy key in your `docker-config/.env` file:
 
    ```
    encryption.key=<your-legacy-ci3-key>
    ```
    If the `encryption.key` line already exists, change its value instead of
-   adding a second line. Then run provisioning:
+   adding a second line. If you never set `ENCRYPTION_KEY` in your old compose
+   file, skip this step — no migration is needed.
+7. **Provision runtime keys:** run provisioning once to generate or migrate keys:
    ```bash
    docker compose run --rm ospos php spark env:provision
    ```
-   This rotates the key and re-encrypts stored secrets.
-7. **Restart** the stack: `docker compose up -d`.
-8. **Verify:** check the output printed by the provisioning command in step 5
-   or 6 for the migration result. That output belongs to the disposable
+   This rotates the key and re-encrypts stored secrets if a legacy key was
+   provided, or generates fresh keys if none existed. The login throttle filter
+   calls `checkThrottleEncryption()` unguarded, so a missing `throttle.key` makes
+   login POSTs fail when the PHP process cannot write `.env`.
+8. **Restart** the stack: `docker compose up -d`.
+9. **Verify:** check the output printed by the provisioning command in step 7
+   for the migration result. That output belongs to the disposable
    container and is gone once it exits — the restarted service's logs
    (`docker compose logs`) will not contain it.
 
