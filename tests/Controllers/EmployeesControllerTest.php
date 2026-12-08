@@ -250,10 +250,18 @@ class EmployeesControllerTest extends CIUnitTestCase
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
 
-        $this->assertNotNull(
-            $this->db->table('employees')->where('person_id', $targetPersonId)->get()->getRow(),
-            'More-privileged employee must not be deleted'
-        );
+        $employeeRow = $this->db->table('employees')
+            ->where('person_id', $targetPersonId)
+            ->get()
+            ->getRow();
+        $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertEquals(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
+
+        $grantRows = $this->db->table('grants')
+            ->where('person_id', $targetPersonId)
+            ->get()
+            ->getResult();
+        $this->assertNotEmpty($grantRows, 'More-privileged employee must retain their grants');
     }
 
     public function testNonAdminCannotViewMorePrivilegedNonAdminAccount(): void
