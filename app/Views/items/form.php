@@ -453,6 +453,8 @@
     </fieldset>
 <?= form_close() ?>
 
+<?= pluginContent('item_form_dialog_buttons', ['item' => $item_info]) ?>
+
 <script type="text/javascript">
     // Validation and submit handling
     $(document).ready(function() {

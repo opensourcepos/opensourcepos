@@ -238,11 +238,32 @@ These hook points are currently defined in core views:
 | `view:sales_work_order_buttons` | `app/Views/sales/work_order.php:57`   | `['saleId' => $sale_id_num]`      | Add buttons to the work order view                  |
 | `view:sales_register_buttons` | `app/Views/sales/register.php`          | *(none)*                          | Add UI controls to the register checkout area       |
 | `view:item_form_plugin_fields` | `app/Views/items/form.php:61`          | `['item' => $item_info]`          | Add UI controls (e.g. checkboxes, inputs) to the item add/edit form — any number of plugins may hook this |
+| `view:item_form_dialog_buttons` | `app/Views/items/form.php:456`        | `['item' => $item_info]`          | Add buttons to the footer of the item dialog, left of the existing buttons (see "Dialog footer buttons") |
 
 The four sales document hooks are deliberately symmetrical: a plugin that delivers a
 sale document (print, email, messaging) can register the same callback for all four and
 branch on the document type. Only `saleId` is passed, so resolve any further sale or
 customer data inside the plugin.
+
+### Dialog footer buttons
+
+Core dialogs build their footer buttons from the `data-btn-*` attributes of the link that opened them, so a plugin cannot add a footer button by outputting HTML. For dialogs that support it (currently the item form), a plugin outputs a hidden marker from the hook and `public/js/manage_tables.js` turns it into a real footer button as soon as the dialog content has loaded. The new button is placed before the existing buttons, the marker is removed, and clicking the button does **not** submit anything: it triggers the jQuery event `dialog-button:click` on the dialog content, with the marker's `id` as the argument.
+
+```php
+// Views/item_form_dialog_buttons.php
+<span id="myplugin_lookup_btn" data-dialog-button data-label="<?= esc(lang('MyPlugin.lookup'), 'attr') ?>" data-css-class="btn-info" style="display:none"></span>
+```
+
+```javascript
+// injected by the plugin, for example from the item_form_plugin_fields hook
+$(document).on('dialog-button:click', function(event, buttonId) {
+    if (buttonId === 'myplugin_lookup_btn') {
+        // plugin behavior
+    }
+});
+```
+
+Use an `id` prefixed with the plugin id. Several plugins may add buttons.
 
 ### Benefits
 
@@ -691,6 +712,16 @@ CodeIgniter automatically loads language strings from `app/Plugins/{PluginDir}/L
 2. **Easy Distribution**: Plugin zip includes all translations
 3. **Fallback Support**: Missing translations fall back to English
 4. **User Contributions**: Users can add translations to `Language/{locale}/` in the plugin directory
+
+## Plugin Disk Space
+
+A plugin that stores files (downloaded images, exports, caches) keeps them in its own folder under `writable/uploads/plugins/{PluginName}/`, where `{PluginName}` is the plugin's directory name (for example `writable/uploads/plugins/ISBNdbPlugin/`).
+
+- Create the folder, and any sub-folders, in the plugin's `install()`.
+- Remove it in `uninstall()`: like the database tables, the files belong to the plugin and are removed with it. Deleting the plugin's source folder remains a separate manual step.
+- Never write plugin data into `public/` or into another plugin's folder, so a plugin cannot collide with core files or other plugins.
+- Files that become core data (for example an item picture, which core reads from `public/uploads/item_pics/`) are handed to core through core's own models and locations; the plugin's own folder is only the staging area.
+- Serve files from `writable/` through a plugin controller route that checks the user's permission and the file path; `writable/` is not web-accessible.
 
 ## Plugin Settings
 
