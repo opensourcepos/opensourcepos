@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Comentários de cotação padrão',
     'receipt'                                   => 'Recibo',
+    'receipt_58mm'                              => 'Recibo 58 mm',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Configuração de Impressão',
     'receipt_default'                           => 'Padrão',

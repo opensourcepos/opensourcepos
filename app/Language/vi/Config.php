@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Ghi chú báo giá mặc định',
     'receipt'                                   => 'Biên lai',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Cài đặt in biên lai',
     'receipt_default'                           => 'Mặc định',

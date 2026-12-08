@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Standaard Offerte Commentaar',
     'receipt'                                   => 'Ontvangst',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Print Instellingen',
     'receipt_default'                           => '',

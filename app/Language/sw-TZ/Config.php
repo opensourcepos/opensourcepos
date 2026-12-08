@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Maoni ya Chaguo-msingi la Nukuu',
     'receipt'                                   => 'Risiti',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Mpangilio wa Uchapishaji wa Risiti',
     'receipt_default'                           => 'Chaguo-msingi',

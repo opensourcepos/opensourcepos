@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Difoltni komentari citata',
     'receipt'                                   => 'Račun',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Podešavanja štamapnja',
     'receipt_default'                           => 'Podrazumijevano',

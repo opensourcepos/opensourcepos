@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => 'Sürətli Nağd Pulu Aktivləşdir',
     'quote_default_comments'                    => 'Standart Təklif Şərhləri',
     'receipt'                                   => 'Çek',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => 'Çek Kateqoriyası',
     'receipt_configuration'                     => 'Çek Çap Parametrləri',
     'receipt_default'                           => 'Standart',

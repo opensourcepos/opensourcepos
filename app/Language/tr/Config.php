@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Standart Teklif Yorumları',
     'receipt'                                   => 'Fiş',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Fiş Yazdırma Ayarları',
     'receipt_default'                           => 'Öntanımlı',

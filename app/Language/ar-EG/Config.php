@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'ملاحظات طلبات العمل الثابتة',
     'receipt'                                   => 'الإيصال',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'إعدادات طباعة الايصالات',
     'receipt_default'                           => 'افتراضى',

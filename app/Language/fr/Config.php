@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Commentaires de devis par défaut',
     'receipt'                                   => 'Le reçu',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Paramètres d\'impression du reçu',
     'receipt_default'                           => 'Défaut',

@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Angebot Standard-Kommentare',
     'receipt'                                   => 'Eingang',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Druckereinstellungen',
     'receipt_default'                           => '',

@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => '默認報價註釋',
     'receipt'                                   => '收據',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => '收據打印設置',
     'receipt_default'                           => '',

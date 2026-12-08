@@ -253,6 +253,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'نقل قول های پیش فرض',
     'receipt'                                   => 'اعلام وصول',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'تنظیمات چاپ دریافت',
     'receipt_default'                           => 'پیش فرض',
