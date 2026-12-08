@@ -578,17 +578,24 @@ class Employee extends Person
 
     /**
      * Checks if current user can modify target employee.
-     * Only admins can modify other admin accounts.
-     * Users cannot modify their own grants unless they are admin.
+     * Admins can modify any account. A non-admin can only modify
+     * accounts whose grants are a subset of their own, preventing
+     * privilege escalation through account takeover.
      */
     public function canModifyEmployee(int $target_person_id, int $current_person_id): bool
     {
-        if ($target_person_id === $current_person_id) {
-            return !$this->isAdmin($target_person_id) || $this->isAdmin($current_person_id);
+        if ($this->isAdmin($current_person_id)) {
+            return true;
         }
 
-        if ($this->isAdmin($target_person_id) && !$this->isAdmin($current_person_id)) {
+        if ($this->isAdmin($target_person_id)) {
             return false;
+        }
+
+        foreach ($this->get_employee_grants($target_person_id) as $grant) {
+            if (!$this->has_grant($grant['permission_id'], $current_person_id)) {
+                return false;
+            }
         }
 
         return true;

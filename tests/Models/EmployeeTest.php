@@ -68,92 +68,101 @@ class EmployeeTest extends CIUnitTestCase
 
     public function testCanModifyEmployeeReturnsTrueForOwnAccount(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturn(false);
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(1, 1);
-
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee($personId, $personId));
     }
 
     public function testCanModifyEmployeeReturnsTrueForOwnAdminAccount(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturn(true);
-
-        $result = $employeeModel->canModifyEmployee(1, 1);
-
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee(1, 1));
     }
 
     public function testCanModifyEmployeeReturnsFalseWhenNonAdminModifiesAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturnCallback(function($personId) {
-                return $personId === 1;
-            });
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(1, 2);
-
-        $this->assertFalse($result);
+        $this->assertFalse($employeeModel->canModifyEmployee(1, $personId));
     }
 
     public function testCanModifyEmployeeReturnsTrueWhenAdminModifiesNonAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturnCallback(function($personId) {
-                return $personId === 1;
-            });
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(2, 1);
-
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee($personId, 1));
     }
 
-    public function testCanModifyEmployeeReturnsTrueWhenNonAdminModifiesNonAdmin(): void
+    public function testCanModifyEmployeeReturnsTrueWhenNonAdminModifiesEquallyPrivilegedNonAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturn(false);
+        $grants = [
+            ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ['permission_id' => 'customers', 'menu_group' => 'home'],
+        ];
 
-        $result = $employeeModel->canModifyEmployee(2, 3);
+        $currentPersonId = $this->createEmployee(grants: $grants);
+        $targetPersonId  = $this->createEmployee(grants: $grants);
 
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
     }
 
-    public function testCanModifyEmployeeReturnsFalseForNonAdminEditingAdmin(): void
+    public function testCanModifyEmployeeReturnsTrueWhenNonAdminModifiesLessPrivilegedNonAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturnCallback(function($personId) {
-                return $personId === 1;
-            });
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(1, 2);
+        $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
+    }
 
-        $this->assertFalse($result);
+    public function testCanModifyEmployeeReturnsFalseWhenNonAdminModifiesMorePrivilegedNonAdmin(): void
+    {
+        $employeeModel = model(Employee::class);
+
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+
+        $this->assertFalse($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
     }
 
     public function testHasGrantReturnsTrueForActualGrant(): void
