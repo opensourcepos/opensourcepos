@@ -37,3 +37,4 @@ services:
             - MYSQL_PASSWORD=pointofsale
             - MYSQL_DB_NAME=ospos
             - MYSQL_HOST_NAME=mysql
+            - THROTTLE_KEY=${THROTTLE_KEY}
