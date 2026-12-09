@@ -1630,17 +1630,12 @@ class Sales extends Secure_Controller
         $saleData = [
             'sale_time'      => $saleTime,
             'customer_id'    => $this->request->getPost('customer_id') != '' ? $this->request->getPost('customer_id', FILTER_SANITIZE_NUMBER_INT) : null,
-            'employee_id'    => null,
             'comment'        => $this->request->getPost('comment', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'invoice_number' => $this->request->getPost('invoice_number') != '' ? $this->request->getPost('invoice_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null
         ];
 
         if ($this->employee->has_grant('employees', $employeeId)) {
             $saleData['employee_id'] = !empty($submittedEmployeeId) ? $submittedEmployeeId : null;
-        } elseif ($saleId != NEW_ENTRY) {
-            // Preserve existing employee_id for sales without employees grant
-            $saleData['employee_id'] = db_connect()->table('sales')
-                ->where('sale_id', $saleId)->get()->getRowArray()['employee_id'];
         }
 
         // Validate reference_code for the new payment if applicable
@@ -1671,6 +1666,7 @@ class Sales extends Secure_Controller
         $amountTendered = 0;
         $numberOfPayments = $this->request->getPost('number_of_payments', FILTER_SANITIZE_NUMBER_INT);
         for ($i = 0; $i < $numberOfPayments; ++$i) {
+            $isStoredPayment = false;
             $paymentId = $this->request->getPost("payment_id_$i", FILTER_SANITIZE_NUMBER_INT);
             $paymentType = $this->request->getPost("payment_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $paymentAmount = parse_decimals($this->request->getPost("payment_amount_$i"));
@@ -1693,12 +1689,12 @@ class Sales extends Secure_Controller
 
             $cashAdjustment = $paymentType == lang('Sales.cash_adjustment') ? CASH_ADJUSTMENT_TRUE : CASH_ADJUSTMENT_FALSE;
 
-            if (!$cashAdjustment && !isset($isStoredPayment)) {
+            if (!$cashAdjustment) {
                 $amountTendered += $paymentAmount - $cashRefund;
             }
 
             // Non-cash positive refund amounts
-            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0 && !isset($isStoredPayment)) {    // TODO: This if and the one below can be combined.
+            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {    // TODO: This if and the one below can be combined.
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
                 $paymentAmount = $paymentAmount - $cashRefund;
