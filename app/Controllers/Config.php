@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
+use App\Libraries\Image_lib;
 use App\Libraries\Mailchimp_lib;
 use App\Libraries\Receiving_lib;
 use App\Libraries\Sale_lib;
@@ -265,6 +266,10 @@ class Config extends Secure_Controller
         $data['image_allowed_types'] = array_combine($image_allowed_types, $image_allowed_types);
         $data['selected_image_allowed_types'] = explode(',', $this->config['image_allowed_types']);
 
+        $exif_fields = ['Make', 'Model', 'Orientation', 'Copyright', 'Software', 'DateTime', 'GPS'];
+        $data['exif_fields'] = array_combine($exif_fields, $exif_fields);
+        $data['selected_exif_fields'] = array_filter(explode(',', $this->config['exif_fields_to_keep'] ?? ''));
+
         // Integrations Related fields
         $data['mailchimp']     = [];
         $data['smtp_pass_set'] = !empty($this->config['smtp_pass']);
@@ -373,6 +378,15 @@ class Config extends Secure_Controller
 
         $file->move(FCPATH . 'uploads/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
 
+        $exifFieldsToKeep = array_filter(explode(',', $this->appconfig->get_value('exif_fields_to_keep', 'Copyright,Orientation,Software')));
+        if (!empty($exifFieldsToKeep)) {
+            $imageLib = new Image_lib();
+            $filePath = FCPATH . 'uploads/' . $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'];
+            if (!$imageLib->stripEXIF($filePath, $exifFieldsToKeep)) {
+                log_message('warning', 'EXIF stripping failed for: ' . $filePath);
+            }
+        }
+
         return ($fileInfo);
     }
 
@@ -408,7 +422,8 @@ class Config extends Secure_Controller
             'image_max_width'                   => $this->request->getPost('image_max_width', FILTER_SANITIZE_NUMBER_INT),
             'image_max_height'                  => $this->request->getPost('image_max_height', FILTER_SANITIZE_NUMBER_INT),
             'image_max_size'                    => $this->request->getPost('image_max_size', FILTER_SANITIZE_NUMBER_INT),
-            'image_allowed_types'               => implode(',', $this->request->getPost('image_allowed_types')),
+            'image_allowed_types'               => implode(',', $this->request->getPost('image_allowed_types') ?? []),
+            'exif_fields_to_keep'               => implode(',', $this->request->getPost('exif_fields_to_keep') ?? []),
             'gcaptcha_enable'                   => $this->request->getPost('gcaptcha_enable') != null,
             'gcaptcha_secret_key'               => $this->request->getPost('gcaptcha_secret_key'),
             'gcaptcha_site_key'                 => $this->request->getPost('gcaptcha_site_key'),
