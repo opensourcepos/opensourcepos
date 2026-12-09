@@ -293,7 +293,7 @@ class Employees extends Persons
 
         if (!$this->employee->isAdmin($current_user->person_id)) {
             foreach ($employees_to_delete as $emp_id) {
-                if ($this->employee->isAdmin((int)$emp_id)) {
+                if (!$this->employee->canModifyEmployee((int)$emp_id, $current_user->person_id)) {
                     return $this->response->setJSON(['success' => false, 'message' => lang('Employees.error_deleting_admin')]);
                 }
             }
