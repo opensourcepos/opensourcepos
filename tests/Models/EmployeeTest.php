@@ -112,7 +112,7 @@ class EmployeeTest extends CIUnitTestCase
         $this->assertTrue($employeeModel->canModifyEmployee($personId, 1));
     }
 
-    public function testCanModifyEmployeeReturnsTrueWhenNonAdminModifiesEquallyPrivilegedNonAdmin(): void
+    public function testCanModifyEmployee_AcceptsEquallyPrivilegedNonAdmin(): void
     {
         $employeeModel = model(Employee::class);
 
@@ -127,7 +127,7 @@ class EmployeeTest extends CIUnitTestCase
         $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
     }
 
-    public function testCanModifyEmployeeReturnsTrueWhenNonAdminModifiesLessPrivilegedNonAdmin(): void
+    public function testCanModifyEmployee_AcceptsLessPrivilegedNonAdmin(): void
     {
         $employeeModel = model(Employee::class);
 
@@ -146,7 +146,7 @@ class EmployeeTest extends CIUnitTestCase
         $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
     }
 
-    public function testCanModifyEmployeeReturnsFalseWhenNonAdminModifiesMorePrivilegedNonAdmin(): void
+    public function testCanModifyEmployee_RejectsMorePrivilegedNonAdmin(): void
     {
         $employeeModel = model(Employee::class);
 

@@ -576,12 +576,6 @@ class Employee extends Person
         return true;
     }
 
-    /**
-     * Checks if current user can modify target employee.
-     * Admins can modify any account. A non-admin can only modify
-     * accounts whose grants are a subset of their own, preventing
-     * privilege escalation through account takeover.
-     */
     public function canModifyEmployee(int $target_person_id, int $current_person_id): bool
     {
         if ($this->isAdmin($current_person_id)) {
