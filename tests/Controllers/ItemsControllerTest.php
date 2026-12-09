@@ -2,7 +2,9 @@
 
 namespace Tests\Controllers;
 
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Database\Config;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -2112,38 +2114,80 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertEquals(10, (int) $this->item_quantity->get_item_quantity($itemId, $locAId)->quantity);
     }
 
-    public function testRemoveLogoRequiresPost(): void
+    public function testPostRemoveLogo_RejectsGet(): void
     {
-        $empId = $this->createEmployee(
-            first_name: 'RemoveLogo',
-            last_name:  'Test',
-            email:      'removelogo' . uniqid() . '@test.com',
-            username:   'removelogo_' . uniqid(),
-        );
-        $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $itemId = $this->createItemWithLogo('existing-image.png');
 
-        $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class);
-        $this->get("/items/removeLogo/1");
+        $this->expectException(PageNotFoundException::class);
+
+        try {
+            $this->get("/items/removeLogo/{$itemId}");
+        } finally {
+            $this->assertSame('existing-image.png', $this->item->getInfo($itemId)->pic_filename);
+        }
     }
 
-    public function testRemoveLogoAcceptsAuthorizedPost(): void
+    public function testPostRemoveLogo_ClearsOnlyTheRequestedImage(): void
     {
-        $empId = $this->createEmployee(
-            first_name: 'RemoveLogoOk',
-            last_name:  'Test',
-            email:      'removelogo' . uniqid() . '@test.com',
-            username:   'removelogo_' . uniqid(),
-            grants: [
-                ['permission_id' => 'items', 'menu_group' => 'home'],
-                ['permission_id' => 'items_stock', 'menu_group' => 'home'],
-            ],
-        );
-        $this->withSession(['person_id' => $empId, 'menu_group' => 'home']);
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $itemId = $this->createItemWithLogo('remove-me.png');
+        $otherItemId = $this->createItemWithLogo('keep-me.png');
 
-        $response = $this->post("/items/removeLogo/1");
+        $response = $this->post("/items/removeLogo/{$itemId}");
         $response->assertStatus(200);
-        $result = json_decode($response->getJSON(), true);
-        $this->assertTrue($result['success']);
+        $this->assertSame(['success' => true], json_decode($response->getJSON(), true));
+        $this->assertNull($this->item->getInfo($itemId)->pic_filename);
+        $this->assertSame('keep-me.png', $this->item->getInfo($otherItemId)->pic_filename);
     }
 
+    public function testPostRemoveLogo_RequiresItemsGrant(): void
+    {
+        $this->loginAsItemsEmployee($this->createEmployee());
+        $itemId = $this->createItemWithLogo('protected-image.png');
+
+        $response = $this->post("/items/removeLogo/{$itemId}");
+
+        $response->assertRedirectTo(site_url('no_access/items/'));
+        $this->assertSame('protected-image.png', $this->item->getInfo($itemId)->pic_filename);
+    }
+
+    public function testPostRemoveLogo_ReportsFailedSave(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $itemId = $this->createItemWithLogo('unsaved-image.png');
+        $item = $this->createMock(Item::class);
+        $item->expects($this->once())
+            ->method('save_value')
+            ->with(['pic_filename' => null], $itemId)
+            ->willReturn(false);
+        Factories::injectMock('models', Item::class, $item);
+
+        $response = $this->post("/items/removeLogo/{$itemId}");
+        $response->assertStatus(200);
+        $this->assertSame(['success' => false], json_decode($response->getJSON(), true));
+    }
+
+    public function testGetView_ConfiguresImageRemovalAsPost(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $itemId = $this->createItemWithLogo('shown-image.png');
+
+        $response = $this->get("/items/view/{$itemId}");
+        $response->assertStatus(200);
+        $this->assertMatchesRegularExpression(
+            "~\\b(?:type|method)\\s*:\\s*['\"]POST['\"][^{}]*\\burl\\s*:\\s*['\"]items/removeLogo/{$itemId}['\"]~i",
+            $response->getBody()
+        );
+    }
+
+    private function createItemWithLogo(string $filename): int
+    {
+        $itemId = $this->createTestItem();
+        $itemData = ['pic_filename' => $filename];
+        $this->assertTrue($this->item->save_value($itemData, $itemId));
+        $this->assertSame($filename, $this->item->getInfo($itemId)->pic_filename);
+
+        return $itemId;
+    }
 }
