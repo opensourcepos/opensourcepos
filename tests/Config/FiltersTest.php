@@ -50,13 +50,20 @@ class FiltersTest extends CIUnitTestCase
         Services::resetSingle('security');
     }
 
-    public function testGlobalsBefore_ConfiguresLoginAndMigrateExclusionsAsArrays(): void
+    public function testGlobalsBefore_ConfiguresPublicRouteExclusionsAsArrays(): void
     {
         $defaultProperties = (new ReflectionClass(Filters::class))->getDefaultProperties();
         $before = $defaultProperties['globals']['before'];
 
-        $this->assertSame(['login', 'migrate'], $before['isLoggedIn']['except']);
-        $this->assertSame(['login', 'migrate'], $before['csrf']['except']);
+        $this->assertSame(['login', 'migrate', 'jobs_async/process'], $before['isLoggedIn']['except']);
+        $this->assertSame(['login', 'migrate', 'jobs_async/process'], $before['csrf']['except']);
+    }
+
+    public function testGlobalsAfter_ExcludesAsyncJobEndpointFromJobRunner(): void
+    {
+        $defaultProperties = (new ReflectionClass(Filters::class))->getDefaultProperties();
+
+        $this->assertSame(['jobs_async/process'], $defaultProperties['globals']['after']['jobrunner']['except']);
     }
 
     public function testBeforeFilters_AllowsLoginAndMigrateWithoutAuthOrCsrfToken(): void
