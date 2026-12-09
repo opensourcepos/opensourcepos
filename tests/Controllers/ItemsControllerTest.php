@@ -379,7 +379,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
 
         $this->assertCount(1, $rows);
         $this->assertEquals('', $rows[0]['Id']);
@@ -399,7 +399,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_bom_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
 
         $this->assertCount(1, $rows);
         $this->assertEquals('1', $rows[0]['Id']);
@@ -418,7 +418,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_multi_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
 
         $this->assertCount(3, $rows);
         $this->assertEquals('Item One', $rows[0]['Item Name']);
@@ -436,7 +436,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_ok_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
 
         $this->assertTrue(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -451,7 +451,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_bad_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -466,7 +466,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_no_supplier_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, [], []));
 
@@ -481,7 +481,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_headers_no_attribute_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
 
         $this->assertFalse(csvImportHasRequiredItemHeaders($rows, ['Warehouse'], ['Color']));
 
@@ -1315,7 +1315,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $tempFile = tempnam(sys_get_temp_dir(), 'csv_location_test_');
         file_put_contents($tempFile, $csvContent);
 
-        $rows = get_csv_file($tempFile);
+        $rows = getCsvFile($tempFile);
         $this->assertCount(1, $rows);
 
         $row = $rows[0];
