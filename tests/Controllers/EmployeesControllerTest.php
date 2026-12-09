@@ -197,7 +197,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
     }
 
-    public function testNonAdminCannotModifyMorePrivilegedNonAdminAccount(): void
+    public function testModify_RejectsNonAdminModifyingMorePrivilegedAccount(): void
     {
         $currentPersonId = $this->createEmployee(
             grants: [
@@ -226,7 +226,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
     }
 
-    public function testNonAdminCannotDeleteMorePrivilegedNonAdminAccount(): void
+    public function testDelete_RejectsNonAdminDeletingMorePrivilegedAccount(): void
     {
         $currentPersonId = $this->createEmployee(
             grants: [
@@ -264,7 +264,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertNotEmpty($grantRows, 'More-privileged employee must retain their grants');
     }
 
-    public function testNonAdminCannotViewMorePrivilegedNonAdminAccount(): void
+    public function testView_RejectsNonAdminViewingMorePrivilegedAccount(): void
     {
         $currentPersonId = $this->createEmployee(
             grants: [
@@ -286,7 +286,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('no_access', $response->getRedirectUrl());
     }
 
-    public function testNonAdminCanModifyLessPrivilegedNonAdminAccount(): void
+    public function testModify_AcceptsNonAdminModifyingLessPrivilegedAccount(): void
     {
         $currentPersonId = $this->createEmployee(
             grants: [
@@ -315,7 +315,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
     }
 
-    public function testNonAdminCanDeleteLessPrivilegedNonAdminAccount(): void
+    public function testDelete_AcceptsNonAdminDeletingLessPrivilegedAccount(): void
     {
         $currentPersonId = $this->createEmployee(
             grants: [
