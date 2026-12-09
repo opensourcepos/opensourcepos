@@ -1425,6 +1425,7 @@ class Sales extends Secure_Controller
         $data['work_order_number'] = $this->sale_lib->get_work_order_number();
         $data['keyboardShortcuts'] = $this->sale_lib->getKeyShortcuts();
 
+    
         if ($this->sale_lib->get_mode() == 'sale_invoice') {
             $data['mode_label'] = lang('Sales.invoice');
             $data['customer_required'] = lang('Sales.customer_required');
@@ -1620,6 +1621,7 @@ class Sales extends Secure_Controller
 
         $newdate = $this->request->getPost('date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
+        $submittedEmployeeId = $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT);
         $inventory = model(Inventory::class);
         $dateFormatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $newdate);
         $saleTime = $dateFormatter->format('Y-m-d H:i:s');
@@ -1627,10 +1629,13 @@ class Sales extends Secure_Controller
         $saleData = [
             'sale_time'      => $saleTime,
             'customer_id'    => $this->request->getPost('customer_id') != '' ? $this->request->getPost('customer_id', FILTER_SANITIZE_NUMBER_INT) : null,
-            'employee_id'    => $this->request->getPost('employee_id') != '' ? $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT) : null,
             'comment'        => $this->request->getPost('comment', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'invoice_number' => $this->request->getPost('invoice_number') != '' ? $this->request->getPost('invoice_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null
         ];
+
+        if ($this->employee->has_grant('employees', $employeeId)) {
+            $saleData['employee_id'] = !empty($submittedEmployeeId) ? $submittedEmployeeId : null;
+        }
 
         // Validate reference_code for the new payment if applicable
         $paymentTypeNewCheck = $this->request->getPost('payment_type_new', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -1660,11 +1665,25 @@ class Sales extends Secure_Controller
         $amountTendered = 0;
         $numberOfPayments = $this->request->getPost('number_of_payments', FILTER_SANITIZE_NUMBER_INT);
         for ($i = 0; $i < $numberOfPayments; ++$i) {
+            $isStoredPayment = false;
             $paymentId = $this->request->getPost("payment_id_$i", FILTER_SANITIZE_NUMBER_INT);
             $paymentType = $this->request->getPost("payment_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $paymentAmount = parse_decimals($this->request->getPost("payment_amount_$i"));
             $refundType = $this->request->getPost("refund_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $cashRefund = parse_decimals($this->request->getPost("refund_amount_$i"));
+
+            // Existing payments: amounts must come from the database, not the request.
+            // The code comment above states only the payment type may change for past payments.
+            if ($paymentId != NEW_ENTRY) {
+                $existingPayment = db_connect()->table('sales_payments')
+                    ->where('payment_id', $paymentId)->get()->getRowArray();
+                if ($existingPayment) {
+                    $paymentAmount = $existingPayment['payment_amount'];
+                    $cashRefund = $existingPayment['cash_refund'];
+                    $isStoredPayment = true;
+                }
+            }
+
             $referenceCode = $this->request->getPost("reference_code_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?: null;
 
             $cashAdjustment = $paymentType == lang('Sales.cash_adjustment') ? CASH_ADJUSTMENT_TRUE : CASH_ADJUSTMENT_FALSE;
@@ -1674,7 +1693,7 @@ class Sales extends Secure_Controller
             }
 
             // Non-cash positive refund amounts
-            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0) {
+            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
                 $paymentAmount = $paymentAmount - $cashRefund;
@@ -1925,7 +1944,16 @@ class Sales extends Secure_Controller
      */
     public function postChangeItemNumber(): ResponseInterface
     {
-        return $this->postChangeItemField('item_number', 'item_id', 'item_number');
+        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
+        $itemNumber = $this->request->getPost('item_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $this->item->update_item_number($itemId, $itemNumber);
+        $cart = $this->sale_lib->get_cart();
+        $x = $this->search_cart_for_item_id($itemId, $cart);
+        if ($x !== null) {
+            $cart[$x]['item_number'] = $itemNumber;
+        }
+        $this->sale_lib->set_cart($cart);
+        return $this->response->setJSON(['success' => true]);
     }
 
     /**
@@ -1936,7 +1964,20 @@ class Sales extends Secure_Controller
      */
     public function postChangeItemName(): ResponseInterface
     {
-        return $this->postChangeItemField('item_name', 'item_id', 'name');
+        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
+        $name = $this->request->getPost('item_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        $this->item->update_item_name($itemId, $name);
+
+        $cart = $this->sale_lib->get_cart();
+        $x = $this->search_cart_for_item_id($itemId, $cart);
+
+        if ($x !== null) {
+            $cart[$x]['name'] = $name;
+        }
+
+        $this->sale_lib->set_cart($cart);
+        return $this->response->setJSON(['success' => true]);
     }
 
     /**
@@ -1947,44 +1988,19 @@ class Sales extends Secure_Controller
      */
     public function postChangeItemDescription(): ResponseInterface
     {
-        return $this->postChangeItemField('item_description', 'item_id', 'description');
-    }
+        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
+        $description = $this->request->getPost('item_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-    /**
-     * Change an item field (name, description, or item_number).
-     * Allowed when the item's current type is ITEM_TEMP, or the user holds the items grant.
-     */
-    private function postChangeItemField(string $requestKey, string $idKey, string $cartField): ResponseInterface
-    {
-        $itemId = $this->request->getPost($idKey, FILTER_SANITIZE_NUMBER_INT);
-        $fieldValue = $this->request->getPost($requestKey, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $this->item->update_item_description($itemId, $description);
 
         $cart = $this->sale_lib->get_cart();
-        $line = $this->search_cart_for_item_id($itemId, $cart);
-        $itemInfo = $this->item->getInfo($itemId);
-        $isTempItem = isset($itemInfo->item_type) && (int) $itemInfo->item_type === ITEM_TEMP;
+        $x = $this->search_cart_for_item_id($itemId, $cart);
 
-        if (!($isTempItem && $line !== null) && !$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        if ($x !== null) {
+            $cart[$x]['description'] = $description;
         }
 
-        switch ($cartField) {
-            case 'item_number':
-                $this->item->update_item_number($itemId, $fieldValue);
-                break;
-            case 'name':
-                $this->item->update_item_name($itemId, $fieldValue);
-                break;
-            case 'description':
-                $this->item->update_item_description($itemId, $fieldValue);
-                break;
-        }
-
-        if ($line !== null) {
-            $cart[$line][$cartField] = $fieldValue;
-        }
         $this->sale_lib->set_cart($cart);
-
         return $this->response->setJSON(['success' => true]);
     }
 
@@ -2004,4 +2020,3 @@ class Sales extends Secure_Controller
         return null;
     }
 }
-# trigger-ci

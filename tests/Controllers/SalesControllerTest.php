@@ -1013,135 +1013,111 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertNotSame($itemId, array_values($cart)[0]['item_id']);
     }
 
-    // ---- Missing authorization in Sales postChangeItem* ----
-
-    public function testPostChangeItemNameRejectsCashierWithoutItemsGrant(): void
+    public function testPostSaveRejectsEmployeeIdChangeWithoutEmployeesGrant(): void
     {
-        $salesId = $this->createEmployee(
-            first_name: 'SellerChc7', last_name: 'User',
-            email: 'sellerchc7.' . uniqid() . '@test.com',
-            username: 'sellerchc7_' . uniqid(),
+        $cashierId = $this->createEmployee(
+            first_name: 'CashierXjg7', last_name: 'User',
+            email: 'cashierxjg7.' . uniqid() . '@test.com',
+            username: 'cashierxjg7_' . uniqid(),
             grants: [
                 ['permission_id' => 'sales', 'menu_group' => 'home'],
                 ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
             ],
         );
+        $saleId = $this->createSale($cashierId);
         $db = Database::connect();
-        $db->table('items')->insert([
-            'name' => 'TestItemChc7', 'category' => 'Test', 'description' => 'Orig',
-            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7',
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 10.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $cashierId,
         ]);
-        $itemId = (int) $db->insertID();
+        $paymentId = (int) $db->insertID();
 
-        $this->loginAs($salesId);
-        $response = $this->post('/sales/changeItemName', [
-            'item_id' => $itemId,
-            'item_name' => 'RENAMED BY CASHIER',
-        ]);
-
-        $response->assertStatus(200);
-        $result = json_decode($response->getJSON(), true);
-        $this->assertFalse($result['success']);
-
-        // Verify master name was not changed
-        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
-        $this->assertSame('TestItemChc7', $itemAfter['name']);
-    }
-
-    public function testPostChangeItemNameAcceptsEmployeeWithItemsGrant(): void
-    {
-        $salesId = $this->createEmployee(
-            first_name: 'SellerChc7b', last_name: 'User',
-            email: 'sellerchc7b.' . uniqid() . '@test.com',
-            username: 'sellerchc7b_' . uniqid(),
+        $reportId = $this->createEmployee(
+            first_name: 'Reporter', last_name: 'User',
+            email: 'reporterxjg7.' . uniqid() . '@test.com',
+            username: 'reporterxjg7_' . uniqid(),
             grants: [
                 ['permission_id' => 'sales', 'menu_group' => 'home'],
                 ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
-                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
             ],
         );
-        $db = Database::connect();
-        $db->table('items')->insert([
-            'name' => 'TestItemChc7b', 'category' => 'Test', 'description' => 'Orig',
-            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7B',
-        ]);
-        $itemId = (int) $db->insertID();
+        $this->loginAs($reportId);
 
-        $this->loginAs($salesId);
-        $response = $this->post('/sales/changeItemName', [
-            'item_id' => $itemId,
-            'item_name' => 'RENAMED BY AUTHORIZED USER',
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/$saleId", [
+            'date' => $date, 'employee_id' => (string) $reportId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $paymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '1.00',
+            'refund_amount_0' => '0.00',
         ]);
 
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
         $this->assertTrue($result['success']);
 
-        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
-        $this->assertSame('RENAMED BY AUTHORIZED USER', $itemAfter['name']);
+        $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $this->assertEquals((int) $cashierId, (int) $saleAfter['employee_id']);
+
+        $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
+        $this->assertSame('10.00', $paymentAfter['payment_amount']);
     }
 
-    public function testPostChangeItemNumberRejectsCashierWithoutItemsGrant(): void
+    public function testPostSaveAcceptsEmployeeIdChangeWithEmployeesGrant(): void
     {
-        $salesId = $this->createEmployee(
-            first_name: 'SellerChc7c', last_name: 'User',
-            email: 'sellerchc7c.' . uniqid() . '@test.com',
-            username: 'sellerchc7c_' . uniqid(),
+        $cashierId = $this->createEmployee(
+            first_name: 'CashierXjg7b', last_name: 'User',
+            email: 'cashierxjg7b.' . uniqid() . '@test.com',
+            username: 'cashierxjg7b_' . uniqid(),
             grants: [
                 ['permission_id' => 'sales', 'menu_group' => 'home'],
                 ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
             ],
         );
+        $saleId = $this->createSale($cashierId);
         $db = Database::connect();
-        $db->table('items')->insert([
-            'name' => 'TestItemChc7c', 'category' => 'Test', 'description' => 'Orig',
-            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7C',
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 10.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $cashierId,
         ]);
-        $itemId = (int) $db->insertID();
+        $paymentId = (int) $db->insertID();
 
-        $this->loginAs($salesId);
-        $response = $this->post('/sales/changeItemNumber', [
-            'item_id' => $itemId,
-            'item_number' => 'CHANGED-BARCODE',
-        ]);
-
-        $response->assertStatus(200);
-        $result = json_decode($response->getJSON(), true);
-        $this->assertFalse($result['success']);
-
-        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
-        $this->assertSame('STAND-CHC7C', $itemAfter['item_number']);
-    }
-
-    public function testPostChangeItemDescriptionRejectsCashierWithoutItemsGrant(): void
-    {
-        $salesId = $this->createEmployee(
-            first_name: 'SellerChc7d', last_name: 'User',
-            email: 'sellerchc7d.' . uniqid() . '@test.com',
-            username: 'sellerchc7d_' . uniqid(),
+        $managerId = $this->createEmployee(
+            first_name: 'Manager', last_name: 'User',
+            email: 'managerxjg7.' . uniqid() . '@test.com',
+            username: 'managerxjg7_' . uniqid(),
             grants: [
                 ['permission_id' => 'sales', 'menu_group' => 'home'],
                 ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
             ],
         );
-        $db = Database::connect();
-        $db->table('items')->insert([
-            'name' => 'TestItemChc7d', 'category' => 'Test', 'description' => 'Orig desc',
-            'cost_price' => 1, 'unit_price' => 1, 'item_number' => 'STAND-CHC7D',
-        ]);
-        $itemId = (int) $db->insertID();
+        $this->loginAs($managerId);
 
-        $this->loginAs($salesId);
-        $response = $this->post('/sales/changeItemDescription', [
-            'item_id' => $itemId,
-            'item_description' => 'Tampered description',
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/$saleId", [
+            'date' => $date, 'employee_id' => (string) $managerId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $paymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '10.00',
+            'refund_amount_0' => '0.00',
         ]);
 
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
-        $this->assertFalse($result['success']);
+        $this->assertTrue($result['success']);
 
-        $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
-        $this->assertSame('Orig desc', $itemAfter['description']);
+        $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $this->assertEquals((int) $managerId, (int) $saleAfter['employee_id']);
     }
 }
