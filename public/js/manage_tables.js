@@ -75,17 +75,40 @@
             }), cssClass: dialog_class};
         };
 
+        const add_content_buttons = function(dialog_ref, $content) {
+            $content.find('[data-dialog-button]').each(function() {
+                const $marker = $(this);
+                const id = $marker.attr('id');
+
+                dialog_ref.getButtons().unshift({
+                    id: id,
+                    label: $marker.data('label'),
+                    cssClass: $marker.data('css-class') || 'btn-default',
+                    action: function() {
+                        $content.trigger('dialog-button:click', [id]);
+                        return false;
+                    }
+                });
+
+                $marker.remove();
+            });
+
+            dialog_ref.updateButtons();
+        };
+
         $(selector).each(function(index, $element) {
 
             return $(selector).off('click').on('click', function(event) {
                 let $link = $(event.target);
                 $link = !$link.is("a, button") ? $link.parents("a, button") : $link ;
-                BootstrapDialog.show($.extend({
+                let dialog_ref;
+                dialog_ref = BootstrapDialog.show($.extend({
                     title: $link.attr('title'),
                     message: (function() {
                         const node = $('<div></div>');
                         $.get($link.attr('href') || $link.data('href'), function(data) {
                             node.html(data);
+                            add_content_buttons(dialog_ref, node);
                         });
                         return node;
                     })

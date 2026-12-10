@@ -3,6 +3,7 @@
 namespace Tests\Controllers;
 
 use CodeIgniter\Database\Config;
+use CodeIgniter\Events\Events;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -2231,5 +2232,136 @@ class ItemsControllerTest extends CIUnitTestCase
                 unlink($tempFile);
             }
         }
+    }
+
+    public function testPostSave_ReportsAnItemCreatedByTheFormAsNewInTheItemSavedContext(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $captured = [];
+        $listener = static function (array $itemIds, array $pluginData = [], array $context = []) use (&$captured): void {
+            $captured[] = ['ids' => $itemIds, 'context' => $context];
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $result = json_decode($this->post('/items/save', $this->baseItemPostData())->getJSON(), true);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+        }
+
+        $this->assertTrue($result['success']);
+        $itemId = (int) $result['id'];
+        $this->assertCount(1, $captured);
+        $this->assertSame([$itemId], $captured[0]['ids']);
+        $this->assertSame(['source' => 'form', 'new_item_ids' => [$itemId]], $captured[0]['context']);
+    }
+
+    public function testPostSave_ReportsNoNewItemIdsWhenAnExistingItemIsUpdated(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $itemId = (int) json_decode($this->post('/items/save', $this->baseItemPostData())->getJSON(), true)['id'];
+        $captured = [];
+        $listener = static function (array $itemIds, array $pluginData = [], array $context = []) use (&$captured): void {
+            $captured[] = $context;
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $this->post("/items/save/{$itemId}", $this->baseItemPostData())->assertStatus(200);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+        }
+
+        $this->assertSame([['source' => 'form', 'new_item_ids' => []]], $captured);
+    }
+
+    public function testPostSave_StillWorksForListenersThatOnlyAcceptTheItemIds(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $seen = [];
+        $listener = static function (array $itemIds) use (&$seen): void {
+            $seen[] = $itemIds;
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $result = json_decode($this->post('/items/save', $this->baseItemPostData())->getJSON(), true);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+        }
+
+        $this->assertSame([[(int) $result['id']]], $seen);
+    }
+
+    public function testPostImportCsvFile_ReportsOnlyTheCreatedRowsAsNewItemIds(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        session()->set('person_id', $employeeId);
+        $existingId = $this->createTestItem();
+
+        $allowedLocations  = $this->stock_location->get_allowed_locations();
+        $attributeDefNames = $this->attribute->getDefinitionNames();
+        unset($attributeDefNames[NEW_ENTRY]);
+        $headerLine = trim(substr(generateImportItemsCsv($allowedLocations, $attributeDefNames), 3));
+        $headers    = str_getcsv($headerLine);
+        $buildRow   = static function (array $overrides) use ($headers): string {
+            $stream = fopen('php://temp', 'r+');
+            fputcsv($stream, array_map(static fn (string $header): string => $overrides[$header] ?? '', $headers));
+            rewind($stream);
+            $line = (string) stream_get_contents($stream);
+            fclose($stream);
+
+            return $line;
+        };
+        $newName = 'CsvNew_' . uniqid();
+        $csv     = $headerLine . "\n"
+            . $buildRow(['Id' => (string) $existingId, 'Barcode' => 'BC-UPD-' . uniqid(), 'Item Name' => 'CsvUpdated_' . uniqid(), 'Category' => 'Cat', 'Cost Price' => '5.00', 'Unit Price' => '10.00', 'Reorder Level' => '1'])
+            . $buildRow(['Barcode' => 'BC-NEW-' . uniqid(), 'Item Name' => $newName, 'Category' => 'Cat', 'Cost Price' => '5.00', 'Unit Price' => '10.00', 'Reorder Level' => '1']);
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
+        file_put_contents($tempFile, $csv);
+        $_FILES['file_path'] = ['name' => 'items.csv', 'type' => 'text/csv', 'tmp_name' => $tempFile, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tempFile)];
+
+        $captured = [];
+        $listener = static function (array $itemIds, array $pluginData = [], array $context = []) use (&$captured): void {
+            $captured[] = ['ids' => $itemIds, 'context' => $context];
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $body = json_decode($this->post('/items/importCsvFile')->getJSON(), true);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+            unset($_FILES['file_path']);
+            if (file_exists($tempFile)) {
+                unlink($tempFile);
+            }
+        }
+
+        $this->assertTrue($body['success'], $body['message'] ?? '');
+        $newId = (int) Database::connect()->table('items')->where('name', $newName)->get()->getRow()->item_id;
+        $this->assertCount(1, $captured);
+        $this->assertEqualsCanonicalizing([$existingId, $newId], array_map('intval', $captured[0]['ids']));
+        $this->assertSame('csv_import', $captured[0]['context']['source']);
+        $this->assertSame([$newId], array_map('intval', $captured[0]['context']['new_item_ids']));
+    }
+
+    public function testGetCsvImport_RendersContentOfTheCsvImportFormHook(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $listener = static function (): void {
+            echo '<span id="csv-hook-marker">hooked</span>';
+        };
+        Events::on('view:item_csv_import_form_fields', $listener);
+
+        try {
+            $html = $this->get('/items/csvImport')->getBody();
+        } finally {
+            Events::removeListener('view:item_csv_import_form_fields', $listener);
+        }
+
+        $this->assertStringContainsString('id="csv-hook-marker"', $html);
+        $this->assertStringContainsString('id="csv_form"', $html);
     }
 }
