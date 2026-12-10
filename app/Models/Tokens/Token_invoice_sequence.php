@@ -22,9 +22,6 @@ class Token_invoice_sequence extends Token
         $this->appconfig = model(Appconfig::class);
     }
 
-    /**
-     * @return string
-     */
     public function token_id(): string
     {
         return 'ISEQ';

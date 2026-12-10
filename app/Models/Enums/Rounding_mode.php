@@ -19,9 +19,6 @@ class Rounding_mode
         helper('language');
     }
 
-    /**
-     * @return array
-     */
     public static function get_rounding_options(): array
     {
         $class = new ReflectionClass(__CLASS__);
@@ -36,7 +33,6 @@ class Rounding_mode
 
     /**
      * @param int $code
-     * @return string
      */
     public static function get_rounding_code_name(int $code): string
     {
@@ -47,9 +43,6 @@ class Rounding_mode
         return Rounding_mode::get_rounding_options()[$code];
     }
 
-    /**
-     * @return string
-     */
     public static function get_html_rounding_options(): string
     {
         $x = '';
@@ -65,7 +58,6 @@ class Rounding_mode
      * @param int $rounding_mode
      * @param float $amount
      * @param int $decimals
-     * @return string
      */
     public static function round_number(int $rounding_mode, float $amount, int $decimals): string
     {

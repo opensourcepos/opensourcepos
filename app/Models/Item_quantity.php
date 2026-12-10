@@ -26,7 +26,6 @@ class Item_quantity extends Model
     /**
      * @param int $item_id
      * @param int $location_id
-     * @return bool
      */
     public function exists(int $item_id, int $location_id): bool
     {
@@ -41,7 +40,6 @@ class Item_quantity extends Model
      * @param array $location_detail
      * @param int $item_id
      * @param int $location_id
-     * @return bool
      */
     public function save_value(array $location_detail, int $item_id, int $location_id): bool
     {
@@ -60,7 +58,6 @@ class Item_quantity extends Model
     /**
      * @param int $item_id
      * @param int $location_id
-     * @return array|Item_quantity|stdClass|null
      */
     public function get_item_quantity(int $item_id, int $location_id): array|Item_quantity|StdClass|null
     {

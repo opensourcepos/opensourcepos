@@ -51,7 +51,6 @@ class Expenses_categories extends Secure_Controller
 
     /**
      * @param int $row_id
-     * @return void
      */
     public function getRow(int $row_id): ResponseInterface
     {

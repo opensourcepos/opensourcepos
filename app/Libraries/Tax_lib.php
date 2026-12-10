@@ -46,9 +46,6 @@ class Tax_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_types(): array
     {
         return [
@@ -178,7 +175,6 @@ class Tax_lib
      * @param string $tax_percentage
      * @param $tax_decimal
      * @param $roundingCode
-     * @return string
      */
     public function get_included_tax(string $quantity, string $price, string $discount_percentage, int $discount_type, string $tax_percentage, $tax_decimal, $roundingCode): string
     {
@@ -368,7 +364,6 @@ class Tax_lib
      * @param string $city
      * @param string $state
      * @param int $salesTaxCodeId
-     * @return int
      */
     public function get_applicable_tax_code(string $registerMode, string $city, string $state, int $salesTaxCodeId): int
     {
@@ -389,7 +384,6 @@ class Tax_lib
 
     /**
      * @param string $string
-     * @return string
      */
     public function clean(string $string): string
     {
@@ -398,9 +392,6 @@ class Tax_lib
         return preg_replace('/[^A-Za-z0-9\-]/', '', $string); // Removes special chars.
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_code_options(): array
     {
         $tax_codes = $this->tax_code->get_all()->getResultArray();
@@ -416,9 +407,6 @@ class Tax_lib
         return $tax_code_options;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_jurisdiction_options(): array
     {
         $tax_jurisdictions = $this->tax_jurisdiction->get_all()->getResultArray();
@@ -434,9 +422,6 @@ class Tax_lib
         return $tax_jurisdiction_options;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_category_options(): array
     {
         $tax_categories = $this->tax_category->get_all()->getResultArray();
@@ -455,7 +440,6 @@ class Tax_lib
 
     /**
      * @param string $selectedTaxType
-     * @return string
      */
     public function get_tax_type_options(string $selectedTaxType): string
     {

@@ -28,7 +28,6 @@ class Inventory_low extends Report
 
     /**
      * @param array $inputs
-     * @return array
      */
     public function getData(array $inputs): array
     {
@@ -52,7 +51,6 @@ class Inventory_low extends Report
 
     /**
      * @param array $inputs
-     * @return array
      */
     public function getSummaryData(array $inputs): array
     {

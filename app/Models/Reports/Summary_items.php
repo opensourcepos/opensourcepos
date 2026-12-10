@@ -26,7 +26,6 @@ class Summary_items extends Summary_report
     /**
      * @param array $inputs
      * @param object $builder
-     * @return void
      */
     protected function _select(array $inputs, object &$builder): void
     {
@@ -43,7 +42,6 @@ class Summary_items extends Summary_report
 
     /**
      * @param object $builder
-     * @return void
      */
     protected function _from(object &$builder): void
     {
@@ -54,7 +52,6 @@ class Summary_items extends Summary_report
 
     /**
      * @param object $builder
-     * @return void
      */
     protected function _group_order(object &$builder): void
     {

@@ -110,7 +110,6 @@ class Taxes extends Secure_Controller
 
     /**
      * Provides list of tax categories to select from
-     * @return ResponseInterface
      */
     public function suggest_tax_categories(): ResponseInterface
     {
@@ -123,7 +122,6 @@ class Taxes extends Secure_Controller
 
     /**
      * @param int $row_id
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {
@@ -134,7 +132,6 @@ class Taxes extends Secure_Controller
 
     /**
      * @param int $tax_code
-     * @return string
      */
     public function getView_tax_codes(int $tax_code = NEW_ENTRY): string
     {
@@ -232,7 +229,6 @@ class Taxes extends Secure_Controller
 
     /**
      * @param int $tax_code
-     * @return string
      */
     public function getView_tax_categories(int $tax_code = NEW_ENTRY): string
     {
@@ -296,7 +292,6 @@ class Taxes extends Secure_Controller
 
     /**
      * @param int $tax_code
-     * @return string
      */
     public function getView_tax_jurisdictions(int $tax_code = NEW_ENTRY): string
     {
@@ -358,9 +353,6 @@ class Taxes extends Secure_Controller
         return view('taxes/tax_jurisdiction_form', $data);
     }
 
-    /**
-     * @return string
-     */
     public static function get_html_rounding_options(): string
     {
         return Rounding_mode::get_html_rounding_options();
@@ -419,7 +411,6 @@ class Taxes extends Secure_Controller
     /**
      * Get search suggestions for tax codes. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestTaxCodes(): ResponseInterface
@@ -433,7 +424,6 @@ class Taxes extends Secure_Controller
     /**
      * Saves Tax Codes. Used in app/Views/taxes/tax_codes.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSave_tax_codes(): ResponseInterface
@@ -483,7 +473,6 @@ class Taxes extends Secure_Controller
     /**
      * Saves given tax jurisdiction. Used in app/Views/taxes/tax_jurisdictions.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSave_tax_jurisdictions(): ResponseInterface
@@ -548,7 +537,6 @@ class Taxes extends Secure_Controller
     /**
      * Saves tax categories. Used in app/Views/taxes/tax_categories.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSave_tax_categories(): ResponseInterface
@@ -595,7 +583,6 @@ class Taxes extends Secure_Controller
     /**
      * Gets tax codes partial view. Used in app/Views/taxes/tax_codes.php.
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getAjax_tax_codes(): string
@@ -608,7 +595,6 @@ class Taxes extends Secure_Controller
     /**
      * Gets current tax categories. Used in app/Views/taxes/tax_categories.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getAjax_tax_categories(): string
@@ -621,7 +607,6 @@ class Taxes extends Secure_Controller
     /**
      * Gets the tax jurisdiction partial view.  Used in app/Views/taxes/tax_jurisdictions.php.
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getAjax_tax_jurisdictions(): string

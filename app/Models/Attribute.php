@@ -58,9 +58,6 @@ class Attribute extends Model
         return $builder->delete();
     }
 
-    /**
-     * @return array
-     */
     public static function getDefinitionFlags(): array
     {
         $class = new ReflectionClass(__CLASS__);
@@ -219,7 +216,6 @@ class Attribute extends Model
 
     /**
      * @param array|null $definition_ids
-     * @return array
      */
     public function get_values_by_definitions(?array $definition_ids): array
     {
@@ -244,7 +240,6 @@ class Attribute extends Model
     /**
      * @param string $attribute_type
      * @param int $definitionId
-     * @return array
      */
     public function getDefinitionsByType(string $attribute_type, int $definitionId = NO_DEFINITION_ID): array
     {
@@ -265,7 +260,6 @@ class Attribute extends Model
     /**
      * @param int $definitionFlags
      * @param bool $include_types If true, returns array with definition_id => ['name' => name, 'type' => type]
-     * @return array
      */
     public function getDefinitionsByFlags(int $definitionFlags, bool $include_types = false): array
     {
@@ -315,7 +309,6 @@ class Attribute extends Model
 
     /**
      * @param int $definitionId
-     * @return array
      */
     public function getDefinitionValues(int $definitionId): array
     {
@@ -340,7 +333,6 @@ class Attribute extends Model
      * @param array $results
      * @param string $key
      * @param string $value
-     * @return array
      */
     private function to_array(array $results, string $key, string $value = ''): array
     {
@@ -372,7 +364,6 @@ class Attribute extends Model
      * @param int $definitionId
      * @param string $from
      * @param string $to
-     * @return bool
      */
     private function check_data_validity(int $definitionId, string $from, string $to): bool
     {
@@ -502,7 +493,6 @@ class Attribute extends Model
 
     /**
      * @param int $definitionId
-     * @return array
      */
     private function checkbox_attribute_values(int $definitionId): array
     {
@@ -682,7 +672,6 @@ class Attribute extends Model
     /**
      * @param int $itemId
      * @param int|null $definitionId
-     * @return object|null
      */
     public function get_link_value(int $itemId, ?int $definitionId): ?object
     {
@@ -702,7 +691,6 @@ class Attribute extends Model
      * @param string $saleReceivingFk
      * @param int|null $id
      * @param int|null $definitionFlags
-     * @return ResultInterface
      */
     public function get_link_values(int $itemId, string $saleReceivingFk, ?int $id, ?int $definitionFlags): ResultInterface
     {
@@ -733,7 +721,6 @@ class Attribute extends Model
     /**
      * @param int $itemId
      * @param int $definitionId
-     * @return object|null
      */
     public function getAttributeValue(int $itemId, int $definitionId): ?object
     {
@@ -780,7 +767,6 @@ class Attribute extends Model
     /**
      * Initializes an empty object based on database definitions
      * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -804,7 +790,6 @@ class Attribute extends Model
 
     /**
      * @param int $itemId
-     * @return array
      */
     public function get_attribute_values(int $itemId): array
     {
@@ -822,7 +807,6 @@ class Attribute extends Model
      * @param int $itemId
      * @param string $saleReceivingFk
      * @param int $id
-     * @return void
      */
     public function copy_attribute_links(int $itemId, string $saleReceivingFk, int $id): void
     {
@@ -840,7 +824,6 @@ class Attribute extends Model
      *
      * @param int $definitionId
      * @param string $term
-     * @return array
      */
     public function get_suggestions(int $definitionId, string $term): array
     {
@@ -978,7 +961,6 @@ class Attribute extends Model
      * @param string $value
      * @param array $attributeData
      * @param int $itemId
-     * @return bool|int
      */
     private function storeCSVAttributeValue(string $value, array $attributeData, int $itemId): bool|int
     {
@@ -1032,7 +1014,6 @@ class Attribute extends Model
 
     /**
      * @param array $definition_ids
-     * @return bool
      */
     public function deleteDefinitionList(array $definition_ids): bool
     {
@@ -1128,7 +1109,6 @@ class Attribute extends Model
      * @param array $attributes attributes that need to be fixed
      * @param int $definitionId
      * @param string $definitionType This dictates what column should be populated in any new attribute_values that are created
-     * @return bool
      */
     public function attribute_cleanup(array $attributes, int $definitionId, string $definitionType): bool
     {
@@ -1167,7 +1147,6 @@ class Attribute extends Model
 
     /**
      * @param string $attributeValue
-     * @return int
      */
     private function getAttributeIdByValue(string $attributeValue): int
     {
@@ -1183,7 +1162,6 @@ class Attribute extends Model
      *
      * @param int $definitionId
      * @param int $attributeId
-     * @return void
      */
     private function deleteAttributeLinksByDefinitionIdAndAttributeId(int $definitionId, int $attributeId): void
     {
@@ -1202,7 +1180,6 @@ class Attribute extends Model
      * @param int $attributeId
      * @param string $dataType
      * @param mixed $attributeValue
-     * @return void
      */
     private function updateAttributeValue(int $attributeId, string $dataType, mixed $attributeValue): void
     {

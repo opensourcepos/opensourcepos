@@ -21,9 +21,6 @@ abstract class Token extends Model
         $this->value = $value;
     }
 
-    /**
-     * @return array
-     */
     public static function get_barcode_tokens(): array
     {
         return [
@@ -33,9 +30,6 @@ abstract class Token extends Model
         ];
     }
 
-    /**
-     * @return array
-     */
     public static function get_tokens(): array
     {
         return [
@@ -51,19 +45,12 @@ abstract class Token extends Model
         ];
     }
 
-    /**
-     * @return string
-     */
     abstract public function token_id(): string;
 
-    /**
-     * @return mixed
-     */
     abstract public function get_value(): mixed;
 
     /**
      * @param $token_id
-     * @return bool
      */
     public function matches($token_id): bool
     {
@@ -72,7 +59,6 @@ abstract class Token extends Model
 
     /**
      * @param string $text
-     * @return string
      */
     public function replace_token(string $text): string
     {

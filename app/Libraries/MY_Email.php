@@ -27,7 +27,6 @@ class MY_Email extends Email
      * @param string|null $reply_name
      * @param string|null $reply_mail
      * @param string|null $attachment
-     * @return bool
      */
     public function sendMail(string $subject, string $body, ?string $to = null, ?string $reply_name = null, ?string $reply_mail = null, ?string $attachment = null): bool
     {

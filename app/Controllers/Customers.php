@@ -52,7 +52,6 @@ class Customers extends Persons
 
     /**
      * Gets one row for a customer manage table. This is called using AJAX to update one row.
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {
@@ -118,7 +117,6 @@ class Customers extends Persons
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -317,7 +315,6 @@ class Customers extends Persons
     /**
      * Verifies if an email address already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckEmail(): ResponseInterface
@@ -333,7 +330,6 @@ class Customers extends Persons
     /**
      * Verifies if an account number already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckAccountNumber(): ResponseInterface
@@ -389,7 +385,6 @@ class Customers extends Persons
     /**
      * Displays the customer CSV import modal. Used in app/Views/people/manage.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCsvImport(): string
@@ -400,7 +395,6 @@ class Customers extends Persons
     /**
      * Imports a CSV file containing customers. Used in app/Views/customers/form_csv_import.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postImportCsvFile(): ResponseInterface

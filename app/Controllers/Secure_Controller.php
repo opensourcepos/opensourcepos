@@ -90,7 +90,6 @@ class Secure_Controller extends BaseController
      * @param array $rules
      * @param array $messages
      * @param mixed $id
-     * @return ResponseInterface|null
      */
     protected function validateFields(array $rules, array $messages, $id = NEW_ENTRY): ?ResponseInterface
     {
@@ -105,7 +104,6 @@ class Secure_Controller extends BaseController
 
     /**
      * AJAX function used to confirm whether values sent in the request are numeric
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getCheckNumeric(): ResponseInterface
@@ -164,7 +162,6 @@ class Secure_Controller extends BaseController
 
     /**
      * @param int $data_item_id
-     * @return ResponseInterface|false
      */
     public function postSave(int $data_item_id = -1): ResponseInterface|false
     {

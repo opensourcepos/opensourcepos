@@ -23,7 +23,6 @@ class Summary_categories extends Summary_report
     /**
      * @param array $inputs
      * @param $builder
-     * @return void
      */
     protected function _select(array $inputs, &$builder): void
     {
@@ -37,7 +36,6 @@ class Summary_categories extends Summary_report
 
     /**
      * @param $builder
-     * @return void
      */
     protected function _from(&$builder): void
     {
@@ -48,7 +46,6 @@ class Summary_categories extends Summary_report
 
     /**
      * @param $builder
-     * @return void
      */
     protected function _group_order(&$builder): void
     {

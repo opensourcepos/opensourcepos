@@ -39,7 +39,6 @@ function lockEnvFile()
 
 /**
  * @param resource $handle
- * @return void
  */
 function unlockEnvFile($handle): void
 {
@@ -127,7 +126,6 @@ function applyEnvKeyReplacement(string $configFile, string $envKey, string $valu
  *
  * @param string $path
  * @param string $contents
- * @return bool
  * @throws RandomException
  */
 function atomicWriteFile(string $path, string $contents): bool
@@ -240,8 +238,6 @@ function writeNewEncryptionKey(string $configFile, string $key, string $oldKey):
  * the DIRECTORY, not on .env itself — a bind-mounted .env can be writable
  * while the dir (or a root-owned .env.lock) is not, so .env's own mode is not
  * a reliable signal.
- *
- * @return bool
  */
 function envFileIsWritable(): bool
 {
@@ -590,9 +586,6 @@ function provisionThrottleKey(): string
     return $key;
 }
 
-/**
- * @return void
- */
 function abortEncryptionConversion(): void
 {
     $configPath = config('SecurityEnv')->envPath;
@@ -621,9 +614,6 @@ function abortEncryptionConversion(): void
     log_message('info', "Restored $configPath from backup");
 }
 
-/**
- * @return void
- */
 function removeBackup(): void
 {
     $backupPath = config('SecurityEnv')->backupPath;

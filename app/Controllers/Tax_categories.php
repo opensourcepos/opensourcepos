@@ -56,7 +56,6 @@ class Tax_categories extends Secure_Controller
 
     /**
      * @param $row_id
-     * @return ResponseInterface
      */
     public function getRow($row_id): ResponseInterface
     {

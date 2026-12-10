@@ -60,7 +60,6 @@ class Cashup extends Model
 
     /**
      * @param string $cashupIds
-     * @return ResultInterface
      */
     public function get_multiple_info(string $cashupIds): ResultInterface
     {
@@ -200,7 +199,6 @@ class Cashup extends Model
     /**
      * Initializes an empty object based on database definitions
      * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {

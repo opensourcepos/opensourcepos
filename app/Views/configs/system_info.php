@@ -40,7 +40,6 @@ use Config\OSPOS;
                 <?php
                 /**
                  * @param string $userAgent
-                 * @return string
                  */
                 function getBrowserNameAndVersion(string $userAgent): string
                 {

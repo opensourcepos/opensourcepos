@@ -90,7 +90,6 @@ abstract class Summary_report extends Report
 
     /**
      * @param BaseBuilder $builder
-     * @return void
      */
     private function __common_from(BaseBuilder &$builder): void
     {
@@ -106,7 +105,6 @@ abstract class Summary_report extends Report
     /**
      * @param array $inputs
      * @param $builder
-     * @return void
      */
     private function __common_where(array $inputs, &$builder): void
     {
@@ -157,7 +155,6 @@ abstract class Summary_report extends Report
     /**
      * @param array $inputs
      * @param BaseBuilder $builder
-     * @return void
      */
     protected function _select(array $inputs, BaseBuilder &$builder): void
     {
@@ -166,7 +163,6 @@ abstract class Summary_report extends Report
 
     /**
      * @param BaseBuilder $builder
-     * @return void
      */
     protected function _from(BaseBuilder &$builder): void
     {
@@ -176,7 +172,6 @@ abstract class Summary_report extends Report
     /**
      * @param array $inputs
      * @param BaseBuilder $builder
-     * @return void
      */
     protected function _where(array $inputs, BaseBuilder &$builder): void
     {
@@ -185,7 +180,6 @@ abstract class Summary_report extends Report
 
     /**
      * @param BaseBuilder $builder
-     * @return void
      */
     protected function _group_order(BaseBuilder &$builder): void {}
 
@@ -202,7 +196,6 @@ abstract class Summary_report extends Report
 
     /**
      * @param array $inputs
-     * @return array
      */
     public function getData(array $inputs): array
     {
@@ -218,7 +211,6 @@ abstract class Summary_report extends Report
 
     /**
      * @param array $inputs
-     * @return array
      */
     public function getSummaryData(array $inputs): array
     {

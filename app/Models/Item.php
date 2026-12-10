@@ -123,7 +123,6 @@ class Item extends Model
 
     /**
      * @param int $tax_category_id
-     * @return int
      */
     public function get_tax_category_usage(int $tax_category_id): int
     {
@@ -613,7 +612,6 @@ class Item extends Model
     /**
      * Initializes an empty object based on database definitions
      * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -885,7 +883,6 @@ class Item extends Model
 
     /**
      * @param string|null $seed
-     * @return string
      */
     public function get_search_suggestion_format(?string $seed = null): string
     {
@@ -909,7 +906,6 @@ class Item extends Model
 
     /**
      * @param object $result_row
-     * @return string
      */
     public function get_search_suggestion_label(object $result_row): string
     {
@@ -952,7 +948,6 @@ class Item extends Model
      * Validates if a column name is in the allowed suggestions columns.
      *
      * @param string $columnName
-     * @return bool
      */
     private function suggestionColumnIsAllowed(string $columnName): bool
     {
@@ -963,7 +958,6 @@ class Item extends Model
      * Converts decimal money values to their correct locale format.
      *
      * @param object $result_row
-     * @return void
      */
     private function format_result_numbers(object &$result_row): void
     {
@@ -979,7 +973,6 @@ class Item extends Model
      * @param string $label
      * @param string $item_field_name
      * @param object $itemInfo
-     * @return void
      */
     private function append_label(string &$label, string $item_field_name, object $itemInfo): void
     {
@@ -1005,7 +998,6 @@ class Item extends Model
      * @param array $filters
      * @param bool $unique
      * @param int $limit
-     * @return array
      */
     public function get_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
@@ -1109,7 +1101,6 @@ class Item extends Model
      * @param array $filters
      * @param bool $unique
      * @param int $limit
-     * @return array
      */
     public function get_stock_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
@@ -1216,7 +1207,6 @@ class Item extends Model
      * @param array $filters
      * @param bool $unique
      * @param int $limit
-     * @return array
      */
     public function get_kit_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
@@ -1316,7 +1306,6 @@ class Item extends Model
 
     /**
      * @param string $search
-     * @return array
      */
     public function get_low_sell_suggestions(string $search): array
     {
@@ -1338,7 +1327,6 @@ class Item extends Model
 
     /**
      * @param string $search
-     * @return array
      */
     public function get_category_suggestions(string $search): array
     {
@@ -1360,7 +1348,6 @@ class Item extends Model
 
     /**
      * @param string $search
-     * @return array
      */
     public function get_location_suggestions(string $search): array
     {
@@ -1430,7 +1417,6 @@ class Item extends Model
     /**
      * @param int $itemId
      * @param string $itemNumber
-     * @return void
      */
     public function update_item_number(int $itemId, string $itemNumber): void
     {
@@ -1442,7 +1428,6 @@ class Item extends Model
     /**
      * @param int $itemId
      * @param string $item_name
-     * @return void
      */
     public function update_item_name(int $itemId, string $item_name): void
     {
@@ -1454,7 +1439,6 @@ class Item extends Model
     /**
      * @param int $itemId
      * @param string $item_description
-     * @return void
      */
     public function update_item_description(int $itemId, string $item_description): void
     {

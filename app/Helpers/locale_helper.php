@@ -27,7 +27,6 @@ function current_language_code(bool $load_system_language = false): string
 
 /**
  * @param bool $load_system_language
- * @return string
  */
 function current_language(bool $load_system_language = false): string
 {
@@ -315,27 +314,18 @@ function quantity_decimals(): int
     return $config['quantity_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function totals_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['currency_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function cash_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['cash_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function tax_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
@@ -344,7 +334,6 @@ function tax_decimals(): int
 
 /**
  * @param int $date
- * @return string
  */
 function to_date(int $date = DEFAULT_DATE): string
 {
@@ -354,7 +343,6 @@ function to_date(int $date = DEFAULT_DATE): string
 
 /**
  * @param int $datetime
- * @return string
  */
 function to_datetime(int $datetime = DEFAULT_DATETIME): string
 {
@@ -364,7 +352,6 @@ function to_datetime(int $datetime = DEFAULT_DATETIME): string
 
 /**
  * @param string|null $number
- * @return string
  */
 function to_currency(?string $number): string
 {
@@ -373,7 +360,6 @@ function to_currency(?string $number): string
 
 /**
  * @param string|null $number
- * @return string
  */
 function to_currency_no_money(?string $number): string
 {
@@ -382,7 +368,6 @@ function to_currency_no_money(?string $number): string
 
 /**
  * @param string|null $number
- * @return string
  */
 function to_currency_tax(?string $number): string
 {
@@ -397,7 +382,6 @@ function to_currency_tax(?string $number): string
 
 /**
  * @param $number
- * @return string
  */
 function to_tax_decimals($number): string
 {
@@ -413,7 +397,6 @@ function to_tax_decimals($number): string
 
 /**
  * @param string|null $number
- * @return string
  */
 function to_quantity_decimals(?string $number): string
 {
@@ -425,7 +408,6 @@ function to_quantity_decimals(?string $number): string
  *
  * @param string|null $decimals
  * @param int $type
- * @return string
  */
 function to_decimals(?string $number, ?string $decimals = null, int $type = NumberFormatter::DECIMAL): string
 {
@@ -554,9 +536,6 @@ function dateformat_momentjs(string $php_format): string
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @return string
- */
 function dateformat_mysql(): string
 {
     $config = config(OSPOS::class)->settings;
@@ -603,7 +582,6 @@ function dateformat_mysql(): string
 
 /**
  * @param string $php_format
- * @return string
  */
 function dateformat_bootstrap(string $php_format): string
 {
@@ -648,7 +626,6 @@ function dateformat_bootstrap(string $php_format): string
 
 /**
  * @param string $candidate
- * @return bool
  */
 function isValidDate(string $candidate): bool
 {
@@ -659,7 +636,6 @@ function isValidDate(string $candidate): bool
 
 /**
  * @param string $decimal
- * @return bool
  */
 function valid_decimal(string $decimal): bool
 {
@@ -668,7 +644,6 @@ function valid_decimal(string $decimal): bool
 
 /**
  * @param array $data
- * @return array
  */
 function encode_array(array $data): array
 {
@@ -681,7 +656,6 @@ function encode_array(array $data): array
 
 /**
  * @param array $data
- * @return array
  */
 function decode_array(array $data): array
 {

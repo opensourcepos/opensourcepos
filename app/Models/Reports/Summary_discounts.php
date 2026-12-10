@@ -20,7 +20,6 @@ class Summary_discounts extends Summary_report
 
     /**
      * @param array $inputs
-     * @return array
      */
     public function getData(array $inputs): array
     {

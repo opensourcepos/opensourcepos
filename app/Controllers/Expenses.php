@@ -139,7 +139,6 @@ class Expenses extends Secure_Controller
 
     /**
      * @param int $row_id
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {

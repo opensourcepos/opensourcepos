@@ -18,9 +18,6 @@ class Login extends BaseController
 {
     public Model $employee;
 
-    /**
-     * @return RedirectResponse|ResponseInterface|string
-     */
     public function index(): string|RedirectResponse|ResponseInterface
     {
         $this->employee = model(Employee::class);

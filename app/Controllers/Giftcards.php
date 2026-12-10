@@ -53,7 +53,6 @@ class Giftcards extends Secure_Controller
     /**
      * Gets search suggestions for giftcards. Used in app\Views\sales\register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggest(): ResponseInterface
@@ -77,7 +76,6 @@ class Giftcards extends Secure_Controller
 
     /**
      * @param int $row_id
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {
@@ -156,7 +154,6 @@ class Giftcards extends Secure_Controller
     /**
      * Checks the giftcard number validity. Used in app\Views\giftcards\form.php
      *
-     * @return void
      * @noinspection PhpUnused
      */
     public function postCheckNumberGiftcard(): ResponseInterface

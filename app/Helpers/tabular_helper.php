@@ -458,7 +458,6 @@ function getItemsManageTableHeaders(): string
  * @param object $item
  * @param array $definitionNames Attribute definitions with types, keyed by definition_id (see Attribute::getDefinitionsByFlags(..., true))
  * @param array $taxPercentsByItemId Pre-computed tax percent strings, keyed by item_id (see Items::buildTaxPercentsByItem())
- * @return array
  */
 function getItemDataRow(object $item, array $definitionNames, array $taxPercentsByItemId): array
 {
@@ -624,7 +623,6 @@ function get_item_kit_data_row(object $item_kit): array
 /**
  * @param array $columns
  * @param array $row
- * @return array
  */
 function parse_attribute_values(array $columns, array $row): array
 {
@@ -641,7 +639,6 @@ function parse_attribute_values(array $columns, array $row): array
 /**
  * @param array $definitionNames Array of definition_id => ['name' => name, 'type' => type] or definition_id => name
  * @param array $row
- * @return array
  */
 function expand_attribute_values(array $definitionNames, array $row): array
 {
@@ -685,9 +682,6 @@ function attribute_definition_headers(): array
     ];
 }
 
-/**
- * @return string
- */
 function get_attribute_definition_manage_table_headers(): string
 {
     return transform_headers(attribute_definition_headers());
@@ -695,7 +689,6 @@ function get_attribute_definition_manage_table_headers(): string
 
 /**
  * @param object $attributeRow
- * @return array
  */
 function get_attribute_definition_data_row(object $attributeRow): array
 {
@@ -927,7 +920,6 @@ function get_cash_up_data_row(object $cash_up): array
 
 /**
  * Returns the right-most part of the controller name
- * @return string
  */
 function get_controller(): string
 {

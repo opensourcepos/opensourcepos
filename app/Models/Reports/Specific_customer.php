@@ -14,7 +14,6 @@ class Specific_customer extends Report
 {
     /**
      * @param array $inputs
-     * @return void
      */
     public function create(array $inputs): void
     {
@@ -23,9 +22,6 @@ class Specific_customer extends Report
         $sale->create_temp_table($inputs);
     }
 
-    /**
-     * @return array
-     */
     public function getDataColumns(): array
     {
         return [
@@ -65,7 +61,6 @@ class Specific_customer extends Report
 
     /**
      * @param array $inputs
-     * @return array
      */
     public function getData(array $inputs): array
     {
@@ -164,7 +159,6 @@ class Specific_customer extends Report
 
     /**
      * @param array $inputs
-     * @return array
      */
     public function getSummaryData(array $inputs): array
     {

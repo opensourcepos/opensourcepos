@@ -98,8 +98,6 @@ class OSPOSRules
 
     /**
      * Checks to make sure dependency PHP extensions are installed
-     *
-     * @return bool
      */
     private function installation_check(): bool
     {
@@ -128,7 +126,6 @@ class OSPOSRules
      *
      * @param string $candidate
      * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function decimal_locale(string $candidate, ?string &$error = null): bool
@@ -141,7 +138,6 @@ class OSPOSRules
      *
      * @param string $candidate
      * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function nonNegativeDecimal(string $candidate, ?string &$error = null): bool
@@ -167,7 +163,6 @@ class OSPOSRules
      * @param string $otherField The field to compare against (e.g. min).
      * @param array $data The full set of data being validated.
      * @param string|null $error Error message set on failure.
-     * @return bool
      * @noinspection PhpUnused
      */
     public function gte_field(string $candidate, string $otherField, array $data, ?string &$error = null): bool
@@ -187,7 +182,6 @@ class OSPOSRules
      *
      * @param string $theme
      * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function themeExists(string $theme, ?string &$error = null): bool
@@ -221,7 +215,6 @@ class OSPOSRules
      *
      * @param string $candidate
      * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function unicode_alpha_numeric_punct(string $candidate, ?string &$error = null): bool
@@ -264,7 +257,6 @@ class OSPOSRules
      *
      * @param string $candidate
      * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function valid_path_strict(string $candidate, ?string &$error = null): bool
