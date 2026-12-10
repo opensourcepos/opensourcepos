@@ -1035,7 +1035,7 @@ class Items extends Secure_Controller
             $db->transCommit();
 
             $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-            Events::trigger('item_saved', [$itemId], $pluginData);
+            Events::trigger('item_saved', [$itemId], $pluginData, ['source' => 'form', 'new_item_ids' => $newItem ? [$itemId] : []]);
 
             $message = lang('Items.successful_' . ($newItem ? 'adding' : 'updating')) . ' ' . $itemData['name'];
 
@@ -1317,6 +1317,7 @@ class Items extends Secure_Controller
                     $db->transBegin();
 
                     $itemIds = [];
+                    $newItemIds = [];
                     foreach ($csvRows as $key => $row) {
                         $isFailedRow = false;
                         $itemId = (int)$row['Id'];
@@ -1391,6 +1392,10 @@ class Items extends Secure_Controller
                             }
 
                             $itemIds[] = $itemData['item_id'];
+
+                            if (!$isUpdate) {
+                                $newItemIds[] = $itemData['item_id'];
+                            }
                         } else {
                             $failedRow = $key + 2;
                             $failCodes[] = $failedRow;
@@ -1412,7 +1417,7 @@ class Items extends Secure_Controller
                         $this->attribute->deleteOrphanedValues();
 
                         $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-                        Events::trigger('item_saved', $itemIds, $pluginData);
+                        Events::trigger('item_saved', $itemIds, $pluginData, ['source' => 'csv_import', 'new_item_ids' => $newItemIds]);
 
                         return $this->response->setJSON(['success' => true, 'message' => lang('Items.csv_import_success')]);
                     }

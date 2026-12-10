@@ -138,13 +138,15 @@ OSPOS fires these events that plugins can listen to:
 | `customer_loaded`     | `int $customerId, array $pluginData = []`                         | Customer form view is rendered (`Customers::getView()`) |
 | `customer_saved`      | `array $customerIds, array $pluginData = []`                      | Customer created/updated via form save or CSV import    |
 | `customer_deleted`    | `int $personId, string $email, array $pluginData = []`            | Customer deleted                                        |
-| `item_saved`          | `array $itemIds, array $pluginData = []`                          | Item created/updated via form save or CSV import        |
+| `item_saved`          | `array $itemIds, array $pluginData = [], array $context = []`     | Item created/updated via form save or CSV import        |
 | `item_deleted`        | `array $itemIds, array $pluginData = []`                          | Item(s) deleted                                         |
 | `sale_completed`      | `int $saleIdNum, int $saleType, array $pluginData = []`           | Sale finalized and receipt rendered (non-return sales only) |
 | `return_completed`    | `int $returnSaleId, int $originalSaleId, array $pluginData = []`  | Return finalized — fired instead of `sale_completed` when mode is return. `$originalSaleId` is the sale being returned against; `0` if the return was not initiated via `return_entire_sale()` |
 | `receiving_completed` | `int $receivingId, string $mode, array $pluginData = []`          | Receiving finalized and items added to inventory        |
 
 > **Note:** `customer_saved` and `item_saved` always receive an array of IDs.
+
+> **Note:** `item_saved` passes a third argument, `$context`, so a listener can tell new items from edits and a form save from a CSV import: `['source' => 'form'|'csv_import', 'new_item_ids' => int[]]`. A form save reports the item in `new_item_ids` only when it was just created; a CSV import lists the rows that were created (rows that updated an existing item by `Id` are only in `$itemIds`). Listeners declared with fewer parameters keep working because PHP ignores the extra argument.
 
 > **Note:** With `$receivingId` plugins can call `model(Receiving::class)->get_receiving_items($receivingId)` to get all line items, or `get_info($receivingId)` for header and supplier details. `$mode` is `'receive'`, `'return'`, or `'requisition'` — mode is NOT stored in the database, so this argument is the only way to distinguish modes at event time. Single-record saves wrap the one ID in an array; CSV imports pass all successfully saved IDs.
 
@@ -239,6 +241,7 @@ These hook points are currently defined in core views:
 | `view:sales_register_buttons` | `app/Views/sales/register.php`          | *(none)*                          | Add UI controls to the register checkout area       |
 | `view:item_form_plugin_fields` | `app/Views/items/form.php:61`          | `['item' => $item_info]`          | Add UI controls (e.g. checkboxes, inputs) to the item add/edit form — any number of plugins may hook this |
 | `view:item_form_dialog_buttons` | `app/Views/items/form.php:456`        | `['item' => $item_info]`          | Add buttons to the footer of the item dialog, left of the existing buttons (see "Dialog footer buttons") |
+| `view:item_csv_import_form_fields` | `app/Views/items/form_csv_import.php` | `[]` | Add controls to the items CSV import form; values are posted in `plugin_data` and arrive in the `item_saved` listener (`source = csv_import`) |
 
 The four sales document hooks are deliberately symmetrical: a plugin that delivers a
 sale document (print, email, messaging) can register the same callback for all four and

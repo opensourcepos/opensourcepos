@@ -21,6 +21,8 @@
             </div>
         </div>
 
+        <?= pluginContent('item_csv_import_form_fields') ?>
+
     </fieldset>
 <?= form_close() ?>
 
