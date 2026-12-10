@@ -46,7 +46,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * Create a non-admin employee for testing
      *
-     * @param array $overrides
      * @return int
      */
     protected function createNonAdminEmployee(array $overrides = []): int
@@ -85,7 +84,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * Log in as the given employee
      *
-     * @param int $personId
      * @return void
      */
     protected function loginAs(int $personId): void
@@ -220,7 +218,6 @@ class ReportsControllerTest extends CIUnitTestCase
      * company_name is stored raw on save (not nameize()'d), mirroring what an
      * attacker with customer-management permission can persist.
      *
-     * @param string $companyName
      * @return int
      */
     protected function createCustomerWithCompanyName(string $companyName): int

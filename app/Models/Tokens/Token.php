@@ -11,9 +11,6 @@ abstract class Token extends Model
 {
     protected string $value = '';
 
-    /**
-     * @param string $value
-     */
     public function __construct(string $value = '')
     {
         parent::__construct();
@@ -62,7 +59,6 @@ abstract class Token extends Model
     abstract public function get_value(): mixed;
 
     /**
-     * @param $token_id
      * @return bool
      */
     public function matches($token_id): bool
@@ -71,7 +67,6 @@ abstract class Token extends Model
     }
 
     /**
-     * @param string $text
      * @return string
      */
     public function replace_token(string $text): string

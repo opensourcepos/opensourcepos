@@ -44,11 +44,8 @@ trait EmployeeFixtureTrait
      * Create a new employee (person + employee row + grants) via the
      * application's own code path ({@see Employee::save_employee()}).
      *
-     * @param string $first_name
-     * @param string $last_name
      * @param null|string $email   unique email (auto-generated if omitted)
      * @param null|string $username unique username (auto-generated if omitted)
-     * @param null|string $phone_number
      * @param array $grants list of ['permission_id' => ..., 'menu_group' => ...]
      * @param array $employee extra ospos_employees row overrides
      *

@@ -35,9 +35,6 @@ function generateAttributeHeaders(array $attributeNames): string
 
 /**
  * Processes a CSV file and returns it.
- * @param string $fileName
- * @param array  $failedLines
- * @param array  $headers
  * @return array A multidimensional array of rows found within the file and their associative key/value pairs.
  */
 function getCsvFile(string $fileName, array &$failedLines = [], array &$headers = []): array

@@ -55,7 +55,6 @@ class Tax_categories extends Secure_Controller
     }
 
     /**
-     * @param $row_id
      * @return ResponseInterface
      */
     public function getRow($row_id): ResponseInterface
@@ -66,7 +65,6 @@ class Tax_categories extends Secure_Controller
     }
 
     /**
-     * @param int $tax_category_id
      * @return string
      */
     public function getView(int $tax_category_id = NEW_ENTRY): string
@@ -78,7 +76,6 @@ class Tax_categories extends Secure_Controller
 
 
     /**
-     * @param int $tax_category_id
      * @return ResponseInterface
      */
     public function postSave(int $tax_category_id = NEW_ENTRY): ResponseInterface

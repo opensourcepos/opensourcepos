@@ -105,7 +105,6 @@ class Attributes extends Secure_Controller
     /**
      * AJAX called function which saves the attribute definition.
      *
-     * @param int $definition_id
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -193,7 +192,6 @@ class Attributes extends Secure_Controller
      * Validates a definition_group foreign key.
      * Returns the validated integer ID, null if empty, or false if invalid.
      *
-     * @param mixed $definition_group_input
      * @return int|null|false
      */
     private function validateDefinitionGroup(mixed $definition_group_input): int|null|false
@@ -217,7 +215,6 @@ class Attributes extends Secure_Controller
 
     /**
      *
-     * @param int $definition_id
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -229,7 +226,6 @@ class Attributes extends Secure_Controller
     }
 
     /**
-     * @param int $row_id
      * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
@@ -242,7 +238,6 @@ class Attributes extends Secure_Controller
     }
 
     /**
-     * @param int $definition_flags
      * @return array
      */
     private function get_attributes(int $definition_flags = 0): array
@@ -257,7 +252,6 @@ class Attributes extends Secure_Controller
     }
 
     /**
-     * @param int $definitionId
      * @return string
      */
     public function getView(int $definitionId = NO_DEFINITION_ID): string

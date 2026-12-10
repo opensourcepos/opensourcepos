@@ -125,7 +125,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $rowId
      * @return ResponseInterface
      */
     public function getRow(int $rowId): ResponseInterface
@@ -307,7 +306,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $sale_type
      * @return ResponseInterface|string
      */
     public function change_register_mode(int $sale_type): ResponseInterface|string
@@ -537,7 +535,6 @@ class Sales extends Secure_Controller
     /**
      * Multiple Payments. Used in app/Views/sales/register.php
      *
-     * @param string $payment_id
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -633,7 +630,6 @@ class Sales extends Secure_Controller
     /**
      * Edit an item in the sale. Used in app/Views/sales/register.php
      *
-     * @param string $line
      * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
@@ -715,7 +711,6 @@ class Sales extends Secure_Controller
     /**
      * Deletes an item specified in the parameter from the shopping cart. Used in app/Views/sales/register.php
      *
-     * @param int $itemId
      * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
@@ -1040,8 +1035,6 @@ class Sales extends Secure_Controller
     /**
      * Email PDF invoice to customer. Used in app/Views/sales/form.php, invoice.php, quote.php, tax_invoice.php and work_order.php
      *
-     * @param int $saleId
-     * @param string $type
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -1097,7 +1090,6 @@ class Sales extends Secure_Controller
     /**
      * Emails sales receipt to customer. Used in app/Views/sales/receipt.php
      *
-     * @param int $saleId
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -1135,9 +1127,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $customer_id
-     * @param array $data
-     * @param bool $stats
      * @return array|stdClass|string|null
      */
     private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
@@ -1203,7 +1192,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param $saleId
      * @return array
      */
     private function _load_sale_data($saleId): array
@@ -1331,7 +1319,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param array $data
      * @return void
      */
     private function reload(array $data = []): ResponseInterface|string
@@ -1448,7 +1435,6 @@ class Sales extends Secure_Controller
     /**
      * Load the sales receipt for a sale. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @noinspection PhpUnused
      */
@@ -1469,7 +1455,6 @@ class Sales extends Secure_Controller
     /**
      * Loads the sales invoice for a sale. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @noinspection PhpUnused
      */
@@ -1490,7 +1475,6 @@ class Sales extends Secure_Controller
     /**
      * Edits an existing sale or work order. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @throws ReflectionException
      */
@@ -1550,7 +1534,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $saleId
      * @return ResponseInterface
      * @throws ReflectionException
      */
@@ -1577,8 +1560,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $saleId
-     * @param bool $updateInventory
      * @return ResponseInterface
      */
     public function restore(int $saleId = NEW_ENTRY, bool $updateInventory = true): ResponseInterface
@@ -1606,7 +1587,6 @@ class Sales extends Secure_Controller
     /**
      * This saves the sale from the update sale view (sales/form).
      * It only updates the sales table and payments.
-     * @param int $saleId
      * @return ResponseInterface
      * @throws ReflectionException
      */
@@ -1897,7 +1877,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param array $cart
      * @return array
      */
     public function get_filtered(array $cart): array
@@ -1989,8 +1968,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $search_item_id
-     * @param array $shopping_cart
      * @return int|string|null
      */
     public function search_cart_for_item_id(int $search_item_id, array $shopping_cart): int|string|null

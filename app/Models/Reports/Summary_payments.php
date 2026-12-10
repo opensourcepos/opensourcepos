@@ -23,7 +23,6 @@ class Summary_payments extends Summary_report
     }
 
     /**
-     * @param array $inputs
      * @return array
      */
     public function getData(array $inputs): array
@@ -128,7 +127,6 @@ class Summary_payments extends Summary_report
     }
 
     /**
-     * @param string $where
      * @return void
      */
     protected function create_summary_payments_temp_tables(string $where): void

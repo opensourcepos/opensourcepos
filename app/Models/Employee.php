@@ -47,8 +47,6 @@ class Employee extends Person
     }
 
     /**
-     * @param int $employee_id
-     * @param string $username
      * @return bool
      */
     public function username_exists(int $employee_id, string $username): bool

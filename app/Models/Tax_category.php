@@ -228,7 +228,6 @@ class Tax_category extends Model
     }
 
     /**
-     * @param string $search
      * @return array
      */
     public function get_tax_category_suggestions(string $search): array

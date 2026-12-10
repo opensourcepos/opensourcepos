@@ -58,7 +58,6 @@ class Tax_jurisdictions extends Secure_Controller
     }
 
     /**
-     * @param int $row_id
      * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
@@ -69,7 +68,6 @@ class Tax_jurisdictions extends Secure_Controller
     }
 
     /**
-     * @param int $tax_jurisdiction_id
      * @return string
      */
     public function getView(int $tax_jurisdiction_id = NEW_ENTRY): string
@@ -81,7 +79,6 @@ class Tax_jurisdictions extends Secure_Controller
 
 
     /**
-     * @param int $jurisdictionId
      * @return ResponseInterface
      */
     public function postSave(int $jurisdictionId = NEW_ENTRY): ResponseInterface

@@ -136,9 +136,6 @@ class Mailchimp_lib
 {
     private $_connector;
 
-    /**
-     * @param array $params
-     */
     public function __construct(array $params = [])
     {
         $apiKey = (count($params) > 0 && !empty($params['api_key'])) ? $params['api_key'] : '';

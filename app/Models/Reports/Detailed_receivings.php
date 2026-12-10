@@ -13,7 +13,6 @@ use App\Models\Receiving;
 class Detailed_receivings extends Report
 {
     /**
-     * @param array $inputs
      * @return void
      */
     public function create(array $inputs): void
@@ -52,7 +51,6 @@ class Detailed_receivings extends Report
     }
 
     /**
-     * @param string $receivingId
      * @return array
      */
     public function getDataByReceivingId(string $receivingId): array
@@ -78,7 +76,6 @@ class Detailed_receivings extends Report
     }
 
     /**
-     * @param array $inputs
      * @return array
      */
     public function getData(array $inputs): array
@@ -150,7 +147,6 @@ class Detailed_receivings extends Report
     }
 
     /**
-     * @param array $inputs
      * @return array
      */
     public function getSummaryData(array $inputs): array

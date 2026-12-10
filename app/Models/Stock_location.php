@@ -38,7 +38,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param int $location_id
      * @return bool
      */
     public function exists(int $location_id = NEW_ENTRY): bool
@@ -62,7 +61,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param string $moduleId
      * @return ResultInterface
      */
     public function getUndeletedAll(string $moduleId = 'items'): ResultInterface
@@ -79,7 +77,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param string $module_id
      * @return bool
      */
     public function showLocations(string $module_id = 'items'): bool
@@ -98,7 +95,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param string $module_id
      * @return array
      */
     public function get_allowed_locations(string $module_id = 'items'): array
@@ -114,8 +110,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param int $location_id
-     * @param string $module_id
      * @return bool
      */
     public function is_allowed_location(int $location_id, string $module_id = 'items'): bool
@@ -132,7 +126,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param string $moduleId
      * @return int|null
      */
     public function getDefaultLocationId(string $moduleId = 'items'): ?int
@@ -154,7 +147,6 @@ class Stock_location extends Model
 
     /**
      * Marks a single stock location as the default, clearing the flag on all others.
-     * @param int $locationId
      * @return bool
      */
     public function setDefaultLocation(int $locationId): bool
@@ -209,9 +201,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param string $table
-     * @param array $orderedLocationIds
-     * @param int $offset
      * @return void
      */
     private function runSortOrderCaseUpdate(string $table, array $orderedLocationIds, int $offset): void
@@ -237,7 +226,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param int $location_id
      * @return string
      */
     public function getLocationName(int $location_id): string
@@ -249,8 +237,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param array $locationData
-     * @param int $locationId
      * @return bool
      */
     public function saveValue(array &$locationData, int $locationId): bool
@@ -313,9 +299,6 @@ class Stock_location extends Model
     }
 
     /**
-     * @param string $module
-     * @param int $location_id
-     * @param string $location_name
      * @return void
      */
     private function _insert_new_permission(string $module, int $location_id, string $location_name): void
@@ -348,7 +331,6 @@ class Stock_location extends Model
     /**
      * Deletes one item
      * @param int|null $locationId
-     * @param bool $purge
      * @return bool
      */
     public function delete($locationId = null, bool $purge = false): bool

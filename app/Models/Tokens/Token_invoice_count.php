@@ -12,9 +12,6 @@ use App\Models\Sale;
  */
 class Token_invoice_count extends Token
 {
-    /**
-     * @param string $value
-     */
     public function __construct(string $value = '')
     {
         parent::__construct($value);

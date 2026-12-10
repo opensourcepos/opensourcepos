@@ -218,7 +218,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param array|null $definition_ids
      * @return array
      */
     public function get_values_by_definitions(?array $definition_ids): array
@@ -242,8 +241,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param string $attribute_type
-     * @param int $definitionId
      * @return array
      */
     public function getDefinitionsByType(string $attribute_type, int $definitionId = NO_DEFINITION_ID): array
@@ -263,7 +260,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $definitionFlags
      * @param bool $include_types If true, returns array with definition_id => ['name' => name, 'type' => type]
      * @return array
      */
@@ -314,7 +310,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $definitionId
      * @return array
      */
     public function getDefinitionValues(int $definitionId): array
@@ -337,9 +332,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param array $results
-     * @param string $key
-     * @param string $value
      * @return array
      */
     private function to_array(array $results, string $key, string $value = ''): array
@@ -369,9 +361,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $definitionId
-     * @param string $from
-     * @param string $to
      * @return bool
      */
     private function check_data_validity(int $definitionId, string $from, string $to): bool
@@ -429,9 +418,6 @@ class Attribute extends Model
     /**
      * Converts data in attribute_values and attribute_links tables associated with the conversion of one attribute type to another.
      *
-     * @param int $definitionId
-     * @param string $fromType
-     * @param string $toType
      * @return boolean
      */
     private function convert_definition_data(int $definitionId, string $fromType, string $toType): bool
@@ -501,7 +487,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $definitionId
      * @return array
      */
     private function checkbox_attribute_values(int $definitionId): array
@@ -594,9 +579,6 @@ class Attribute extends Model
     /**
      * Inserts or updates an attribute link
      *
-     * @param int $itemId
-     * @param int $definitionId
-     * @param int $attributeId
      * @return bool True if the attribute link was saved successfully, false otherwise.
      */
     public function saveAttributeLink(int $itemId, int $definitionId, int $attributeId): bool
@@ -680,8 +662,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $itemId
-     * @param int|null $definitionId
      * @return object|null
      */
     public function get_link_value(int $itemId, ?int $definitionId): ?object
@@ -698,10 +678,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $itemId
-     * @param string $saleReceivingFk
-     * @param int|null $id
-     * @param int|null $definitionFlags
      * @return ResultInterface
      */
     public function get_link_values(int $itemId, string $saleReceivingFk, ?int $id, ?int $definitionFlags): ResultInterface
@@ -731,8 +707,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $itemId
-     * @param int $definitionId
      * @return object|null
      */
     public function getAttributeValue(int $itemId, int $definitionId): ?object
@@ -779,7 +753,6 @@ class Attribute extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
      * @return object
      */
     private function getEmptyObject(string $table_name): object
@@ -803,7 +776,6 @@ class Attribute extends Model
 
 
     /**
-     * @param int $itemId
      * @return array
      */
     public function get_attribute_values(int $itemId): array
@@ -819,9 +791,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $itemId
-     * @param string $saleReceivingFk
-     * @param int $id
      * @return void
      */
     public function copy_attribute_links(int $itemId, string $saleReceivingFk, int $id): void
@@ -838,8 +807,6 @@ class Attribute extends Model
     /**
      * Gets search suggestions (attribute values) for a specific attribute definition given a search term and definition_id
      *
-     * @param int $definitionId
-     * @param string $term
      * @return array
      */
     public function get_suggestions(int $definitionId, string $term): array
@@ -975,9 +942,6 @@ class Attribute extends Model
     /**
      * Saves the attribute_value and attribute_link in a CSV file if necessary
      *
-     * @param string $value
-     * @param array $attributeData
-     * @param int $itemId
      * @return bool|int
      */
     private function storeCSVAttributeValue(string $value, array $attributeData, int $itemId): bool|int
@@ -1031,7 +995,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param array $definition_ids
      * @return bool
      */
     public function deleteDefinitionList(array $definition_ids): bool
@@ -1046,8 +1009,6 @@ class Attribute extends Model
 
     /**
      * Deletes attribute links by definition ID
-     *
-     * @param int|array $definitionId
      */
     public function deleteAttributeLinksByDefinitionId(int|array $definitionId): void
     {
@@ -1063,7 +1024,6 @@ class Attribute extends Model
     /**
      * Deletes any attribute_links for a specific definition that do not have an item_id associated with them and are not DROPDOWN types
      *
-     * @param int $definitionId
      * @return boolean true is returned if the delete was successful or false if there were any failures
      */
     public function delete_orphaned_links(int $definitionId): bool
@@ -1126,7 +1086,6 @@ class Attribute extends Model
     /**
      *
      * @param array $attributes attributes that need to be fixed
-     * @param int $definitionId
      * @param string $definitionType This dictates what column should be populated in any new attribute_values that are created
      * @return bool
      */
@@ -1152,7 +1111,6 @@ class Attribute extends Model
     /**
      * Returns all attribute_ids and item_ids assigned to that definition_id
      *
-     * @param int $definitionId
      * @return array All attribute_id and item_id pairs in the attribute_links table with that attribute definition_id
      */
     public function get_attributes_by_definition(int $definitionId): array
@@ -1166,7 +1124,6 @@ class Attribute extends Model
     }
 
     /**
-     * @param string $attributeValue
      * @return int
      */
     private function getAttributeIdByValue(string $attributeValue): int
@@ -1181,8 +1138,6 @@ class Attribute extends Model
      * Deletes Attribute Links associated with a specific definition ID and attribute ID.
      * Does not delete rows where sale_id or receiving_id has a value to retain records.
      *
-     * @param int $definitionId
-     * @param int $attributeId
      * @return void
      */
     private function deleteAttributeLinksByDefinitionIdAndAttributeId(int $definitionId, int $attributeId): void
@@ -1199,9 +1154,6 @@ class Attribute extends Model
      * Updates the attribute_value, attribute_date, or attribute_decimal column in the attribute_values table based on
      * the provided data type for a specific attribute ID.
      *
-     * @param int $attributeId
-     * @param string $dataType
-     * @param mixed $attributeValue
      * @return void
      */
     private function updateAttributeValue(int $attributeId, string $dataType, mixed $attributeValue): void

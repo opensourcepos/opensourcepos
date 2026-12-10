@@ -354,7 +354,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Login as a specific user
      *
-     * @param int $personId
      * @return void
      */
     protected function loginAs(int $personId): void

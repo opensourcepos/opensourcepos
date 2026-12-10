@@ -59,7 +59,6 @@ class Db_log
     }
 
     /**
-     * @param float $time
      * @return array
      */
     private function convert_time(float $time): array

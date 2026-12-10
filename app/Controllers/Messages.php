@@ -27,7 +27,6 @@ class Messages extends Secure_Controller
     }
 
     /**
-     * @param int $personId
      * @return string
      */
     public function getView(int $personId = NEW_ENTRY): string
@@ -63,7 +62,6 @@ class Messages extends Secure_Controller
     /**
      * Sends an SMS message to a user. Used in app/Views/messages/form_sms.php.
      *
-     * @param int $personId
      * @return ResponseInterface
      * @noinspection PhpUnused
      */

@@ -76,7 +76,6 @@ class Giftcards extends Secure_Controller
     }
 
     /**
-     * @param int $row_id
      * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
@@ -87,7 +86,6 @@ class Giftcards extends Secure_Controller
     }
 
     /**
-     * @param int $giftcard_id
      * @return string
      */
     public function getView(int $giftcard_id = NEW_ENTRY): string
@@ -111,7 +109,6 @@ class Giftcards extends Secure_Controller
     }
 
     /**
-     * @param int $giftcard_id
      * @return ResponseInterface
      */
     public function postSave(int $giftcard_id = NEW_ENTRY): ResponseInterface

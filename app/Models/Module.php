@@ -21,7 +21,6 @@ class Module extends Model
     ];
 
     /**
-     * @param string $module_id
      * @return string
      */
     public function get_module_name(string $module_id): string
@@ -39,7 +38,6 @@ class Module extends Model
     }
 
     /**
-     * @param string $module_id
      * @return string
      */
     public function get_module_desc(string $module_id): string
@@ -92,7 +90,6 @@ class Module extends Model
     }
 
     /**
-     * @param int $person_id
      * @return ResultInterface
      */
     public function get_allowed_home_modules(int $person_id): ResultInterface
@@ -110,7 +107,6 @@ class Module extends Model
     }
 
     /**
-     * @param int $person_id
      * @return ResultInterface
      */
     public function get_allowed_office_modules(int $person_id): ResultInterface

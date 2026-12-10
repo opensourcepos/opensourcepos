@@ -13,9 +13,6 @@ class Token_invoice_sequence extends Token
 {
     private Appconfig $appconfig;
 
-    /**
-     * @param string $value
-     */
     public function __construct(string $value = '')
     {
         parent::__construct($value);

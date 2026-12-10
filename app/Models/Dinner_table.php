@@ -21,7 +21,6 @@ class Dinner_table extends Model
     ];
 
     /**
-     * @param int $dinner_table_id
      * @return bool
      */
     public function exists(int $dinner_table_id): bool
@@ -33,8 +32,6 @@ class Dinner_table extends Model
     }
 
     /**
-     * @param array $table_data
-     * @param int $dinner_table_id
      * @return bool
      */
     public function save_value(array $table_data, int $dinner_table_id): bool
@@ -88,7 +85,6 @@ class Dinner_table extends Model
     }
 
     /**
-     * @param int $dinner_table_id
      * @return bool
      */
     public function is_occupied(int $dinner_table_id): bool

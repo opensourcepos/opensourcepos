@@ -96,8 +96,6 @@ function overridePrefix(string $prefix = '', ?BaseConnection $db = null): string
 /**
  * Creates a primary key on the specified table and index column.
  *
- * @param string $table
- * @param string $index
  * @return void
  */
 function createPrimaryKey(string $table, string $index): void {
@@ -125,8 +123,6 @@ function createPrimaryKey(string $table, string $index): void {
  * for "no constraints found", so callers never proceed with schema changes on a
  * wrong assumption.
  *
- * @param string|null $table
- * @param string|null $column
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
  *
  * @return array containing the deleted constraints in case they need to be recreated after.
@@ -244,8 +240,6 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
 /**
  * Deletes the specified index from the specified table.
  *
- * @param string $table
- * @param string $index
  * @return void
  */
 function deleteIndex(string $table, string $index): void {
@@ -258,8 +252,6 @@ function deleteIndex(string $table, string $index): void {
 /**
  * Checks if the specified index exists on the specified table.
  *
- * @param string $table
- * @param string $index
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
  *
  * @return bool
@@ -295,11 +287,9 @@ function indexExists(string $table, string $index, ?BaseConnection $db = null): 
 /**
  * Checks if the specified table has a primary key.
  *
- * @param string $table
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
  *
  * @return bool
- *
  * @throws DatabaseException If the metadata query fails.
  */
 function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
@@ -341,8 +331,6 @@ function recreateForeignKeyConstraints(array $constraints): void {
 /**
  * Checks if a foreign key constraint exists in the specified table.
  *
- * @param string $constraintName
- * @param string $tableName
  * @return bool true when the constraint exists, false otherwise.
  */
 function foreignKeyExists(string $constraintName, string $tableName): bool {

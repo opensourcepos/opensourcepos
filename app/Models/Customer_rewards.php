@@ -21,7 +21,6 @@ class Customer_rewards extends Model
     ];
 
     /**
-     * @param int $package_id
      * @return bool
      */
     public function exists(int $package_id): bool
@@ -33,8 +32,6 @@ class Customer_rewards extends Model
     }
 
     /**
-     * @param array $package_data
-     * @param int $package_id
      * @return bool
      */
     public function save_value(array $package_data, int $package_id): bool
@@ -57,7 +54,6 @@ class Customer_rewards extends Model
     }
 
     /**
-     * @param int $package_id
      * @return string
      */
     public function get_name(int $package_id): string
@@ -69,7 +65,6 @@ class Customer_rewards extends Model
     }
 
     /**
-     * @param int $package_id
      * @return float
      */
     public function get_points_percent(int $package_id): float

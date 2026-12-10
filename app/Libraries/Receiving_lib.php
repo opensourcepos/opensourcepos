@@ -52,7 +52,6 @@ class Receiving_lib
     }
 
     /**
-     * @param array $cart_data
      * @return void
      */
     public function set_cart(array $cart_data): void
@@ -81,7 +80,6 @@ class Receiving_lib
     }
 
     /**
-     * @param int $supplier_id
      * @return void
      */
     public function set_supplier(int $supplier_id): void
@@ -110,7 +108,6 @@ class Receiving_lib
     }
 
     /**
-     * @param string $mode
      * @return void
      */
     public function set_mode(string $mode): void
@@ -152,7 +149,6 @@ class Receiving_lib
     }
 
     /**
-     * @param string $comment
      * @return void
      */
     public function set_comment(string $comment): void
@@ -177,7 +173,6 @@ class Receiving_lib
     }
 
     /**
-     * @param string $reference
      * @return void
      */
     public function set_reference(string $reference): void
@@ -203,7 +198,6 @@ class Receiving_lib
     }
 
     /**
-     * @param bool $print_after_sale
      * @return void
      */
     public function set_print_after_sale(bool $print_after_sale): void
@@ -212,7 +206,6 @@ class Receiving_lib
     }
 
     /**
-     * @param int $stockSource
      * @return void
      */
     public function set_stock_source(int $stockSource): void
@@ -261,17 +254,6 @@ class Receiving_lib
     }
 
     /**
-     * @param string $itemId
-     * @param int $quantity
-     * @param int|null $itemLocation
-     * @param float $discount
-     * @param int $discountType
-     * @param float|null $price
-     * @param string|null $description
-     * @param string|null $serialNumber
-     * @param float|null $receivingQuantity
-     * @param int|null $receivingId
-     * @param bool $includeDeleted
      * @return bool
      */
     public function add_item(string $itemId, int $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
@@ -363,14 +345,6 @@ class Receiving_lib
     }
 
     /**
-     * @param $line
-     * @param string $description
-     * @param string $serialnumber
-     * @param float $quantity
-     * @param float $discount
-     * @param int|null $discountType
-     * @param float $price
-     * @param float $receivingQuantity
      * @return bool
      */
     public function edit_item($line, string $description, string $serialnumber, float $quantity, float $discount, ?int $discountType, float $price, float $receivingQuantity): bool
@@ -407,7 +381,6 @@ class Receiving_lib
     }
 
     /**
-     * @param int $receiptReceivingId
      * @return void
      */
     public function return_entire_receiving(int $receiptReceivingId): void
@@ -433,10 +406,6 @@ class Receiving_lib
     }
 
     /**
-     * @param string $external_item_kit_id
-     * @param int $item_location
-     * @param float $discount
-     * @param int $discountType
      * @return void
      */
     public function add_item_kit(string $external_item_kit_id, int $item_location, float $discount, int $discountType): void
@@ -451,7 +420,6 @@ class Receiving_lib
     }
 
     /**
-     * @param int $receivingId
      * @return void
      */
     public function copy_entire_receiving(int $receivingId): void
@@ -480,11 +448,6 @@ class Receiving_lib
     }
 
     /**
-     * @param float $quantity
-     * @param float $price
-     * @param float $discount
-     * @param int|null $discountType
-     * @param float $receivingQuantity
      * @return string
      */
     public function get_item_total(float $quantity, float $price, float $discount, ?int $discountType, float $receivingQuantity): string

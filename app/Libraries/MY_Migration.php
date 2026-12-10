@@ -117,7 +117,6 @@ class MY_Migration extends MigrationRunner
     }
 
     /**
-     * @param string $ci3_migrations_version
      * @return void
      */
     private function migrateTable(string $ci3_migrations_version): void
