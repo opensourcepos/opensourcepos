@@ -37,9 +37,6 @@ class CI3SecretConverter
         'smtp_pass',
     ];
 
-    /**
-     * @var Appconfig|null
-     */
     private ?Appconfig $model;
 
     public function __construct(?Appconfig $model = null)
