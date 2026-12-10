@@ -80,7 +80,7 @@
                 const $marker = $(this);
                 const id = $marker.attr('id');
 
-                dialog_ref.addButton({
+                dialog_ref.getButtons().unshift({
                     id: id,
                     label: $marker.data('label'),
                     cssClass: $marker.data('css-class') || 'btn-default',
@@ -90,10 +90,10 @@
                     }
                 });
 
-                const $button = dialog_ref.getButton(id);
-                $button.prependTo($button.parent());
                 $marker.remove();
             });
+
+            dialog_ref.updateButtons();
         };
 
         $(selector).each(function(index, $element) {
