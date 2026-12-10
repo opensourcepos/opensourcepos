@@ -18,9 +18,6 @@ class Token_work_order_sequence extends Token
         $this->appconfig = model(AppConfig::class);
     }
 
-    /**
-     * @return string
-     */
     public function token_id(): string
     {
         return 'WSEQ';

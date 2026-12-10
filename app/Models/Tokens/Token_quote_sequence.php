@@ -18,9 +18,6 @@ class Token_quote_sequence extends Token
         $this->appconfig = model(AppConfig::class);
     }
 
-    /**
-     * @return string
-     */
     public function token_id(): string
     {
         return 'QSEQ';

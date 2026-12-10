@@ -104,9 +104,6 @@ class Item_kits extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         // Calculate the total cost and retail price of the Kit, so it can be added to the table refresh
@@ -240,7 +237,6 @@ class Item_kits extends Secure_Controller
     /**
      * Checks the validity of the item kit number. Used in app/Views/item_kits/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckItemNumber(): ResponseInterface
@@ -253,7 +249,6 @@ class Item_kits extends Secure_Controller
      * AJAX called function that generates barcodes for selected item_kits.
      *
      * @param string $itemKitIds Colon separated list of item_kit_id values to generate barcodes for.
-     * @return string
      * @noinspection PhpUnused
      */
     public function getGenerateBarcodes(string $itemKitIds): string

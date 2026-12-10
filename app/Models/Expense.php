@@ -65,9 +65,6 @@ class Expense extends Model
         return $employee->getInfo($builder->get()->getRow()->employee_id);
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_multiple_info(array $expense_ids): ResultInterface
     {
         $builder = $this->db->table('expenses');
@@ -87,8 +84,6 @@ class Expense extends Model
 
     /**
      * Searches expenses
-     *
-     * @return ResultInterface|false|string
      */
     public function search(string $search, array $filters, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'expense_id', ?string $order = 'asc', ?bool $count_only = false): false|string|ResultInterface
     {
@@ -226,7 +221,6 @@ class Expense extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {

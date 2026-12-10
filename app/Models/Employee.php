@@ -46,9 +46,6 @@ class Employee extends Person
         return ($builder->get()->getNumRows() == 1);
     }
 
-    /**
-     * @return bool
-     */
     public function username_exists(int $employee_id, string $username): bool
     {
         $builder = $this->db->table('employees');

@@ -22,9 +22,6 @@ class Summary_payments extends Summary_report
         ];
     }
 
-    /**
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $cashPayment = lang('Sales.cash');
@@ -126,9 +123,6 @@ class Summary_payments extends Summary_report
         return array_merge($sales, $separator, $payments);
     }
 
-    /**
-     * @return void
-     */
     protected function create_summary_payments_temp_tables(string $where): void
     {
         $decimals = totals_decimals();

@@ -12,9 +12,6 @@ use App\Models\Sale;
  */
 class Detailed_sales extends Report
 {
-    /**
-     * @return void
-     */
     public function create(array $inputs): void
     {
         // Create our temp tables to work with the data in our report
@@ -22,9 +19,6 @@ class Detailed_sales extends Report
         $sale->create_temp_table($inputs);
     }
 
-    /**
-     * @return array
-     */
     public function getDataColumns(): array
     {
         return [
@@ -63,9 +57,6 @@ class Detailed_sales extends Report
         ];
     }
 
-    /**
-     * @return array
-     */
     public function getDataBySaleId(int $saleId): array
     {
         $builder = $this->db->table('sales_items_temp');
@@ -87,9 +78,6 @@ class Detailed_sales extends Report
         return $builder->get()->getRowArray();
     }
 
-    /**
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');
@@ -206,9 +194,6 @@ class Detailed_sales extends Report
         return $data;
     }
 
-    /**
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');

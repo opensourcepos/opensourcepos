@@ -39,8 +39,6 @@ class Appconfig extends Model
 
     /**
      * Get all OpenSourcePOS configuration values from the database.
-     *
-     * @return ResultInterface
      */
     public function get_all(): ResultInterface
     {
@@ -50,9 +48,6 @@ class Appconfig extends Model
         return $builder->get();
     }
 
-    /**
-     * @return string
-     */
     public function get_value(string $key, string $default = ''): string
     {
         $builder = $this->db->table('app_config');
@@ -130,9 +125,6 @@ class Appconfig extends Model
     }
 
 
-    /**
-     * @return bool
-     */
     public function delete_all(): bool
     {
         $builder = $this->db->table('app_config');

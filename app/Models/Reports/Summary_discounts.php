@@ -18,9 +18,6 @@ class Summary_discounts extends Summary_report
         ];
     }
 
-    /**
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $config = config(OSPOS::class)->settings;

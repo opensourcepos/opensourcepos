@@ -65,7 +65,6 @@ function executeScript(string $path, bool $withTransaction = false, ?BaseConnect
  *
  * @param array $foreignKeys names of the foreign key constraints to drop
  * @param string $table name of the table the foreign key constraints are on
- * @return void
  */
 function dropForeignKeyConstraints(array $foreignKeys, string $table): void
 {
@@ -95,8 +94,6 @@ function overridePrefix(string $prefix = '', ?BaseConnection $db = null): string
 
 /**
  * Creates a primary key on the specified table and index column.
- *
- * @return void
  */
 function createPrimaryKey(string $table, string $index): void {
     if (! primaryKeyExists($table)) {
@@ -239,8 +236,6 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
 
 /**
  * Deletes the specified index from the specified table.
- *
- * @return void
  */
 function deleteIndex(string $table, string $index): void {
     if (indexExists($table, $index)) {
@@ -254,7 +249,6 @@ function deleteIndex(string $table, string $index): void {
  *
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
  *
- * @return bool
  *
  * @throws DatabaseException If the metadata query fails.
  */
@@ -289,7 +283,6 @@ function indexExists(string $table, string $index, ?BaseConnection $db = null): 
  *
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
  *
- * @return bool
  * @throws DatabaseException If the metadata query fails.
  */
 function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
@@ -358,7 +351,6 @@ function foreignKeyExists(string $constraintName, string $tableName): bool {
  *
  * @param string $table The name of the table.
  * @param string $column The name of the column to drop.
- * @return void
  */
 function dropColumnIfExists(string $table, string $column): void
 {

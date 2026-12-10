@@ -30,9 +30,6 @@ class Tax_codes extends Secure_Controller
         return view('taxes/tax_codes', $this->get_data());
     }
 
-    /**
-     * @return array
-     */
     public function get_data(): array
     {
 
@@ -65,9 +62,6 @@ class Tax_codes extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_tax_code_data_row($this->tax_code->get_info($row_id));

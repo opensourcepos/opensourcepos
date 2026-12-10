@@ -1,8 +1,5 @@
 <?php
 
-/**
- * @return array
- */
 function get_report_link(string $report_name, string $report_prefix = '', string $lang_key = ''): array
 {
     $path = 'reports/';
@@ -28,7 +25,6 @@ function get_report_link(string $report_name, string $report_prefix = '', string
 
 /**
  * @param string[] $restrict_views
- * @return bool
  */
 function can_show_report(string $permission_id, array $restrict_views = []): bool
 {

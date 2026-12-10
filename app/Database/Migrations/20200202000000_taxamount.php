@@ -63,9 +63,6 @@ class Migration_TaxAmount extends Migration
      */
     public function down(): void {}
 
-    /**
-     * @return void
-     */
     private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals, bool $tax_included): void
     {
         $customer_sales_tax_support = false;
@@ -92,9 +89,6 @@ class Migration_TaxAmount extends Migration
         $this->save_sales_tax($sales_taxes);
     }
 
-    /**
-     * @return ResultInterface
-     */
     private function get_unmigrated(int $block_count): ResultInterface
     {
         $builder = $this->db->table('sales_items_taxes as SIT');
@@ -109,9 +103,6 @@ class Migration_TaxAmount extends Migration
         return $builder->get();
     }
 
-    /**
-     * @return int
-     */
     private function get_count_of_unmigrated(): int
     {
         $result = $this->db->query('SELECT COUNT(*) FROM(SELECT SIT.sale_id, ST.sale_id as sales_taxes_sale_id FROM '
@@ -130,9 +121,6 @@ class Migration_TaxAmount extends Migration
         return $result[0]['COUNT(*)'] ?: 0;
     }
 
-    /**
-     * @return ResultInterface
-     */
     private function get_sale_items_for_migration(int $sale_id): ResultInterface
     {
         $builder = $this->db->table('sales_items as sales_items');
@@ -149,9 +137,6 @@ class Migration_TaxAmount extends Migration
         return $builder->get();
     }
 
-    /**
-     * @return void
-     */
     private function update_sales_items_taxes_amount(int $sale_id, int $line, string $name, float $percent, int $tax_type, float $item_tax_amount): void
     {
         $builder = $this->db->table('sales_items_taxes');
@@ -162,9 +147,6 @@ class Migration_TaxAmount extends Migration
         $builder->update(['tax_type' => $tax_type, 'item_tax_amount' => $item_tax_amount]);
     }
 
-    /**
-     * @return void
-     */
     private function save_sales_tax(array &$sales_taxes): void
     {
         $builder = $this->db->table('sales_taxes');
@@ -174,9 +156,6 @@ class Migration_TaxAmount extends Migration
         }
     }
 
-    /**
-     * @return string
-     */
     public function get_item_total(string $quantity, string $price, string $discount, bool $include_discount = false): string
     {
         $total = bcmul($quantity, $price);
@@ -188,9 +167,6 @@ class Migration_TaxAmount extends Migration
         return $total;
     }
 
-    /**
-     * @return float
-     */
     public function get_item_tax(string $tax_basis, string $tax_percentage, int $rounding_mode, int $decimals): float
     {
         $tax_fraction = bcdiv(bcadd('100', $tax_percentage), '100');
@@ -200,9 +176,6 @@ class Migration_TaxAmount extends Migration
         return $this->round_number($rounding_mode, $tax_amount, $decimals);
     }
 
-    /**
-     * @return float
-     */
     public function get_sales_tax_for_amount(string $tax_basis, string $tax_percentage, int $rounding_mode, int $decimals): float
     {
         $tax_fraction = bcdiv($tax_percentage, '100');
@@ -211,9 +184,6 @@ class Migration_TaxAmount extends Migration
         return $this->round_number($rounding_mode, $tax_amount, $decimals);
     }
 
-    /**
-     * @return float
-     */
     public function round_number(int $rounding_mode, string $amount, int $decimals): float
     {
         $amount = (float)$amount;
@@ -233,9 +203,6 @@ class Migration_TaxAmount extends Migration
         return $rounded_total;
     }
 
-    /**
-     * @return void
-     */
     public function update_sales_taxes(array &$sales_taxes, int $tax_type, string $tax_group, float $tax_rate, string $tax_basis, string $item_tax_amount, int $tax_group_sequence, int $rounding_code, int $sale_id, string $name = '', string $tax_code = ''): void
     {
         $tax_group_index = $this->clean('X' . $tax_group);
@@ -267,9 +234,6 @@ class Migration_TaxAmount extends Migration
         }
     }
 
-    /**
-     * @return string
-     */
     public function clean(string $string): string
     {
         $string = str_replace(' ', '-', $string); // Replaces all spaces with hyphens.
@@ -277,9 +241,6 @@ class Migration_TaxAmount extends Migration
         return preg_replace('/[^A-Za-z0-9\-]/', '', $string); // Removes special chars.
     }
 
-    /**
-     * @return void
-     */
     public function apply_invoice_taxing(array &$sales_taxes): void
     {
         if (!empty($sales_taxes)) {
@@ -297,9 +258,6 @@ class Migration_TaxAmount extends Migration
         }
     }
 
-    /**
-     * @return void
-     */
     public function round_sales_taxes(array &$sales_taxes): void
     {
         if (!empty($sales_taxes)) {

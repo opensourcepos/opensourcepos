@@ -21,9 +21,6 @@ class Summary_sales extends Summary_report
         ];
     }
 
-    /**
-     * @return void
-     */
     protected function _select(array $inputs, object &$builder): void
     {
         parent::_select($inputs, $builder);
@@ -35,9 +32,6 @@ class Summary_sales extends Summary_report
         ');
     }
 
-    /**
-     * @return void
-     */
     protected function _group_order(object &$builder): void
     {
         $builder->groupBy('sale_date');

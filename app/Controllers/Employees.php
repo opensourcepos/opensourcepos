@@ -48,8 +48,6 @@ class Employees extends Persons
 
     /**
      * AJAX called function gives search suggestions based on what is being searched for.
-     *
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -312,7 +310,6 @@ class Employees extends Persons
     /**
      * Checks an employee username against the database. Used in app\Views\employees\form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getCheckUsername($employee_id): ResponseInterface

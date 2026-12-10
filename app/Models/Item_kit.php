@@ -197,9 +197,6 @@ class Item_kit extends Model
         return $builder->delete();
     }
 
-    /**
-     * @return array
-     */
     public function get_search_suggestions(string $search, int $limit = 25): array
     {
         $suggestions = [];

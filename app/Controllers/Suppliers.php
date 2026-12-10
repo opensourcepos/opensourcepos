@@ -29,7 +29,6 @@ class Suppliers extends Persons
 
     /**
      * Gets one row for a supplier manage table. This is called using AJAX to update one row.
-     * @return ResponseInterface
      */
     public function getRow($row_id): ResponseInterface
     {
@@ -67,7 +66,6 @@ class Suppliers extends Persons
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      **/
     public function getSuggest(): ResponseInterface
     {

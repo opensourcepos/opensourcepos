@@ -37,9 +37,6 @@ class Stock_location extends Model
         $this->session = session();
     }
 
-    /**
-     * @return bool
-     */
     public function exists(int $location_id = NEW_ENTRY): bool
     {
         $builder = $this->db->table('stock_locations');
@@ -48,9 +45,6 @@ class Stock_location extends Model
         return ($builder->get()->getNumRows() >= 1);
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function getAll(): ResultInterface
     {
         $builder = $this->db->table('stock_locations');
@@ -60,9 +54,6 @@ class Stock_location extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function getUndeletedAll(string $moduleId = 'items'): ResultInterface
     {
         $builder = $this->db->table('stock_locations');
@@ -76,9 +67,6 @@ class Stock_location extends Model
         return $builder->get();
     }
 
-    /**
-     * @return bool
-     */
     public function showLocations(string $module_id = 'items'): bool
     {
         $stockLocations = $this->get_allowed_locations($module_id);
@@ -86,17 +74,11 @@ class Stock_location extends Model
         return count($stockLocations) > 1;
     }
 
-    /**
-     * @return bool
-     */
     public function multipleLocations(): bool
     {
         return $this->getAll()->getNumRows() > 1;
     }
 
-    /**
-     * @return array
-     */
     public function get_allowed_locations(string $module_id = 'items'): array
     {
         $stock = $this->getUndeletedAll($module_id)->getResultArray();
@@ -109,9 +91,6 @@ class Stock_location extends Model
         return $stockLocations;
     }
 
-    /**
-     * @return bool
-     */
     public function is_allowed_location(int $location_id, string $module_id = 'items'): bool
     {
         $builder = $this->db->table('stock_locations');
@@ -125,9 +104,6 @@ class Stock_location extends Model
         return ($builder->get()->getNumRows() == 1);
     }
 
-    /**
-     * @return int|null
-     */
     public function getDefaultLocationId(string $moduleId = 'items'): ?int
     {
         $builder = $this->db->table('stock_locations');
@@ -147,7 +123,6 @@ class Stock_location extends Model
 
     /**
      * Marks a single stock location as the default, clearing the flag on all others.
-     * @return bool
      */
     public function setDefaultLocation(int $locationId): bool
     {
@@ -200,9 +175,6 @@ class Stock_location extends Model
         return $this->db->transStatus();
     }
 
-    /**
-     * @return void
-     */
     private function runSortOrderCaseUpdate(string $table, array $orderedLocationIds, int $offset): void
     {
         $caseSql = 'CASE location_id';
@@ -225,9 +197,6 @@ class Stock_location extends Model
         );
     }
 
-    /**
-     * @return string
-     */
     public function getLocationName(int $location_id): string
     {
         $builder = $this->db->table('stock_locations');
@@ -236,9 +205,6 @@ class Stock_location extends Model
         return $builder->get()->getRow()->location_name;
     }
 
-    /**
-     * @return bool
-     */
     public function saveValue(array &$locationData, int $locationId): bool
     {
         $locationName = $locationData['location_name'];
@@ -298,9 +264,6 @@ class Stock_location extends Model
         return $builder->update($locationDataToSave);
     }
 
-    /**
-     * @return void
-     */
     private function _insert_new_permission(string $module, int $location_id, string $location_name): void
     {
         // Insert new permission for stock location
@@ -331,7 +294,6 @@ class Stock_location extends Model
     /**
      * Deletes one item
      * @param int|null $locationId
-     * @return bool
      */
     public function delete($locationId = null, bool $purge = false): bool
     {

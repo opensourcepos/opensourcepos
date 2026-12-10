@@ -163,7 +163,6 @@ class security_helperTest extends CIUnitTestCase
      * after the key has already been rotated.
      *
      * @param array<string,string> $values column => CI3 ciphertext
-     * @return Appconfig
      */
     private function failingFakeAppconfig(array $values): Appconfig
     {
