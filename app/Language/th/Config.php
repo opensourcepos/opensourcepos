@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'ค่าปริยายของความคิดเห็น',
     'receipt'                                   => 'ใบเสร็จ',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'ตั้งค่าใบเสร็จ',
     'receipt_default'                           => 'ค่าเริ่มต้น',

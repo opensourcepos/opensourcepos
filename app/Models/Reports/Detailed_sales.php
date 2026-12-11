@@ -28,7 +28,7 @@ class Detailed_sales extends Report
      */
     public function getDataColumns(): array
     {
-        return [    // TODO: Duplicated code
+        return [
             'summary' => [
                 ['id'            => lang('Reports.sale_id')],
                 ['type_code'     => lang('Reports.code_type')],
@@ -65,10 +65,10 @@ class Detailed_sales extends Report
     }
 
     /**
-     * @param int $sale_id
+     * @param int $saleId
      * @return array
      */
-    public function getDataBySaleId(int $sale_id): array
+    public function getDataBySaleId(int $saleId): array
     {
         $builder = $this->db->table('sales_items_temp');
         $builder->select('sale_id,
@@ -84,7 +84,7 @@ class Detailed_sales extends Report
             MAX(payment_type) AS payment_type,
             MAX(sale_status) AS sale_status,
             comment');
-        $builder->where('sale_id', $sale_id);
+        $builder->where('sale_id', $saleId);
 
         return $builder->get()->getRowArray();
     }
@@ -119,7 +119,7 @@ class Detailed_sales extends Report
             MAX(payment_type) AS payment_type,
             MAX(comment) AS comment');
 
-        if ($inputs['location_id'] != 'all') {    // TODO: Duplicated code
+        if ($inputs['location_id'] != 'all') {
             $builder->where('item_location', $inputs['location_id']);
         }
 
@@ -218,7 +218,7 @@ class Detailed_sales extends Report
         $builder = $this->db->table('sales_items_temp');
         $builder->select('SUM(subtotal) AS subtotal, SUM(tax) AS tax, SUM(total) AS total, SUM(cost) AS cost, SUM(profit) AS profit');
 
-        if ($inputs['location_id'] != 'all') {    // TODO: Duplicated code
+        if ($inputs['location_id'] != 'all') {
             $builder->where('item_location', $inputs['location_id']);
         }
 

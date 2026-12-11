@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Standaard offerte opmerkingen',
     'receipt'                                   => 'Kassabon',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Kassabon afdrukinstellingen',
     'receipt_default'                           => 'Standaard',

@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Standardoffert kommentar',
     'receipt'                                   => 'Kvitto',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Kvittosutskriftsinställningar',
     'receipt_default'                           => 'Standard',
