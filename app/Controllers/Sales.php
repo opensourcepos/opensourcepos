@@ -668,6 +668,11 @@ class Sales extends Secure_Controller
                 : parse_decimals($this->request->getPost('discount'));
             $discount = $discount ?: 0;
 
+            // The register only posts discount_type when the toggle changes, so fall back to the cart line's type
+            $effectiveDiscountType = $discount_type !== null && $discount_type !== ''
+                ? (int) $discount_type
+                : (int) ($this->sale_lib->get_cart()[$line]['discount_type'] ?? PERCENT);
+
             // Return mode legitimately uses negative quantities for refunds
             if ($this->sale_lib->get_mode() != 'return' && $quantity < 0) {
                 $data['error'] = lang('Sales.negative_quantity_invalid');
@@ -675,13 +680,13 @@ class Sales extends Secure_Controller
             }
 
             // Business logic: discount bounds depend on discount_type and item values
-            if ($discount_type == PERCENT && $discount > 100) {
+            if ($effectiveDiscountType === PERCENT && $discount > 100) {
                 $data['error'] = lang('Sales.discount_percent_exceeds_100');
                 return $this->reload($data);
             }
 
             $precision = totals_decimals();
-            if ($discount_type == FIXED && bccomp((string)$discount, bcmul((string)abs($quantity), (string)$price, $precision), $precision) > 0) {
+            if ($effectiveDiscountType === FIXED && bccomp((string) $discount, bcmul((string) abs($quantity), (string) $price, $precision), $precision) > 0) {
                 $data['error'] = lang('Sales.discount_exceeds_item_total');
                 return $this->reload($data);
             }
