@@ -134,7 +134,7 @@ class SalesControllerTest extends CIUnitTestCase
      * Sale_lib::add_item() produces, so tests can target postEditItem's
      * authorization branch without exercising the full add-item flow.
      */
-    protected function seedCartLine(int $line, string $price, int $itemId): void
+    protected function seedCartLine(int $line, string $price, int $itemId, int $discountType = PERCENT): void
     {
         $this->withSession(array_merge($this->session, [
             'sales_cart' => [
@@ -153,7 +153,7 @@ class SalesControllerTest extends CIUnitTestCase
                     'is_serialized'         => false,
                     'quantity'              => '1',
                     'discount'              => '0',
-                    'discount_type'         => 0,
+                    'discount_type'         => $discountType,
                     'in_stock'              => '10',
                     'price'                 => $price,
                     'cost_price'            => '1.00',
@@ -390,6 +390,152 @@ class SalesControllerTest extends CIUnitTestCase
         $session = Services::session();
         $cart = $session->get('sales_cart');
         $this->assertEquals('0.01', $cart[1]['price']);
+    }
+
+    public function testPostEditItem_AcceptsFixedDiscountAboveHundredWithoutDiscountType(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '200.00', $itemId, FIXED);
+
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '200.00',
+            'quantity'     => '1',
+            'discount'     => '150',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertDontSee(lang('Sales.discount_percent_exceeds_100'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('150', $cart[1]['discount']);
+        $this->assertSame(FIXED, $cart[1]['discount_type']);
+    }
+
+    public function testPostEditItem_RejectsFixedDiscountAboveLineTotalWithoutDiscountType(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '50.00', $itemId, FIXED);
+
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '50.00',
+            'quantity'     => '1',
+            'discount'     => '60',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.discount_exceeds_item_total'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
+    }
+
+    public function testPostEditItem_RejectsFixedDiscountAboveUnitPriceWithoutDiscountType(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '100.00', $itemId, FIXED);
+
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '100.00',
+            'quantity'     => '2',
+            'discount'     => '150',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.discount_exceeds_item_total'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
+    }
+
+    public function testPostEditItem_RejectsFixedDiscountAboveUnitPriceBeyondCurrencyDecimals(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '200.00', $itemId, FIXED);
+
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '200.00',
+            'quantity'     => '1000',
+            'discount'     => '200.009',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.discount_exceeds_item_total'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
+    }
+
+    public function testPostEditItem_RejectsLargeFixedDiscountWithoutBcmathError(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '200.00', $itemId, FIXED);
+
+        // As a string this float becomes "1.0E+14", which bcmath rejects
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '200.00',
+            'quantity'     => '1',
+            'discount'     => '99999999999999.99',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.discount_exceeds_item_total'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
+    }
+
+    public function testPostEditItem_RejectsPercentDiscountAboveHundredWithoutDiscountType(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '200.00', $itemId);
+
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '200.00',
+            'quantity'     => '1',
+            'discount'     => '150',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.discount_percent_exceeds_100'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
     }
 
     public function testPostAddPaymentRejectsNegativeAmountTendered(): void
