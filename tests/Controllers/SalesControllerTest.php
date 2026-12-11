@@ -441,6 +441,30 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertSame('0', $cart[1]['discount']);
     }
 
+    public function testPostEditItem_RejectsFixedDiscountAboveUnitPriceWithoutDiscountType(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '100.00', $itemId, FIXED);
+
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '100.00',
+            'quantity'     => '2',
+            'discount'     => '150',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.discount_exceeds_item_total'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
+    }
+
     public function testPostEditItem_RejectsPercentDiscountAboveHundredWithoutDiscountType(): void
     {
         $cashierId = $this->createCashierWithoutChangePriceGrant();

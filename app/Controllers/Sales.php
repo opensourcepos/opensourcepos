@@ -686,7 +686,7 @@ class Sales extends Secure_Controller
             }
 
             $precision = totals_decimals();
-            if ($effectiveDiscountType === FIXED && bccomp((string) $discount, bcmul((string) abs($quantity), (string) $price, $precision), $precision) > 0) {
+            if ($effectiveDiscountType === FIXED && bccomp((string) $discount, (string) $price, $precision) > 0) {
                 $data['error'] = lang('Sales.discount_exceeds_item_total');
                 return $this->reload($data);
             }
