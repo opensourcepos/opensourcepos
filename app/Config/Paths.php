@@ -85,10 +85,6 @@ class Paths
      * the .env file is located.
      * Please consider security implications when changing this
      * value - the directory should not be publicly accessible.
-     *
-     * Set the OSPOS_ENV_DIR environment variable to relocate the .env
-     * (and .env.lock) outside the application tree, e.g. to a dedicated
-     * config directory bind-mounted into the container.
      */
     public string $envDirectory = __DIR__ . '/../../';
 
