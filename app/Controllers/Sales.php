@@ -686,9 +686,11 @@ class Sales extends Secure_Controller
             }
 
             $precision = totals_decimals();
-            // Compare at the discount's own scale so digits beyond the currency decimals still count
-            $discountScale = max($precision, strlen(explode('.', (string) $discount, 2)[1] ?? ''));
-            if ($effectiveDiscountType === FIXED && bccomp((string) $discount, (string) $price, $discountScale) > 0) {
+            // Compare at the discount's own scale (PHP_FLOAT_DIG significant digits) so digits beyond the currency decimals still count;
+            // number_format() because a string cast can give exponent notation (1.0E+14), which bcmath rejects
+            $discountScale  = max($precision, PHP_FLOAT_DIG - strlen((string) (int) $discount));
+            $discountString = number_format((float) $discount, $discountScale, '.', '');
+            if ($effectiveDiscountType === FIXED && bccomp($discountString, (string) $price, $discountScale) > 0) {
                 $data['error'] = lang('Sales.discount_exceeds_item_total');
                 return $this->reload($data);
             }

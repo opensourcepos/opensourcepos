@@ -489,6 +489,31 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertSame('0', $cart[1]['discount']);
     }
 
+    public function testPostEditItem_RejectsLargeFixedDiscountWithoutBcmathError(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '200.00', $itemId, FIXED);
+
+        // As a string this float becomes "1.0E+14", which bcmath rejects
+        $response = $this->post('/sales/editItem/1', [
+            'description'  => 'Test Item',
+            'serialnumber' => '',
+            'price'        => '200.00',
+            'quantity'     => '1',
+            'discount'     => '99999999999999.99',
+            'location'     => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.discount_exceeds_item_total'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
+    }
+
     public function testPostEditItem_RejectsPercentDiscountAboveHundredWithoutDiscountType(): void
     {
         $cashierId = $this->createCashierWithoutChangePriceGrant();
