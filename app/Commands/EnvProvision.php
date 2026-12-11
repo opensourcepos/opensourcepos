@@ -52,6 +52,7 @@ class EnvProvision extends BaseCommand
 
         if ($key !== '' && strlen($key) >= 64) {
             CLI::write('encryption.key     : CI4 key already present', 'green');
+            $this->makeEnvReadableByWebServer();
             CLI::newLine();
 
             return;
@@ -93,9 +94,21 @@ class EnvProvision extends BaseCommand
             }
         }
 
+        $this->makeEnvReadableByWebServer();
+
         CLI::newLine();
         CLI::write('env:provision complete.', 'green');
         CLI::newLine();
+    }
+
+    private function makeEnvReadableByWebServer(): void
+    {
+        $envPath = config('SecurityEnv')->envPath;
+
+        if (is_file($envPath) && function_exists('chgrp')) {
+            @chgrp($envPath, 'www-data');
+            @chmod($envPath, 0640);
+        }
     }
 
     private function anyNonEmpty(array $plain): bool

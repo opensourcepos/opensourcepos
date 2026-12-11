@@ -66,6 +66,8 @@ long as you protect your user-specific files first.** Two things to watch:
 > Do **not** delete your database or `public/uploads/` folder during an upgrade —
 > they are separate from the code and hold everything you care about.
 
+
+
 ## Version-specific notes
 
 Check the [CHANGELOG](../CHANGELOG.md) for your target version for the full list of
@@ -134,3 +136,91 @@ change.
   error logs (you can temporarily raise `logger.threshold` in your `.env` to
   capture more detail) and include the relevant lines. Avoid enabling
   `display_errors` on a public production site, as it can expose internal details.
+
+
+## Docker-specific upgrade instructions
+
+### Upgrading a Docker container
+
+The bundled `docker-compose.yml` no longer runs `env:provision` at startup.
+The provisioning step is run separately before the first start (or when keys
+need to be migrated). See [INSTALL.md#local-install-using-docker](INSTALL.md#local-install-using-docker)
+for the full setup guide.
+
+> [!IMPORTANT]
+> **The compose file now reads `.env` from `docker-config/`, not the repository root.** Before provisioning, move your existing `.env` into place: `mkdir -p docker-config && mv .env docker-config/.env`. If you skip this, `env:provision` generates a fresh `encryption.key` and your stored secrets become unreadable.
+
+> [!CAUTION]
+> **Preserve your legacy `ENCRYPTION_KEY` before restarting.** If your old
+> pre-CI4 compose file set `ENCRYPTION_KEY`, that value is required to decrypt
+> stored CI3 secrets. The old compose file did not set this variable by default,
+> so if you never configured it, no encryption was performed and no migration
+> is needed. If you did set it, the key is not stored in the database and cannot
+> be recovered from the container — you must supply the same value during
+> migration.
+
+1. **Preserve the legacy `ENCRYPTION_KEY`** (see the caution above) if you
+   manually set one in your old compose file. If you never set `ENCRYPTION_KEY`,
+   no encryption was performed and you can skip the migration steps below.
+2. **Back up** your `.env` file (it holds your `encryption.key` and database
+   password) and database.
+3. **Preserve** your existing `.env` file — do **not** overwrite it with
+   `.env.example`.
+4. **Pull** the new image: `docker compose pull`.
+5. **Stop the service** before provisioning so it cannot store a secret encrypted
+   with the old key while the migration converts them:
+   ```bash
+   docker compose stop ospos
+   ```
+6. **Set the legacy key (if needed):** if you have pre-CI4 encrypted secrets,
+   set the legacy key in your `docker-config/.env` file:
+
+   ```
+   encryption.key=<your-legacy-ci3-key>
+   ```
+   If the `encryption.key` line already exists, change its value instead of
+   adding a second line. If you never set `ENCRYPTION_KEY` in your old compose
+   file, skip this step — no migration is needed.
+7. **Provision runtime keys:** run provisioning once to generate or migrate keys:
+   ```bash
+   docker compose run --rm ospos php spark env:provision
+   ```
+   This rotates the key and re-encrypts stored secrets if a legacy key was
+   provided, or generates fresh keys if none existed. The login throttle filter
+   calls `checkThrottleEncryption()` unguarded, so a missing `throttle.key` makes
+   login POSTs fail when the PHP process cannot write `.env`.
+8. **Restart** the stack: `docker compose up -d`.
+9. **Verify:** check the output printed by the provisioning command in step 7
+   for the migration result. That output belongs to the disposable
+   container and is gone once it exits — the restarted service's logs
+   (`docker compose logs`) will not contain it.
+
+### Encryption key migration (pre-CI4 → CI4)
+
+If your installation predates the CI4 migration (OSPOS 3.3 and earlier), the
+`ospos_app_config` table stores encrypted secrets but **never** the encryption
+key itself. Your legacy `ENCRYPTION_KEY` value must be present either in `.env`
+(as `encryption.key=`) or as the `ENCRYPTION_KEY` environment variable.
+
+The `env:provision` command handles migration:
+
+- **Short key (< 64 chars, CI3 format):** decrypts legacy secrets, generates a
+  new 64-char CI4 key, re-encrypts the secrets, and verifies the round-trip.
+- **64-char key (valid CI4 key):** leaves it unchanged and exits.
+- **Missing key with legacy secrets:** generates a fresh CI4 key and warns that
+  old secrets cannot be recovered.
+- **Existing 64-char key with legacy secrets:** returns early with no warning,
+  even though the legacy secrets stay unmigrated. Do not rely on a warning to
+  detect this case — inspect the `ospos_app_config` table directly.
+
+### After migration
+
+Once the key has been rotated, the 64-character hex key will be in your
+`docker-config/.env` file. The container reads keys from the mounted config
+directory — no environment variables are needed.
+
+```bash
+# Start the stack
+docker compose up -d
+```
+

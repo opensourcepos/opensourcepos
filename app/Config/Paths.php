@@ -87,4 +87,13 @@ class Paths
      * value - the directory should not be publicly accessible.
      */
     public string $envDirectory = __DIR__ . '/../../';
+
+    public function __construct()
+    {
+        $envDir = getenv('OSPOS_ENV_DIR');
+
+        if ($envDir !== false && $envDir !== '') {
+            $this->envDirectory = rtrim($envDir, '/') . '/';
+        }
+    }
 }
