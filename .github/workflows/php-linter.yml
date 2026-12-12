@@ -71,4 +71,4 @@ jobs:
         run: composer install --ansi --no-interaction --no-progress
 
       - name: Run Rector
-        run: vendor/bin/rector process --dry-run --ansi
+        run: composer rector:check -- --ansi
