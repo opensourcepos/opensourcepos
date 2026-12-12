@@ -105,7 +105,6 @@ class Item_kits extends Secure_Controller
     }
 
     /**
-     * @param int $row_id
      * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
@@ -117,7 +116,6 @@ class Item_kits extends Secure_Controller
     }
 
     /**
-     * @param int $item_kit_id
      * @return string
      */
     public function getView(int $item_kit_id = NEW_ENTRY): string
@@ -158,7 +156,6 @@ class Item_kits extends Secure_Controller
     }
 
     /**
-     * @param int $item_kit_id
      * @return ResponseInterface
      */
     public function postSave(int $item_kit_id = NEW_ENTRY): ResponseInterface

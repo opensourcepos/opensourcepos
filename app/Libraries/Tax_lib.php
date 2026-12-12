@@ -171,13 +171,6 @@ class Tax_lib
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount_percentage
-     * @param int $discount_type
-     * @param string $tax_percentage
-     * @param $tax_decimal
-     * @param $roundingCode
      * @return string
      */
     public function get_included_tax(string $quantity, string $price, string $discount_percentage, int $discount_type, string $tax_percentage, $tax_decimal, $roundingCode): string
@@ -364,10 +357,6 @@ class Tax_lib
     }
 
     /**
-     * @param string $registerMode
-     * @param string $city
-     * @param string $state
-     * @param int $salesTaxCodeId
      * @return int
      */
     public function get_applicable_tax_code(string $registerMode, string $city, string $state, int $salesTaxCodeId): int
@@ -388,7 +377,6 @@ class Tax_lib
     }
 
     /**
-     * @param string $string
      * @return string
      */
     public function clean(string $string): string
@@ -454,7 +442,6 @@ class Tax_lib
     }
 
     /**
-     * @param string $selectedTaxType
      * @return string
      */
     public function get_tax_type_options(string $selectedTaxType): string

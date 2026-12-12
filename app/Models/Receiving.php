@@ -27,7 +27,6 @@ class Receiving extends Model
     ];
 
     /**
-     * @param int $receivingId
      * @return ResultInterface
      */
     public function get_info(int $receivingId): ResultInterface
@@ -41,7 +40,6 @@ class Receiving extends Model
     }
 
     /**
-     * @param string $reference
      * @return ResultInterface
      */
     public function get_receiving_by_reference(string $reference): ResultInterface
@@ -53,7 +51,6 @@ class Receiving extends Model
     }
 
     /**
-     * @param string $receipt_receiving_id
      * @return bool
      */
     public function is_valid_receipt(string $receipt_receiving_id): bool
@@ -73,7 +70,6 @@ class Receiving extends Model
     }
 
     /**
-     * @param int $receivingId
      * @return bool
      */
     public function exists(int $receivingId): bool
@@ -85,8 +81,6 @@ class Receiving extends Model
     }
 
     /**
-     * @param $receivingId
-     * @param $receiving_data
      * @return bool
      */
     public function update($receivingId = null, $receiving_data = null): bool
@@ -259,7 +253,6 @@ class Receiving extends Model
     }
 
     /**
-     * @param int $receivingId
      * @return ResultInterface
      */
     public function get_receiving_items(int $receivingId): ResultInterface
@@ -271,7 +264,6 @@ class Receiving extends Model
     }
 
     /**
-     * @param int $receivingId
      * @return object
      */
     public function get_supplier(int $receivingId): object

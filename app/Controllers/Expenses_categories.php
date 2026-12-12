@@ -50,7 +50,6 @@ class Expenses_categories extends Secure_Controller
     }
 
     /**
-     * @param int $row_id
      * @return void
      */
     public function getRow(int $row_id): ResponseInterface
@@ -61,7 +60,6 @@ class Expenses_categories extends Secure_Controller
     }
 
     /**
-     * @param int $expenseCategoryId
      * @return void
      */
     public function getView(int $expenseCategoryId = NEW_ENTRY): string
@@ -72,7 +70,6 @@ class Expenses_categories extends Secure_Controller
     }
 
     /**
-     * @param int $expenseCategoryId
      * @return void
      */
     public function postSave(int $expenseCategoryId = NEW_ENTRY): ResponseInterface

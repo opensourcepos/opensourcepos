@@ -257,7 +257,6 @@ class Items extends Secure_Controller
 
     /**
      * AJAX function. Processes thumbnail of image. Called via tabular_helper
-     * @param string $picFilename
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -381,7 +380,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param string $itemIds
      * @return ResponseInterface
      */
     public function getRow(string $itemIds): ResponseInterface
@@ -403,7 +401,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $item_id
      * @return string
      */
     public function getView(int $item_id = NEW_ENTRY): string
@@ -544,7 +541,6 @@ class Items extends Secure_Controller
     /**
      * AJAX called function which returns the update inventory form view for an item
      *
-     * @param int $item_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -573,7 +569,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $item_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -680,7 +675,6 @@ class Items extends Secure_Controller
     /**
      * Gathers attribute value information for an item and returns it in a view.
      *
-     * @param int $item_id
      * @return string
      */
     public function getAttributes(int $item_id = NEW_ENTRY): string
@@ -715,7 +709,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $item_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -857,7 +850,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $itemId
      * @return ResponseInterface
      * @throws ReflectionException
      */
@@ -1121,7 +1113,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param $item_id
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -1428,8 +1419,6 @@ class Items extends Secure_Controller
     /**
      * Validates that stock location columns in CSV row are valid locations
      *
-     * @param array $row
-     * @param array $allowedLocations
      * @return array Returns array of invalid location names, empty if all valid
      */
     private function validateCSVStockLocations(array $row, array $allowedLocations): array
@@ -1452,11 +1441,6 @@ class Items extends Secure_Controller
     /**
      * Checks the entire line of data in an import file for errors
      *
-     * @param array $row
-     * @param array $itemData
-     * @param array $allowedStockLocations
-     * @param array $definitionNames
-     * @param array $attributeData
      * @return    bool    Returns false if all data checks out and true when there is an error in the data
      */
     private function validateCSVData(array $row, array $itemData, array $allowedStockLocations, array $definitionNames, array $attributeData): bool
@@ -1569,10 +1553,6 @@ class Items extends Secure_Controller
     /**
      * Saves inventory quantities for the row in the appropriate stock locations.
      *
-     * @param array $row
-     * @param array $item_data
-     * @param array $allowed_locations
-     * @param int $employee_id
      * @return bool Returns true on success, false on failure
      * @throws ReflectionException
      */
@@ -1616,8 +1596,6 @@ class Items extends Secure_Controller
     /**
      * Saves the tax data found in the line of the CSV items import file
      *
-     * @param array $row
-     * @param array $item_data
      * @return bool Returns true on success, false on failure
      */
     private function save_tax_data(array $row, array $item_data): bool

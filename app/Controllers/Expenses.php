@@ -86,7 +86,6 @@ class Expenses extends Secure_Controller
     }
 
     /**
-     * @param int $expense_id
      * @return void
      */
     public function getView(int $expense_id = NEW_ENTRY): string
@@ -138,7 +137,6 @@ class Expenses extends Secure_Controller
     }
 
     /**
-     * @param int $row_id
      * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
@@ -150,7 +148,6 @@ class Expenses extends Secure_Controller
     }
 
     /**
-     * @param int $expense_id
      * @return ResponseInterface
      */
     public function postSave(int $expense_id = NEW_ENTRY): ResponseInterface

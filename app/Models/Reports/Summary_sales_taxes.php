@@ -29,8 +29,6 @@ class Summary_sales_taxes extends Summary_report
     }
 
     /**
-     * @param array $inputs
-     * @param object $builder
      * @return void
      */
     protected function _where(array $inputs, object &$builder): void
@@ -47,7 +45,6 @@ class Summary_sales_taxes extends Summary_report
     }
 
     /**
-     * @param array $inputs
      * @return array
      */
     public function getData(array $inputs): array

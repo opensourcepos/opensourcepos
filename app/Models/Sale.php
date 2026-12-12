@@ -371,8 +371,6 @@ class Sale extends Model
     }
 
     /**
-     * @param string $year
-     * @param int $start_from
      * @return int
      */
     public function get_invoice_number_for_year(string $year = '', int $start_from = 0): int
@@ -381,8 +379,6 @@ class Sale extends Model
     }
 
     /**
-     * @param string $year
-     * @param int $start_from
      * @return int
      */
     public function get_quote_number_for_year(string $year = '', int $start_from = 0): int
@@ -1283,8 +1279,6 @@ class Sale extends Model
     }
 
     /**
-     * @param int $saleId
-     * @param int $sale_status
      * @return void
      */
     public function update_sale_status(int $saleId, int $sale_status): void
@@ -1426,12 +1420,6 @@ class Sale extends Model
         return $builder->get();
     }
 
-    /**
-     * @param int $customer_id
-     * @param int $saleId
-     * @param float $total_amount
-     * @param float $total_amount_used
-     */
     private function save_customer_rewards(int $customer_id, int $saleId, float $total_amount, float $total_amount_used): void
     {
         $config = config(OSPOS::class)->settings;
@@ -1460,7 +1448,6 @@ class Sale extends Model
     /**
      * Creates a temporary table to store the sales_payments data
      *
-     * @param string $where
      * @return array
      */
     private function create_temp_table_sales_payments_data(string $where): void
@@ -1489,7 +1476,6 @@ class Sale extends Model
     /**
      * Temporary table to store the sales_items_taxes data
      *
-     * @param string $where
      * @return \CodeIgniter\Database\BaseBuilder
      */
     private function create_temp_table_sales_items_taxes_data(string $where): void
@@ -1517,8 +1503,6 @@ class Sale extends Model
 
     /**
      * @param string $search
-     * @param array $filters
-     * @param BaseBuilder $builder
      * @return void
      */
     private function add_filters_to_query(?string $search, array $filters, BaseBuilder $builder): void

@@ -185,7 +185,6 @@ class Sale_lib
     }
 
     /**
-     * @param array $cart
      * @return array
      */
     public function sortAndFilterCart(array $cart): array
@@ -250,7 +249,6 @@ class Sale_lib
     }
 
     /**
-     * @param array $cart_data
      * @return void
      */
     public function set_cart(array $cart_data): void
@@ -292,7 +290,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $comment
      * @return void
      */
     public function set_comment(string $comment): void
@@ -341,8 +338,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $invoiceNumber
-     * @param bool $keepCustom
      * @return void
      */
     public function set_invoice_number(int $invoiceNumber, bool $keepCustom = false): void
@@ -355,8 +350,6 @@ class Sale_lib
     }
 
     /**
-     * @param string|null $quote_number
-     * @param bool $keepCustom
      * @return void
      */
     public function set_quote_number(?string $quote_number, bool $keepCustom = false): void
@@ -369,8 +362,6 @@ class Sale_lib
     }
 
     /**
-     * @param string|null $work_order_number
-     * @param bool $keepCustom
      * @return void
      */
     public function set_work_order_number(?string $work_order_number, bool $keepCustom = false): void
@@ -383,8 +374,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $sale_type
-     * @param bool $keepCustom
      * @return void
      */
     public function set_sale_type(int $sale_type, bool $keepCustom = false): void
@@ -429,7 +418,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $suspended_id
      * @return void
      */
     public function set_suspended_id(int $suspended_id): void
@@ -486,7 +474,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $price_work_orders
      * @return void
      */
     public function set_price_work_orders(string $price_work_orders): void
@@ -504,7 +491,6 @@ class Sale_lib
     }
 
     /**
-     * @param bool $print_after_sale
      * @return void
      */
     public function set_print_after_sale(bool $print_after_sale): void
@@ -528,7 +514,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $email_receipt
      * @return void
      */
     public function set_email_receipt(string $email_receipt): void
@@ -582,10 +567,6 @@ class Sale_lib
     /**
      * Adds a new payment to the payment array or updates an existing one.
      * It will also disable cash_mode if a non-qualifying payment type is added.
-     * @param string $paymentId
-     * @param string $paymentAmount
-     * @param string|null $referenceCode
-     * @param int $cashAdjustment
      */
     public function addPayment(string $paymentId, string $paymentAmount, ?string $referenceCode = null, int $cashAdjustment = CASH_ADJUSTMENT_FALSE): void
     {
@@ -637,7 +618,6 @@ class Sale_lib
     /**
      * Delete the selected payment from the payment array and if cash rounding is enabled
      * and the payment type is one of the cash types then automatically delete the other
-     * @param string $payment_id
      */
     public function delete_payment(string $payment_id): void
     {
@@ -817,7 +797,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $customerId
      * @return void
      */
     public function set_customer(int $customerId): void
@@ -846,7 +825,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $employee_id
      * @return void
      */
     public function set_employee(int $employee_id): void
@@ -874,7 +852,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $mode
      * @return void
      */
     public function set_mode(string $mode): void
@@ -905,7 +882,6 @@ class Sale_lib
     }
 
     /**
-     * @param int|null $dinner_table
      * @return void
      */
     public function set_dinner_table(?int $dinner_table): void
@@ -937,7 +913,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $location
      * @return void
      */
     public function set_sale_location(int $location): void
@@ -946,7 +921,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $payment_type
      * @return void
      */
     public function set_payment_type(string $payment_type): void
@@ -971,7 +945,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $value
      * @return void
      */
     public function set_giftcard_remainder(string $value): void
@@ -996,7 +969,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $value
      * @return void
      */
     public function set_rewards_remainder(string $value): void
@@ -1022,21 +994,6 @@ class Sale_lib
 
 
     /**
-     * @param string $item_id
-     * @param int $itemLocation
-     * @param string $quantity
-     * @param string $discount
-     * @param int $discountType
-     * @param int $price_mode
-     * @param int|null $kitPriceOption
-     * @param int|null $kitPrintOption
-     * @param string|null $price_override
-     * @param string|null $description
-     * @param string|null $serialnumber
-     * @param int|null $sale_id
-     * @param bool $include_deleted
-     * @param bool|null $print_option
-     * @param bool|null $line
      * @return bool
      */
     public function add_item(string &$item_id, int $itemLocation, string $quantity = '1', string &$discount = '0.0', int $discountType = 0, int $price_mode = PRICE_MODE_STANDARD, ?int $kitPriceOption = null, ?int $kitPrintOption = null, ?string $price_override = null, ?string $description = null, ?string $serialnumber = null, ?int $sale_id = null, bool $include_deleted = false, ?bool $print_option = null, ?bool $line = null): bool
@@ -1194,8 +1151,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $item_id
-     * @param int $itemLocation
      * @return string
      */
     public function out_of_stock(int $item_id, int $itemLocation): string
@@ -1220,8 +1175,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $item_id
-     * @param int $itemLocation
      * @return string
      */
     public function get_quantity_already_added(int $item_id, int $itemLocation): string
@@ -1238,7 +1191,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $line_to_get
      * @return int
      */
     public function get_item_id(string $line_to_get): int
@@ -1292,7 +1244,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $line
      * @return void
      */
     public function delete_item(int $line): void
@@ -1310,7 +1261,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $receipt_sale_id
      * @return void
      */
     public function return_entire_sale(string $receipt_sale_id): void
@@ -1330,12 +1280,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $externalItemKitId
-     * @param int $itemLocation
-     * @param float $discount
-     * @param string $discountType
-     * @param bool $kitPriceOption
-     * @param bool $kitPrintOption
      * @param string $stockWarning
      * @return bool
      */
@@ -1359,7 +1303,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $sale_id
      * @return void
      */
     public function copy_entire_sale(int $sale_id): void
@@ -1478,8 +1421,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $discount
-     * @param int $discountType
      * @return void
      */
     public function apply_customer_discount(string $discount, int $discountType): void
@@ -1520,8 +1461,6 @@ class Sale_lib
     }
 
     /**
-     * @param bool $include_discount
-     * @param bool $exclude_tax
      * @return string
      */
     public function get_subtotal(bool $include_discount = false, bool $exclude_tax = false): string
@@ -1530,12 +1469,6 @@ class Sale_lib
     }
 
     /**
-     * @param int $item_id
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount
-     * @param int $discountType
-     * @param bool $include_discount
      * @return string
      */
     public function get_item_total_tax_exclusive(int $item_id, string $quantity, string $price, string $discount, int $discountType, bool $include_discount = false): string
@@ -1554,12 +1487,6 @@ class Sale_lib
 
 
     /**
-     * @param int $item_id
-     * @param string $discounted_extended_amount
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount
-     * @param int $discountType
      * @return string
      */
     public function get_extended_total_tax_exclusive(int $item_id, string $discounted_extended_amount, string $quantity, string $price, string $discount = '0.0', int $discountType = 0): string
@@ -1576,11 +1503,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount
-     * @param int $discountType
-     * @param bool $include_discount
      * @return string
      */
     public function get_item_total(string $quantity, string $price, string $discount, int $discountType, bool $include_discount = false): string
@@ -1598,8 +1520,6 @@ class Sale_lib
     /**
      * Derive the quantity sold based on the new total entered, returning the quanitity rounded to the
      * appropriate decimal positions.
-     * @param string $total
-     * @param string $price
      * @return string
      */
     public function get_quantity_sold(string $total, string $price): string
@@ -1608,9 +1528,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount_amount
      * @return string
      */
     public function get_extended_amount(string $quantity, string $price, string $discount_amount = '0.0'): string
@@ -1621,10 +1538,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount
-     * @param int $discountType
      * @return string
      */
     public function get_item_discount(string $quantity, string $price, string $discount, int $discountType): string
@@ -1640,11 +1553,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount
-     * @param int $discountType
-     * @param string $tax_percentage
      * @return string
      */
     public function get_item_tax(string $quantity, string $price, string $discount, int $discountType, string $tax_percentage): string
@@ -1664,8 +1572,6 @@ class Sale_lib
     }
 
     /**
-     * @param bool $include_discount
-     * @param bool $exclude_tax
      * @return string
      */
     public function calculate_subtotal(bool $include_discount = false, bool $exclude_tax = false): string
@@ -1684,7 +1590,6 @@ class Sale_lib
 
     /**
      * Calculates the total sales amount with the default option to include cash rounding
-     * @param bool $include_cash_rounding
      * @return string
      */
     public function get_total(bool $include_cash_rounding = true): string
@@ -1710,7 +1615,6 @@ class Sale_lib
     }
 
     /**
-     * @param int|null $current_dinner_table_id
      * @return array
      */
     public function get_empty_tables(?int $current_dinner_table_id): array
@@ -1719,7 +1623,6 @@ class Sale_lib
     }
 
     /**
-     * @param string $total
      * @return string
      */
     public function check_for_cash_rounding(string $total): string

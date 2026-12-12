@@ -73,7 +73,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param int $cashupId
      * @return string
      */
     public function getView(int $cashupId = NEW_ENTRY): string
@@ -115,7 +114,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param int $cashupId
      * @return object
      */
     private function normalizeCashupInfo(int $cashupId): object
@@ -130,7 +128,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param object $cashUpsInfo
      * @return void
      */
     private function initializeNewCashup(object $cashUpsInfo): void
@@ -142,7 +139,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param object $cashUpsInfo
      * @return bool
      */
     private function isPendingClose(object $cashUpsInfo): bool
@@ -154,7 +150,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param object $cashUpsInfo
      * @return void
      */
     private function closeCashup(object $cashUpsInfo): void
@@ -184,7 +179,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param object $cashUpsInfo
      * @return array
      */
     private function buildReportDateRangeInputs(object $cashUpsInfo): array
@@ -216,8 +210,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param object $cashUpsInfo
-     * @param array $reportsData
      * @return void
      */
     private function applyPaymentTotals(object $cashUpsInfo, array $reportsData): void
@@ -241,8 +233,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param object $cashUpsInfo
-     * @param array $inputs
      * @return void
      */
     private function subtractCashExpenses(object $cashUpsInfo, array $inputs): void
@@ -265,7 +255,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param int $rowId
      * @return ResponseInterface
      */
     public function getRow(int $rowId): ResponseInterface
@@ -277,7 +266,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param int $cashupId
      * @return ResponseInterface
      */
     public function postSave(int $cashupId = NEW_ENTRY): ResponseInterface
@@ -293,7 +281,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param string $rawDate
      * @return \DateTime|false
      */
     private function parseCashupDate(string $rawDate): \DateTime|false
@@ -302,9 +289,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param CashupAmounts $amounts
-     * @param \DateTime $openDate
-     * @param \DateTime $closeDate
      * @return array
      */
     private function buildCashupSaveData(CashupAmounts $amounts, \DateTime $openDate, \DateTime $closeDate): array
@@ -330,9 +314,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param bool $wasSaved
-     * @param int $cashupId
-     * @param array $cashUpData
      * @return ResponseInterface
      */
     private function buildSaveResponse(bool $wasSaved, int $cashupId, array $cashUpData): ResponseInterface

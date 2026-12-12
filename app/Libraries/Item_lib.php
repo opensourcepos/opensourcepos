@@ -39,7 +39,6 @@ class Item_lib
     }
 
     /**
-     * @param string|null $location
      * @return void
      */
     public function set_item_location(?string $location): void

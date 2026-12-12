@@ -52,7 +52,6 @@ class Migration_Sales_Tax_Data extends Migration
     public function down(): void {}
 
     /**
-     * @param int $sale_id
      * @return void
      */
     private function upgrade_tax_history_for_sale(int $sale_id): void
@@ -94,7 +93,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param int $block_count
      * @return ResultInterface
      */
     private function get_unmigrated(int $block_count): ResultInterface
@@ -113,7 +111,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param int $sale_id
      * @return ResultInterface
      */
     private function get_sale_items_for_migration(int $sale_id): ResultInterface
@@ -153,12 +150,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param int $sale_id
-     * @param int $line
-     * @param string $name
-     * @param float $percent
-     * @param int $tax_type
-     * @param float $item_tax_amount
      * @return void
      */
     private function update_sales_items_taxes_amount(int $sale_id, int $line, string $name, float $percent, int $tax_type, float $item_tax_amount): void
@@ -172,7 +163,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param array $sales_taxes
      * @return void
      */
     private function save_sales_tax(array &$sales_taxes): void
@@ -185,10 +175,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount_percentage
-     * @param bool $include_discount
      * @return string
      */
     public function get_item_total(string $quantity, string $price, string $discount_percentage, bool $include_discount = false): string
@@ -204,9 +190,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount
      * @return float
      */
     public function get_item_discount(string $quantity, string $price, string $discount): float
@@ -219,10 +202,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount_percentage
-     * @param string $tax_percentage
      * @return string
      */
     public function get_item_tax(string $quantity, string $price, string $discount_percentage, string $tax_percentage): string
@@ -244,10 +223,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param string $tax_basis
-     * @param string $tax_percentage
-     * @param int $rounding_mode
-     * @param int $decimals
      * @return float
      */
     public function get_sales_tax_for_amount(string $tax_basis, string $tax_percentage, int $rounding_mode, int $decimals): float
@@ -259,9 +234,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param int $rounding_mode
-     * @param string $amount
-     * @param int $decimals
      * @return float
      */
     public function round_number(int $rounding_mode, string $amount, int $decimals): float
@@ -284,17 +256,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param array $sales_taxes
-     * @param string $tax_type
-     * @param string $tax_group
-     * @param float $tax_rate
-     * @param string $tax_basis
-     * @param string $item_tax_amount
-     * @param int $tax_group_sequence
-     * @param int $rounding_code
-     * @param int $sale_id
-     * @param string $name
-     * @param string $tax_code
      * @return void
      */
     public function update_sales_taxes(array &$sales_taxes, string $tax_type, string $tax_group, float $tax_rate, string $tax_basis, string $item_tax_amount, int $tax_group_sequence, int $rounding_code, int $sale_id, string $name = '', string $tax_code = ''): void
@@ -327,7 +288,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param string $string
      * @return string
      */
     public function clean(string $string): string
@@ -338,7 +298,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param array $sales_taxes
      * @return void
      */
     public function apply_invoice_taxing(array &$sales_taxes): void
@@ -361,7 +320,6 @@ class Migration_Sales_Tax_Data extends Migration
     }
 
     /**
-     * @param array $sales_taxes
      * @return void
      */
     public function round_sales_taxes(array &$sales_taxes): void

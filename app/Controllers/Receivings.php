@@ -193,7 +193,6 @@ class Receivings extends Secure_Controller
     /**
      * Edit line item in current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @param int|string|null $itemId
      * @return string
      * @noinspection PhpUnused
      */
@@ -231,7 +230,6 @@ class Receivings extends Secure_Controller
 
     /**
      * Edit a receiving. Used in app/Controllers/Receivings.php
-     * @param $receiving_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -277,7 +275,6 @@ class Receivings extends Secure_Controller
     /**
      * Deletes an item from the current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @param $item_number
      * @return string
      * @noinspection PhpUnused
      */
@@ -289,8 +286,6 @@ class Receivings extends Secure_Controller
     }
 
     /**
-     * @param int $receiving_id
-     * @param bool $update_inventory
      * @return ResponseInterface
      * @throws ReflectionException
      */
@@ -420,7 +415,6 @@ class Receivings extends Secure_Controller
     /**
      * Gets the receipt for a receiving. Used in app/Views/receivings/form.php
      *
-     * @param $receiving_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -471,7 +465,6 @@ class Receivings extends Secure_Controller
     }
 
     /**
-     * @param array $data
      * @return string
      */
     private function _reload(array $data = []): string

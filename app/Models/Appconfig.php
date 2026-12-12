@@ -51,8 +51,6 @@ class Appconfig extends Model
     }
 
     /**
-     * @param string $key
-     * @param string $default
      * @return string
      */
     public function get_value(string $key, string $default = ''): string

@@ -26,7 +26,6 @@ function current_language_code(bool $load_system_language = false): string
 }
 
 /**
- * @param bool $load_system_language
  * @return string
  */
 function current_language(bool $load_system_language = false): string
@@ -343,7 +342,6 @@ function tax_decimals(): int
 }
 
 /**
- * @param int $date
  * @return string
  */
 function to_date(int $date = DEFAULT_DATE): string
@@ -353,7 +351,6 @@ function to_date(int $date = DEFAULT_DATE): string
 }
 
 /**
- * @param int $datetime
  * @return string
  */
 function to_datetime(int $datetime = DEFAULT_DATETIME): string
@@ -363,7 +360,6 @@ function to_datetime(int $datetime = DEFAULT_DATETIME): string
 }
 
 /**
- * @param string|null $number
  * @return string
  */
 function to_currency(?string $number): string
@@ -372,7 +368,6 @@ function to_currency(?string $number): string
 }
 
 /**
- * @param string|null $number
  * @return string
  */
 function to_currency_no_money(?string $number): string
@@ -381,7 +376,6 @@ function to_currency_no_money(?string $number): string
 }
 
 /**
- * @param string|null $number
  * @return string
  */
 function to_currency_tax(?string $number): string
@@ -396,7 +390,6 @@ function to_currency_tax(?string $number): string
 }
 
 /**
- * @param $number
  * @return string
  */
 function to_tax_decimals($number): string
@@ -412,7 +405,6 @@ function to_tax_decimals($number): string
 }
 
 /**
- * @param string|null $number
  * @return string
  */
 function to_quantity_decimals(?string $number): string
@@ -423,8 +415,6 @@ function to_quantity_decimals(?string $number): string
 /**
  * Converts a string to locale-specific number format for display.
  *
- * @param string|null $decimals
- * @param int $type
  * @return string
  */
 function to_decimals(?string $number, ?string $decimals = null, int $type = NumberFormatter::DECIMAL): string
@@ -447,7 +437,6 @@ function to_decimals(?string $number, ?string $decimals = null, int $type = Numb
 }
 
 /**
- * @param string $number
  * @return false|float|int|mixed|string
  */
 function parse_quantity(string $number): mixed
@@ -456,7 +445,6 @@ function parse_quantity(string $number): mixed
 }
 
 /**
- * @param string $number
  * @return false|float|int|mixed|string
  */
 function parse_tax(string $number): mixed
@@ -465,8 +453,6 @@ function parse_tax(string $number): mixed
 }
 
 /**
- * @param string $number
- * @param int|null $decimals
  * @return false|float|int|mixed|string
  */
 function parse_decimals(string $number, ?int $decimals = null): mixed
@@ -602,7 +588,6 @@ function dateformat_mysql(): string
 }
 
 /**
- * @param string $php_format
  * @return string
  */
 function dateformat_bootstrap(string $php_format): string
@@ -647,7 +632,6 @@ function dateformat_bootstrap(string $php_format): string
 }
 
 /**
- * @param string $candidate
  * @return bool
  */
 function isValidDate(string $candidate): bool
@@ -658,7 +642,6 @@ function isValidDate(string $candidate): bool
 }
 
 /**
- * @param string $decimal
  * @return bool
  */
 function valid_decimal(string $decimal): bool
@@ -667,7 +650,6 @@ function valid_decimal(string $decimal): bool
 }
 
 /**
- * @param array $data
  * @return array
  */
 function encode_array(array $data): array
@@ -680,7 +662,6 @@ function encode_array(array $data): array
 }
 
 /**
- * @param array $data
  * @return array
  */
 function decode_array(array $data): array

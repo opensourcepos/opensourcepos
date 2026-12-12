@@ -13,7 +13,6 @@ use App\Models\Sale;
 class Detailed_sales extends Report
 {
     /**
-     * @param array $inputs
      * @return void
      */
     public function create(array $inputs): void
@@ -65,7 +64,6 @@ class Detailed_sales extends Report
     }
 
     /**
-     * @param int $saleId
      * @return array
      */
     public function getDataBySaleId(int $saleId): array
@@ -90,7 +88,6 @@ class Detailed_sales extends Report
     }
 
     /**
-     * @param array $inputs
      * @return array
      */
     public function getData(array $inputs): array
@@ -210,7 +207,6 @@ class Detailed_sales extends Report
     }
 
     /**
-     * @param array $inputs
      * @return array
      */
     public function getSummaryData(array $inputs): array

@@ -32,7 +32,6 @@ class Inventory_summary extends Report
     }
 
     /**
-     * @param array $inputs
      * @return array
      */
     public function getData(array $inputs): array

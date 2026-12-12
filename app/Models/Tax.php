@@ -267,7 +267,6 @@ class Tax extends Model
     }
 
     /**
-     * @param string $tax_code_type
      * @return string
      */
     public function get_tax_code_type_name(string $tax_code_type): string
@@ -280,7 +279,6 @@ class Tax extends Model
     }
 
     /**
-     * @param int $tax_category_id
      * @return string
      */
     public function get_tax_category(int $tax_category_id): string
@@ -304,7 +302,6 @@ class Tax extends Model
     }
 
     /**
-     * @param string $taxCategory
      * @return int
      */
     public function get_tax_category_id(string $taxCategory): int

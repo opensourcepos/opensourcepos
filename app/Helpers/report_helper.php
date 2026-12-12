@@ -1,9 +1,6 @@
 <?php
 
 /**
- * @param string $report_name
- * @param string $report_prefix
- * @param string $lang_key
  * @return array
  */
 function get_report_link(string $report_name, string $report_prefix = '', string $lang_key = ''): array
@@ -30,7 +27,6 @@ function get_report_link(string $report_name, string $report_prefix = '', string
 }
 
 /**
- * @param string $permission_id
  * @param string[] $restrict_views
  *
  * @return bool

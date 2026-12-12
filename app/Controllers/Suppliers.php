@@ -29,7 +29,6 @@ class Suppliers extends Persons
 
     /**
      * Gets one row for a supplier manage table. This is called using AJAX to update one row.
-     * @param $row_id
      * @return ResponseInterface
      */
     public function getRow($row_id): ResponseInterface
@@ -92,7 +91,6 @@ class Suppliers extends Persons
     /**
      * Loads the supplier edit form
      *
-     * @param int $supplier_id
      * @return string
      */
     public function getView(int $supplier_id = NEW_ENTRY): string
@@ -110,7 +108,6 @@ class Suppliers extends Persons
     /**
      * Inserts/updates a supplier
      *
-     * @param int $supplier_id
      * @return ResponseInterface
      */
     public function postSave(int $supplier_id = NEW_ENTRY): ResponseInterface
