@@ -9,6 +9,7 @@ $routes->get('/', 'Login::index');
 $routes->get('login', 'Login::index');
 $routes->post('login', 'Login::index');
 $routes->post('migrate', 'Login::migrate');
+$routes->post('jobs_async/process', 'JobsAsync::postProcess');
 
 $routes->add('no_access/index/(:segment)', 'No_access::getIndex/$1');
 $routes->add('no_access/index/(:segment)/(:segment)', 'No_access::getIndex/$1/$2');

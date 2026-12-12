@@ -55,7 +55,7 @@ This document provides guidance for AI agents working on the Open Source Point o
       }
   }
   ```
-  **Always set `$namespace = 'App'`** — never `null`. `null` causes CI4 to run migrations from every registered namespace including vendor packages, which creates tables without the app's extra columns and breaks tests. Only app-namespace migrations may ever touch the test database.
+  **Always set `$namespace = 'App'`** — never `null`. `null` causes CI4 to run migrations from every registered namespace including vendor packages (e.g. `CodeIgniter\Queue`), which creates tables without the app's extra columns and breaks tests. Only app-namespace migrations may ever touch the test database.
 
   `$namespace = 'App'` only limits *forward* migrations. A `$refresh = true` run calls `regress(0)`, which rolls back every recorded migration in the migrations table regardless of namespace, so vendor migrations recorded by an earlier run are rolled back too. Always clear the test database (drop all tables, including the migrations table) before a `$refresh = true` run; prefer `DatabaseBootstrapTrait` over `$refresh`.
 
