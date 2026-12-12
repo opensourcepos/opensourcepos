@@ -38,9 +38,6 @@ class Home extends Secure_Controller
 
     /**
      * Load the "change employee password" form
-     *
-     * @param int $employeeId
-     * @return ResponseInterface|string
      */
     public function getChangePassword(int $employeeId = NEW_ENTRY): ResponseInterface|string
     {

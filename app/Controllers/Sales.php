@@ -75,7 +75,6 @@ class Sales extends Secure_Controller
     /**
      * Load the sale edit modal. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function getManage(): ResponseInterface|string
@@ -124,10 +123,6 @@ class Sales extends Secure_Controller
         }
     }
 
-    /**
-     * @param int $rowId
-     * @return ResponseInterface
-     */
     public function getRow(int $rowId): ResponseInterface
     {
         $personId = $this->session->get('person_id');
@@ -200,7 +195,6 @@ class Sales extends Secure_Controller
     /**
      * Gets search suggestions for an item or item kit. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getItemSearch(): ResponseInterface
@@ -237,7 +231,6 @@ class Sales extends Secure_Controller
     /**
      * Set a given customer. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postSelectCustomer(): ResponseInterface|string
@@ -260,7 +253,6 @@ class Sales extends Secure_Controller
     /**
      * Changes the sale mode in the register to carry out different types of sales
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postChangeMode(): ResponseInterface|string
@@ -306,10 +298,6 @@ class Sales extends Secure_Controller
         return $this->reload();
     }
 
-    /**
-     * @param int $sale_type
-     * @return ResponseInterface|string
-     */
     public function change_register_mode(int $sale_type): ResponseInterface|string
     {
         $mode = match ($sale_type) {
@@ -328,7 +316,6 @@ class Sales extends Secure_Controller
     /**
      * Sets the sales comment. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetComment(): ResponseInterface
@@ -373,7 +360,6 @@ class Sales extends Secure_Controller
     /**
      * Sets the flag to include prices in the work order. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetPriceWorkOrders(): ResponseInterface
@@ -386,7 +372,6 @@ class Sales extends Secure_Controller
     /**
      * Sets the flag to email receipt to the customer. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetEmailReceipt(): ResponseInterface
@@ -398,7 +383,6 @@ class Sales extends Secure_Controller
     /**
      * Add a payment to the sale. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postAddPayment(): ResponseInterface|string
@@ -537,7 +521,6 @@ class Sales extends Secure_Controller
     /**
      * Multiple Payments. Used in app/Views/sales/register.php
      *
-     * @param string $payment_id
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -633,8 +616,6 @@ class Sales extends Secure_Controller
     /**
      * Edit an item in the sale. Used in app/Views/sales/register.php
      *
-     * @param string $line
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postEditItem(string $line): ResponseInterface|string
@@ -715,7 +696,6 @@ class Sales extends Secure_Controller
     /**
      * Deletes an item specified in the parameter from the shopping cart. Used in app/Views/sales/register.php
      *
-     * @param int $itemId
      * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
@@ -750,7 +730,6 @@ class Sales extends Secure_Controller
     /**
      * Complete and finalize a sale. Used in app/Views/sales/register.php
      *
-     * @return string
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -1040,9 +1019,6 @@ class Sales extends Secure_Controller
     /**
      * Email PDF invoice to customer. Used in app/Views/sales/form.php, invoice.php, quote.php, tax_invoice.php and work_order.php
      *
-     * @param int $saleId
-     * @param string $type
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSendPdf(int $saleId, string $type = 'invoice'): ResponseInterface
@@ -1097,8 +1073,6 @@ class Sales extends Secure_Controller
     /**
      * Emails sales receipt to customer. Used in app/Views/sales/receipt.php
      *
-     * @param int $saleId
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSendReceipt(int $saleId): ResponseInterface
@@ -1134,12 +1108,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
-    /**
-     * @param int $customer_id
-     * @param array $data
-     * @param bool $stats
-     * @return array|stdClass|string|null
-     */
     private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
     {
         $customer_info = '';
@@ -1202,10 +1170,6 @@ class Sales extends Secure_Controller
         return $customer_info;
     }
 
-    /**
-     * @param $saleId
-     * @return array
-     */
     private function _load_sale_data($saleId): array
     {
         $this->sale_lib->clear_all();
@@ -1330,10 +1294,6 @@ class Sales extends Secure_Controller
             : null;
     }
 
-    /**
-     * @param array $data
-     * @return void
-     */
     private function reload(array $data = []): ResponseInterface|string
     {
         $saleId = $this->session->get('sale_id');
@@ -1448,7 +1408,6 @@ class Sales extends Secure_Controller
     /**
      * Load the sales receipt for a sale. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @noinspection PhpUnused
      */
@@ -1469,7 +1428,6 @@ class Sales extends Secure_Controller
     /**
      * Loads the sales invoice for a sale. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @noinspection PhpUnused
      */
@@ -1490,7 +1448,6 @@ class Sales extends Secure_Controller
     /**
      * Edits an existing sale or work order. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @throws ReflectionException
      */
@@ -1550,7 +1507,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $saleId
      * @return ResponseInterface
      * @throws ReflectionException
      */
@@ -1576,11 +1532,6 @@ class Sales extends Secure_Controller
         }
     }
 
-    /**
-     * @param int $saleId
-     * @param bool $updateInventory
-     * @return ResponseInterface
-     */
     public function restore(int $saleId = NEW_ENTRY, bool $updateInventory = true): ResponseInterface
     {
         $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
@@ -1606,7 +1557,6 @@ class Sales extends Secure_Controller
     /**
      * This saves the sale from the update sale view (sales/form).
      * It only updates the sales table and payments.
-     * @param int $saleId
      * @return ResponseInterface
      * @throws ReflectionException
      */
@@ -1785,7 +1735,6 @@ class Sales extends Secure_Controller
      * If the current sale is already suspended then update the existing suspended sale otherwise create
      * it as a new suspended sale. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postSuspend(): ResponseInterface|string
@@ -1830,7 +1779,6 @@ class Sales extends Secure_Controller
 
     /**
      * List suspended sales
-     * @return string
      */
     public function getSuspended(): string
     {
@@ -1872,7 +1820,6 @@ class Sales extends Secure_Controller
     /**
      * Show Keyboard shortcut modal. Used in app/Views/sales/register.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getSalesKeyboardHelp(): string
@@ -1885,7 +1832,6 @@ class Sales extends Secure_Controller
     /**
      * Check the validity of an invoice number. Used in app/Views/sales/form.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckInvoiceNumber(): ResponseInterface
@@ -1896,10 +1842,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(!$exists ? 'true' : 'false');
     }
 
-    /**
-     * @param array $cart
-     * @return array
-     */
     public function get_filtered(array $cart): array
     {
         $filtered_cart = [];
@@ -1920,7 +1862,6 @@ class Sales extends Secure_Controller
     /**
      * Update the item number in the register. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postChangeItemNumber(): ResponseInterface
@@ -1931,7 +1872,6 @@ class Sales extends Secure_Controller
     /**
      * Change a given item name. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postChangeItemName(): ResponseInterface
@@ -1942,7 +1882,6 @@ class Sales extends Secure_Controller
     /**
      * Update the given item description.  Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postChangeItemDescription(): ResponseInterface
@@ -1988,11 +1927,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => true]);
     }
 
-    /**
-     * @param int $search_item_id
-     * @param array $shopping_cart
-     * @return int|string|null
-     */
     public function search_cart_for_item_id(int $search_item_id, array $shopping_cart): int|string|null
     {
         foreach ($shopping_cart as $key => $val) {

@@ -26,11 +26,6 @@ class Inventory extends Model
         'trans_location'
     ];
 
-    /**
-     * @param $comment
-     * @param $inventory_data
-     * @return bool
-     */
     public function update($comment = null, $inventory_data = null): bool
     {
         $builder = $this->db->table('inventory');
@@ -41,10 +36,6 @@ class Inventory extends Model
 
     /**
      * Retrieves inventory data given an item_id.
-     *
-     * @param int $itemId
-     * @param bool $location_id
-     * @return ResultInterface
      */
     public function get_inventory_data_for_item(int $itemId, bool $location_id = false): ResultInterface
     {
@@ -84,10 +75,6 @@ class Inventory extends Model
         return true;
     }
 
-    /**
-     * @param int $itemId
-     * @return array
-     */
     public function get_inventory_sum(int $itemId): array
     {
         $builder = $this->db->table('inventory');

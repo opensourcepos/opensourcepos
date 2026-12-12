@@ -53,7 +53,6 @@ class Giftcards extends Secure_Controller
     /**
      * Gets search suggestions for giftcards. Used in app\Views\sales\register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggest(): ResponseInterface
@@ -75,10 +74,6 @@ class Giftcards extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_giftcard_data_row($this->giftcard->get_info($row_id));
@@ -87,7 +82,6 @@ class Giftcards extends Secure_Controller
     }
 
     /**
-     * @param int $giftcard_id
      * @return string
      */
     public function getView(int $giftcard_id = NEW_ENTRY): string
@@ -111,7 +105,6 @@ class Giftcards extends Secure_Controller
     }
 
     /**
-     * @param int $giftcard_id
      * @return ResponseInterface
      */
     public function postSave(int $giftcard_id = NEW_ENTRY): ResponseInterface
@@ -156,7 +149,6 @@ class Giftcards extends Secure_Controller
     /**
      * Checks the giftcard number validity. Used in app\Views\giftcards\form.php
      *
-     * @return void
      * @noinspection PhpUnused
      */
     public function postCheckNumberGiftcard(): ResponseInterface

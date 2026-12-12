@@ -54,10 +54,6 @@ class Tax_categories extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @param $row_id
-     * @return ResponseInterface
-     */
     public function getRow($row_id): ResponseInterface
     {
         $data_row = get_tax_categories_data_row($this->tax_category->get_info($row_id));
@@ -66,7 +62,6 @@ class Tax_categories extends Secure_Controller
     }
 
     /**
-     * @param int $tax_category_id
      * @return string
      */
     public function getView(int $tax_category_id = NEW_ENTRY): string
@@ -78,7 +73,6 @@ class Tax_categories extends Secure_Controller
 
 
     /**
-     * @param int $tax_category_id
      * @return ResponseInterface
      */
     public function postSave(int $tax_category_id = NEW_ENTRY): ResponseInterface

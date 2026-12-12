@@ -57,10 +57,6 @@ class Tax_jurisdictions extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_tax_jurisdictions_data_row($this->tax_jurisdiction->get_info($row_id));
@@ -69,7 +65,6 @@ class Tax_jurisdictions extends Secure_Controller
     }
 
     /**
-     * @param int $tax_jurisdiction_id
      * @return string
      */
     public function getView(int $tax_jurisdiction_id = NEW_ENTRY): string
@@ -81,7 +76,6 @@ class Tax_jurisdictions extends Secure_Controller
 
 
     /**
-     * @param int $jurisdictionId
      * @return ResponseInterface
      */
     public function postSave(int $jurisdictionId = NEW_ENTRY): ResponseInterface

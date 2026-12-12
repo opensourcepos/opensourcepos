@@ -87,10 +87,7 @@ class Secure_Controller extends BaseController
     /**
      * Validates the given rules and, on failure, returns a JSON error response.
      *
-     * @param array $rules
-     * @param array $messages
      * @param mixed $id
-     * @return ResponseInterface|null
      */
     protected function validateFields(array $rules, array $messages, $id = NEW_ENTRY): ?ResponseInterface
     {
@@ -105,7 +102,6 @@ class Secure_Controller extends BaseController
 
     /**
      * AJAX function used to confirm whether values sent in the request are numeric
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getCheckNumeric(): ResponseInterface
@@ -119,7 +115,6 @@ class Secure_Controller extends BaseController
     }
 
     /**
-     * @param $key
      * @return mixed|void
      */
     public function getConfig($key)
@@ -154,7 +149,6 @@ class Secure_Controller extends BaseController
     }
 
     /**
-     * @param int $data_item_id
      * @return false
      */
     public function getView(int $data_item_id = -1)
@@ -162,10 +156,6 @@ class Secure_Controller extends BaseController
         return false;
     }
 
-    /**
-     * @param int $data_item_id
-     * @return ResponseInterface|false
-     */
     public function postSave(int $data_item_id = -1): ResponseInterface|false
     {
         return false;

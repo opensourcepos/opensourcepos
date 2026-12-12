@@ -11,9 +11,6 @@ abstract class Persons extends Secure_Controller
 {
     protected Person $person;
 
-    /**
-     * @param string|null $module_id
-     */
     public function __construct(?string $module_id = null)
     {
         parent::__construct($module_id);
@@ -33,7 +30,6 @@ abstract class Persons extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -45,7 +41,6 @@ abstract class Persons extends Secure_Controller
 
     /**
      * Gets one row for a person manage table. This is called using AJAX to update one row.
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {

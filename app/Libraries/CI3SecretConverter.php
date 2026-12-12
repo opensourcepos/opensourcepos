@@ -37,9 +37,6 @@ class CI3SecretConverter
         'smtp_pass',
     ];
 
-    /**
-     * @var Appconfig|null
-     */
     private ?Appconfig $model;
 
     public function __construct(?Appconfig $model = null)
@@ -111,7 +108,6 @@ class CI3SecretConverter
      * Persists already-encrypted values to the ospos_app_config table.
      *
      * @param array<string,string> $encrypted
-     * @return bool
      * @throws RuntimeException
      */
     public function saveAll(array $encrypted): bool
@@ -141,8 +137,6 @@ class CI3SecretConverter
     /**
      * Build a Config\Encryption instance matching the CI3 cipher settings so
      * Services::encrypter() can construct a handler with AES-128-CBC.
-     *
-     * @return EncryptionConfig
      */
     private function ci3Config(string $key): EncryptionConfig
     {
@@ -159,9 +153,6 @@ class CI3SecretConverter
         return $config;
     }
 
-    /**
-     * @return Appconfig
-     */
     private function resolveModel(): Appconfig
     {
         if ($this->model === null) {

@@ -49,10 +49,6 @@ class Expenses_categories extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @param int $row_id
-     * @return void
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_expense_category_data_row($this->expense_category->get_info($row_id));
@@ -61,7 +57,6 @@ class Expenses_categories extends Secure_Controller
     }
 
     /**
-     * @param int $expenseCategoryId
      * @return void
      */
     public function getView(int $expenseCategoryId = NEW_ENTRY): string
@@ -72,7 +67,6 @@ class Expenses_categories extends Secure_Controller
     }
 
     /**
-     * @param int $expenseCategoryId
      * @return void
      */
     public function postSave(int $expenseCategoryId = NEW_ENTRY): ResponseInterface

@@ -39,7 +39,6 @@ function lockEnvFile()
 
 /**
  * @param resource $handle
- * @return void
  */
 function unlockEnvFile($handle): void
 {
@@ -50,7 +49,6 @@ function unlockEnvFile($handle): void
 /**
  * Copies .env.example to .env (or creates a stub) if .env does not exist yet.
  *
- * @param string $configPath
  * @return bool true if $configPath exists (already did, or was just created)
  */
 function initializeEnvFile(string $configPath): bool
@@ -71,8 +69,6 @@ function initializeEnvFile(string $configPath): bool
 /**
  * Replaces or inserts a single `key='value'` line in .env
  *
- * @param string $envKey
- * @param string $value
  * @return bool true on success, false if the write could not be completed
  */
 function writeEnvKey(string $envKey, string $value): bool
@@ -125,9 +121,6 @@ function applyEnvKeyReplacement(string $configFile, string $envKey, string $valu
  * Writes $contents to a temp file in the same directory as $path, then
  * renames it onto $path so readers never observe a partially written file.
  *
- * @param string $path
- * @param string $contents
- * @return bool
  * @throws RandomException
  */
 function atomicWriteFile(string $path, string $contents): bool
@@ -180,8 +173,6 @@ function atomicWriteFile(string $path, string $contents): bool
 /**
  * Copies $configPath to $backupPath, creating the backup folder if needed.
  *
- * @param string $configPath
- * @param string $backupPath
  * @return bool true when the backup exists and is readable, false otherwise
  */
 function backupEnvFile(string $configPath, string $backupPath): bool
@@ -211,9 +202,6 @@ function backupEnvFile(string $configPath, string $backupPath): bool
  * Applies the new encryption.key to $configFile, preserving $oldKey as a
  * commented-out backup line immediately before it.
  *
- * @param string $configFile
- * @param string $key
- * @param string $oldKey
  * @return string|null updated file contents, or null if the replacement failed
  */
 function writeNewEncryptionKey(string $configFile, string $key, string $oldKey): ?string
@@ -240,8 +228,6 @@ function writeNewEncryptionKey(string $configFile, string $key, string $oldKey):
  * the DIRECTORY, not on .env itself — a bind-mounted .env can be writable
  * while the dir (or a root-owned .env.lock) is not, so .env's own mode is not
  * a reliable signal.
- *
- * @return bool
  */
 function envFileIsWritable(): bool
 {
@@ -590,9 +576,6 @@ function provisionThrottleKey(): string
     return $key;
 }
 
-/**
- * @return void
- */
 function abortEncryptionConversion(): void
 {
     $configPath = config('SecurityEnv')->envPath;
@@ -621,9 +604,6 @@ function abortEncryptionConversion(): void
     log_message('info', "Restored $configPath from backup");
 }
 
-/**
- * @return void
- */
 function removeBackup(): void
 {
     $backupPath = config('SecurityEnv')->backupPath;

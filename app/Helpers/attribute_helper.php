@@ -21,9 +21,6 @@ function getAttributeDataType(string $input): string
 
 /**
  * Validates that the provided data type is an allowed attribute value type.
- *
- * @param string $dataType
- * @return void
  */
 function validateAttributeValueType(string $dataType): void
 {

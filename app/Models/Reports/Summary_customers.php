@@ -21,11 +21,6 @@ class Summary_customers extends Summary_report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @param object $builder
-     * @return void
-     */
     protected function _select(array $inputs, object &$builder): void
     {
         parent::_select($inputs, $builder);
@@ -37,10 +32,6 @@ class Summary_customers extends Summary_report
         ');
     }
 
-    /**
-     * @param object $builder
-     * @return void
-     */
     protected function _from(object &$builder): void
     {
         parent::_from($builder);
@@ -48,10 +39,6 @@ class Summary_customers extends Summary_report
         $builder->join('people AS customer_p', 'sales.customer_id = customer_p.person_id');
     }
 
-    /**
-     * @param object $builder
-     * @return void
-     */
     protected function _group_order(object &$builder): void
     {
         $builder->groupBy('sales.customer_id');

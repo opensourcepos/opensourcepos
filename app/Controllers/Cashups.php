@@ -73,7 +73,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param int $cashupId
      * @return string
      */
     public function getView(int $cashupId = NEW_ENTRY): string
@@ -97,9 +96,6 @@ class Cashups extends Secure_Controller
         return view("cashups/form", $data);
     }
 
-    /**
-     * @return array
-     */
     private function buildEmployeeLookup(): array
     {
         $employees = [];
@@ -114,10 +110,6 @@ class Cashups extends Secure_Controller
         return $employees;
     }
 
-    /**
-     * @param int $cashupId
-     * @return object
-     */
     private function normalizeCashupInfo(int $cashupId): object
     {
         $cashUpsInfo = $this->cashup->get_info($cashupId);
@@ -129,10 +121,6 @@ class Cashups extends Secure_Controller
         return $cashUpsInfo;
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return void
-     */
     private function initializeNewCashup(object $cashUpsInfo): void
     {
         $cashUpsInfo->open_date = date('Y-m-d H:i:s');
@@ -141,10 +129,6 @@ class Cashups extends Secure_Controller
         $cashUpsInfo->close_employee_id = $this->employee->get_logged_in_employee_info()->person_id;
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return bool
-     */
     private function isPendingClose(object $cashUpsInfo): bool
     {
         return floatval($cashUpsInfo->closed_amount_cash) == 0
@@ -153,10 +137,6 @@ class Cashups extends Secure_Controller
             && floatval($cashUpsInfo->closed_amount_check) == 0;
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return void
-     */
     private function closeCashup(object $cashUpsInfo): void
     {
         // Set the close date and time to the actual as this is a close session
@@ -183,10 +163,6 @@ class Cashups extends Secure_Controller
         ));
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return array
-     */
     private function buildReportDateRangeInputs(object $cashUpsInfo): array
     {
         // If it's date mode only and not date & time, truncate the open and end date to date only
@@ -215,11 +191,6 @@ class Cashups extends Secure_Controller
         ];
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @param array $reportsData
-     * @return void
-     */
     private function applyPaymentTotals(object $cashUpsInfo, array $reportsData): void
     {
         foreach ($reportsData as $row) {
@@ -240,11 +211,6 @@ class Cashups extends Secure_Controller
         }
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @param array $inputs
-     * @return void
-     */
     private function subtractCashExpenses(object $cashUpsInfo, array $inputs): void
     {
         // Lookup expenses paid in cash
@@ -264,10 +230,6 @@ class Cashups extends Secure_Controller
         }
     }
 
-    /**
-     * @param int $rowId
-     * @return ResponseInterface
-     */
     public function getRow(int $rowId): ResponseInterface
     {
         $cashUpsInfo = $this->cashup->get_info($rowId);
@@ -277,7 +239,6 @@ class Cashups extends Secure_Controller
     }
 
     /**
-     * @param int $cashupId
      * @return ResponseInterface
      */
     public function postSave(int $cashupId = NEW_ENTRY): ResponseInterface
@@ -292,21 +253,11 @@ class Cashups extends Secure_Controller
         return $this->buildSaveResponse($wasSaved, $cashupId, $cashUpData);
     }
 
-    /**
-     * @param string $rawDate
-     * @return \DateTime|false
-     */
     private function parseCashupDate(string $rawDate): \DateTime|false
     {
         return date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $rawDate);
     }
 
-    /**
-     * @param CashupAmounts $amounts
-     * @param \DateTime $openDate
-     * @param \DateTime $closeDate
-     * @return array
-     */
     private function buildCashupSaveData(CashupAmounts $amounts, \DateTime $openDate, \DateTime $closeDate): array
     {
         $loggedInEmployee = $this->employee->get_logged_in_employee_info();
@@ -329,12 +280,6 @@ class Cashups extends Secure_Controller
         ];
     }
 
-    /**
-     * @param bool $wasSaved
-     * @param int $cashupId
-     * @param array $cashUpData
-     * @return ResponseInterface
-     */
     private function buildSaveResponse(bool $wasSaved, int $cashupId, array $cashUpData): ResponseInterface
     {
         if (!$wasSaved) { // Failure
@@ -367,7 +312,6 @@ class Cashups extends Secure_Controller
     /**
      * Calculate the total for cashups. Used in app\Views\cashups\form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postAjax_cashup_total(): ResponseInterface
@@ -385,9 +329,6 @@ class Cashups extends Secure_Controller
         return ($amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck);
     }
 
-    /**
-     * @return CashupAmounts
-     */
     private function getCashupAmountsFromPost(): CashupAmounts
     {
         return new CashupAmounts(

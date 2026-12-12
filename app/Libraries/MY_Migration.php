@@ -9,9 +9,6 @@ use stdClass;
 
 class MY_Migration extends MigrationRunner
 {
-    /**
-     * @return bool
-     */
     public function isLatest(): bool
     {
         $latestVersion = $this->getLatestMigration();
@@ -20,9 +17,6 @@ class MY_Migration extends MigrationRunner
         return $latestVersion === $currentVersion;
     }
 
-    /**
-     * @return int
-     */
     public function getLatestMigration(): int
     {
         $migrations = $this->findMigrations();
@@ -61,7 +55,6 @@ class MY_Migration extends MigrationRunner
      * while the first request is still running).
      *
      * @throws Exception If the lock cannot be acquired (another migration is in progress).
-     * @return void
      */
     public function runLocked(): void
     {
@@ -83,9 +76,6 @@ class MY_Migration extends MigrationRunner
         }
     }
 
-    /**
-     * @return void
-     */
     public function migrateToCI4(): void
     {
         $ci3_migrations_version = $this->ci3MigrationsExists();
@@ -116,10 +106,6 @@ class MY_Migration extends MigrationRunner
         return false;
     }
 
-    /**
-     * @param string $ci3_migrations_version
-     * @return void
-     */
     private function migrateTable(string $ci3_migrations_version): void
     {
         $this->convertTable();
@@ -140,23 +126,14 @@ class MY_Migration extends MigrationRunner
         }
     }
 
-    /**
-     * @return void
-     */
     public function up(): void
     {
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
     }
 
-    /**
-     * @return array
-     */
     private function getAvailableMigrations(): array
     {
         $migrations = $this->findMigrations();
@@ -176,7 +153,6 @@ class MY_Migration extends MigrationRunner
 
     /**
      * Converts the CI3 migrations database to CI4
-     * @return void
      */
     public function convertTable(): void
     {
