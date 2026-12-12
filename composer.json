@@ -38,7 +38,8 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "kint-php/kint": "^5.0.4",
         "nexusphp/cs-config": "^3.29",
-        "phpunit/phpunit": "^10.5.16 || ^11.2"
+        "phpunit/phpunit": "^10.5.16 || ^11.2",
+        "rector/rector": "^2.9"
     },
     "replace": {
         "psr/log": "*"
