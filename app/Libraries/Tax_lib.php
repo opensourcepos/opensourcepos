@@ -20,7 +20,7 @@ use Config\OSPOS;
  */
 class Tax_lib
 {
-    public const TAX_TYPE_EXCLUDED = '1';    // TODO: These constants need to be moved to constants.php
+    public const TAX_TYPE_EXCLUDED = '1';
     public const TAX_TYPE_INCLUDED = '0';
     private Sale_lib $sale_lib;
     private Customer $customer;
@@ -60,7 +60,7 @@ class Tax_lib
     /**
      * Compute the tax basis and returns the tax amount
      */
-    public function get_item_sales_tax(string $quantity, string $price, string $discount, int $discount_type, string $tax_percentage, int $roundingCode): string    // TODO: It appears this function is never called in the code.
+    public function get_item_sales_tax(string $quantity, string $price, string $discount, int $discount_type, string $tax_percentage, int $roundingCode): string
     {
         $decimals = tax_decimals();
 
@@ -83,7 +83,7 @@ class Tax_lib
     /**
      * Compute taxes for all items in the cart
      */
-    public function get_taxes(array &$cart, int $saleId = -1): array    // TODO: Replace -1 with constant.
+    public function get_taxes(array &$cart, int $saleId = -1): array
     {
         $registerMode = $this->sale_lib->get_mode();
         $taxDecimals = tax_decimals();
@@ -93,22 +93,22 @@ class Tax_lib
         $itemTaxes = [];
 
         // Charge sales tax if customer is not selected (walk-in) or customer is flagged as taxable
-        if ($customerId == -1 || $customerInfo->taxable) {    // TODO: Replace -1 with constant.
+        if ($customerId == -1 || $customerInfo->taxable) {
             foreach ($cart as $line => $item) {
                 $taxed = false;
 
                 if (!$this->config['use_destination_based_tax']) {
                     // Start of current Base System tax calculations
 
-                    if ($saleId == -1) {    // TODO: Replace -1 with constant. Also, replace with ternary notation.
+                    if ($saleId == -1) {
                         $taxInfo = $this->itemTaxes->get_info($item['item_id']);
                     } else {
                         $taxInfo = $this->sale->get_sales_item_taxes($saleId, $item['item_id']);
                     }
 
                     $taxGroupSequence = 0;
-                    $cascadeLevel = 0;    // TODO: This variable is set but never used.
-                    $cascadeBasisLevel = 0;    // TODO: This variable is set but never used.
+                    $cascadeLevel = 0;
+                    $cascadeBasisLevel = 0;
 
                     foreach ($taxInfo as $tax) {
                         // This computes tax for each line item and adds it to the tax type total
@@ -125,8 +125,8 @@ class Tax_lib
 
                         if ($taxAmount <> 0) {
                             $taxGroupSequence++;
-                            $this->update_taxes($taxes, $taxType, $tax['name'], $tax['percent'], $taxBasis, $taxAmount, $taxGroupSequence, Rounding_mode::HALF_UP, -1, $tax['name']);    // TODO: Replace -1 with constant.
-                            $taxGroupSequence += 1;    // TODO: $taxGroupSequence++;
+                            $this->update_taxes($taxes, $taxType, $tax['name'], $tax['percent'], $taxBasis, $taxAmount, $taxGroupSequence, Rounding_mode::HALF_UP, -1, $tax['name']);
+                            $taxGroupSequence += 1;
                             $taxed = true;
                         }
 
@@ -147,14 +147,14 @@ class Tax_lib
                     }
                 } else {
                     // Start of destination based tax calculations
-                    if ($item['tax_category_id'] == null) {    // TODO: === ?
+                    if ($item['tax_category_id'] == null) {
                         $item['tax_category_id'] = $this->config['default_tax_category'];
                     }
 
                     $taxed = $this->apply_destination_tax($item, $customerInfo->city, $customerInfo->state, $customerInfo->sales_tax_code_id, $registerMode, 0, $taxes, $itemTaxes, $item['line']);
                 }
 
-                if ($taxed) {    // TODO: Convert to ternary notation
+                if ($taxed) {
                     $cart[$line]['taxed_flag'] = lang('Sales.taxed_ind');
                 } else {
                     $cart[$line]['taxed_flag'] = lang('Sales.nontaxed_ind');
@@ -180,7 +180,7 @@ class Tax_lib
      * @param $roundingCode
      * @return string
      */
-    public function get_included_tax(string $quantity, string $price, string $discount_percentage, int $discount_type, string $tax_percentage, $tax_decimal, $roundingCode): string    // TODO: $tax_decimal and $roundingCode are in the signature but never used in the function.
+    public function get_included_tax(string $quantity, string $price, string $discount_percentage, int $discount_type, string $tax_percentage, $tax_decimal, $roundingCode): string
     {
         $item_total = $this->sale_lib->get_item_total($quantity, $price, $discount_percentage, $discount_type, true);
         $tax_fraction = bcdiv(bcadd('100', $tax_percentage), '100');
@@ -193,10 +193,10 @@ class Tax_lib
      */
     public function update_taxes(array &$taxes, string $taxType, string $tax_group, string $taxRate, string $taxBasis, string $item_tax_amount, int $taxGroupSequence, int $roundingCode, int $saleId, string $name = '', ?int $taxCodeId = null, ?int $jurisdiction_id = null, ?int $tax_category_id = null): void
     {
-        $tax_group_index = $this->clean('X' . (float)$taxRate . '% ' . $tax_group);    // TODO: Not sure we should be casting to a float here.  The clean() function takes a string, so it just gets converted back to a string and there's risk of inaccuracies in the value displayed.
+        $tax_group_index = $this->clean('X' . (float)$taxRate . '% ' . $tax_group);
 
         if (!array_key_exists($tax_group_index, $taxes)) {
-            $insertkey = $tax_group_index;    // TODO: this variable does not follow naming conventions.
+            $insertkey = $tax_group_index;
 
             $tax = [
                 $insertkey => [
@@ -260,7 +260,7 @@ class Tax_lib
         }
 
         // If tax included then round decimal to tax decimals, otherwise round it to currency_decimals
-        if ($this->config['tax_included']) {    // TODO: Convert to ternary notation
+        if ($this->config['tax_included']) {
             $decimals = tax_decimals();
         } else {
             $decimals = totals_decimals();
@@ -271,7 +271,7 @@ class Tax_lib
             $roundingCode = $salesTax['rounding_code'];
             $rounded_tax_amount = $taxAmount;
 
-            if ($roundingCode == Rounding_mode::HALF_UP) {    // TODO: this block needs to be converted to a switch statement
+            if ($roundingCode == Rounding_mode::HALF_UP) {
                 $rounded_tax_amount = round($taxAmount, $decimals, PHP_ROUND_HALF_UP);
             } elseif ($roundingCode == Rounding_mode::HALF_DOWN) {
                 $rounded_tax_amount = round($taxAmount, $decimals, PHP_ROUND_HALF_DOWN);
@@ -304,7 +304,7 @@ class Tax_lib
         $taxCodeId = $this->get_applicable_tax_code($registerMode, $city, $state, $salesTaxCodeId);
 
         // If tax code cannot be determined or the price is zero then skip this item
-        if ($taxCodeId != -1 && $item['price'] != 0) {    // TODO: Replace -1 with constant. Also === ?
+        if ($taxCodeId != -1 && $item['price'] != 0) {
             $taxDecimals = tax_decimals();
 
             $taxDefinition = $this->tax->get_taxes($taxCodeId, $item['tax_category_id']);
@@ -312,7 +312,7 @@ class Tax_lib
             // The tax basis should be returned to the currency scale
             $taxBasis = $this->sale_lib->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], true);
 
-            $row = 0;    // TODO: This variable is set but never used.
+            $row = 0;
 
             $lastCascadeSequence = 0;
             $cascadeTaxAmount = '0.0';
@@ -391,7 +391,7 @@ class Tax_lib
      * @param string $string
      * @return string
      */
-    public function clean(string $string): string    // TODO: $string is not a good choice of variable name here.
+    public function clean(string $string): string
     {
         $string = str_replace(' ', '-', $string); // Replaces all spaces with hyphens.
 
@@ -408,7 +408,7 @@ class Tax_lib
         $tax_code_options[''] = '';
 
         foreach ($tax_codes as $tax_code) {
-            $a = $tax_code['tax_code_id'];    // TODO: Need to refactor single-letter variables into meaningful variable names
+            $a = $tax_code['tax_code_id'];
             $b = $tax_code['tax_code_name'];
             $tax_code_options[$a] = $b;
         }
@@ -425,7 +425,7 @@ class Tax_lib
         $tax_jurisdiction_options = [];
         $tax_jurisdiction_options[0] = '';
 
-        foreach ($tax_jurisdictions as $tax_jurisdiction) {    // TODO: Need to refactor single-letter variables into meaningful variable names
+        foreach ($tax_jurisdictions as $tax_jurisdiction) {
             $a = $tax_jurisdiction['jurisdiction_id'];
             $b = $tax_jurisdiction['jurisdiction_name'];
             $tax_jurisdiction_options[$a] = $b;
@@ -444,7 +444,7 @@ class Tax_lib
         $tax_category_options[0] = '';
 
         foreach ($tax_categories as $tax_category) {
-            $a = $tax_category['tax_category_id'];    // TODO: Need to refactor single-letter variables into meaningful variable names
+            $a = $tax_category['tax_category_id'];
             $b = $tax_category['tax_category'];
 
             $tax_category_options[$a] = $b;
@@ -461,7 +461,7 @@ class Tax_lib
     {
         $selected = 'selected=\"selected\" ';
 
-        $s1 = '';    // TODO: Need to refactor short variables into meaningful variable names
+        $s1 = '';
         $s2 = '';
 
         if ($selectedTaxType === Tax_lib::TAX_TYPE_EXCLUDED) {

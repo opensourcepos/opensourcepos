@@ -43,7 +43,7 @@ class Employee extends Person
         $builder->join('people', 'people.person_id = employees.person_id');
         $builder->where('employees.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -57,7 +57,7 @@ class Employee extends Person
         $builder->where('employees.username', $username);
         $builder->where('employees.person_id <>', $employee_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -96,7 +96,7 @@ class Employee extends Person
         $builder->where('employees.person_id', $person_id);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         }
 
@@ -463,7 +463,7 @@ class Employee extends Person
         $builder = $this->db->table('permissions');
         $builder->like('permission_id', $permission_id . '_', 'after');
 
-        return ($builder->get()->getNumRows() == 0);    // TODO: ===
+        return ($builder->get()->getNumRows() == 0);
     }
 
     /**
@@ -482,7 +482,7 @@ class Employee extends Person
         $builder = $this->db->table('grants');
         $query = $builder->getWhere(['person_id' => $person_id, 'permission_id' => $permission_id], 1);
 
-        return ($query->getNumRows() == 1);    // TODO: ===
+        return ($query->getNumRows() == 1);
     }
 
     /**
@@ -524,7 +524,7 @@ class Employee extends Person
         $builder = $this->db->table('employees');
         $query = $builder->getWhere(['username' => $username, 'deleted' => 0], 1);
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             $row = $query->getRow();
 
             if (password_verify($password, $row->password)) {

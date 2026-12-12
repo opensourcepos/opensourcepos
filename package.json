@@ -50,7 +50,7 @@
         "chartist-plugin-pointlabels": "^0.0.6",
         "chartist-plugin-tooltips": "^0.0.17",
         "clipboard": "^2.0.11",
-        "dompurify": "^3.4.17",
+        "dompurify": "^3.5.1",
         "elegant-circles": "github:opensourcepos/elegant-circles#minified",
         "file-saver": "^2.0.5",
         "html2canvas": "^1.4.1",

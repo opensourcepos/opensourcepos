@@ -116,7 +116,7 @@
             ?>
 
             <tr>
-                <td colspan="<?= $quote_columns ?>" style="text-align: center;"><?= '&nbsp;' //TODO: Replace the php echo for nbsp with just straight html? ?></td>
+                <td colspan="<?= $quote_columns ?>" style="text-align: center;"><?= '&nbsp;' ?></td>
             </tr>
 
             <tr>

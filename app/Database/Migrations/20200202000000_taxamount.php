@@ -20,7 +20,7 @@ class Migration_TaxAmount extends Migration
     public const HALF_FIVE = 7;
     public const YES = '1';
     public const VAT_TAX = '0';
-    public const SALES_TAX = '1';    // TODO: It appears that this constant is never used
+    public const SALES_TAX = '1';
     private Appconfig $appconfig;
 
     public function __construct()
@@ -69,7 +69,7 @@ class Migration_TaxAmount extends Migration
      * @param bool $tax_included
      * @return void
      */
-    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals, bool $tax_included): void    // TODO: $tax_included is passed as a parameter but never used in the function body.
+    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals, bool $tax_included): void
     {
         $customer_sales_tax_support = false;
         $tax_type = Migration_TaxAmount::VAT_TAX;
@@ -87,7 +87,7 @@ class Migration_TaxAmount extends Migration
             $tax_group_sequence += 1;
         }
 
-        if ($customer_sales_tax_support) {    // TODO: This will always evaluate to false.
+        if ($customer_sales_tax_support) {
             $this->apply_invoice_taxing($sales_taxes);
         }
 
@@ -211,7 +211,7 @@ class Migration_TaxAmount extends Migration
      * @param int $decimals
      * @return float
      */
-    public function get_item_tax(string $tax_basis, string $tax_percentage, int $rounding_mode, int $decimals): float    // TODO: is this currency safe?
+    public function get_item_tax(string $tax_basis, string $tax_percentage, int $rounding_mode, int $decimals): float
     {
         $tax_fraction = bcdiv(bcadd('100', $tax_percentage), '100');
         $price_tax_excl = bcdiv($tax_basis, $tax_fraction);
@@ -227,7 +227,7 @@ class Migration_TaxAmount extends Migration
      * @param int $decimals
      * @return float
      */
-    public function get_sales_tax_for_amount(string $tax_basis, string $tax_percentage, int $rounding_mode, int $decimals): float    // TODO: is this currency safe?
+    public function get_sales_tax_for_amount(string $tax_basis, string $tax_percentage, int $rounding_mode, int $decimals): float
     {
         $tax_fraction = bcdiv($tax_percentage, '100');
         $tax_amount = bcmul($tax_basis, $tax_fraction);
@@ -241,17 +241,17 @@ class Migration_TaxAmount extends Migration
      * @param int $decimals
      * @return float
      */
-    public function round_number(int $rounding_mode, string $amount, int $decimals): float    // TODO: is this currency safe?
-    {   // TODO: This needs to be converted to a switch
+    public function round_number(int $rounding_mode, string $amount, int $decimals): float
+    {
         $amount = (float)$amount;
 
-        if ($rounding_mode == Migration_TaxAmount::ROUND_UP) {    // TODO: === ?
+        if ($rounding_mode == Migration_TaxAmount::ROUND_UP) {
             $fig = pow(10, $decimals);
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_TaxAmount::ROUND_DOWN) {    // TODO: === ?
+        } elseif ($rounding_mode == Migration_TaxAmount::ROUND_DOWN) {
             $fig = pow(10, $decimals);
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_TaxAmount::HALF_FIVE) {    // TODO: === ?
+        } elseif ($rounding_mode == Migration_TaxAmount::HALF_FIVE) {
             $rounded_total = round($amount / 5) * 5;
         } else {
             $rounded_total = round($amount, $decimals, $rounding_mode);
@@ -309,7 +309,7 @@ class Migration_TaxAmount extends Migration
      * @param string $string
      * @return string
      */
-    public function clean(string $string): string    // TODO: This can probably go into the migration helper as it's used it more than one migration. Also, $string needs to be refactored to a different name.
+    public function clean(string $string): string
     {
         $string = str_replace(' ', '-', $string); // Replaces all spaces with hyphens.
 
@@ -322,7 +322,7 @@ class Migration_TaxAmount extends Migration
      */
     public function apply_invoice_taxing(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {    // TODO: Duplicated code
+        if (!empty($sales_taxes)) {
             $sort = [];
             foreach ($sales_taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -361,7 +361,7 @@ class Migration_TaxAmount extends Migration
             $rounded_sale_tax_amount = $sale_tax_amount;
 
             if (
-                $rounding_code == PHP_ROUND_HALF_UP    // TODO: This block of if/elseif statements can be converted to a switch.
+                $rounding_code == PHP_ROUND_HALF_UP
                 || $rounding_code == PHP_ROUND_HALF_DOWN
                 || $rounding_code == PHP_ROUND_HALF_EVEN
                 || $rounding_code == PHP_ROUND_HALF_ODD
