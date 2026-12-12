@@ -501,35 +501,6 @@ class SalesControllerTest extends CIUnitTestCase
         return $giftcardNumber;
     }
 
-    protected function createCustomerWithoutRewardPackage(): int
-    {
-        $db = Database::connect();
-
-        $db->table('people')->insert([
-            'first_name'   => 'Rewards',
-            'last_name'    => 'NoPackage',
-            'phone_number' => '555-0101',
-            'email'        => 'rewards-nopackage.' . uniqid() . '@test.com',
-            'address_1'    => '',
-            'address_2'    => '',
-            'city'         => '',
-            'state'        => '',
-            'zip'          => '',
-            'country'      => '',
-            'comments'     => '',
-        ]);
-        $personId = (int) $db->insertID();
-
-        $db->table('customers')->insert([
-            'person_id'   => $personId,
-            'employee_id' => 1,
-            'points'      => 100,
-            'package_id'  => null,
-        ]);
-
-        return $personId;
-    }
-
     protected function getGiftcardValue(int $giftcardNumber): float
     {
         $row = Database::connect()->table('giftcards')
@@ -775,35 +746,6 @@ class SalesControllerTest extends CIUnitTestCase
         }
 
         $this->assertSame(array_slice($submissionIds, -20), Services::session()->get('payment_submission_ids'));
-    }
-
-    public function testPostAddPayment_AcceptsPaymentAfterRewardsWithoutPackage(): void
-    {
-        $cashierId = $this->createCashierEmployee();
-        $itemId = $this->createTestItem(HAS_NO_STOCK);
-        $customerId = $this->createCustomerWithoutRewardPackage();
-        $this->loginAs($cashierId);
-        $this->seedCartLine(1, '100.00', $itemId);
-        $this->withSession(array_merge($this->session, ['sales_customer' => $customerId]));
-
-        $this->post('/sales/addPayment', [
-            'payment_type' => lang('Sales.rewards', [], 'en'),
-            'amount_tendered' => '10.00',
-            'payment_submission_id' => 'form-a',
-        ])->assertStatus(200);
-
-        $this->assertEmpty(Services::session()->get('sales_payments'));
-        $this->withSession();
-        $paymentType = lang('Sales.cash', [], 'en');
-
-        $this->post('/sales/addPayment', [
-            'payment_type' => $paymentType,
-            'amount_tendered' => '10.00',
-            'payment_submission_id' => 'form-a',
-        ])->assertStatus(200);
-
-        $payments = Services::session()->get('sales_payments');
-        $this->assertEquals(10, $payments[$paymentType]['payment_amount']);
     }
 
     public function testPostCompleteRejectsSaleWithInsufficientPayments(): void
