@@ -398,8 +398,6 @@ class Attribute extends Model
 
     /**
      * Converts data in attribute_values and attribute_links tables associated with the conversion of one attribute type to another.
-     *
-     * @return boolean
      */
     private function convert_definition_data(int $definitionId, string $fromType, string $toType): bool
     {

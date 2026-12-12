@@ -25,8 +25,6 @@ class Attributes extends Secure_Controller
 
     /**
      * Gets and sends the main view for Attributes to the browser.
-     *
-     * @return string
      **/
     public function getIndex(): string
     {
@@ -239,9 +237,6 @@ class Attributes extends Secure_Controller
         return $definition_flag_names;
     }
 
-    /**
-     * @return string
-     */
     public function getView(int $definitionId = NO_DEFINITION_ID): string
     {
         $info = $this->attribute->getAttributeInfo($definitionId);
@@ -265,7 +260,6 @@ class Attributes extends Secure_Controller
 
     /**
      * Deletes an attribute definition
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {

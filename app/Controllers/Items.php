@@ -69,9 +69,6 @@ class Items extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $this->session->set('allow_temp_items', 0);
@@ -303,7 +300,6 @@ class Items extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function suggest_search(): ResponseInterface
@@ -391,9 +387,6 @@ class Items extends Secure_Controller
         return $this->response->setJSON($result);
     }
 
-    /**
-     * @return string
-     */
     public function getView(int $item_id = NEW_ENTRY): string
     {
         $item_id ??= NEW_ENTRY;
@@ -834,7 +827,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postSave(int $itemId = NEW_ENTRY): ResponseInterface
@@ -1190,9 +1182,6 @@ class Items extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $items_to_delete = $this->request->getPost('ids');

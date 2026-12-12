@@ -22,9 +22,6 @@ class Token_invoice_count extends Token
         return 'CO';
     }
 
-    /**
-     * @return int
-     */
     public function get_value(): int
     {
         $sale = model(Sale::class);

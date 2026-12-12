@@ -36,9 +36,6 @@ class Taxes extends Secure_Controller
         helper('tax_helper');
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['tax_codes'] = $this->tax_code->get_all()->getResultArray();
@@ -73,8 +70,6 @@ class Taxes extends Secure_Controller
 
     /**
      * Returns tax_codes table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -98,7 +93,6 @@ class Taxes extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      */
     public function suggest_search(): ResponseInterface
     {
@@ -188,9 +182,6 @@ class Taxes extends Secure_Controller
     }
 
 
-    /**
-     * @return string
-     */
     public function getView(int $tax_rate_id = NEW_ENTRY): string
     {
         $tax_rate_info = $this->tax->get_info($tax_rate_id);
@@ -345,9 +336,6 @@ class Taxes extends Secure_Controller
         return Rounding_mode::get_html_rounding_options();
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postSave(int $tax_rate_id = NEW_ENTRY): ResponseInterface
     {
         $tax_category_id = $this->request->getPost('rate_tax_category_id', FILTER_SANITIZE_NUMBER_INT);
@@ -380,9 +368,6 @@ class Taxes extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $tax_codes_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT);

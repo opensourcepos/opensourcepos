@@ -259,9 +259,6 @@ class Customer extends Person
         return $builder->update() && $this->db->affectedRows() > 0;
     }
 
-    /**
-     * @return bool
-     */
     public function delete($customer_id = null, bool $purge = false): bool
     {
         $result = true;

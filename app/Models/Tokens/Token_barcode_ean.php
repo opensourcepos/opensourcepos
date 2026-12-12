@@ -12,9 +12,6 @@ class Token_barcode_ean extends Token
         return 'I';
     }
 
-    /**
-     * @return string
-     */
     public function get_value(): string
     {
         return '\w';

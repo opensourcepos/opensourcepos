@@ -22,9 +22,6 @@ class Token_suspended_invoice_count extends Token
         return 'SCO';
     }
 
-    /**
-     * @return int
-     */
     public function get_value(): int
     {
         $sale = model(Sale::class);

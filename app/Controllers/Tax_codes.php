@@ -22,9 +22,6 @@ class Tax_codes extends Secure_Controller
     }
 
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return view('taxes/tax_codes', $this->get_data());
@@ -39,8 +36,6 @@ class Tax_codes extends Secure_Controller
 
     /**
      * Returns tax_category table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -69,9 +64,6 @@ class Tax_codes extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @return string
-     */
     public function getView(int $taxCodeId = NEW_ENTRY): string
     {
         $data['tax_code_info'] = $this->tax_code->get_info($taxCodeId);
@@ -80,9 +72,6 @@ class Tax_codes extends Secure_Controller
     }
 
 
-    /**
-     * @return ResponseInterface
-     */
     public function postSave(int $taxCodeId = NEW_ENTRY): ResponseInterface
     {
         $taxCodeData = [
@@ -115,9 +104,6 @@ class Tax_codes extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $tax_codes_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT);

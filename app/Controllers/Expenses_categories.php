@@ -17,9 +17,6 @@ class Expenses_categories extends Secure_Controller
         $this->expense_category = model(Expense_category::class);
     }
 
-    /**
-     * @return void
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_expense_category_manage_table_headers();
@@ -56,9 +53,6 @@ class Expenses_categories extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @return void
-     */
     public function getView(int $expenseCategoryId = NEW_ENTRY): string
     {
         $data['category_info'] = $this->expense_category->get_info($expenseCategoryId);
@@ -66,9 +60,6 @@ class Expenses_categories extends Secure_Controller
         return view("expenses_categories/form", $data);
     }
 
-    /**
-     * @return void
-     */
     public function postSave(int $expenseCategoryId = NEW_ENTRY): ResponseInterface
     {
         $expenseCategoryData = [
@@ -100,9 +91,6 @@ class Expenses_categories extends Secure_Controller
         }
     }
 
-    /**
-     * @return void
-     */
     public function postDelete(): ResponseInterface
     {
         $expense_category_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);

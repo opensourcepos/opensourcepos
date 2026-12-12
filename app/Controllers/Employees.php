@@ -24,8 +24,6 @@ class Employees extends Persons
 
     /**
      * Returns employee table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -57,9 +55,6 @@ class Employees extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term');
@@ -70,7 +65,6 @@ class Employees extends Persons
 
     /**
      * Loads the employee edit form
-     * @return string
      */
     public function getView(int $employee_id = NEW_ENTRY): string
     {
@@ -110,7 +104,6 @@ class Employees extends Persons
 
     /**
      * Inserts/updates an employee
-     * @return ResponseInterface
      */
     public function postSave(int $employeeId = NEW_ENTRY): ResponseInterface
     {
@@ -282,7 +275,6 @@ class Employees extends Persons
 
     /**
      * This deletes employees from the employees table
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {

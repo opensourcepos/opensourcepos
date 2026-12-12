@@ -59,9 +59,6 @@ class Item_kits extends Secure_Controller
         return $item_kit;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_item_kits_manage_table_headers();
@@ -93,9 +90,6 @@ class Item_kits extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term');
@@ -112,9 +106,6 @@ class Item_kits extends Secure_Controller
         return $this->response->setJSON(get_item_kit_data_row($item_kit));
     }
 
-    /**
-     * @return string
-     */
     public function getView(int $item_kit_id = NEW_ENTRY): string
     {
         $info = $this->item_kit->get_info($item_kit_id);
@@ -152,9 +143,6 @@ class Item_kits extends Secure_Controller
         return view("item_kits/form", $data);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postSave(int $item_kit_id = NEW_ENTRY): ResponseInterface
     {
         $item_kit_data = [
@@ -217,9 +205,6 @@ class Item_kits extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $item_kits_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);

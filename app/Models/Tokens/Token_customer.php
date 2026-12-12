@@ -29,9 +29,6 @@ class Token_customer extends Token
         return 'CU';
     }
 
-    /**
-     * @return string
-     */
     public function get_value(): string
     {
         // Substitute customer info

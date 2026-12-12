@@ -17,9 +17,6 @@ class Token_year_invoice_count extends Token
         return 'YCO';
     }
 
-    /**
-     * @return int
-     */
     public function get_value(): int
     {
         $sale = model(Sale::class);

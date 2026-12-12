@@ -46,9 +46,6 @@ class Receivings extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return $this->_reload();
@@ -276,7 +273,6 @@ class Receivings extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postDelete(int $receiving_id = -1, bool $update_inventory = true): ResponseInterface
@@ -492,7 +488,6 @@ class Receivings extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postSave(int $receiving_id = -1): ResponseInterface

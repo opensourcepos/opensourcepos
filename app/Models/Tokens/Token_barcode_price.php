@@ -12,9 +12,6 @@ class Token_barcode_price extends Token
         return 'P';
     }
 
-    /**
-     * @return string
-     */
     public function get_value(): string
     {
         return '\d';

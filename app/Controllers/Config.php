@@ -227,9 +227,6 @@ class Config extends Secure_Controller
         return $themes;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['config'] = $this->config;

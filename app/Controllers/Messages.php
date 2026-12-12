@@ -18,17 +18,11 @@ class Messages extends Secure_Controller
         $this->sms_lib = new Sms_lib();
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return view('messages/sms');
     }
 
-    /**
-     * @return string
-     */
     public function getView(int $personId = NEW_ENTRY): string
     {
         $person = model(Person::class);

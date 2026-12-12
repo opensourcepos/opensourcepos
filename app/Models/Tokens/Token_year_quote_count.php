@@ -17,9 +17,6 @@ class Token_year_quote_count extends Token
         return 'QCO';
     }
 
-    /**
-     * @return int
-     */
     public function get_value(): int
     {
         $sale = model(Sale::class);

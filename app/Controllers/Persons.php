@@ -18,9 +18,6 @@ abstract class Persons extends Secure_Controller
         $this->person = model(Person::class);
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_people_manage_table_headers();

@@ -27,9 +27,6 @@ class Cashups extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_cashups_manage_table_headers();
@@ -43,9 +40,6 @@ class Cashups extends Secure_Controller
         return view('cashups/manage', $data);
     }
 
-    /**
-     * @return void
-     */
     public function getSearch(): ResponseInterface
     {
         $search = $this->request->getGet('search');
@@ -72,9 +66,6 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON(['total' => $totalRows, 'rows' => $dataRows]);
     }
 
-    /**
-     * @return string
-     */
     public function getView(int $cashupId = NEW_ENTRY): string
     {
         $data = [];
@@ -238,9 +229,6 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON($dataRow);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postSave(int $cashupId = NEW_ENTRY): ResponseInterface
     {
         $openDate = $this->parseCashupDate($this->request->getPost('open_date'));
@@ -295,9 +283,6 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON(['success' => true, 'message' => lang('Cashups.successful_updating'), 'id' => $cashupId]);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $cashUpsToDelete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);

@@ -137,9 +137,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON($dataRow);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function getSearch(): ResponseInterface
     {
         $personId = $this->session->get('person_id');
@@ -214,9 +211,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term') != ''
@@ -1507,7 +1501,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postDelete(int $saleId = NEW_ENTRY, bool $updateInventory = true): ResponseInterface
@@ -1557,7 +1550,6 @@ class Sales extends Secure_Controller
     /**
      * This saves the sale from the update sale view (sales/form).
      * It only updates the sales table and payments.
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postSave(int $saleId = NEW_ENTRY): ResponseInterface

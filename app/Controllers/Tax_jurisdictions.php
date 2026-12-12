@@ -23,9 +23,6 @@ class Tax_jurisdictions extends Secure_Controller
     }
 
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_tax_jurisdictions_table_headers();
@@ -35,8 +32,6 @@ class Tax_jurisdictions extends Secure_Controller
 
     /**
      * Returns tax_category table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -64,9 +59,6 @@ class Tax_jurisdictions extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @return string
-     */
     public function getView(int $tax_jurisdiction_id = NEW_ENTRY): string
     {
         $data['tax_jurisdiction_info'] = $this->tax_jurisdiction->get_info($tax_jurisdiction_id);
@@ -75,9 +67,6 @@ class Tax_jurisdictions extends Secure_Controller
     }
 
 
-    /**
-     * @return ResponseInterface
-     */
     public function postSave(int $jurisdictionId = NEW_ENTRY): ResponseInterface
     {
         $taxJurisdictionData = [
@@ -108,9 +97,6 @@ class Tax_jurisdictions extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $tax_jurisdictions_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT);

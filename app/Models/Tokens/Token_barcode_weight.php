@@ -12,9 +12,6 @@ class Token_barcode_weight extends Token
         return 'W';
     }
 
-    /**
-     * @return string
-     */
     public function get_value(): string
     {
         return '\d';

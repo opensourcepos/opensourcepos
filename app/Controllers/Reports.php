@@ -113,7 +113,6 @@ class Reports extends Secure_Controller
 
     /**
      * Initial Report listing screen
-     * @return string
      */
     public function getIndex(): string
     {

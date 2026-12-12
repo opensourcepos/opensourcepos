@@ -40,9 +40,6 @@ class Customers extends Persons
         }
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_customer_manage_table_headers();
@@ -79,8 +76,6 @@ class Customers extends Persons
 
     /**
      * Returns customer table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -126,9 +121,6 @@ class Customers extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getGet('term');
@@ -139,7 +131,6 @@ class Customers extends Persons
 
     /**
      * Loads the customer edit form
-     * @return string
      */
     public function getView(int $customer_id = NEW_ENTRY): string
     {
@@ -234,7 +225,6 @@ class Customers extends Persons
 
     /**
      * Inserts/updates a customer
-     * @return ResponseInterface
      */
     public function postSave(int $customer_id = NEW_ENTRY): ResponseInterface
     {
@@ -341,7 +331,6 @@ class Customers extends Persons
 
     /**
      * This deletes customers from the customers table
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {
