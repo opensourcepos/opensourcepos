@@ -68,9 +68,13 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "rector": "rector process",
+        "rector:check": "rector process --dry-run"
     },
     "scripts-descriptions": {
-        "test": "Run unit tests"
+        "test": "Run unit tests",
+        "rector": "Apply Rector fixes to app/",
+        "rector:check": "Report Rector changes without applying them"
     }
 }
