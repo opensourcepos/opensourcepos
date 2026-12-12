@@ -40,3 +40,24 @@ jobs:
             find . -type f -name "*.php" ! -path "./vendor/*" ! -path "./node_modules/*" -exec php -l {} +
           fi
           php -l spark
+
+  rector:
+    name: Rector
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: intl, mbstring
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --ansi --no-interaction --no-progress
+
+      - name: Run Rector
+        run: vendor/bin/rector process --dry-run --ansi
