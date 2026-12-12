@@ -586,9 +586,14 @@ class Employee extends Person
             return false;
         }
 
-        foreach ($this->get_employee_grants($target_person_id) as $grant) {
-            if (!$this->has_grant($grant['permission_id'], $current_person_id)) {
-                return false;
+        // Non-admin callers can only manage targets whose grants are a subset
+        // of their own -- this closes the delegation bypass (PR XXXXX).
+        if (!$this->isAdmin($current_person_id)) {
+            $targetGrants = array_column($this->get_employee_grants($target_person_id), 'permission_id');
+            foreach ($targetGrants as $permissionId) {
+                if (!$this->has_grant($permissionId, $current_person_id)) {
+                    return false;
+                }
             }
         }
 
