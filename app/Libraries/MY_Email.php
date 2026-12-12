@@ -17,9 +17,6 @@ class MY_Email extends Email
         parent::__construct($config);
     }
 
-    /**
-     * @return bool
-     */
     public function sendMail(string $subject, string $body, ?string $to = null, ?string $reply_name = null, ?string $reply_mail = null, ?string $attachment = null): bool
     {
         $this->setReplyTo($reply_mail, $reply_name);

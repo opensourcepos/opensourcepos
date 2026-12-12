@@ -60,7 +60,6 @@ class Attributes extends Secure_Controller
 
     /**
      * AJAX called function which saves the attribute value sent via POST by using the model save function.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveAttributeValue(): ResponseInterface
@@ -83,7 +82,6 @@ class Attributes extends Secure_Controller
 
     /**
      * AJAX called function deleting an attribute value using the model delete function.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postDeleteDropdownAttributeValue(): ResponseInterface
@@ -105,7 +103,6 @@ class Attributes extends Secure_Controller
     /**
      * AJAX called function which saves the attribute definition.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveDefinition(int $definition_id = NO_DEFINITION_ID): ResponseInterface
@@ -191,8 +188,6 @@ class Attributes extends Secure_Controller
     /**
      * Validates a definition_group foreign key.
      * Returns the validated integer ID, null if empty, or false if invalid.
-     *
-     * @return int|null|false
      */
     private function validateDefinitionGroup(mixed $definition_group_input): int|null|false
     {
@@ -215,7 +210,6 @@ class Attributes extends Secure_Controller
 
     /**
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestAttribute(int $definition_id): ResponseInterface
@@ -225,9 +219,6 @@ class Attributes extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $attribute_definition_info = $this->attribute->getAttributeInfo($row_id);
@@ -237,9 +228,6 @@ class Attributes extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @return array
-     */
     private function get_attributes(int $definition_flags = 0): array
     {
         $definition_flag_names = [];

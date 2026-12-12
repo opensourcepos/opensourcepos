@@ -25,9 +25,6 @@ function current_language_code(bool $load_system_language = false): string
     return $config['language_code'] ?? DEFAULT_LANGUAGE_CODE;
 }
 
-/**
- * @return string
- */
 function current_language(bool $load_system_language = false): string
 {
     $employee = model(Employee::class);
@@ -314,70 +311,46 @@ function quantity_decimals(): int
     return $config['quantity_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function totals_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['currency_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function cash_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['cash_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function tax_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['tax_decimals'] ?? 0;
 }
 
-/**
- * @return string
- */
 function to_date(int $date = DEFAULT_DATE): string
 {
     $config = config(OSPOS::class)->settings;
     return date($config['dateformat'], $date);
 }
 
-/**
- * @return string
- */
 function to_datetime(int $datetime = DEFAULT_DATETIME): string
 {
     $config = config(OSPOS::class)->settings;
     return date($config['dateformat'] . ' ' . $config['timeformat'], $datetime);
 }
 
-/**
- * @return string
- */
 function to_currency(?string $number): string
 {
     return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
 }
 
-/**
- * @return string
- */
 function to_currency_no_money(?string $number): string
 {
     return to_decimals($number, 'currency_decimals');
 }
 
-/**
- * @return string
- */
 function to_currency_tax(?string $number): string
 {
     $config = config(OSPOS::class)->settings;
@@ -389,9 +362,6 @@ function to_currency_tax(?string $number): string
     }
 }
 
-/**
- * @return string
- */
 function to_tax_decimals($number): string
 {
 
@@ -404,9 +374,6 @@ function to_tax_decimals($number): string
     return to_decimals($number, 'tax_decimals');
 }
 
-/**
- * @return string
- */
 function to_quantity_decimals(?string $number): string
 {
     return to_decimals($number, 'quantity_decimals');
@@ -414,8 +381,6 @@ function to_quantity_decimals(?string $number): string
 
 /**
  * Converts a string to locale-specific number format for display.
- *
- * @return string
  */
 function to_decimals(?string $number, ?string $decimals = null, int $type = NumberFormatter::DECIMAL): string
 {
@@ -540,9 +505,6 @@ function dateformat_momentjs(string $php_format): string
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @return string
- */
 function dateformat_mysql(): string
 {
     $config = config(OSPOS::class)->settings;
@@ -587,9 +549,6 @@ function dateformat_mysql(): string
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @return string
- */
 function dateformat_bootstrap(string $php_format): string
 {
     $SYMBOLS_MATCHING = [
@@ -631,9 +590,6 @@ function dateformat_bootstrap(string $php_format): string
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @return bool
- */
 function isValidDate(string $candidate): bool
 {
     $config = config(OSPOS::class)->settings;
@@ -641,17 +597,11 @@ function isValidDate(string $candidate): bool
     return $parsed !== false && $parsed->format($config['dateformat']) === $candidate;
 }
 
-/**
- * @return bool
- */
 function valid_decimal(string $decimal): bool
 {
     return (preg_match('/^(\d*\.)?\d+$/', $decimal) === 1);
 }
 
-/**
- * @return array
- */
 function encode_array(array $data): array
 {
     array_walk($data, function (&$value, $key) {
@@ -661,9 +611,6 @@ function encode_array(array $data): array
     return $data;
 }
 
-/**
- * @return array
- */
 function decode_array(array $data): array
 {
     array_walk($data, function (&$value, $key) {

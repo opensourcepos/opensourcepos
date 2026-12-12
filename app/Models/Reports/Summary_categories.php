@@ -20,9 +20,6 @@ class Summary_categories extends Summary_report
         ];
     }
 
-    /**
-     * @return void
-     */
     protected function _select(array $inputs, &$builder): void
     {
         parent::_select($inputs, $builder);
@@ -33,9 +30,6 @@ class Summary_categories extends Summary_report
         ');
     }
 
-    /**
-     * @return void
-     */
     protected function _from(&$builder): void
     {
         parent::_from($builder);
@@ -43,9 +37,6 @@ class Summary_categories extends Summary_report
         $builder->join('items AS items', 'sales_items.item_id = items.item_id', 'inner');
     }
 
-    /**
-     * @return void
-     */
     protected function _group_order(&$builder): void
     {
         $builder->groupBy('category');

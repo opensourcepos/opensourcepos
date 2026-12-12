@@ -58,9 +58,6 @@ class Cashup extends Model
         return $employee->getInfo($builder->get()->getRow()->employee_id);
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_multiple_info(string $cashupIds): ResultInterface
     {
         $builder = $this->db->table('cash_up');
@@ -198,7 +195,6 @@ class Cashup extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {

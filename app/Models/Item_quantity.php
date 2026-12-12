@@ -23,9 +23,6 @@ class Item_quantity extends Model
     protected $location_id;
     protected $quantity;
 
-    /**
-     * @return bool
-     */
     public function exists(int $item_id, int $location_id): bool
     {
         $builder = $this->db->table('item_quantities');
@@ -35,9 +32,6 @@ class Item_quantity extends Model
         return ($builder->get()->getNumRows() == 1);
     }
 
-    /**
-     * @return bool
-     */
     public function save_value(array $location_detail, int $item_id, int $location_id): bool
     {
         if (!$this->exists($item_id, $location_id)) {
@@ -52,9 +46,6 @@ class Item_quantity extends Model
         return $builder->update($location_detail);
     }
 
-    /**
-     * @return array|Item_quantity|stdClass|null
-     */
     public function get_item_quantity(int $item_id, int $location_id): array|Item_quantity|StdClass|null
     {
         $builder = $this->db->table('item_quantities');

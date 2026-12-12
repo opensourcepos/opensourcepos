@@ -7,9 +7,6 @@ namespace App\Models\Tokens;
  */
 class Token_barcode_price extends Token
 {
-    /**
-     * @return string
-     */
     public function token_id(): string
     {
         return 'P';

@@ -38,9 +38,6 @@ use Config\OSPOS;
             <div class="text-left col-xs-9 col-sm-10">
                 Browser:
                 <?php
-                /**
-                 * @return string
-                 */
                 function getBrowserNameAndVersion(string $userAgent): string
                 {
                     $browser = match (true) {

@@ -38,8 +38,6 @@ class Services extends BaseService
 
     /**
      * Responsible for loading the language string translations.
-     *
-     * @return MY_Language
      */
     public static function language(?string $locale = null, bool $getShared = true): MY_Language
     {

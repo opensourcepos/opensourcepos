@@ -136,9 +136,6 @@ class Expenses extends Secure_Controller
         return view("expenses/form", $data);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $expense_info = $this->expense->get_info($row_id);

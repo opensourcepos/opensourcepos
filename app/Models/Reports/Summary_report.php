@@ -88,9 +88,6 @@ abstract class Summary_report extends Report
         ");
     }
 
-    /**
-     * @return void
-     */
     private function __common_from(BaseBuilder &$builder): void
     {
         $builder->join('sales AS sales', 'sales_items.sale_id = sales.sale_id', 'inner');
@@ -102,9 +99,6 @@ abstract class Summary_report extends Report
         $builder->join('sales_report_payments_temp AS payments', 'sales.sale_id = payments.sale_id', 'LEFT OUTER');
     }
 
-    /**
-     * @return void
-     */
     private function __common_where(array $inputs, &$builder): void
     {
         $config = config(OSPOS::class)->settings;
@@ -151,33 +145,21 @@ abstract class Summary_report extends Report
      */
     abstract protected function _get_data_columns(): array;
 
-    /**
-     * @return void
-     */
     protected function _select(array $inputs, BaseBuilder &$builder): void
     {
         $this->__common_select($inputs, $builder);
     }
 
-    /**
-     * @return void
-     */
     protected function _from(BaseBuilder &$builder): void
     {
         $this->__common_from($builder);
     }
 
-    /**
-     * @return void
-     */
     protected function _where(array $inputs, BaseBuilder &$builder): void
     {
         $this->__common_where($inputs, $builder);
     }
 
-    /**
-     * @return void
-     */
     protected function _group_order(BaseBuilder &$builder): void {}
 
     /**
@@ -191,9 +173,6 @@ abstract class Summary_report extends Report
         return $this->_get_data_columns();
     }
 
-    /**
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_items AS sales_items');
@@ -206,9 +185,6 @@ abstract class Summary_report extends Report
         return $builder->get()->getResultArray();
     }
 
-    /**
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $builder = $this->db->table('sales_items AS sales_items');

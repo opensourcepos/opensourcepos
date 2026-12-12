@@ -103,7 +103,6 @@ class Customer extends Person
 
     /**
      * Initializes an empty object based on database definitions
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {

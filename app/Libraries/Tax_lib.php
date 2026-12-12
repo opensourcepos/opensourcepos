@@ -46,9 +46,6 @@ class Tax_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_types(): array
     {
         return [
@@ -170,9 +167,6 @@ class Tax_lib
         return $taxDetails;
     }
 
-    /**
-     * @return string
-     */
     public function get_included_tax(string $quantity, string $price, string $discount_percentage, int $discount_type, string $tax_percentage, $tax_decimal, $roundingCode): string
     {
         $item_total = $this->sale_lib->get_item_total($quantity, $price, $discount_percentage, $discount_type, true);
@@ -356,9 +350,6 @@ class Tax_lib
         return $taxed;
     }
 
-    /**
-     * @return int
-     */
     public function get_applicable_tax_code(string $registerMode, string $city, string $state, int $salesTaxCodeId): int
     {
         if ($registerMode == 'sale') {
@@ -376,9 +367,6 @@ class Tax_lib
         return $salesTaxCodeId;
     }
 
-    /**
-     * @return string
-     */
     public function clean(string $string): string
     {
         $string = str_replace(' ', '-', $string); // Replaces all spaces with hyphens.
@@ -386,9 +374,6 @@ class Tax_lib
         return preg_replace('/[^A-Za-z0-9\-]/', '', $string); // Removes special chars.
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_code_options(): array
     {
         $tax_codes = $this->tax_code->get_all()->getResultArray();
@@ -404,9 +389,6 @@ class Tax_lib
         return $tax_code_options;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_jurisdiction_options(): array
     {
         $tax_jurisdictions = $this->tax_jurisdiction->get_all()->getResultArray();
@@ -422,9 +404,6 @@ class Tax_lib
         return $tax_jurisdiction_options;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_category_options(): array
     {
         $tax_categories = $this->tax_category->get_all()->getResultArray();
@@ -441,9 +420,6 @@ class Tax_lib
         return $tax_category_options;
     }
 
-    /**
-     * @return string
-     */
     public function get_tax_type_options(string $selectedTaxType): string
     {
         $selected = 'selected=\"selected\" ';

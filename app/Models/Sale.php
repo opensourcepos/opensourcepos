@@ -370,17 +370,11 @@ class Sale extends Model
         return $builder->get();
     }
 
-    /**
-     * @return int
-     */
     public function get_invoice_number_for_year(string $year = '', int $start_from = 0): int
     {
         return $this->get_number_for_year('invoice_number', $year, $start_from);
     }
 
-    /**
-     * @return int
-     */
     public function get_quote_number_for_year(string $year = '', int $start_from = 0): int
     {
         return $this->get_number_for_year('quote_number', $year, $start_from);
@@ -1278,9 +1272,6 @@ class Sale extends Model
         return $row === null ? null : $row->sale_status;
     }
 
-    /**
-     * @return void
-     */
     public function update_sale_status(int $saleId, int $sale_status): void
     {
         $builder = $this->db->table('sales');
@@ -1447,8 +1438,6 @@ class Sale extends Model
 
     /**
      * Creates a temporary table to store the sales_payments data
-     *
-     * @return array
      */
     private function create_temp_table_sales_payments_data(string $where): void
     {
@@ -1475,8 +1464,6 @@ class Sale extends Model
 
     /**
      * Temporary table to store the sales_items_taxes data
-     *
-     * @return \CodeIgniter\Database\BaseBuilder
      */
     private function create_temp_table_sales_items_taxes_data(string $where): void
     {
@@ -1503,7 +1490,6 @@ class Sale extends Model
 
     /**
      * @param string $search
-     * @return void
      */
     private function add_filters_to_query(?string $search, array $filters, BaseBuilder $builder): void
     {

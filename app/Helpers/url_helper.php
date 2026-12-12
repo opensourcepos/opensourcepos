@@ -3,8 +3,6 @@
 if (!function_exists('base64url_encode')) {
     /**
      * Encode data to Base64 URL-safe string.
-     *
-     * @return string
      */
     function base64url_encode(string $data): string
     {
@@ -15,8 +13,6 @@ if (!function_exists('base64url_encode')) {
 if (!function_exists('base64url_decode')) {
     /**
      * Decode Base64 URL-safe string to original data.
-     *
-     * @return string|false
      */
     function base64url_decode(string $data): false|string
     {

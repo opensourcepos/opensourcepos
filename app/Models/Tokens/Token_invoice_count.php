@@ -17,9 +17,6 @@ class Token_invoice_count extends Token
         parent::__construct($value);
     }
 
-    /**
-     * @return string
-     */
     public function token_id(): string
     {
         return 'CO';

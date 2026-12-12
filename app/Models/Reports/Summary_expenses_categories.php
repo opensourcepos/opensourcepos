@@ -19,9 +19,6 @@ class Summary_expenses_categories extends Summary_report
         ];
     }
 
-    /**
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $config = config(OSPOS::class)->settings;
@@ -44,9 +41,6 @@ class Summary_expenses_categories extends Summary_report
         return $builder->get()->getResultArray();
     }
 
-    /**
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $config = config(OSPOS::class)->settings;

@@ -20,9 +20,6 @@ class Module extends Model
         'sort'
     ];
 
-    /**
-     * @return string
-     */
     public function get_module_name(string $module_id): string
     {
         $builder = $this->db->table('modules');
@@ -37,9 +34,6 @@ class Module extends Model
         return lang('Error.unknown');
     }
 
-    /**
-     * @return string
-     */
     public function get_module_desc(string $module_id): string
     {
         $builder = $this->db->table('modules');
@@ -54,9 +48,6 @@ class Module extends Model
         return lang('Error.unknown');
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_permissions(): ResultInterface
     {
         $builder = $this->db->table('permissions');
@@ -64,9 +55,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_subpermissions(): ResultInterface
     {
         $builder = $this->db->table('permissions');
@@ -78,9 +66,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_modules(): ResultInterface
     {
         $builder = $this->db->table('modules');
@@ -89,9 +74,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_allowed_home_modules(int $person_id): ResultInterface
     {
         $menus = ['home', 'both'];
@@ -106,9 +88,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_allowed_office_modules(int $person_id): ResultInterface
     {
         $menus = ['office', 'both'];
