@@ -466,6 +466,8 @@ class Sales extends Secure_Controller
             ];
         }
 
+        $paymentsBefore = $this->sale_lib->getPayments();
+
         if (!$this->validate($rules, $messages)) {
             $errors = $this->validator->getErrors();
             $data['error'] = $errors ? reset($errors) : lang('Sales.must_enter_numeric');
@@ -537,7 +539,7 @@ class Sales extends Secure_Controller
             }
         }
 
-        if (!isset($data['error']) && is_string($paymentSubmissionId) && $paymentSubmissionId !== '') {
+        if (!isset($data['error']) && is_string($paymentSubmissionId) && $paymentSubmissionId !== '' && $this->sale_lib->getPayments() !== $paymentsBefore) {
             $paymentSubmissionIds[] = $paymentSubmissionId;
             $this->session->set('payment_submission_ids', array_slice($paymentSubmissionIds, -20));
         }
