@@ -93,7 +93,7 @@ class Token_lib
 
         return preg_replace_callback(
             '/%([a-zA-Z%])/',
-            function ($match) use ($formatter, $dateTime) {
+            function ($match) use ($formatter, $dateTime): string {
                 $formatChar = $match[1];
 
                 if ($formatChar === '%') {

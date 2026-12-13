@@ -1315,7 +1315,7 @@ class Items extends Secure_Controller
                         }
 
                         // Remove false, null, '' and empty strings but keep 0
-                        $itemData = array_filter($itemData, function ($value) {
+                        $itemData = array_filter($itemData, function ($value): bool {
                             return $value !== null && strlen($value);
                         });
 

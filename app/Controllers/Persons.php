@@ -59,7 +59,7 @@ abstract class Persons extends Secure_Controller
     {
         $adjusted_name = str_name_case($input);
 
-        return preg_replace_callback('/&[a-zA-Z0-9#]+;/', function ($matches) {
+        return preg_replace_callback('/&[a-zA-Z0-9#]+;/', function ($matches): string {
             return strtolower($matches[0]);
         }, $adjusted_name);
     }
