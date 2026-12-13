@@ -142,10 +142,10 @@ class ItemBulkUpdateTest extends CIUnitTestCase
 
         $row = $this->fetchItem($itemId);
 
-        $this->assertEquals(25.00, (float)$row['unit_price'], 'Whitelisted field should be updated');
-        $this->assertEquals(0, (int)$row['deleted'], 'Injected deleted must be ignored');
-        $this->assertEquals(0, (int)$row['item_type'], 'Injected item_type must be ignored');
-        $this->assertEquals(0, (int)$row['stock_type'], 'Injected stock_type must be ignored');
+        $this->assertSame(25.00, (float)$row['unit_price'], 'Whitelisted field should be updated');
+        $this->assertSame(0, (int)$row['deleted'], 'Injected deleted must be ignored');
+        $this->assertSame(0, (int)$row['item_type'], 'Injected item_type must be ignored');
+        $this->assertSame(0, (int)$row['stock_type'], 'Injected stock_type must be ignored');
     }
 
     public function testUpdateMultipleWithOnlyNonWhitelistedColumnsIsNoOp(): void
@@ -155,7 +155,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $result = $this->item->updateMultiple(['deleted' => 1], (string)$itemId);
 
         $this->assertFalse($result, 'An update of only disallowed columns should not run');
-        $this->assertEquals(0, (int)$this->fetchItem($itemId)['deleted'], 'Item must not be soft deleted');
+        $this->assertSame(0, (int)$this->fetchItem($itemId)['deleted'], 'Item must not be soft deleted');
     }
 
     public function testUpdateMultipleAppliesToEveryColonSeparatedId(): void
@@ -174,7 +174,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $supplierId = $this->createSupplier();
         $itemId     = $this->createItem(['supplier_id' => $supplierId]);
 
-        $this->assertEquals(
+        $this->assertSame(
             $supplierId,
             (int)$this->fetchItem($itemId)['supplier_id'],
             'precondition: the item must start with a supplier'
@@ -341,7 +341,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
 
         $row = $this->fetchItem($itemId);
         $this->assertEquals('Renamed', $row['name']);
-        $this->assertEquals(0, (int)$row['deleted'], 'Injected deleted must never reach the table');
+        $this->assertSame(0, (int)$row['deleted'], 'Injected deleted must never reach the table');
     }
 
     public function testClearSupplierSentinelCannotCollideWithAPersonId(): void
