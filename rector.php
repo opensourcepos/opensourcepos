@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
+use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictConstantReturnRector;
@@ -16,6 +17,9 @@ return RectorConfig::configure()
     ])
     ->withPhpSets()
     ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true)
+    ->withRules([
+        RemoveNullArgOnNullDefaultParamRector::class,
+    ])
     ->withSkip([
         // route handlers need the leading backslash, ::class drops it
         StringClassNameToClassConstantRector::class => [
