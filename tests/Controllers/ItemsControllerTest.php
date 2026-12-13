@@ -1081,9 +1081,9 @@ class ItemsControllerTest extends CIUnitTestCase
             'location_Warehouse' => '100'
         ];
 
-        $this->assertTrue(is_numeric($csvData['location_Warehouse']));
-        $this->assertTrue(is_numeric($csvData['Cost Price']));
-        $this->assertTrue(is_numeric($csvData['Unit Price']));
+        $this->assertIsNumeric($csvData['location_Warehouse']);
+        $this->assertIsNumeric($csvData['Cost Price']);
+        $this->assertIsNumeric($csvData['Unit Price']);
     }
 
     public function testCsvImportEmptyBarcodeAllowed(): void

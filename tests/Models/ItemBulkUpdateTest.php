@@ -346,8 +346,8 @@ class ItemBulkUpdateTest extends CIUnitTestCase
 
     public function testClearSupplierSentinelCannotCollideWithAPersonId(): void
     {
-        $this->assertFalse(
-            is_numeric(Item::CLEAR_SUPPLIER_OPTION),
+        $this->assertIsNotNumeric(
+            Item::CLEAR_SUPPLIER_OPTION,
             'The clear-supplier sentinel must be non-numeric so it cannot match a person_id'
         );
     }
