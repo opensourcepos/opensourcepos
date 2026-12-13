@@ -655,8 +655,6 @@ class Sale_lib
             $totals['cash_adjustment_amount'] = round($cash_total - $totals['total'], totals_decimals(), PHP_ROUND_HALF_UP);
         }
 
-        $cash_mode = $this->session->get('cash_mode');
-
         return $totals;
     }
 
@@ -1098,7 +1096,6 @@ class Sale_lib
         $pieces = explode(' ', $externalItemKitId);
         $itemKitId = (count($pieces) > 1) ? $pieces[1] : $externalItemKitId;
         $result = true;
-        $applied_discount = $discount;
 
         foreach ($this->item_kit_items->get_info($itemKitId) as $itemKitItem) {
             $result &= $this->add_item($itemKitItem['item_id'], $itemLocation, $itemKitItem['quantity'], $discount, $discountType, PRICE_MODE_KIT, $kitPriceOption, $kitPrintOption);

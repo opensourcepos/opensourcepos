@@ -810,7 +810,6 @@ function get_expenses_data_row(object $expense): array
  */
 function get_expenses_data_last_row(object $expense): array
 {
-    $table_data_rows = '';
     $sum_amount_expense = 0;
     $sum_tax_amount_expense = 0;
 

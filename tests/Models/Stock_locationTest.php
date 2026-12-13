@@ -195,7 +195,7 @@ class Stock_locationTest extends CIUnitTestCase
 
     public function testDelete_ClearsSortOrder(): void
     {
-        $idA = $this->insertLocation('Xi', false, false);
+        $this->insertLocation('Xi', false, false);
         $idB = $this->insertLocation('Omicron', false, false);
 
         $result = $this->stockLocation->delete($idB);
@@ -223,9 +223,9 @@ class Stock_locationTest extends CIUnitTestCase
 
     public function testDelete_CompactsRemainingSortOrderAndAllowsSubsequentInsert(): void
     {
-        $idA = $this->insertLocation('Sigma', false, false);
+        $this->insertLocation('Sigma', false, false);
         $idB = $this->insertLocation('Tau', false, false);
-        $idC = $this->insertLocation('Upsilon', false, false);
+        $this->insertLocation('Upsilon', false, false);
 
         $this->stockLocation->delete($idB);
 
