@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Ви не можете видалити аккаунт користувача.',
     'error_grant_change_disallowed'         => 'Зміни дозволів заборонені в цій демонстрації.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Зміни пароля заборонені в цій демонстрації.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Ви не можете змінити аккаунт користувача.',

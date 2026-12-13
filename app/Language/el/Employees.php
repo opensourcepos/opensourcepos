@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => '',
     'error_grant_change_disallowed'         => 'Οι αλλαγές δικαιωμάτων είναι απενεργοποιημένες σε αυτό το demo.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Οι αλλαγές κωδικού πρόσβασης είναι απενεργοποιημένες σε αυτό το demo.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => '',

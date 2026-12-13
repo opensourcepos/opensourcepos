@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => '',
     'error_grant_change_disallowed'         => 'அனுமதி மாற்றங்கள் இந்த டெமோவில் முடக்கப்பட்டுள்ளன.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'கடவுச்சொல் மாற்றங்கள் இந்த டெமோவில் முடக்கப்பட்டுள்ளன.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => '',
