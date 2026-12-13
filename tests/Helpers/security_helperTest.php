@@ -420,7 +420,7 @@ class security_helperTest extends CIUnitTestCase
         // Appconfig (injected via CI3SecretConverter) makes saveAll() throw.
         $oldKey     = bin2hex(random_bytes(16)); // < 64 chars -> CI3 era
         $plaintext  = ['smtp_pass' => 'keep-me-safe'];
-        $ciphertext = array_map(fn ($v): string => $this->ci3Encrypt($v, $oldKey), $plaintext);
+        $ciphertext = array_map(fn (string $v): string => $this->ci3Encrypt($v, $oldKey), $plaintext);
 
         $failingFake = $this->failingFakeAppconfig($ciphertext);
         $conv        = new CI3SecretConverter($failingFake);
