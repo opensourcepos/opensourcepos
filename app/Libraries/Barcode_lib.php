@@ -51,17 +51,11 @@ class Barcode_lib
         'PHARMA2T' => 'Pharma Code Two Tracks',
     ];
 
-    /**
-     * @return array
-     */
     public function get_list_barcodes(): array
     {
         return $this->supported_barcodes;
     }
 
-    /**
-     * @return array
-     */
     public function get_barcode_config(): array
     {
         $config = config(OSPOS::class)->settings;
@@ -99,11 +93,6 @@ class Barcode_lib
             : $item['item_id'];
     }
 
-    /**
-     * @param array $item
-     * @param array $barcodeConfig
-     * @return string
-     */
     private function generate_barcode(array $item, array $barcodeConfig): string
     {
         try {
@@ -119,10 +108,6 @@ class Barcode_lib
         }
     }
 
-    /**
-     * @param $barcodeContent
-     * @return string
-     */
     public function generate_receipt_barcode($barcodeContent): string
     {
         try {
@@ -136,10 +121,6 @@ class Barcode_lib
 
     /**
      * Displays the barcode.  Called in a View.
-     *
-     * @param array $item
-     * @param array $barcodeConfig
-     * @return string
      */
     public function display_barcode(array $item, array $barcodeConfig): string
     {
@@ -158,12 +139,6 @@ class Barcode_lib
         return "Item number or Item ID not found in the item array.";
     }
 
-    /**
-     * @param string $layoutType
-     * @param array $item
-     * @param array $barcodeConfig
-     * @return string
-     */
     private function manageDisplayLayout(string $layoutType, array $item, array $barcodeConfig): string
     {
         $result = '';
@@ -190,9 +165,6 @@ class Barcode_lib
 
     /**
      * Finds all acceptable fonts to be used. Called in a View.
-     *
-     * @param string $folder
-     * @return array
      */
     public function listfonts(string $folder): array
     {
@@ -215,9 +187,6 @@ class Barcode_lib
 
     /**
      * Returns the name of the font from the file name.  Called in a View.
-     *
-     * @param string $font_file_name
-     * @return string
      */
     public function get_font_name(string $font_file_name): string
     {

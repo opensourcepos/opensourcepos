@@ -53,7 +53,6 @@ class fix_duplicate_attributes extends Migration
      * Removes the duplicate attributes from the database.
      *
      * @param ResultInterface $rows_to_keep A multidimensional associative array containing item_id, definition_id and attribute_id in each row which should be kept in the database.
-     * @return void
      */
     private function remove_duplicate_attributes(ResultInterface $rows_to_keep): void
     {
