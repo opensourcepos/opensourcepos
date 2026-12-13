@@ -41,6 +41,7 @@ return [
     'successful_deleted'                    => 'You have successfully deleted',
     'successful_updating'                   => 'You have successfully updated employee',
     'system_language'                       => 'System Language',
+    'error_out_of_scope'                    => 'You are not authorized to modify this admin employee.',
     'unauthorized_modify'                   => 'You are not authorized to modify this employee.',
     'unsuccessful_change_password'          => 'Password change failed.',
     'update'                                => 'Update Employee',
