@@ -596,7 +596,7 @@ class Items extends Secure_Controller
         return view('items/form_count_details', $data);
     }
 
-    private function resolveInitialQuantity($stockLocation, array $itemQuantities)
+    private function resolveInitialQuantity(int|string|null $stockLocation, array $itemQuantities)
     {
         if ($stockLocation !== null && isset($itemQuantities[$stockLocation])) {
             return $itemQuantities[$stockLocation];

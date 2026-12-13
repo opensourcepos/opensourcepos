@@ -230,7 +230,7 @@ class Token_lib
         }
     }
 
-    private function resolve_token($token_code, array $tokens = [], bool $save = true): string
+    private function resolve_token(int|string $token_code, array $tokens = [], bool $save = true): string
     {
         foreach (array_merge($tokens, Token::get_tokens()) as $token) {
             if ($token->token_id() == $token_code) {
