@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => '',
     'ospos_info'                                => '',
     'payment_options_order'                     => '',
-    'payment_reference_code_length_limits'      => 'Референтен код на плащане<br>Ограничения на дължината',
+    'payment_reference_code_length_limits'      => 'Референтен код на плащане Ограничения на дължината',
     'payment_reference_code_length_max_label'   => 'Макс',
     'payment_reference_code_length_min_label'   => 'Мин',
     'perm_risk'                                 => '',

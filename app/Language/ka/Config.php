@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => '',
     'ospos_info'                                => '',
     'payment_options_order'                     => '',
-    'payment_reference_code_length_limits'      => 'გადახდის საცნობარო კოდი<br>სიგრძის შეზღუდვები',
+    'payment_reference_code_length_limits'      => 'გადახდის საცნობარო კოდი სიგრძის შეზღუდვები',
     'payment_reference_code_length_max_label'   => 'მაქს',
     'payment_reference_code_length_min_label'   => 'მინ',
     'perm_risk'                                 => '',

@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => '',
     'ospos_info'                                => '',
     'payment_options_order'                     => '',
-    'payment_reference_code_length_limits'      => 'പേയ്‌മെന്റ് റഫറൻസ് കോഡ്<br>ദൈർഘ്യ പരിധികൾ',
+    'payment_reference_code_length_limits'      => 'പേയ്‌മെന്റ് റഫറൻസ് കോഡ് ദൈർഘ്യ പരിധികൾ',
     'payment_reference_code_length_max_label'   => 'പരമാവധി',
     'payment_reference_code_length_min_label'   => 'കുറഞ്ഞത്',
     'perm_risk'                                 => '',

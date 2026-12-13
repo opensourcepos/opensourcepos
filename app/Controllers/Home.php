@@ -53,7 +53,7 @@ class Home extends Secure_Controller
         }
         $data['person_info'] = $person_info;
 
-        return view('home/form_change_password', $data);
+        return view('home/profile.php', $data);
     }
 
     /**

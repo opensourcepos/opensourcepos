@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => '',
     'ospos_info'                                => 'OSPOS Installations Information',
     'payment_options_order'                     => 'Zahlungsarten Reihenfolge',
-    'payment_reference_code_length_limits'      => 'Zahlungsreferenzcode<br>Längenbeschränkungen',
+    'payment_reference_code_length_limits'      => 'Zahlungsreferenzcode Längenbeschränkungen',
     'payment_reference_code_length_max_label'   => '',
     'payment_reference_code_length_min_label'   => '',
     'perm_risk'                                 => '',

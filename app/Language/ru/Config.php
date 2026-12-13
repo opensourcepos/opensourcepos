@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => 'Часовой пояс OSPOS:',
     'ospos_info'                                => 'Информация об установке OSPOS',
     'payment_options_order'                     => 'Порядок способов оплаты',
-    'payment_reference_code_length_limits'      => 'Ограничения длины<br>кода ссылки на платеж',
+    'payment_reference_code_length_limits'      => 'Ограничения длины кода ссылки на платеж',
     'payment_reference_code_length_max_label'   => 'Макс.',
     'payment_reference_code_length_min_label'   => 'Мин.',
     'perm_risk'                                 => 'Неправильные права доступа подвергают это программное обеспечение риску.',
