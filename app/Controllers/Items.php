@@ -615,7 +615,7 @@ class Items extends Secure_Controller
 
         $inventoryData = array_values(array_filter(
             $this->inventory->get_inventory_data_for_item($itemId)->getResultArray(),
-            fn ($row): bool => in_array((int) $row['trans_location'], $allowedLocationIds, true)
+            fn (array $row): bool => in_array((int) $row['trans_location'], $allowedLocationIds, true)
         ));
 
         $employeeNames = [];

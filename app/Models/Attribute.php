@@ -317,7 +317,7 @@ class Attribute extends Model
 
     private function to_array(array $results, string $key, string $value = ''): array
     {
-        return array_column(array_map(function ($result) use ($key, $value): array {
+        return array_column(array_map(function (array $result) use ($key, $value): array {
             return [$result[$key], empty($value) ? $result : $result[$value]];
         }, $results), 1, 0);
     }
