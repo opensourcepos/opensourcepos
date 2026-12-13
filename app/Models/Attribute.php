@@ -147,17 +147,16 @@ class Attribute extends Model
 
         if ($query->getNumRows() === 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object, as $itemId is NOT an item
-            $item_obj = new stdClass();
-
-            // Get all the fields from attribute_definitions table
-            foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
-                $item_obj->{$field} = '';
-            }
-
-            return $item_obj;
         }
+        // Get empty base parent object, as $itemId is NOT an item
+        $item_obj = new stdClass();
+
+        // Get all the fields from attribute_definitions table
+        foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
+            $item_obj->{$field} = '';
+        }
+
+        return $item_obj;
     }
 
     /**

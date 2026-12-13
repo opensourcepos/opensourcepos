@@ -48,9 +48,8 @@ class Item_kit extends Model
 
             if ((count($pieces) == 2) && preg_match('/(KIT)/i', $pieces[0])) {
                 return $this->exists($pieces[1]);
-            } else {
-                return $this->item_number_exists($item_kit_id);
             }
+            return $this->item_number_exists($item_kit_id);
         }
 
         return false;
@@ -130,17 +129,16 @@ class Item_kit extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object, as $item_kit_id is NOT an item kit
-            $item_obj = new stdClass();
-
-            // Get all the fields from items table
-            foreach ($this->db->getFieldNames('item_kits') as $field) {
-                $item_obj->{$field} = '';
-            }
-
-            return $item_obj;
         }
+        // Get empty base parent object, as $item_kit_id is NOT an item kit
+        $item_obj = new stdClass();
+
+        // Get all the fields from items table
+        foreach ($this->db->getFieldNames('item_kits') as $field) {
+            $item_obj->{$field} = '';
+        }
+
+        return $item_obj;
     }
 
     /**

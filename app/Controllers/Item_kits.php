@@ -188,20 +188,20 @@ class Item_kits extends Secure_Controller
                     'message' => lang('Item_kits.successful_adding') . ' ' . $item_kit_data['name'],
                     'id'      => $item_kit_id,
                 ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => $success,
-                    'message' => lang('Item_kits.successful_updating') . ' ' . $item_kit_data['name'],
-                    'id'      => $item_kit_id,
-                ]);
             }
-        } else { // Failure
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Item_kits.error_adding_updating') . ' ' . $item_kit_data['name'],
-                'id'      => NEW_ENTRY,
+                'success' => $success,
+                'message' => lang('Item_kits.successful_updating') . ' ' . $item_kit_data['name'],
+                'id'      => $item_kit_id,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Item_kits.error_adding_updating') . ' ' . $item_kit_data['name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -213,9 +213,8 @@ class Item_kits extends Secure_Controller
                 'success' => true,
                 'message' => lang('Item_kits.successful_deleted') . ' ' . count($item_kits_to_delete) . ' ' . lang('Item_kits.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Item_kits.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Item_kits.cannot_be_deleted')]);
     }
 
     /**

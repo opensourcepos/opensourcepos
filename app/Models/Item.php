@@ -806,9 +806,8 @@ class Item extends Model
             }
 
             return false;
-        } else {
-            $item_data['item_id'] = $itemId;
         }
+        $item_data['item_id'] = $itemId;
 
         $builder = $this->db->table('items');
         $builder->where('item_id', $itemId);

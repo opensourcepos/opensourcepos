@@ -61,16 +61,15 @@ class Tax_code extends Model
 
         if ($tax_code_id != null && $query->getNumRows() === 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object
-            $tax_code_obj = new stdClass();
-
-            // Get all the fields from the table
-            foreach ($this->db->getFieldNames('tax_codes') as $field) {
-                $tax_code_obj->{$field} = null;
-            }
-            return $tax_code_obj;
         }
+        // Get empty base parent object
+        $tax_code_obj = new stdClass();
+
+        // Get all the fields from the table
+        foreach ($this->db->getFieldNames('tax_codes') as $field) {
+            $tax_code_obj->{$field} = null;
+        }
+        return $tax_code_obj;
     }
 
     /**
@@ -257,9 +256,8 @@ class Tax_code extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow()->tax_code_id;
-        } else {
-            return $config['default_tax_code'];
         }
+        return $config['default_tax_code'];
     }
 
     public function get_tax_codes_search_suggestions(string $search, int $limit = 25): array

@@ -93,22 +93,21 @@ class Tax extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object
-            $tax_rate_obj = new stdClass();
-            $tax_rate_obj->tax_rate_id = null;
-            $tax_rate_obj->rate_tax_code_id = null;
-            $tax_rate_obj->tax_code = '';
-            $tax_rate_obj->tax_code_name = '';
-            $tax_rate_obj->rate_tax_category_id = null;
-            $tax_rate_obj->tax_category = '';
-            $tax_rate_obj->tax_rate = 0.0;
-            $tax_rate_obj->tax_rounding_code = '0';
-            $tax_rate_obj->rate_jurisdiction_id = null;
-            $tax_rate_obj->jurisdiction_name = '';
-
-            return $tax_rate_obj;
         }
+        // Get empty base parent object
+        $tax_rate_obj = new stdClass();
+        $tax_rate_obj->tax_rate_id = null;
+        $tax_rate_obj->rate_tax_code_id = null;
+        $tax_rate_obj->tax_code = '';
+        $tax_rate_obj->tax_code_name = '';
+        $tax_rate_obj->rate_tax_category_id = null;
+        $tax_rate_obj->tax_category = '';
+        $tax_rate_obj->tax_rate = 0.0;
+        $tax_rate_obj->tax_rounding_code = '0';
+        $tax_rate_obj->rate_jurisdiction_id = null;
+        $tax_rate_obj->jurisdiction_name = '';
+
+        return $tax_rate_obj;
     }
 
     /**
@@ -144,21 +143,20 @@ class Tax extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object
-            $tax_rate_obj = new stdClass();
-
-            // Get all the fields from tax_codes table
-            foreach ($this->db->getFieldNames('tax_rates') as $field) {
-                $tax_rate_obj->{$field} = '';
-            }
-            // Get all the fields from tax_rates table
-            foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_rate_obj->{$field} = '';
-            }
-
-            return $tax_rate_obj;
         }
+        // Get empty base parent object
+        $tax_rate_obj = new stdClass();
+
+        // Get all the fields from tax_codes table
+        foreach ($this->db->getFieldNames('tax_rates') as $field) {
+            $tax_rate_obj->{$field} = '';
+        }
+        // Get all the fields from tax_rates table
+        foreach ($this->db->getFieldNames('tax_categories') as $field) {
+            $tax_rate_obj->{$field} = '';
+        }
+
+        return $tax_rate_obj;
     }
 
     /**
@@ -270,9 +268,8 @@ class Tax extends Model
     {
         if ($tax_code_type == '0') {
             return lang('Taxes.tax_included');
-        } else {
-            return lang('Taxes.tax_excluded');
         }
+        return lang('Taxes.tax_excluded');
     }
 
     public function get_tax_category(int $tax_category_id): string

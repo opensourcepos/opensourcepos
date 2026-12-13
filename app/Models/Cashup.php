@@ -141,9 +141,8 @@ class Cashup extends Model
         // get_found_rows case
         if ($count_only) {
             return $builder->get()->getRow()->count;
-        } else {
-            $builder->groupBy('cashup_id');
         }
+        $builder->groupBy('cashup_id');
 
         $builder->orderBy($sort, $order);
 
@@ -188,9 +187,8 @@ class Cashup extends Model
         $query = $builder->get();
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            return $this->getEmptyObject('cash_up');
         }
+        return $this->getEmptyObject('cash_up');
     }
 
     /**

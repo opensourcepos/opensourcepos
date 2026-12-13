@@ -59,16 +59,15 @@ class Tax_jurisdiction extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object
-            $tax_jurisdiction_obj = new stdClass();
-
-            // Get all the fields from the table
-            foreach ($this->db->getFieldNames('tax_jurisdictions') as $field) {
-                $tax_jurisdiction_obj->{$field} = '';
-            }
-            return $tax_jurisdiction_obj;
         }
+        // Get empty base parent object
+        $tax_jurisdiction_obj = new stdClass();
+
+        // Get all the fields from the table
+        foreach ($this->db->getFieldNames('tax_jurisdictions') as $field) {
+            $tax_jurisdiction_obj->{$field} = '';
+        }
+        return $tax_jurisdiction_obj;
     }
 
     /**
