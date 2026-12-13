@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => 'Non puoi eliminare un utente amministratore.',
     'error_deleting_demo_admin'             => 'Non puoi eliminare l\'utente admin demo.',
     'error_grant_change_disallowed'         => 'I cambiamenti dei permessi sono disabilitati in questa demo.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'I cambiamenti della password sono disabilitati in questa demo.',
     'error_updating_admin'                  => 'Non puoi modificare un utente amministratore.',
     'error_updating_demo_admin'             => 'Non puoi cambiare l\'utente admin demo.',
