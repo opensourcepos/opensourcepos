@@ -62,12 +62,18 @@ class Login extends BaseController
                 // For non-new installs, validate credentials before running migration.
                 // New installs have no existing credentials to validate against.
                 if (!$data['isNewInstall']) {
-                    $rules = ['username' => 'required|login_check[data]'];
+                    $rules = [
+                        'username' => 'required|login_check[data]',
+                        'password' => 'required',
+                    ];
                     $messages = [
                         'username' => [
                             'required'    => lang('Login.required_username'),
                             'login_check' => lang('Login.invalid_username_and_password'),
-                        ]
+                        ],
+                        'password' => [
+                            'required' => lang('Login.required_password'),
+                        ],
                     ];
 
                     if (!$this->validate($rules, $messages)) {

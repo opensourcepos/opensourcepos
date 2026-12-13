@@ -24,6 +24,7 @@ return [
     'migration_required'            => 'Verilənlər Bazasının Miqrasiyası Tələb Olunur',
     'migration_running'             => 'Verilənlər bazası miqrasiyası icra edilir...',
     'password'                      => 'Şifrə',
+    'required_password'             => '',
     'required_username'             => 'İstifadəçi adı sahəsi tələb olunur.',
     'too_many_attempts'             => 'Həddindən artıq cəhd. Zəhmət olmasa bir az gözləyib yenidən cəhd edin.',
     'username'                      => 'İstifadəçi adı',

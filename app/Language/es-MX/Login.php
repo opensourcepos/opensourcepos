@@ -24,6 +24,7 @@ return [
     'migration_required'            => 'Migración de base de datos requerida',
     'migration_running'             => 'Ejecutando migraciones de base de datos...',
     'password'                      => 'Contraseña',
+    'required_password'             => '',
     'required_username'             => 'El nombre de usuario es obligatorio.',
     'too_many_attempts'             => 'Demasiados intentos. Por favor espera un momento e intenta de nuevo.',
     'username'                      => 'Usuario',
