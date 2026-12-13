@@ -168,7 +168,7 @@ class security_helperTest extends CIUnitTestCase
      */
     private function failingFakeAppconfig(array $values): Appconfig
     {
-        $fake = new class($values) extends Appconfig {
+        return new class($values) extends Appconfig {
             public function __construct(
                 private array $vals
             ) {
@@ -185,8 +185,6 @@ class security_helperTest extends CIUnitTestCase
                 return false;
             }
         };
-
-        return $fake;
     }
 
     /**
