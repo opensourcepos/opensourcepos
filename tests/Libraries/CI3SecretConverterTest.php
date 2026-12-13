@@ -72,7 +72,7 @@ final class CI3SecretConverterTest extends CIUnitTestCase
     private function ci3Ciphertexts(): array
     {
         return array_map(
-            fn ($v) => $v === '' ? '' : $this->ci3Encrypt($v),
+            fn ($v): string => $v === '' ? '' : $this->ci3Encrypt($v),
             $this->plain
         );
     }

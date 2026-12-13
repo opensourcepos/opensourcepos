@@ -103,7 +103,7 @@ function applyEnvKeyReplacement(string $configFile, string $envKey, string $valu
     $escapedValue = str_replace(['\\', '$'], ['\\\\', '\\$'], $value);
 
     if (preg_match($pattern, $configFile)) {
-        return preg_replace_callback($pattern, static fn () => "{$envKey}='{$escapedValue}'", $configFile, 1);
+        return preg_replace_callback($pattern, static fn (): string => "{$envKey}='{$escapedValue}'", $configFile, 1);
     }
 
     // New keys insert right after encryption.key so it stays first for easy backup/rotation.
