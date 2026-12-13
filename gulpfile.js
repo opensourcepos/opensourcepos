@@ -114,13 +114,10 @@ gulp.task('update-licenses', async function() {
 // Group 2: Vendor Themes & Static Asset Copies
 // =============================================================================
 
-// Copy all Bootswatch 3 theme stylesheets and fonts to public/resources/bootswatch/
+// Copy all Bootswatch 3 theme stylesheets to public/resources/bootswatch/
 gulp.task('copy-bootswatch', function() {
     return pipeline(
-        gulp.src([
-            './node_modules/bootswatch/*/*.min.css',
-            './node_modules/bootswatch/fonts/*.*'
-        ], { base: './node_modules/bootswatch', encoding: false }),
+        gulp.src('./node_modules/bootswatch/*/*.min.css', { encoding: false }),
         gulp.dest('public/resources/bootswatch')
     );
 });
@@ -152,6 +149,17 @@ gulp.task('copy-bootstrap', function() {
             gulp.dest('public/resources/bootswatch5/bootstrap')
         )
     ]);
+});
+
+// Copy Bootstrap Icons stylesheet and font files to public/resources/bootstrap-icons/
+gulp.task('copy-icons', function() {
+    return pipeline(
+        gulp.src([
+            './node_modules/bootstrap-icons/font/bootstrap-icons.min.css',
+            './node_modules/bootstrap-icons/font/fonts/*'
+        ], { base: './node_modules/bootstrap-icons/font', encoding: false }),
+        gulp.dest('public/resources/bootstrap-icons')
+    );
 });
 
 // Copy and rename menubar navigation SVG icons to public/images/menubar/
@@ -485,6 +493,7 @@ gulp.task('default',
             'copy-bootswatch',
             'copy-bootswatch5',
             'copy-bootstrap',
+            'copy-icons',
             'copy-menubar',
             gulp.series(
                 'debug-config',
