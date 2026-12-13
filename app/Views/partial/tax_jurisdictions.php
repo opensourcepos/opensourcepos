@@ -8,7 +8,7 @@
 <?php
 $i = 0;
 
-foreach ($tax_jurisdictions as $tax_jurisdiction => $jurisdiction) {
+foreach ($tax_jurisdictions as $jurisdiction) {
     $jurisdiction_id = $jurisdiction['jurisdiction_id'];
     $jurisdiction_name = $jurisdiction['jurisdiction_name'];
     $tax_group = $jurisdiction['tax_group'];

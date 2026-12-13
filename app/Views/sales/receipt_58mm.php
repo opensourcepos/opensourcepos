@@ -86,7 +86,7 @@
        <div class="totals_58"> 	
            	<?php if($config['receipt_show_taxes']) { ?>
                 <div><?= lang('Sales.sub_total') ?> <?= to_currency($subtotal) ?></div>
-                <?php foreach($taxes as $tax_group_index => $tax) { ?>
+                <?php foreach($taxes as $tax) { ?>
                 	<div><?= (float)$tax['tax_rate'] . '% ' . $tax['tax_group'] ?>: <?= to_currency_tax($tax['sale_tax_amount']) ?></div>
                 <?php } ?>
             <?php } ?>
@@ -95,7 +95,7 @@
            	<?php
                 $only_sale_check = false;
                 $show_giftcard_remainder = false;
-                foreach($payments as $payment_id => $payment) {
+                foreach($payments as $payment) {
                     $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
                     $splitpayment = explode(':', $payment['payment_type']);
                     $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');

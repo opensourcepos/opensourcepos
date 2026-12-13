@@ -1244,7 +1244,7 @@ class ItemsControllerTest extends CIUnitTestCase
         }
 
         $invalidLocations = [];
-        foreach ($locationColumnsInCsv as $column => $locationName) {
+        foreach ($locationColumnsInCsv as $locationName) {
             if (!in_array($locationName, $allowedLocations)) {
                 $invalidLocations[] = $locationName;
             }
@@ -1275,7 +1275,7 @@ class ItemsControllerTest extends CIUnitTestCase
         }
 
         $invalidLocations = [];
-        foreach ($locationColumnsInCsv as $column => $locationName) {
+        foreach ($locationColumnsInCsv as $locationName) {
             if (!in_array($locationName, $allowedLocations)) {
                 $invalidLocations[] = $locationName;
             }
@@ -1306,7 +1306,7 @@ class ItemsControllerTest extends CIUnitTestCase
         }
 
         $invalidLocations = [];
-        foreach ($locationColumnsInCsv as $column => $locationName) {
+        foreach ($locationColumnsInCsv as $locationName) {
             if (!in_array($locationName, $allowedLocations)) {
                 $invalidLocations[] = $locationName;
             }
