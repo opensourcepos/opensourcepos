@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => '',
     'ospos_info'                                => '',
     'payment_options_order'                     => '',
-    'payment_reference_code_length_limits'      => 'Code ng Sanggunian sa Pagbabayad<br>Mga Limitasyon sa Haba',
+    'payment_reference_code_length_limits'      => 'Code ng Sanggunian sa Pagbabayad Mga Limitasyon sa Haba',
     'payment_reference_code_length_max_label'   => '',
     'payment_reference_code_length_min_label'   => '',
     'perm_risk'                                 => '',

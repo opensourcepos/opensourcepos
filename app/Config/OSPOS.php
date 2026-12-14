@@ -56,12 +56,18 @@ class OSPOS extends BaseConfig
     private function getDefaultSettings(): array
     {
         return [
-            'language'          => 'english',
-            'language_code'     => 'en',
-            'company'           => 'Home',
-            'barcode_type'      => 'Code39',
-            'invoice_enable'    => '1',
-            'work_order_enable' => '0',
+            'language'                   => 'english',
+            'language_code'              => 'en',
+            'rtl_language'               => '0',
+            'color_mode'                 => 'light',
+            'config_menu_position'       => 'start',
+            'responsive_design'          => '1',
+            'notify_horizontal_position' => 'center',
+            'notify_vertical_position'   => 'bottom',
+            'company'                    => 'Home',
+            'barcode_type'               => 'Code39',
+            'invoice_enable'             => '1',
+            'work_order_enable'          => '0',
         ];
     }
 

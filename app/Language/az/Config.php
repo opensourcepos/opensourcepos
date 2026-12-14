@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => 'OSPOS Saat Qurşağı:',
     'ospos_info'                                => 'OSPOS Quraşdırma Məlumatı',
     'payment_options_order'                     => 'Ödəniş Seçimlərinin Sırası',
-    'payment_reference_code_length_limits'      => 'Ödəniş İstinad Kodu<br>Uzunluq Limitləri',
+    'payment_reference_code_length_limits'      => 'Ödəniş İstinad Kodu Uzunluq Limitləri',
     'payment_reference_code_length_max_label'   => 'Maks',
     'payment_reference_code_length_min_label'   => '',
     'perm_risk'                                 => 'Yanlış icazələr bu proqram təminatını risk altına qoyur.',

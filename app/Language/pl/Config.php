@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => '',
     'ospos_info'                                => '',
     'payment_options_order'                     => '',
-    'payment_reference_code_length_limits'      => 'Kod referencyjny płatności<br>Limity długości',
+    'payment_reference_code_length_limits'      => 'Kod referencyjny płatności Limity długości',
     'payment_reference_code_length_max_label'   => 'Maks',
     'payment_reference_code_length_min_label'   => '',
     'perm_risk'                                 => '',

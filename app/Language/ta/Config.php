@@ -231,7 +231,7 @@ return [
     'os_timezone'                               => '',
     'ospos_info'                                => '',
     'payment_options_order'                     => '',
-    'payment_reference_code_length_limits'      => 'கட்டண குறிப்பு குறியீடு<br>நீள வரம்புகள்',
+    'payment_reference_code_length_limits'      => 'கட்டண குறிப்பு குறியீடு நீள வரம்புகள்',
     'payment_reference_code_length_max_label'   => 'அதிகபட்சம்',
     'payment_reference_code_length_min_label'   => 'குறைந்தபட்சம்',
     'perm_risk'                                 => '',
