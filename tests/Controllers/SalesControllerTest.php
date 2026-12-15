@@ -1297,4 +1297,59 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(20.00, (float) $paymentAfter['cash_refund'], 0.001);
         $this->assertSame(lang('Sales.cash'), $paymentAfter['payment_type']);
     }
+
+    public function testPostSave_AcceptsNewPaymentAndRecordsRefundForOverpaymentIncludingStoredPayment(): void
+    {
+        $managerId = $this->createEmployee(
+            first_name: 'ManagerOverpay', last_name: 'User',
+            email: 'manageroverpay.' . uniqid() . '@test.com',
+            username: 'manageroverpay_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+            ],
+        );
+        $saleId = $this->createSale($managerId);
+        $db = Database::connect();
+        // createSale() yields one item at unit price 1; quantity 100 makes the sale total 100.00.
+        $db->table('sales_items')->where('sale_id', $saleId)->update(['quantity_purchased' => 100]);
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 60.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $managerId,
+        ]);
+        $storedPaymentId = (int) $db->insertID();
+
+        $this->loginAs($managerId);
+
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/$saleId", [
+            'date' => $date, 'employee_id' => (string) $managerId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $storedPaymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '60.00',
+            'refund_amount_0' => '0.00',
+            'payment_type_new' => lang('Sales.cash'),
+            'payment_amount_new' => '50.00',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $payments = $db->table('sales_payments')->where('sale_id', $saleId)
+            ->orderBy('payment_id', 'ASC')->get()->getResultArray();
+        $this->assertCount(2, $payments);
+
+        $this->assertEqualsWithDelta(60.00, (float) $payments[0]['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(0.00, (float) $payments[0]['cash_refund'], 0.001);
+
+        $this->assertEqualsWithDelta(50.00, (float) $payments[1]['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
+    }
 }
