@@ -23,9 +23,6 @@ class Item_lib
         $this->stock_location = model(Stock_location::class);
     }
 
-    /**
-     * @return string|null
-     */
     public function get_item_location(): ?string
     {
         if (!$this->session->get('item_location')) {
@@ -38,18 +35,11 @@ class Item_lib
         return $this->session->get('item_location');
     }
 
-    /**
-     * @param string|null $location
-     * @return void
-     */
     public function set_item_location(?string $location): void
     {
         $this->session->set('item_location', $location);
     }
 
-    /**
-     * @return void
-     */
     public function clear_item_location(): void
     {
         $this->session->remove('item_location');

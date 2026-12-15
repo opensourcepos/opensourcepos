@@ -21,9 +21,6 @@ class Home extends Secure_Controller
         parent::__construct('home', null, 'home');
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $logged_in = $this->employee->is_logged_in();
@@ -38,9 +35,6 @@ class Home extends Secure_Controller
 
     /**
      * Load the "change employee password" form
-     *
-     * @param int $employeeId
-     * @return ResponseInterface|string
      */
     public function getChangePassword(int $employeeId = NEW_ENTRY): ResponseInterface|string
     {
@@ -64,8 +58,6 @@ class Home extends Secure_Controller
 
     /**
      * Change employee password
-     *
-     * @return ResponseInterface
      */
     public function postSave(int $employeeId = NEW_ENTRY): ResponseInterface
     {

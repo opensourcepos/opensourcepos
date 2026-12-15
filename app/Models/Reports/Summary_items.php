@@ -23,11 +23,6 @@ class Summary_items extends Summary_report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @param object $builder
-     * @return void
-     */
     protected function _select(array $inputs, object &$builder): void
     {
         parent::_select($inputs, $builder);
@@ -41,10 +36,6 @@ class Summary_items extends Summary_report
         ');
     }
 
-    /**
-     * @param object $builder
-     * @return void
-     */
     protected function _from(object &$builder): void
     {
         parent::_from($builder);
@@ -52,10 +43,6 @@ class Summary_items extends Summary_report
         $builder->join('items AS items', 'sales_items.item_id = items.item_id', 'inner');
     }
 
-    /**
-     * @param object $builder
-     * @return void
-     */
     protected function _group_order(object &$builder): void
     {
         $builder->groupBy('items.item_id');

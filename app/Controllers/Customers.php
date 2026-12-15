@@ -29,9 +29,6 @@ class Customers extends Persons
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_customer_manage_table_headers();
@@ -41,8 +38,6 @@ class Customers extends Persons
 
     /**
      * Gets one row for a customer manage table. This is called using AJAX to update one row.
-     * @param int $row_id
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {
@@ -70,8 +65,6 @@ class Customers extends Persons
 
     /**
      * Returns customer table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -108,7 +101,6 @@ class Customers extends Persons
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -118,9 +110,6 @@ class Customers extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getGet('term');
@@ -131,8 +120,6 @@ class Customers extends Persons
 
     /**
      * Loads the customer edit form
-     * @param int $customerId
-     * @return string
      */
     public function getView(int $customerId = NEW_ENTRY): string
     {
@@ -187,8 +174,6 @@ class Customers extends Persons
 
     /**
      * Inserts/updates a customer
-     * @param int $customerId
-     * @return ResponseInterface
      */
     public function postSave(int $customerId = NEW_ENTRY): ResponseInterface
     {
@@ -261,7 +246,6 @@ class Customers extends Persons
     /**
      * Verifies if an email address already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckEmail(): ResponseInterface
@@ -277,7 +261,6 @@ class Customers extends Persons
     /**
      * Verifies if an account number already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckAccountNumber(): ResponseInterface
@@ -288,8 +271,7 @@ class Customers extends Persons
     }
 
     /**
-     * This deletes customers from the customer's table
-     * @return ResponseInterface
+     * This deletes customers from the customers table
      */
     public function postDelete(): ResponseInterface
     {
@@ -331,7 +313,6 @@ class Customers extends Persons
     /**
      * Displays the customer CSV import modal. Used in app/Views/people/manage.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCsvImport(): string
@@ -342,7 +323,6 @@ class Customers extends Persons
     /**
      * Imports a CSV file containing customers. Used in app/Views/customers/form_csv_import.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postImportCsvFile(): ResponseInterface

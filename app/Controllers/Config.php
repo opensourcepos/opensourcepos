@@ -206,7 +206,6 @@ class Config extends Secure_Controller
 
     /**
      * This function loads all the available themes in the dist/bootswatch directory
-     * @return array
      */
     private function _themes(): array
     {
@@ -227,9 +226,6 @@ class Config extends Secure_Controller
         return $themes;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['config'] = $this->config;
@@ -284,7 +280,6 @@ class Config extends Secure_Controller
      * Saves company information. Used in app/Views/configs/info_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInfo(): ResponseInterface
@@ -314,9 +309,7 @@ class Config extends Secure_Controller
         return $this->response->setJSON(['success' => $success, 'message' => $message]);
     }
 
-    /**
-     * @return array
-     */
+
     private function upload_logo(): array
     {
         $file = $this->request->getFile('company_logo');
@@ -363,7 +356,6 @@ class Config extends Secure_Controller
      * Saves general configuration. Used in app/Views/configs/general_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveGeneral(): ResponseInterface
@@ -434,7 +426,6 @@ class Config extends Secure_Controller
     /**
      * Checks a number against the currently selected locale. Used in app/Views/configs/locale_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckNumberLocale(): ResponseInterface
@@ -475,7 +466,6 @@ class Config extends Secure_Controller
      * Saves locale configuration. Used in app/Views/configs/locale_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocale(): ResponseInterface
@@ -528,7 +518,6 @@ class Config extends Secure_Controller
      * Saves email configuration. Used in app/Views/configs/email_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveEmail(): ResponseInterface
@@ -581,7 +570,6 @@ class Config extends Secure_Controller
      * Saves SMS message configuration. Used in app/Views/configs/message_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveMessage(): ResponseInterface
@@ -609,7 +597,6 @@ class Config extends Secure_Controller
     /**
      * Gets all stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getStockLocations(): string
@@ -619,9 +606,6 @@ class Config extends Secure_Controller
         return view('partial/stock_locations', ['stock_locations' => $stock_locations]);
     }
 
-    /**
-     * @return string
-     */
     public function getDinnerTables(): string
     {
         $dinner_tables = $this->dinner_table->get_all()->getResultArray();
@@ -632,8 +616,6 @@ class Config extends Secure_Controller
 
     /**
      * Gets all tax categories.
-     *
-     * @return string
      */
     public function ajax_tax_categories(): string
     {
@@ -645,7 +627,6 @@ class Config extends Secure_Controller
     /**
      * Gets all customer rewards. Used in app/Views/configs/reward_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCustomerRewards(): string
@@ -655,9 +636,6 @@ class Config extends Secure_Controller
         return view('partial/customer_rewards', ['customer_rewards' => $customer_rewards]);
     }
 
-    /**
-     * @return void
-     */
     private function _clear_session_state(): void
     {
         $this->sale_lib->clear_sale_location();
@@ -672,7 +650,6 @@ class Config extends Secure_Controller
     /**
      * Saves stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocations(): ResponseInterface
@@ -805,7 +782,6 @@ class Config extends Secure_Controller
      * Saves all dinner tables. Used in app/Views/configs/table_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTables(): ResponseInterface
@@ -852,7 +828,6 @@ class Config extends Secure_Controller
      * Saves tax configuration. Used in app/Views/configs/tax_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTax(): ResponseInterface
@@ -888,7 +863,6 @@ class Config extends Secure_Controller
      * Saves customer rewards configuration. Used in app/Views/configs/reward_config.php
      *
       * @throws ReflectionException
-      * @return ResponseInterface
       * @noinspection PhpUnused
       */
     public function postSaveRewards(): ResponseInterface
@@ -942,7 +916,6 @@ class Config extends Secure_Controller
      * Saves barcode configuration. Used in app/Views/configs/barcode_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveBarcode(): ResponseInterface
@@ -974,7 +947,6 @@ class Config extends Secure_Controller
      * Saves receipt configuration. Used in app/Views/configs/receipt_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveReceipt(): ResponseInterface
@@ -1010,7 +982,6 @@ class Config extends Secure_Controller
     /**
      * Saves keyboard shortcut bindings.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveShortcuts(): ResponseInterface
@@ -1049,7 +1020,6 @@ class Config extends Secure_Controller
      * Saves invoice configuration. Used in app/Views/configs/invoice_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInvoice(): ResponseInterface
@@ -1091,7 +1061,6 @@ class Config extends Secure_Controller
     /**
      * Removes the company logo from the database. Used in app/Views/configs/info_config.php.
      *
-     * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
      */

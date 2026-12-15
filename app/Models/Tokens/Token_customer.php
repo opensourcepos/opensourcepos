@@ -24,17 +24,11 @@ class Token_customer extends Token
         $this->sale_lib = new Sale_lib();
     }
 
-    /**
-     * @return string
-     */
     public function token_id(): string
     {
         return 'CU';
     }
 
-    /**
-     * @return string
-     */
     public function get_value(): string
     {
         // Substitute customer info

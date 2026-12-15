@@ -70,9 +70,6 @@ class Items extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $this->session->set('allow_temp_items', 0);
@@ -258,8 +255,6 @@ class Items extends Secure_Controller
 
     /**
      * AJAX function. Processes thumbnail of image. Called via tabular_helper
-     * @param string $picFilename
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getPicThumb(string $picFilename): ResponseInterface
@@ -306,7 +301,6 @@ class Items extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function suggest_search(): ResponseInterface
@@ -324,7 +318,6 @@ class Items extends Secure_Controller
 
     /**
      * AJAX Function used to get search suggestions from the model and return them in JSON format
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggest(): ResponseInterface
@@ -336,7 +329,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestLowSell(): ResponseInterface
@@ -347,7 +339,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestKits(): ResponseInterface
@@ -359,7 +350,6 @@ class Items extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for. Called from the view.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestCategory(): ResponseInterface
@@ -371,7 +361,6 @@ class Items extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestLocation(): ResponseInterface
@@ -381,10 +370,6 @@ class Items extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @param string $itemIds
-     * @return ResponseInterface
-     */
     public function getRow(string $itemIds): ResponseInterface
     {
         $locationId = $this->item_lib->get_item_location();
@@ -403,10 +388,6 @@ class Items extends Secure_Controller
         return $this->response->setJSON($result);
     }
 
-    /**
-     * @param int $item_id
-     * @return string
-     */
     public function getView(int $item_id = NEW_ENTRY): string
     {
         $item_id ??= NEW_ENTRY;
@@ -545,8 +526,6 @@ class Items extends Secure_Controller
     /**
      * AJAX called function which returns the update inventory form view for an item
      *
-     * @param int $item_id
-     * @return string
      * @noinspection PhpUnused
      */
     public function getInventory(int $item_id = NEW_ENTRY): string
@@ -574,8 +553,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $item_id
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCountDetails(int $item_id = NEW_ENTRY): string
@@ -655,7 +632,6 @@ class Items extends Secure_Controller
      *  AJAX called function that generates barcodes for selected items.
      *
      * @param string $item_ids Colon separated list of item_id values to generate barcodes for.
-     * @return string
      * @noinspection PhpUnused
      */
     public function getGenerateBarcodes(string $item_ids): string
@@ -680,9 +656,6 @@ class Items extends Secure_Controller
 
     /**
      * Gathers attribute value information for an item and returns it in a view.
-     *
-     * @param int $item_id
-     * @return string
      */
     public function getAttributes(int $item_id = NEW_ENTRY): string
     {
@@ -716,8 +689,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $item_id
-     * @return string
      * @noinspection PhpUnused
      */
     public function postAttributes(int $item_id = NEW_ENTRY): string
@@ -754,7 +725,6 @@ class Items extends Secure_Controller
     /**
      * Edit multiple items. Used in app/Views/items/manage.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getBulkEdit(): string
@@ -858,8 +828,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $itemId
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postSave(int $itemId = NEW_ENTRY): ResponseInterface
@@ -1053,7 +1021,6 @@ class Items extends Secure_Controller
 
     /**
      * Let files be uploaded with their original name
-     * @return array
      */
     private function upload_image(): array
     {
@@ -1101,7 +1068,6 @@ class Items extends Secure_Controller
     /**
      * Ajax call to check to see if the item number, a.k.a. barcode, is already used by another item
      * If it exists then that is an error condition so return true for "error found"
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckItemNumber(): ResponseInterface
@@ -1113,8 +1079,6 @@ class Items extends Secure_Controller
 
     /**
      * Checks to see if an item kit with the same name as the item already exists.
-     *
-     * @return ResponseInterface
      */
     public function check_kit_exists(): ResponseInterface
     {
@@ -1128,20 +1092,17 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param $item_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
-    public function getRemoveLogo($item_id): ResponseInterface
+    public function postRemoveLogo($item_id): ResponseInterface
     {
-        $item_data = ['pic_filename' => null];
-        $result = $this->item->save_value($item_data, $item_id);
+        $data = ['pic_filename' => null];
+        $saved = $this->item->save_value($data, $item_id);
 
-        return $this->response->setJSON(['success' => $result]);
+        return $this->response->setJSON(['success' => $saved]);
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -1191,7 +1152,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postBulkUpdate(): ResponseInterface
@@ -1229,9 +1189,6 @@ class Items extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $items_to_delete = $this->request->getPost('ids');
@@ -1249,7 +1206,6 @@ class Items extends Secure_Controller
     /**
      * Generates a template CSV file for item import/update containing headers for current stock locations and attributes. Used in app/Views/items/form_csv_import.php
      *
-     * @return DownloadResponse
      * @noinspection PhpUnused
      */
     public function getGenerateCsvFile(): DownloadResponse
@@ -1264,7 +1220,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCsvImport(): string
@@ -1274,7 +1229,6 @@ class Items extends Secure_Controller
 
     /**
      * Imports items from a CSV-formatted file.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postImportCsvFile(): ResponseInterface
@@ -1448,8 +1402,6 @@ class Items extends Secure_Controller
     /**
      * Validates that stock location columns in CSV row are valid locations
      *
-     * @param array $row
-     * @param array $allowedLocations
      * @return array Returns array of invalid location names, empty if all valid
      */
     private function validateCSVStockLocations(array $row, array $allowedLocations): array
@@ -1472,11 +1424,6 @@ class Items extends Secure_Controller
     /**
      * Checks the entire line of data in an import file for errors
      *
-     * @param array $row
-     * @param array $itemData
-     * @param array $allowedStockLocations
-     * @param array $definitionNames
-     * @param array $attributeData
      * @return    bool    Returns false if all data checks out and true when there is an error in the data
      */
     private function validateCSVData(array $row, array $itemData, array $allowedStockLocations, array $definitionNames, array $attributeData): bool
@@ -1589,10 +1536,6 @@ class Items extends Secure_Controller
     /**
      * Saves inventory quantities for the row in the appropriate stock locations.
      *
-     * @param array $row
-     * @param array $item_data
-     * @param array $allowed_locations
-     * @param int $employee_id
      * @return bool Returns true on success, false on failure
      * @throws ReflectionException
      */
@@ -1636,8 +1579,6 @@ class Items extends Secure_Controller
     /**
      * Saves the tax data found in the line of the CSV items import file
      *
-     * @param array $row
-     * @param array $item_data
      * @return bool Returns true on success, false on failure
      */
     private function save_tax_data(array $row, array $item_data): bool

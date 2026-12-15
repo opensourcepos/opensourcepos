@@ -47,9 +47,6 @@ class Receivings extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return $this->_reload();
@@ -58,7 +55,6 @@ class Receivings extends Secure_Controller
     /**
      * Returns search suggestions for an item. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getItemSearch(): ResponseInterface
@@ -73,7 +69,6 @@ class Receivings extends Secure_Controller
     /**
      * Gets search suggestions for a stock item. Used in app/Views/receivings/receiving.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getStockItemSearch(): ResponseInterface
@@ -88,7 +83,6 @@ class Receivings extends Secure_Controller
     /**
      * Set supplier if it exists in the database. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postSelectSupplier(): string
@@ -104,7 +98,6 @@ class Receivings extends Secure_Controller
     /**
      * Change receiving mode for current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postChangeMode(): string
@@ -131,7 +124,6 @@ class Receivings extends Secure_Controller
 
     /**
      * Sets receiving comment. Used in app/Views/receivings/receiving.php
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetComment(): ResponseInterface
@@ -142,7 +134,6 @@ class Receivings extends Secure_Controller
 
     /**
      * Sets the print after sale flag for the receiving. Used in app/Views/receivings/receiving.php
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetPrintAfterSale(): ResponseInterface
@@ -153,7 +144,6 @@ class Receivings extends Secure_Controller
 
     /**
      * Sets the reference number for the receiving.  Used in app/Views/receivings/receiving.php
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetReference(): ResponseInterface
@@ -165,7 +155,6 @@ class Receivings extends Secure_Controller
     /**
      * Add an item to the receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postAdd(): string
@@ -194,8 +183,6 @@ class Receivings extends Secure_Controller
     /**
      * Edit line item in current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @param int|string|null $itemId
-     * @return string
      * @noinspection PhpUnused
      */
     public function postEditItem(int|string|null $itemId): string
@@ -232,7 +219,6 @@ class Receivings extends Secure_Controller
 
     /**
      * Edit a receiving. Used in app/Controllers/Receivings.php
-     * @param $receiving_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -278,8 +264,6 @@ class Receivings extends Secure_Controller
     /**
      * Deletes an item from the current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @param $item_number
-     * @return string
      * @noinspection PhpUnused
      */
     public function getDeleteItem($item_number): string
@@ -290,9 +274,6 @@ class Receivings extends Secure_Controller
     }
 
     /**
-     * @param int $receiving_id
-     * @param bool $update_inventory
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postDelete(int $receiving_id = -1, bool $update_inventory = true): ResponseInterface
@@ -320,7 +301,6 @@ class Receivings extends Secure_Controller
     /**
      * Removes a supplier from a receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getRemoveSupplier(): string
@@ -334,7 +314,6 @@ class Receivings extends Secure_Controller
     /**
      * Complete and finalize receiving.  Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -399,7 +378,6 @@ class Receivings extends Secure_Controller
     /**
      * Complete a receiving requisition. Used in app/Views/receivings/receiving.php.
      *
-     * @return string
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -423,7 +401,6 @@ class Receivings extends Secure_Controller
     /**
      * Gets the receipt for a receiving. Used in app/Views/receivings/form.php
      *
-     * @param $receiving_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -473,10 +450,6 @@ class Receivings extends Secure_Controller
         return $view;
     }
 
-    /**
-     * @param array $data
-     * @return string
-     */
     private function _reload(array $data = []): string
     {
         $data['cart'] = $this->receiving_lib->get_cart();
@@ -518,7 +491,6 @@ class Receivings extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postSave(int $receiving_id = -1): ResponseInterface
@@ -571,7 +543,6 @@ class Receivings extends Secure_Controller
     /**
      * Cancel an in-process receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postCancelReceiving(): string

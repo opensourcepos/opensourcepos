@@ -46,11 +46,6 @@ class Employee extends Person
         return ($builder->get()->getNumRows() == 1);
     }
 
-    /**
-     * @param int $employee_id
-     * @param string $username
-     * @return bool
-     */
     public function username_exists(int $employee_id, string $username): bool
     {
         $builder = $this->db->table('employees');
@@ -589,6 +584,17 @@ class Employee extends Person
 
         if ($this->isAdmin($target_person_id) && !$this->isAdmin($current_person_id)) {
             return false;
+        }
+
+        // Non-admin callers can only manage targets whose grants are a subset
+        // of their own -- this closes the delegation bypass (PR XXXXX).
+        if (!$this->isAdmin($current_person_id)) {
+            $targetGrants = array_column($this->get_employee_grants($target_person_id), 'permission_id');
+            foreach ($targetGrants as $permissionId) {
+                if (!$this->has_grant($permissionId, $current_person_id)) {
+                    return false;
+                }
+            }
         }
 
         return true;
