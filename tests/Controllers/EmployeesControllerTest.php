@@ -584,6 +584,8 @@ class EmployeesControllerTest extends CIUnitTestCase
         );
         $this->loginAsNonAdmin($callerId);
 
+        $grantsBefore = $this->fetchGrantSet($targetId);
+
         $response = $this->post('/employees/delete', ['ids' => [(string) $targetId]]);
 
         $response->assertStatus(200);
@@ -594,7 +596,27 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
         $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
 
-        $grantRows = $this->db->table('grants')->where('person_id', $targetId)->get()->getResult();
-        $this->assertNotEmpty($grantRows, 'More-privileged employee must retain their grants');
+        $this->assertNotEmpty($grantsBefore, 'Fixture target must have grants before the request');
+        $this->assertSame($grantsBefore, $this->fetchGrantSet($targetId), 'More-privileged employee must retain exactly their original grants');
+    }
+
+    /**
+     * @return list<string> sorted "permission_id|menu_group" entries for the employee
+     */
+    private function fetchGrantSet(int $personId): array
+    {
+        $rows = $this->db->table('grants')
+            ->select('permission_id, menu_group')
+            ->where('person_id', $personId)
+            ->get()
+            ->getResultArray();
+
+        $set = array_map(
+            static fn(array $row): string => $row['permission_id'] . '|' . $row['menu_group'],
+            $rows
+        );
+        sort($set);
+
+        return $set;
     }
 }
