@@ -255,7 +255,7 @@ return [
     'print_right_margin'                        => 'Margen Derecho',
     'print_right_margin_number'                 => 'Margen Derecho debe ser un número.',
     'print_right_margin_required'               => 'Margen Derecho es requerido.',
-    'print_silently'                            => 'Imprimir silenciosamente',
+    'print_silently'                            => 'Mostrar diálogo de impresión',
     'print_top_margin'                          => 'Margen Superior',
     'print_top_margin_number'                   => 'Margen Superior debe ser un número.',
     'print_top_margin_required'                 => 'Margen Superior es requerido.',

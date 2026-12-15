@@ -16,7 +16,7 @@ return [
     'consent_required'              => 'Consentimiento de registro es un campo requerido.',
     'csv_import_failed'             => 'Falló la importación de Hoja de Cálculo',
     'csv_import_nodata_wrongformat' => 'El archivo subido no tiene información o el formato es incorrecto.',
-    'csv_import_partially_failed'   => 'No se pudieron importar {0} cliente(s) en la(s) línea(s): {1}.',
+    'csv_import_partially_failed'   => 'No se pudieron importar {0} cliente(s) en el o los registro(s): {1}.',
     'csv_import_success'            => 'Importación de clientes correcta.',
     'customer'                      => 'Cliente',
     'date'                          => 'Fecha',

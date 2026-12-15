@@ -12,7 +12,7 @@ return [
     'code_pos' => 'POS',
     'code_quote' => 'Q',
     'code_return' => 'RET',
-    'code_type' => 'Type',
+    'code_type' => 'Tipo',
     'code_work_order' => 'W/O',
     'comments' => 'Comentarios',
     'commission' => 'Comisión',
