@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => 'Nu puteți șterge un utilizator administrator.',
     'error_deleting_demo_admin'             => 'Nu puteți șterge utilizatorul administrator demo.',
     'error_grant_change_disallowed'         => 'Modificarea drepturilor este dezactivată în această demonstrație.',
+    'error_out_of_scope'                    => 'Nu sunteți autorizat să modificați acest angajat administrator.',
     'error_password_change_disallowed'      => 'Schimbarea parolei este dezactivată în această demonstrație.',
     'error_updating_admin'                  => 'Nu puteți modifica un utilizator administrator.',
     'error_updating_demo_admin'             => 'Nu puteți modifica utilizatorul administrator demo.',

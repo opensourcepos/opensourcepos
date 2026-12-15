@@ -9,6 +9,9 @@
  * Usage: php RaceWorker.php <method> <arg> [<arg> ...]
  */
 
+use App\Models\Sale;
+use Config\Database;
+
 chdir(dirname(__DIR__, 2));
 
 require __DIR__ . '/../../vendor/codeigniter4/framework/system/Test/bootstrap.php';
@@ -32,6 +35,11 @@ $result = match ($method) {
         ->adjustRewardPoints((int) $args[0], (float) $args[1]),
     'itemQuantity' => model(App\Models\Item_quantity::class)
         ->changeQuantity((int) $args[0], (int) $args[1], (float) $args[2]),
+    'completeSale' => (static function () use ($args): bool {
+        Database::connect()->query('SET SESSION innodb_lock_wait_timeout = 10');
+
+        return model(Sale::class)->save_value(...json_decode(file_get_contents($args[0]), true, 512, JSON_THROW_ON_ERROR)) > 0;
+    })(),
     default => throw new InvalidArgumentException("Unknown race method: {$method}"),
 };
 

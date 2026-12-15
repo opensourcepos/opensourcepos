@@ -65,7 +65,6 @@ class OSPOSRules
     /**
      * Checks to see if GCaptcha verification was successful.
      *
-     * @param $response
      * @return bool true on successful GCaptcha verification or false if GCaptcha failed.
      */
     protected function gcaptcha_check($response): bool
@@ -98,8 +97,6 @@ class OSPOSRules
 
     /**
      * Checks to make sure dependency PHP extensions are installed
-     *
-     * @return bool
      */
     private function installation_check(): bool
     {
@@ -126,9 +123,6 @@ class OSPOSRules
     /**
      * Validates the candidate as a decimal number. Takes the locale into account. Used in validation rule calls.
      *
-     * @param string $candidate
-     * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function decimal_locale(string $candidate, ?string &$error = null): bool
@@ -139,9 +133,6 @@ class OSPOSRules
     /**
      * Validates that a locale-aware decimal value is non-negative (>= 0).
      *
-     * @param string $candidate
-     * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function nonNegativeDecimal(string $candidate, ?string &$error = null): bool
@@ -167,7 +158,6 @@ class OSPOSRules
      * @param string $otherField The field to compare against (e.g. min).
      * @param array $data The full set of data being validated.
      * @param string|null $error Error message set on failure.
-     * @return bool
      * @noinspection PhpUnused
      */
     public function gte_field(string $candidate, string $otherField, array $data, ?string &$error = null): bool
@@ -185,9 +175,6 @@ class OSPOSRules
     /**
      * Validates that the candidate theme name matches an installed bootswatch theme directory.
      *
-     * @param string $theme
-     * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function themeExists(string $theme, ?string &$error = null): bool
@@ -219,9 +206,6 @@ class OSPOSRules
      * the original rule, so this also serves as a defense-in-depth backstop against HTML
      * injection (the primary fix is escaping at render time).
      *
-     * @param string $candidate
-     * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function unicode_alpha_numeric_punct(string $candidate, ?string &$error = null): bool
@@ -262,9 +246,6 @@ class OSPOSRules
      * with escapeshellarg() at the execution boundary in Email_lib.
      * Uses \A...\z, not ^...$, since $ also matches before a trailing newline.
      *
-     * @param string $candidate
-     * @param string|null $error
-     * @return bool
      * @noinspection PhpUnused
      */
     public function valid_path_strict(string $candidate, ?string &$error = null): bool

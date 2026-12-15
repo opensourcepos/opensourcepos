@@ -106,9 +106,6 @@ class Reports extends Secure_Controller
         helper('report');
     }
 
-    /**
-     * @return void
-     */
     public function index(): void
     {
         $this->getIndex();
@@ -116,7 +113,6 @@ class Reports extends Secure_Controller
 
     /**
      * Initial Report listing screen
-     * @return string
      */
     public function getIndex(): string
     {
@@ -135,11 +131,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Sales Report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function summary_sales(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -182,11 +173,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Categories report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function summary_categories(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -228,10 +214,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Expenses by Categories report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @return string
      */
     public function summary_expenses_categories(string $start_date, string $end_date, string $sale_type): string
     {
@@ -265,11 +247,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Customers report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function summary_customers(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -313,11 +290,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Suppliers report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function summary_suppliers(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -359,11 +331,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Items report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function summary_items(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -409,11 +376,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Employees report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function summary_employees(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -457,11 +419,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Taxes report.
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function summary_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -503,7 +460,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Sales Taxes report
-     * @return string
      */
     public function summary_sales_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -544,7 +500,6 @@ class Reports extends Secure_Controller
     /**
      * Summary Discounts report input. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function summary_discounts_input(): string
@@ -563,7 +518,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Discounts report
-     * @return string
      **/
     public function summary_discounts(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', int $discount_type = 0): string
     {
@@ -602,7 +556,6 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Payments report
-     * @return string
      */
     public function summary_payments(string $start_date, string $end_date): string
     {
@@ -662,7 +615,6 @@ class Reports extends Secure_Controller
     /**
      * Input for reports that require only a date range. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function date_input(): string
@@ -681,7 +633,6 @@ class Reports extends Secure_Controller
     /**
      * Input for reports that require only a date range. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function date_input_only(): string
@@ -695,7 +646,6 @@ class Reports extends Secure_Controller
     /**
      * Input for reports that require only a date range. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function date_input_sales(): string
@@ -730,7 +680,6 @@ class Reports extends Secure_Controller
     /**
      * Receivings date input. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function date_input_recv(): string
@@ -746,10 +695,6 @@ class Reports extends Secure_Controller
     /**
      * Graphical Expenses by Categories report. Used in app/Config/Routes.php
      *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @return string
      * @noinspection PhpUnused
      */
     public function graphical_summary_expenses_categories(string $start_date, string $end_date, string $sale_type): string
@@ -790,12 +735,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary sales report
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_sales(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -836,12 +775,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary items report
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_items(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -883,12 +816,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary customers report.
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_categories(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -926,12 +853,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary suppliers report
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_suppliers(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -971,12 +892,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary employees report
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_employees(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -1015,12 +930,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary taxes report
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -1059,12 +968,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary sales taxes report
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_sales_taxes(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -1103,12 +1006,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary customers report.
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_customers(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -1152,10 +1049,7 @@ class Reports extends Secure_Controller
      *
      * @param string $start_date Start date of the report
      * @param string $end_date End date of the report
-     * @param string $sale_type
      * @param string $location_id ID of the location to be reported or 'all' if none is specified
-     * @param int $discount_type
-     * @return string
      * @noinspection PhpUnused
      */
     public function graphical_summary_discounts(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', int $discount_type = 0): string
@@ -1198,12 +1092,6 @@ class Reports extends Secure_Controller
 
     /**
      * Graphical summary payments report
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
      */
     public function graphical_summary_payments(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
@@ -1245,7 +1133,6 @@ class Reports extends Secure_Controller
     /**
      * Gets the specific customer input view. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function specific_customer_input(): string
@@ -1269,9 +1156,6 @@ class Reports extends Secure_Controller
         return view('reports/specific_customer_input', $data);
     }
 
-    /**
-     * @return array
-     */
     public function get_payment_type(): array
     {
         return [
@@ -1290,12 +1174,6 @@ class Reports extends Secure_Controller
     /**
      * Detailed customer report. Used in app/Config/Routes.php
      *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $customer_id
-     * @param string $sale_type
-     * @param string $payment_type
-     * @return string
      * @noinspection PhpUnused
      */
     public function specific_customers(string $start_date, string $end_date, string $customer_id, string $sale_type, string $payment_type): string
@@ -1394,7 +1272,6 @@ class Reports extends Secure_Controller
     /**
      * Detailed employee report input form. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function specific_employee_input(): string
@@ -1417,11 +1294,6 @@ class Reports extends Secure_Controller
     /**
      * Detailed employee report. Used in app/Config/Routes.php
      *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $employee_id
-     * @param string $sale_type
-     * @return string
      * @noinspection PhpUnused
      */
     public function specific_employees(string $start_date, string $end_date, string $employee_id, string $sale_type): string
@@ -1515,7 +1387,6 @@ class Reports extends Secure_Controller
     /**
      * Detailed discount report. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function specific_discount_input(): string
@@ -1539,12 +1410,6 @@ class Reports extends Secure_Controller
     /**
      * Detailed discount report. Used in app/Config/Routes.php
      *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $discount
-     * @param string $sale_type
-     * @param string $discount_type
-     * @return string
      * @noinspection PhpUnused
      */
     public function specific_discounts(string $start_date, string $end_date, string $discount, string $sale_type, string $discount_type): string
@@ -1645,8 +1510,6 @@ class Reports extends Secure_Controller
     /**
      * Gets the detailed sales data row for given sale_id. Used in app/Views/reports/tabular_details.php
      *
-     * @param string $sale_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getGet_detailed_sales_row(string $sale_id): ResponseInterface
@@ -1698,7 +1561,6 @@ class Reports extends Secure_Controller
     /**
      * Detailed Supplier report input form. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function specific_supplier_input(): string
@@ -1720,12 +1582,6 @@ class Reports extends Secure_Controller
 
     /**
      * Detailed suppliers report.
-     *
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $supplier_id
-     * @param string $sale_type
-     * @return string
      */
     public function specific_suppliers(string $start_date, string $end_date, string $supplier_id, string $sale_type): string
     {
@@ -1773,9 +1629,6 @@ class Reports extends Secure_Controller
         return view('reports/tabular', $data);
     }
 
-    /**
-     * @return array
-     */
     public function get_sale_type_options(): array
     {
         $sale_type_options = [];
@@ -1792,13 +1645,6 @@ class Reports extends Secure_Controller
         return $sale_type_options;
     }
 
-    /**
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $sale_type
-     * @param string $location_id
-     * @return string
-     */
     public function detailed_sales(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
     {
         $this->clearCache();
@@ -1970,8 +1816,6 @@ class Reports extends Secure_Controller
     /**
      * Returns detailed receivings row for given receiving_id. Used in app/Views/reports/tabular_details.php
      *
-     * @param string $receiving_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getGet_detailed_receivings_row(string $receiving_id): ResponseInterface
@@ -2007,13 +1851,6 @@ class Reports extends Secure_Controller
         return $this->response->setJSON([$receiving_id => $summary_data]);
     }
 
-    /**
-     * @param string $start_date
-     * @param string $end_date
-     * @param string $receiving_type
-     * @param string $location_id
-     * @return string
-     */
     public function detailed_receivings(string $start_date, string $end_date, string $receiving_type, string $location_id = 'all'): string
     {
         $this->clearCache();
@@ -2096,9 +1933,6 @@ class Reports extends Secure_Controller
         return view('reports/tabular_details', $data);
     }
 
-    /**
-     * @return string
-     */
     public function inventory_low(): string
     {
         $this->clearCache();
@@ -2134,7 +1968,6 @@ class Reports extends Secure_Controller
     /**
      * Gets the inventory summary input view. Used in app/Config/Routes.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function inventory_summary_input(): string
@@ -2151,11 +1984,6 @@ class Reports extends Secure_Controller
         return view('reports/inventory_summary_input', $data);
     }
 
-    /**
-     * @param string $location_id
-     * @param string $item_count
-     * @return string
-     */
     public function inventory_summary(string $location_id = 'all', string $item_count = 'all'): string
     {
         $this->clearCache();
@@ -2207,9 +2035,6 @@ class Reports extends Secure_Controller
         return $subtitle;
     }
 
-    /**
-     * @return void
-     */
     private function clearCache(): void
     {
         // Make sure the report is not cached by the browser

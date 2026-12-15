@@ -266,10 +266,6 @@ class Tax extends Model
         return $builder->get();
     }
 
-    /**
-     * @param string $tax_code_type
-     * @return string
-     */
     public function get_tax_code_type_name(string $tax_code_type): string
     {
         if ($tax_code_type == '0') {
@@ -279,10 +275,6 @@ class Tax extends Model
         }
     }
 
-    /**
-     * @param int $tax_category_id
-     * @return string
-     */
     public function get_tax_category(int $tax_category_id): string
     {
         $builder = $this->db->table('tax_categories');
@@ -292,9 +284,6 @@ class Tax extends Model
         return $builder->get()->getRow()->tax_category;
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_tax_categories(): ResultInterface
     {
         $builder = $this->db->table('tax_categories');
@@ -303,10 +292,6 @@ class Tax extends Model
         return $builder->get();
     }
 
-    /**
-     * @param string $taxCategory
-     * @return int
-     */
     public function get_tax_category_id(string $taxCategory): int
     {
         $builder = $this->db->table('tax_categories');
