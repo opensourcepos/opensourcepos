@@ -153,15 +153,17 @@ for the full setup guide.
 > [!CAUTION]
 > **Preserve your legacy `ENCRYPTION_KEY` before restarting.** If your old
 > pre-CI4 compose file set `ENCRYPTION_KEY`, that value is required to decrypt
-> stored CI3 secrets. The old compose file did not set this variable by default,
-> so if you never configured it, no encryption was performed and no migration
-> is needed. If you did set it, the key is not stored in the database and cannot
-> be recovered from the container — you must supply the same value during
+> stored CI3 secrets. A CI3 install may also have a literal
+> `$config['encryption_key']` in `application/config/config.php`, which OSPOS
+> 3.3.x accepts without `ENCRYPTION_KEY` being set. Check **both** the old compose
+> environment and that config file. The key is not stored in the database and
+> cannot be recovered from the container — you must supply the same value during
 > migration.
 
-1. **Preserve the legacy `ENCRYPTION_KEY`** (see the caution above) if you
-   manually set one in your old compose file. If you never set `ENCRYPTION_KEY`,
-   no encryption was performed and you can skip the migration steps below.
+1. **Preserve the legacy encryption key** (see the caution above). Check both
+   `ENCRYPTION_KEY` in your old compose file and `$config['encryption_key']` in
+   `application/config/config.php`. Only if neither was ever set can you skip
+   step 6.
 2. **Back up** your `.env` file (it holds your `encryption.key` and database
    password) and database.
 3. **Preserve** your existing `.env` file — do **not** overwrite it with
@@ -179,16 +181,18 @@ for the full setup guide.
    encryption.key=<your-legacy-ci3-key>
    ```
    If the `encryption.key` line already exists, change its value instead of
-   adding a second line. If you never set `ENCRYPTION_KEY` in your old compose
-   file, skip this step — no migration is needed.
+   adding a second line. If you confirmed in step 1 that no legacy key was ever
+   set (neither `ENCRYPTION_KEY` nor `$config['encryption_key']`), skip this step.
 7. **Provision runtime keys:** run provisioning once to generate or migrate keys:
    ```bash
    docker compose run --rm ospos php spark env:provision
    ```
    This rotates the key and re-encrypts stored secrets if a legacy key was
-   provided, or generates fresh keys if none existed. The login throttle filter
-   calls `checkThrottleEncryption()` unguarded, so a missing `throttle.key` makes
-   login POSTs fail when the PHP process cannot write `.env`.
+   provided, or generates fresh keys if none existed. **Run this step on every
+   upgrade, even if you skipped step 6**: whenever `throttle.key` is missing, the
+   login throttle filter calls `checkThrottleEncryption()` unguarded and login
+   POSTs fail unless the PHP process can write `docker-config/.env` or
+   `THROTTLE_KEY` is set.
 8. **Restart** the stack: `docker compose up -d`.
 9. **Verify:** check the output printed by the provisioning command in step 7
    for the migration result. That output belongs to the disposable

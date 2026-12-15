@@ -37,6 +37,8 @@ class SecurityEnv extends BaseConfig
 
     public function __construct()
     {
+        parent::__construct();
+
         $envDir = getenv('OSPOS_ENV_DIR');
 
         if ($envDir !== false && $envDir !== '') {
