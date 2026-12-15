@@ -197,6 +197,149 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
     }
 
+    public function testModify_RejectsNonAdminModifyingMorePrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/save/' . $targetPersonId, [
+            'first_name' => 'Taken',
+            'last_name'  => 'Over',
+            'email'      => 'takeover@test.com',
+            'username'   => 'takeover_' . uniqid(),
+            'language'   => 'en:english',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testDelete_RejectsNonAdminDeletingMorePrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/delete', [
+            'ids' => [(string) $targetPersonId]
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $employeeRow = $this->db->table('employees')
+            ->where('person_id', $targetPersonId)
+            ->get()
+            ->getRow();
+        $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertEquals(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
+
+        $grantRows = $this->db->table('grants')
+            ->where('person_id', $targetPersonId)
+            ->get()
+            ->getResult();
+        $this->assertNotEmpty($grantRows, 'More-privileged employee must retain their grants');
+    }
+
+    public function testView_RejectsNonAdminViewingMorePrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->get('/employees/view/' . $targetPersonId);
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+    }
+
+    public function testModify_AcceptsNonAdminModifyingLessPrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/save/' . $targetPersonId, [
+            'first_name' => 'Managed',
+            'last_name'  => 'Employee',
+            'email'      => 'managed' . uniqid() . '@test.com',
+            'username'   => 'managed_' . uniqid(),
+            'language'   => 'en:english',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
+    public function testDelete_AcceptsNonAdminDeletingLessPrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/delete', [
+            'ids' => [(string) $targetPersonId]
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
     public function testPermissionDelegationRule(): void
     {
         $permissionsRequested = ['customers', 'employees', 'sales', 'config'];
