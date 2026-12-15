@@ -29,6 +29,7 @@ services:
               target: /app/writable/logs
         environment:
             - OSPOS_ENV_DIR=/run/ospos-config
+            - OSPOS_ENV_GROUP=www-data
             - CI_ENVIRONMENT=production
             - ALLOWED_HOSTNAMES=localhost
             - FORCE_HTTPS=false

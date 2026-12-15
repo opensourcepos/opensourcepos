@@ -105,13 +105,18 @@ class EnvProvision extends BaseCommand
     {
         $envPath = config('SecurityEnv')->envPath;
 
-        if (! is_file($envPath) || ! function_exists('chgrp')) {
+        // Opt-in: only repair ownership when the deployment names the web
+        // server's group (the bundled docker-compose.yml sets www-data).
+        // Other installs may use a different PHP-FPM group, so leave their
+        // .env ownership and mode untouched.
+        $group = getenv('OSPOS_ENV_GROUP');
+
+        if ($group === false || $group === '' || !is_file($envPath) || !function_exists('chgrp')) {
             return;
         }
 
-        // Only tighten to 0640 if the group change succeeded; otherwise the
-        // web server could lose read access (e.g. non-Docker installs).
-        if (@chgrp($envPath, 'www-data')) {
+        // Only tighten to 0640 if the group change succeeded.
+        if (@chgrp($envPath, $group)) {
             @chmod($envPath, 0640);
         }
     }
