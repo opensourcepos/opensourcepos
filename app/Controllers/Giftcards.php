@@ -18,9 +18,6 @@ class Giftcards extends Secure_Controller
         $this->giftcard = model(Giftcard::class);
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_giftcards_manage_table_headers();
@@ -53,7 +50,6 @@ class Giftcards extends Secure_Controller
     /**
      * Gets search suggestions for giftcards. Used in app\Views\sales\register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggest(): ResponseInterface
@@ -64,9 +60,6 @@ class Giftcards extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term');
@@ -75,10 +68,6 @@ class Giftcards extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_giftcard_data_row($this->giftcard->get_info($row_id));
@@ -86,10 +75,6 @@ class Giftcards extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $giftcard_id
-     * @return string
-     */
     public function getView(int $giftcard_id = NEW_ENTRY): string
     {
         $config = config(OSPOS::class)->settings;
@@ -110,10 +95,6 @@ class Giftcards extends Secure_Controller
         return view("giftcards/form", $data);
     }
 
-    /**
-     * @param int $giftcard_id
-     * @return ResponseInterface
-     */
     public function postSave(int $giftcard_id = NEW_ENTRY): ResponseInterface
     {
         $giftcard_number = $this->request->getPost('giftcard_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -156,7 +137,6 @@ class Giftcards extends Secure_Controller
     /**
      * Checks the giftcard number validity. Used in app\Views\giftcards\form.php
      *
-     * @return void
      * @noinspection PhpUnused
      */
     public function postCheckNumberGiftcard(): ResponseInterface
@@ -169,9 +149,6 @@ class Giftcards extends Secure_Controller
         return $this->response->setJSON($success ? 'true' : 'false');
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $giftcards_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);

@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => '',
     'error_grant_change_disallowed'         => 'അനുമതി മാറ്റങ്ങൾ ഈ ഡെമോയിൽ പ്രവർത്തനരഹിതമാക്കിയിരിക്കുന്നു.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'പാസ്‌വേർഡ് മാറ്റങ്ങൾ ഈ ഡെമോയിൽ പ്രവർത്തനരഹിതമാക്കിയിരിക്കുന്നു.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => '',

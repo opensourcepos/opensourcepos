@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Ne možete izbrisati demo korisnika administratora.',
     'error_grant_change_disallowed'         => 'Izmene dozvola su onemogućene u ovoj demo verziji.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Izmene lozinke su onemogućene u ovoj demo verziji.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Ne možete promijeniti korisnika demo administratora.',

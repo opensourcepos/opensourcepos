@@ -21,9 +21,6 @@ class Expenses extends Secure_Controller
         $this->expense_category = model(Expense_category::class);
     }
 
-    /**
-     * @return void
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_expenses_manage_table_headers();
@@ -44,9 +41,6 @@ class Expenses extends Secure_Controller
         return view('expenses/manage', $data);
     }
 
-    /**
-     * @return void
-     */
     public function getSearch(): ResponseInterface
     {
         $search   = $this->request->getGet('search');
@@ -85,10 +79,6 @@ class Expenses extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows, 'payment_summary' => $payment_summary]);
     }
 
-    /**
-     * @param int $expense_id
-     * @return void
-     */
     public function getView(int $expense_id = NEW_ENTRY): string
     {
         $data = [];
@@ -137,10 +127,6 @@ class Expenses extends Secure_Controller
         return view("expenses/form", $data);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $expense_info = $this->expense->get_info($row_id);
@@ -149,10 +135,6 @@ class Expenses extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $expense_id
-     * @return ResponseInterface
-     */
     public function postSave(int $expense_id = NEW_ENTRY): ResponseInterface
     {
         $config = config(OSPOS::class)->settings;
@@ -199,9 +181,6 @@ class Expenses extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $expenses_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);

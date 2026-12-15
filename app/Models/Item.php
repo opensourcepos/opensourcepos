@@ -121,10 +121,6 @@ class Item extends Model
         return $builder->countAllResults();
     }
 
-    /**
-     * @param int $tax_category_id
-     * @return int
-     */
     public function get_tax_category_usage(int $tax_category_id): int
     {
         $builder = $this->db->table('items');
@@ -612,8 +608,6 @@ class Item extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -883,10 +877,6 @@ class Item extends Model
         return $this->db->transStatus();
     }
 
-    /**
-     * @param string|null $seed
-     * @return string
-     */
     public function get_search_suggestion_format(?string $seed = null): string
     {
         $config = config(OSPOS::class)->settings;
@@ -907,10 +897,6 @@ class Item extends Model
         return $seed;
     }
 
-    /**
-     * @param object $result_row
-     * @return string
-     */
     public function get_search_suggestion_label(object $result_row): string
     {
         $config = config(OSPOS::class)->settings;
@@ -950,9 +936,6 @@ class Item extends Model
 
     /**
      * Validates if a column name is in the allowed suggestions columns.
-     *
-     * @param string $columnName
-     * @return bool
      */
     private function suggestionColumnIsAllowed(string $columnName): bool
     {
@@ -961,9 +944,6 @@ class Item extends Model
 
     /**
      * Converts decimal money values to their correct locale format.
-     *
-     * @param object $result_row
-     * @return void
      */
     private function format_result_numbers(object &$result_row): void
     {
@@ -975,12 +955,6 @@ class Item extends Model
         }
     }
 
-    /**
-     * @param string $label
-     * @param string $item_field_name
-     * @param object $itemInfo
-     * @return void
-     */
     private function append_label(string &$label, string $item_field_name, object $itemInfo): void
     {
         if ($item_field_name !== '') {
@@ -1000,13 +974,6 @@ class Item extends Model
         }
     }
 
-    /**
-     * @param string $search
-     * @param array $filters
-     * @param bool $unique
-     * @param int $limit
-     * @return array
-     */
     public function get_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1104,13 +1071,6 @@ class Item extends Model
     }
 
 
-    /**
-     * @param string $search
-     * @param array $filters
-     * @param bool $unique
-     * @param int $limit
-     * @return array
-     */
     public function get_stock_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1211,13 +1171,6 @@ class Item extends Model
         return array_unique($suggestions, SORT_REGULAR);
     }
 
-    /**
-     * @param string $search
-     * @param array $filters
-     * @param bool $unique
-     * @param int $limit
-     * @return array
-     */
     public function get_kit_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1314,10 +1267,6 @@ class Item extends Model
         return array_unique($suggestions, SORT_REGULAR);
     }
 
-    /**
-     * @param string $search
-     * @return array
-     */
     public function get_low_sell_suggestions(string $search): array
     {
         $suggestions = [];
@@ -1336,10 +1285,6 @@ class Item extends Model
         return $suggestions;
     }
 
-    /**
-     * @param string $search
-     * @return array
-     */
     public function get_category_suggestions(string $search): array
     {
         $suggestions = [];
@@ -1358,10 +1303,6 @@ class Item extends Model
         return $suggestions;
     }
 
-    /**
-     * @param string $search
-     * @return array
-     */
     public function get_location_suggestions(string $search): array
     {
         $suggestions = [];
@@ -1427,11 +1368,6 @@ class Item extends Model
         return $this->save_value($data, $itemId);
     }
 
-    /**
-     * @param int $itemId
-     * @param string $itemNumber
-     * @return void
-     */
     public function update_item_number(int $itemId, string $itemNumber): void
     {
         $builder = $this->db->table('items');
@@ -1439,11 +1375,6 @@ class Item extends Model
         $builder->update(['item_number' => $itemNumber]);
     }
 
-    /**
-     * @param int $itemId
-     * @param string $item_name
-     * @return void
-     */
     public function update_item_name(int $itemId, string $item_name): void
     {
         $builder = $this->db->table('items');
@@ -1451,11 +1382,6 @@ class Item extends Model
         $builder->update(['name' => $item_name]);
     }
 
-    /**
-     * @param int $itemId
-     * @param string $item_description
-     * @return void
-     */
     public function update_item_description(int $itemId, string $item_description): void
     {
         $builder = $this->db->table('items');

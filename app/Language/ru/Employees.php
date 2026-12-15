@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => 'Вы не можете удалить администратора.',
     'error_deleting_demo_admin'             => 'Вы не можете удалить демо-администратора.',
     'error_grant_change_disallowed'         => 'Изменения прав доступа отключены в этой демонстрации.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Изменение пароля отключено в этой демонстрации.',
     'error_updating_admin'                  => 'Вы не можете изменить администратора.',
     'error_updating_demo_admin'             => 'Вы не можете изменить демо-администратора.',

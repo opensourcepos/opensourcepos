@@ -103,8 +103,6 @@ class Customer extends Person
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -261,11 +259,6 @@ class Customer extends Person
         return $builder->update() && $this->db->affectedRows() > 0;
     }
 
-    /**
-     * @param $customer_id
-     * @param bool $purge
-     * @return bool
-     */
     public function delete($customer_id = null, bool $purge = false): bool
     {
         $result = true;

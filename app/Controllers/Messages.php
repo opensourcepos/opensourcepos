@@ -18,18 +18,11 @@ class Messages extends Secure_Controller
         $this->sms_lib = new Sms_lib();
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return view('messages/sms');
     }
 
-    /**
-     * @param int $personId
-     * @return string
-     */
     public function getView(int $personId = NEW_ENTRY): string
     {
         $person = model(Person::class);
@@ -43,9 +36,6 @@ class Messages extends Secure_Controller
         return view('messages/form_sms', $data);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function send(): ResponseInterface
     {
         $phone   = $this->request->getPost('phone', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -63,8 +53,6 @@ class Messages extends Secure_Controller
     /**
      * Sends an SMS message to a user. Used in app/Views/messages/form_sms.php.
      *
-     * @param int $personId
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function send_form(int $personId = NEW_ENTRY): ResponseInterface
