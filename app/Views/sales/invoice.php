@@ -155,7 +155,7 @@ if ($include_hsn) {
                 <?php if ($item['is_serialized']) { ?>
                     <tr class="item-row">
                         <td class="item-description" colspan="<?= $invoice_columns - 1 ?>"></td>
-                        <td style="text-align: center;"><?= esc($item['serialnumber'])    // TODO: `serialnumber` does not match variable naming conventions for this project.  Should be `serialNumber`?></td>
+                        <td style="text-align: center;"><?= esc($item['serialnumber']) ?></td>
                     </tr>
         <?php
                 }
@@ -192,7 +192,7 @@ $only_sale_check = false;
 $show_giftcard_remainder = false;
 foreach ($payments as $payment_id => $payment) {
     $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
-    $splitpayment = explode(':', $payment['payment_type']);    // TODO: $splitpayment does not meet variable naming standards for this project
+    $splitpayment = explode(':', $payment['payment_type']);
     $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');
     ?>
             <tr>

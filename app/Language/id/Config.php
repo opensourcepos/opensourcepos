@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Komentar faktur',
     'receipt'                                   => 'Struk Penerimaan',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Struk Print Settings',
     'receipt_default'                           => '',

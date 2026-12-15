@@ -34,7 +34,7 @@ class Tax_jurisdiction extends Model
         $builder = $this->db->table('tax_jurisdictions');
         $builder->where('jurisdiction_id', $jurisdiction_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -58,9 +58,9 @@ class Tax_jurisdiction extends Model
         $builder->where('deleted', 0);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {    // TODO: this else is not needed.  Just put everything below it without an else.
+        } else {
             // Get empty base parent object
             $tax_jurisdiction_obj = new stdClass();
 
@@ -111,7 +111,7 @@ class Tax_jurisdiction extends Model
     {
         $builder = $this->db->table('tax_jurisdictions');
         if ($jurisdiction_id == NEW_ENTRY || !$this->exists($jurisdiction_id)) {
-            if ($builder->insert($jurisdiction_data)) {    // TODO: Replace this with simply a return of the result of insert()... see update() below.
+            if ($builder->insert($jurisdiction_data)) {
                 $jurisdiction_data['jurisdiction_id'] = $this->db->insertID();
                 return true;
             }

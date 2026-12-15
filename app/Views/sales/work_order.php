@@ -145,7 +145,7 @@ if (isset($error_message)) {
         }
         ?>
         <tr>
-            <td class="blank" colspan="6" style="text-align: center;"><?= '&nbsp;' //TODO: Why is PHP needed for an HTML `&nbsp;`? ?></td>
+            <td class="blank" colspan="6" style="text-align: center;"><?= '&nbsp;' ?></td>
         </tr>
         <?php if ($print_price_info) { ?>
             <tr>
@@ -171,7 +171,7 @@ if (isset($error_message)) {
         $show_giftcard_remainder = false;
         foreach ($payments as $payment_id => $payment) {
             $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
-            $splitpayment = explode(':', $payment['payment_type']);    // TODO: $splitpayment does not match naming conventions for the project
+            $splitpayment = explode(':', $payment['payment_type']);
             $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');
         ?>
             <tr>

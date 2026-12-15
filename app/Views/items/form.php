@@ -65,7 +65,7 @@
                     <span class="input-group-addon input-sm"><span class="glyphicon glyphicon-tag"></span></span>
                     <?php
                     if ($config['category_dropdown']) {
-                        echo form_dropdown('category', $categories, $selected_category, ['class' => 'form-control']);
+                        echo form_dropdown('category', esc($categories), $selected_category, ['class' => 'form-control']);
                     } else {
                         echo form_input([
                             'name'  => 'category',
@@ -507,7 +507,7 @@
 
         $('a.fileinput-exists').click(function() {
             $.ajax({
-                type: 'GET',
+                type: 'POST',
                 url: '<?= "$controller_name/removeLogo/$item_info->item_id" ?>',
                 dataType: 'json'
             })

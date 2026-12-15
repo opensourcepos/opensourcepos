@@ -20,16 +20,12 @@ class Module extends Model
         'sort'
     ];
 
-    /**
-     * @param string $module_id
-     * @return string
-     */
     public function get_module_name(string $module_id): string
     {
         $builder = $this->db->table('modules');
         $query = $builder->getWhere(['module_id' => $module_id], 1);
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             $row = $query->getRow();
 
             return lang('Module.' . $row->module_id);
@@ -38,16 +34,12 @@ class Module extends Model
         return lang('Error.unknown');
     }
 
-    /**
-     * @param string $module_id
-     * @return string
-     */
-    public function get_module_desc(string $module_id): string    // TODO: This method doesn't seem to be called in the code.  Is it needed?  Also, probably should change the name to get_module_description()
+    public function get_module_desc(string $module_id): string
     {
         $builder = $this->db->table('modules');
         $query = $builder->getWhere(['module_id' => $module_id], 1);
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             $row = $query->getRow();
 
             return lang('Module.' . $row->module_id . '_desc');
@@ -56,9 +48,6 @@ class Module extends Model
         return lang('Error.unknown');
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_permissions(): ResultInterface
     {
         $builder = $this->db->table('permissions');
@@ -66,13 +55,10 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_subpermissions(): ResultInterface
     {
         $builder = $this->db->table('permissions');
-        $builder->join('modules AS modules', 'modules.module_id = permissions.module_id');    // TODO: can the table parameter just be modules instead of modules AS modules?
+        $builder->join('modules AS modules', 'modules.module_id = permissions.module_id');
 
         // Can't quote the parameters correctly when using different operators
         $builder->where('modules.module_id != ', 'permission_id', false);
@@ -80,9 +66,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_modules(): ResultInterface
     {
         $builder = $this->db->table('modules');
@@ -91,14 +74,10 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @param int $person_id
-     * @return ResultInterface
-     */
     public function get_allowed_home_modules(int $person_id): ResultInterface
     {
         $menus = ['home', 'both'];
-        $builder = $this->db->table('modules');    // TODO: this is duplicated with the code below... probably refactor a method and just pass through whether home/office modules are needed.
+        $builder = $this->db->table('modules');
         $builder->join('permissions', 'permissions.permission_id = modules.module_id');
         $builder->join('grants', 'permissions.permission_id = grants.permission_id');
         $builder->where('person_id', $person_id);
@@ -109,14 +88,10 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @param int $person_id
-     * @return ResultInterface
-     */
     public function get_allowed_office_modules(int $person_id): ResultInterface
     {
         $menus = ['office', 'both'];
-        $builder = $this->db->table('modules');    // TODO: Duplicated code
+        $builder = $this->db->table('modules');
         $builder->join('permissions', 'permissions.permission_id = modules.module_id');
         $builder->join('grants', 'permissions.permission_id = grants.permission_id');
         $builder->where('person_id', $person_id);
@@ -163,9 +138,9 @@ class Module extends Model
      * This method is used to set the show the office navigation icon on the home page
      * which happens when the sort value is greater than zero
      */
-    public function set_show_office_group(bool $show_office_group): void    // TODO: Should we return the value of update() as a bool for consistency?
+    public function set_show_office_group(bool $show_office_group): void
     {
-        if ($show_office_group) {    // TODO: This should be replaced with ternary notation
+        if ($show_office_group) {
             $sort = 999;
         } else {
             $sort = 0;

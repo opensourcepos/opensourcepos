@@ -8,7 +8,7 @@ use CodeIgniter\Model;
  * Rewards class
  */
 
-class Rewards extends Model    // TODO: This class is named with plural while the general practice is to name models singular
+class Rewards extends Model
 {
     protected $table = 'sales_reward_points';
     protected $primaryKey = 'id';
@@ -26,7 +26,7 @@ class Rewards extends Model    // TODO: This class is named with plural while th
     public function save_value(array &$rewardsData, bool $rewardsId = false): bool
     {
         $builder = $this->db->table('sales_reward_points');
-        if (!$rewardsId || !$this->exists($rewardsId)) {    // TODO: looks like we are missing the exists function in this class
+        if (!$rewardsId || !$this->exists($rewardsId)) {
             if ($builder->insert($rewardsData)) {
                 $rewardsData['id'] = $this->db->insertID();
 

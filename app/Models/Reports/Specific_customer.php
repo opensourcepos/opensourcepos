@@ -12,10 +12,6 @@ use App\Models\Sale;
  */
 class Specific_customer extends Report
 {
-    /**
-     * @param array $inputs
-     * @return void
-     */
     public function create(array $inputs): void
     {
         // Create our temp tables to work with the data in our report
@@ -23,9 +19,6 @@ class Specific_customer extends Report
         $sale->create_temp_table($inputs);
     }
 
-    /**
-     * @return array
-     */
     public function getDataColumns(): array
     {
         return [
@@ -63,10 +56,6 @@ class Specific_customer extends Report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');
@@ -93,7 +82,7 @@ class Specific_customer extends Report
             MAX(payment_type) AS payment_type,
             MAX(comment) AS comment');
 
-        $builder->where('customer_id', $inputs['customer_id']);    // TODO: Duplicated code
+        $builder->where('customer_id', $inputs['customer_id']);
 
         if ($inputs['payment_type'] == 'invoices') {
             $builder->where('sale_type', SALE_TYPE_INVOICE);
@@ -139,7 +128,7 @@ class Specific_customer extends Report
                 break;
         }
 
-        $builder->groupBy('sale_id');    // TODO: Duplicated code
+        $builder->groupBy('sale_id');
         $builder->orderBy('MAX(sale_time)');
 
         $data = [];
@@ -162,16 +151,12 @@ class Specific_customer extends Report
         return $data;
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');
         $builder->select('SUM(subtotal) AS subtotal, SUM(tax) AS tax, SUM(total) AS total, SUM(cost) AS cost, SUM(profit) AS profit');
 
-        $builder->where('customer_id', $inputs['customer_id']);    // TODO: Duplicate code
+        $builder->where('customer_id', $inputs['customer_id']);
 
         if ($inputs['payment_type'] == 'invoices') {
             $builder->where('sale_type', SALE_TYPE_INVOICE);

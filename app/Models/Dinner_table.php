@@ -20,10 +20,6 @@ class Dinner_table extends Model
         'deleted'
     ];
 
-    /**
-     * @param int $dinner_table_id
-     * @return bool
-     */
     public function exists(int $dinner_table_id): bool
     {
         $builder = $this->db->table('dinner_tables');
@@ -32,11 +28,6 @@ class Dinner_table extends Model
         return ($builder->get()->getNumRows() >= 1);
     }
 
-    /**
-     * @param array $table_data
-     * @param int $dinner_table_id
-     * @return bool
-     */
     public function save_value(array $table_data, int $dinner_table_id): bool
     {
         $table_data_to_save = ['name' => $table_data['name'], 'deleted' => 0];
@@ -63,7 +54,7 @@ class Dinner_table extends Model
 
         $emptyTables = $builder->get()->getResultArray();
 
-        $emptyTablesArray = [];    // TODO: Variable names should not contain the name of the datatype.
+        $emptyTablesArray = [];
         foreach ($emptyTables as $emptyTable) {
             $emptyTablesArray[$emptyTable['dinner_table_id']] = $emptyTable['name'];
         }
@@ -73,13 +64,12 @@ class Dinner_table extends Model
 
     /**
      * @param int $dinner_table_id
-     * @return string
      */
     public function get_name(?string $dinner_table_id): string
     {
         if (empty($dinner_table_id)) {
             return '';
-        } else {    // TODO: No need for this else statement.  Just put it's contents outside of the else since the if has a return in it.
+        } else {
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
 
@@ -87,25 +77,18 @@ class Dinner_table extends Model
         }
     }
 
-    /**
-     * @param int $dinner_table_id
-     * @return bool
-     */
     public function is_occupied(int $dinner_table_id): bool
     {
         if (empty($dinner_table_id)) {
             return false;
-        } else {    // TODO: No need for this else statement.  Just put it's contents outside of the else since the if has a return in it.
+        } else {
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
 
-            return ($builder->get()->getRow()->status == 1);    // TODO: === ?
+            return ($builder->get()->getRow()->status == 1);
         }
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all(): ResultInterface
     {
         $builder = $this->db->table('dinner_tables');
@@ -135,7 +118,7 @@ class Dinner_table extends Model
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
             return $builder->update(['status' => 1]);
-        } else {    // TODO: THIS ELSE STATEMENT ISN'T NEEDED.  JUST DO THE IF AND THEN RETURN true AFTER IT.
+        } else {
             return true;
         }
     }

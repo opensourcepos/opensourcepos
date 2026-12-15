@@ -221,14 +221,13 @@ class Sale extends Model
         $builder->join('people AS customer_p', 'sales.customer_id = customer_p.person_id', 'LEFT');
         $builder->join('customers AS customer', 'sales.customer_id = customer.person_id', 'LEFT');
 
-        // TODO: This needs to be replaced with Ternary notation
-        if (empty($config['date_or_time_format'])) {    // TODO: duplicated code.  We should think about refactoring out a method.
+        if (empty($config['date_or_time_format'])) {
             $builder->where('DATE(sales.sale_time) BETWEEN ' . $this->db->escape($filters['start_date']) . ' AND ' . $this->db->escape($filters['end_date']));
         } else {
             $builder->where('sales.sale_time BETWEEN ' . $this->db->escape(rawurldecode($filters['start_date'])) . ' AND ' . $this->db->escape(rawurldecode($filters['end_date'])));
         }
 
-        if (!empty($search)) {    // TODO: duplicated code.  We should think about refactoring out a method.
+        if (!empty($search)) {
             if ($filters['is_valid_receipt']) {
                 $pieces = explode(' ', $search);
                 $builder->where('sales.sale_id', $pieces[1]);
@@ -245,8 +244,7 @@ class Sale extends Model
             }
         }
 
-        // TODO: This needs to be converted to a switch statement
-        if ($filters['sale_type'] == 'sales') {    // TODO: we need to think about refactoring this block to a switch statement.
+        if ($filters['sale_type'] == 'sales') {
             $builder->where('sales.sale_status = ' . COMPLETED . ' AND payment_amount > 0');
         } elseif ($filters['sale_type'] == 'quotes') {
             $builder->where('sales.sale_status = ' . SUSPENDED . ' AND sales.quote_number IS NOT NULL');
@@ -256,7 +254,6 @@ class Sale extends Model
             $builder->where('sales.sale_status = ' . COMPLETED);
         }
 
-        // TODO: Avoid the double negatives
         if ($filters['only_invoices']) {
             $builder->where('invoice_number IS NOT NULL');
         }
@@ -327,7 +324,7 @@ class Sale extends Model
     /**
      * Gets search suggestions
      */
-    public function get_search_suggestions(?string $search, int $limit = 25): array    // TODO: $limit is never used.
+    public function get_search_suggestions(?string $search, int $limit = 25): array
     {
         $suggestions = [];
 
@@ -373,21 +370,11 @@ class Sale extends Model
         return $builder->get();
     }
 
-    /**
-     * @param string $year
-     * @param int $start_from
-     * @return int
-     */
     public function get_invoice_number_for_year(string $year = '', int $start_from = 0): int
     {
         return $this->get_number_for_year('invoice_number', $year, $start_from);
     }
 
-    /**
-     * @param string $year
-     * @param int $start_from
-     * @return int
-     */
     public function get_quote_number_for_year(string $year = '', int $start_from = 0): int
     {
         return $this->get_number_for_year('quote_number', $year, $start_from);
@@ -412,7 +399,7 @@ class Sale extends Model
     /**
      * Checks if valid receipt
      */
-    public function isValidReceipt(string|null &$receiptSaleId): bool    // TODO: like the others, maybe this should be an array rather than a delimited string... either that or the parameter name needs to be changed. $receipt_sale_id implies that it's an int.
+    public function isValidReceipt(string|null &$receiptSaleId): bool
     {
         $config = config(OSPOS::class)->settings;
 
@@ -444,7 +431,7 @@ class Sale extends Model
         $builder = $this->db->table('sales');
         $builder->where('sale_id', $saleId);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -531,7 +518,7 @@ class Sale extends Model
         ?array  $payments,
         ?int    $dinnerTableId,
         ?array  &$salesTaxes
-    ): int {    // TODO: this method returns the sale_id but the override is expecting it to return a bool. The signature needs to be reworked.  Generally when there are more than 3 maybe 4 parameters, there's a good chance that an object needs to be passed rather than so many params.
+    ): int {
         $config = config(OSPOS::class)->settings;
         $attribute = model(Attribute::class);
         $customer = model(Customer::class);
@@ -540,8 +527,8 @@ class Sale extends Model
 
         $itemQuantity = model(Item_quantity::class);
 
-        if (count($items) == 0) {    // TODO: ===
-            return -1;    // TODO: Replace -1 with a constant
+        if (count($items) == 0) {
+            return -1;
         }
 
         $salesData = [
@@ -561,6 +548,12 @@ class Sale extends Model
         $this->db->transStart();
 
         if ($saleId != NEW_ENTRY) {
+            if (!$this->lockSuspendedSale($saleId)) {
+                $this->db->transComplete();
+
+                return -1;
+            }
+
             $this->clear_suspended_sale_detail($saleId);
         }
 
@@ -646,7 +639,7 @@ class Sale extends Model
             $builder = $this->db->table('sales_items');
             $builder->insert($salesItemsData);
 
-            if ($curItemInfo->stock_type == HAS_STOCK && $saleStatus == COMPLETED) {    // TODO: === ?
+            if ($curItemInfo->stock_type == HAS_STOCK && $saleStatus == COMPLETED) {
                 // Update stock quantity if item type is a standard stock item and the sale is a standard sale
                 if (! $itemQuantity->changeQuantity(
                     $itemData['item_id'],
@@ -664,7 +657,7 @@ class Sale extends Model
                 }
 
                 // Inventory Count Details
-                $saleRemarks = 'POS ' . $saleId;    // TODO: Use string interpolation here.
+                $saleRemarks = 'POS ' . $saleId;
                 $invData = [
                     'trans_date'      => date('Y-m-d H:i:s'),
                     'trans_items'     => $itemData['item_id'],
@@ -687,7 +680,7 @@ class Sale extends Model
 
         if ($config['dinner_table_enable']) {
             $dinnerTable = model(Dinner_table::class);
-            if ($saleStatus == COMPLETED) {    // TODO: === ?
+            if ($saleStatus == COMPLETED) {
                 $dinnerTable->release($dinnerTableId);
             } else {
                 $dinnerTable->occupy($dinnerTableId);
@@ -697,6 +690,25 @@ class Sale extends Model
         $this->db->transComplete();
 
         return $this->db->transStatus() ? $saleId : -1;
+    }
+
+    /**
+     * Lock the sale until the current transaction ends.
+     */
+    private function lockSuspendedSale(int $saleId): bool
+    {
+        $query = $this->db->query(
+            'SELECT sale_status FROM ' . $this->db->prefixTable('sales') . ' WHERE sale_id = ? FOR UPDATE',
+            [$saleId]
+        );
+
+        if ($query === false) {
+            return false;
+        }
+
+        $sale = $query->getRow();
+
+        return $sale !== null && (int) $sale->sale_status === SUSPENDED;
     }
 
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
@@ -723,7 +735,7 @@ class Sale extends Model
     /**
      * Saves sale tax
      */
-    public function save_sales_tax(int $saleId, array $sales_taxes): void    // TODO: should we return the result of the insert here as a bool?
+    public function save_sales_tax(int $saleId, array $sales_taxes): void
     {
         $builder = $this->db->table('sales_taxes');
 
@@ -810,7 +822,7 @@ class Sale extends Model
     /**
      * Restores list of sales
      */
-    public function restore_list(array $sale_ids, int $employee_id, bool $update_inventory = true): bool    // TODO: $employee_id and $update_inventory are never used in the function.
+    public function restore_list(array $sale_ids, int $employee_id, bool $update_inventory = true): bool
     {
         foreach ($sale_ids as $saleId) {
             $this->update_sale_status($saleId, SUSPENDED);
@@ -912,7 +924,7 @@ class Sale extends Model
         $builder->where('sales_items.sale_id', $saleId);
 
         // Entry sequence (this will render kits in the expected sequence)
-        if ($config['line_sequence'] == '0') {    // TODO: Replace these with constants and this should be converted to a switch.
+        if ($config['line_sequence'] == '0') {
             $builder->orderBy('line', 'asc');
         }
         // Group by Stock Type (nonstock first - type 1, stock next - type 0)
@@ -1009,7 +1021,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -1024,7 +1036,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -1038,7 +1050,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -1048,7 +1060,7 @@ class Sale extends Model
     {
         $giftcard = model(Giftcard::class);
 
-        if (!$giftcard->exists($giftcard->getGiftcardId($giftcardNumber))) {    // TODO: camelCase is used here for the variable name but we are using _ everywhere else. CI4 moved to camelCase... we should pick one and do that.
+        if (!$giftcard->exists($giftcard->getGiftcardId($giftcardNumber))) {
             return 0;
         }
 
@@ -1067,7 +1079,7 @@ class Sale extends Model
         $config = config(OSPOS::class)->settings;
 
         if (empty($inputs['sale_id'])) {
-            if (empty($config['date_or_time_format'])) {    // TODO: This needs to be replaced with Ternary notation
+            if (empty($config['date_or_time_format'])) {
                 $where = 'DATE(sales.sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']);
             } else {
                 $where = 'sales.sale_time BETWEEN ' . $this->db->escape(rawurldecode($inputs['start_date'])) . ' AND ' . $this->db->escape(rawurldecode($inputs['end_date']));
@@ -1224,7 +1236,7 @@ class Sale extends Model
     /**
      * Gets the dinner table for the selected sale
      */
-    public function get_dinner_table(int $saleId)    // TODO: this is returning null or the table_id.  We can keep it this way but multiple return types can't be declared until PHP 8.x
+    public function get_dinner_table(int $saleId)
     {
         if ($saleId == NEW_ENTRY) {
             return null;
@@ -1260,11 +1272,6 @@ class Sale extends Model
         return $row === null ? null : $row->sale_status;
     }
 
-    /**
-     * @param int $saleId
-     * @param int $sale_status
-     * @return void
-     */
     public function update_sale_status(int $saleId, int $sale_status): void
     {
         $builder = $this->db->table('sales');
@@ -1300,7 +1307,7 @@ class Sale extends Model
 
         $row = $builder->get()->getRow();
 
-        if ($row != null) {    // TODO: === ?
+        if ($row != null) {
             return $row->work_order_number;
         }
 
@@ -1317,7 +1324,7 @@ class Sale extends Model
 
         $row = $builder->get()->getRow();
 
-        if ($row != null) {    // TODO: === ?
+        if ($row != null) {
             return $row->comment;
         }
 
@@ -1404,12 +1411,6 @@ class Sale extends Model
         return $builder->get();
     }
 
-    /**
-     * @param int $customer_id
-     * @param int $saleId
-     * @param float $total_amount
-     * @param float $total_amount_used
-     */
     private function save_customer_rewards(int $customer_id, int $saleId, float $total_amount, float $total_amount_used): void
     {
         $config = config(OSPOS::class)->settings;
@@ -1437,9 +1438,6 @@ class Sale extends Model
 
     /**
      * Creates a temporary table to store the sales_payments data
-     *
-     * @param string $where
-     * @return array
      */
     private function create_temp_table_sales_payments_data(string $where): void
     {
@@ -1466,9 +1464,6 @@ class Sale extends Model
 
     /**
      * Temporary table to store the sales_items_taxes data
-     *
-     * @param string $where
-     * @return \CodeIgniter\Database\BaseBuilder
      */
     private function create_temp_table_sales_items_taxes_data(string $where): void
     {
@@ -1495,13 +1490,10 @@ class Sale extends Model
 
     /**
      * @param string $search
-     * @param array $filters
-     * @param BaseBuilder $builder
-     * @return void
      */
     private function add_filters_to_query(?string $search, array $filters, BaseBuilder $builder): void
     {
-        if (!empty($search)) {    // TODO: this is duplicated code.  We should think about refactoring out a method
+        if (!empty($search)) {
             if ($filters['is_valid_receipt']) {
                 $pieces = explode(' ', $search);
                 $builder->where('sales.sale_id', $pieces[1]);

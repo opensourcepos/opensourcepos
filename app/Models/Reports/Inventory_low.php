@@ -26,12 +26,8 @@ class Inventory_low extends Report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
-    {    // TODO: convert to using QueryBuilder. Use App/Models/Reports/Summary_taxes.php getData() as a reference template
+    {
         $item = model(Item::class);
         $query = $this->db->query("SELECT " . $item->get_item_name('name') . ",
             items.item_number,
@@ -50,10 +46,6 @@ class Inventory_low extends Report
         return $query ? $query->getResultArray() : [];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         return [];

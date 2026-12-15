@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Комментарии к предложению по умолчанию',
     'receipt'                                   => 'Чек',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Настройки печати чека',
     'receipt_default'                           => 'По умолчанию',

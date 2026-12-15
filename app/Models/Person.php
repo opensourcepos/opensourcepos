@@ -42,7 +42,7 @@ class Person extends Model
         $builder = $this->db->table('people');
         $builder->where('people.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -96,8 +96,6 @@ class Person extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -172,7 +170,6 @@ class Person extends Model
 
         $builder = $this->db->table('people');
 
-        // TODO: If this won't be added back into the code later, we should delete this commented section of code
         // $builder->select('person_id');
         // $builder->where('deleted', 0);
         // $builder->where('person_id', $search);

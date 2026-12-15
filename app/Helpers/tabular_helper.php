@@ -29,7 +29,7 @@ function transform_headers_readonly(array $headers): string
 /**
  * Basic tabular headers function
  */
-function transform_headers(array $headers, bool $readonly = false, bool $editable = true): string    // TODO: $array needs to be refactored to a new name.  Perhaps $headers?
+function transform_headers(array $headers, bool $readonly = false, bool $editable = true): string
 {
     $result = [];
 
@@ -41,7 +41,7 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
         $headers[] = ['edit' => ''];
     }
 
-    foreach ($headers as $element) {    // TODO: This might be clearer to refactor this to `foreach($headers as $header)`
+    foreach ($headers as $element) {
         reset($element);
         $result[] = [
             'field'      => key($element),
@@ -243,7 +243,7 @@ function get_person_data_row(object $person): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . '.update')    // TODO: String interpolation
+                'title'           => lang(ucfirst($controller) . '.update')
             ]
         )
     ];
@@ -455,10 +455,8 @@ function getItemsManageTableHeaders(): string
 /**
  * Get the html data row for the item
  *
- * @param object $item
  * @param array $definitionNames Attribute definitions with types, keyed by definition_id (see Attribute::getDefinitionsByFlags(..., true))
  * @param array $taxPercentsByItemId Pre-computed tax percent strings, keyed by item_id (see Items::buildTaxPercentsByItem())
- * @return array
  */
 function getItemDataRow(object $item, array $definitionNames, array $taxPercentsByItemId): array
 {
@@ -491,7 +489,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
         'item_number'   => $item->item_number,
         'name'          => $item->name,
         'category'      => $item->category,
-        'company_name'  => $item->company_name,    // TODO: This isn't in the items table. Should this be here?
+        'company_name'  => $item->company_name,
         'cost_price'    => to_currency($item->cost_price),
         'unit_price'    => to_currency($item->unit_price),
         'quantity'      => to_quantity_decimals($item->quantity),
@@ -621,11 +619,6 @@ function get_item_kit_data_row(object $item_kit): array
     ];
 }
 
-/**
- * @param array $columns
- * @param array $row
- * @return array
- */
 function parse_attribute_values(array $columns, array $row): array
 {
     $attributeValues = [];
@@ -640,8 +633,6 @@ function parse_attribute_values(array $columns, array $row): array
 
 /**
  * @param array $definitionNames Array of definition_id => ['name' => name, 'type' => type] or definition_id => name
- * @param array $row
- * @return array
  */
 function expand_attribute_values(array $definitionNames, array $row): array
 {
@@ -685,18 +676,11 @@ function attribute_definition_headers(): array
     ];
 }
 
-/**
- * @return string
- */
 function get_attribute_definition_manage_table_headers(): string
 {
     return transform_headers(attribute_definition_headers());
 }
 
-/**
- * @param object $attributeRow
- * @return array
- */
 function get_attribute_definition_data_row(object $attributeRow): array
 {
 
@@ -828,7 +812,7 @@ function get_expenses_data_row(object $expense): array
  */
 function get_expenses_data_last_row(object $expense): array
 {
-    $table_data_rows = '';    // TODO: This variable is never used
+    $table_data_rows = '';
     $sum_amount_expense = 0;
     $sum_tax_amount_expense = 0;
 
@@ -848,7 +832,7 @@ function get_expenses_data_last_row(object $expense): array
 /**
  * Get the expense payments summary
  */
-function get_expenses_manage_payments_summary(array $payments, ResultInterface $expenses): string    // TODO: $expenses is passed but never used.
+function get_expenses_manage_payments_summary(array $payments, ResultInterface $expenses): string
 {
     $table = '<div id="report_summary">';
 
@@ -927,7 +911,6 @@ function get_cash_up_data_row(object $cash_up): array
 
 /**
  * Returns the right-most part of the controller name
- * @return string
  */
 function get_controller(): string
 {

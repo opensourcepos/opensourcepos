@@ -92,7 +92,7 @@ class ConvertToCI4 extends Migration
 
             // Verify the round trip before committing so we never lose data.
             if (array_diff_assoc($plain, $converter->verifyAll($encrypted)) !== []) {
-                throw new RedirectException('login'); // TODO: Need to figure out how to pass the error to the Login controller so that it gets displayed.
+                throw new RedirectException('login');
             }
 
             $converter->saveAll($encrypted);

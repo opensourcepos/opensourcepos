@@ -10,11 +10,10 @@ abstract class Summary_report extends Report
     /**
      * Private interface implementing the core basic functionality for all reports
      */
-    private function __common_select(array $inputs, &$builder): void    // TODO: Hungarian notation
+    private function __common_select(array $inputs, &$builder): void
     {
         $config = config(OSPOS::class)->settings;
-        // TODO: convert to using QueryBuilder. Use App/Models/Reports/Summary_taxes.php getData() as a reference template
-        $where = '';    // TODO: Duplicated code
+        $where = '';
 
         if (empty($config['date_or_time_format'])) {
             $where .= 'DATE(sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']);
@@ -89,11 +88,7 @@ abstract class Summary_report extends Report
         ");
     }
 
-    /**
-     * @param BaseBuilder $builder
-     * @return void
-     */
-    private function __common_from(BaseBuilder &$builder): void    // TODO: hungarian notation
+    private function __common_from(BaseBuilder &$builder): void
     {
         $builder->join('sales AS sales', 'sales_items.sale_id = sales.sale_id', 'inner');
         $builder->join(
@@ -104,17 +99,11 @@ abstract class Summary_report extends Report
         $builder->join('sales_report_payments_temp AS payments', 'sales.sale_id = payments.sale_id', 'LEFT OUTER');
     }
 
-    /**
-     * @param array $inputs
-     * @param $builder
-     * @return void
-     */
     private function __common_where(array $inputs, &$builder): void
     {
         $config = config(OSPOS::class)->settings;
 
-        // TODO: Probably going to need to rework these since you can't reference $builder without it's instantiation.
-        if (empty($config['date_or_time_format'])) {    // TODO: Duplicated code
+        if (empty($config['date_or_time_format'])) {
             $builder->where('DATE(sales.sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']));
         } else {
             $builder->where('sales.sale_time BETWEEN ' . $this->db->escape(rawurldecode($inputs['start_date'])) . ' AND ' . $this->db->escape(rawurldecode($inputs['end_date'])));
@@ -154,42 +143,24 @@ abstract class Summary_report extends Report
     /**
      * Protected class interface implemented by derived classes where required
      */
-    abstract protected function _get_data_columns(): array;    // TODO: hungarian notation
+    abstract protected function _get_data_columns(): array;
 
-    /**
-     * @param array $inputs
-     * @param BaseBuilder $builder
-     * @return void
-     */
     protected function _select(array $inputs, BaseBuilder &$builder): void
     {
         $this->__common_select($inputs, $builder);
-    }    // TODO: hungarian notation
+    }
 
-    /**
-     * @param BaseBuilder $builder
-     * @return void
-     */
     protected function _from(BaseBuilder &$builder): void
     {
         $this->__common_from($builder);
-    }    // TODO: hungarian notation TODO: Do we need to pass &$builder to the __common_from()?
+    }
 
-    /**
-     * @param array $inputs
-     * @param BaseBuilder $builder
-     * @return void
-     */
     protected function _where(array $inputs, BaseBuilder &$builder): void
     {
         $this->__common_where($inputs, $builder);
-    }    // TODO: hungarian notation
+    }
 
-    /**
-     * @param BaseBuilder $builder
-     * @return void
-     */
-    protected function _group_order(BaseBuilder &$builder): void {}    // TODO: hungarian notation
+    protected function _group_order(BaseBuilder &$builder): void {}
 
     /**
      * Public interface implementing the base abstract class,
@@ -202,10 +173,6 @@ abstract class Summary_report extends Report
         return $this->_get_data_columns();
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_items AS sales_items');
@@ -218,10 +185,6 @@ abstract class Summary_report extends Report
         return $builder->get()->getResultArray();
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $builder = $this->db->table('sales_items AS sales_items');

@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Default Quote Comments',
     'receipt'                                   => 'Receipt',
+    'receipt_58mm'                              => '58 mm',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Receipt Print Settings',
     'receipt_default'                           => 'Default',

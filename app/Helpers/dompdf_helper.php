@@ -17,7 +17,7 @@ function create_pdf(string $html, string $filename = ''): string
 
     if ($filename != '') {
         $dompdf->stream($filename . '.pdf');
-    } else {    // TODO: Not all paths return a value.
+    } else {
         return $dompdf->output();
     }
 

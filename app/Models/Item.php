@@ -121,11 +121,7 @@ class Item extends Model
         return $builder->countAllResults();
     }
 
-    /**
-     * @param int $tax_category_id
-     * @return int
-     */
-    public function get_tax_category_usage(int $tax_category_id): int    // TODO: This function is never called in the code.
+    public function get_tax_category_usage(int $tax_category_id): int
     {
         $builder = $this->db->table('items');
         $builder->where('tax_category_id', $tax_category_id);
@@ -612,8 +608,6 @@ class Item extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -685,7 +679,7 @@ class Item extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow()->item_id;
         }
 
@@ -727,7 +721,7 @@ class Item extends Model
     /**
      * Inserts or updates an item
      */
-    public function save_value(array &$item_data, int $itemId = NEW_ENTRY): bool    // TODO: need to bring this in line with parent or change the name
+    public function save_value(array &$item_data, int $itemId = NEW_ENTRY): bool
     {
         $builder = $this->db->table('items');
 
@@ -883,10 +877,6 @@ class Item extends Model
         return $this->db->transStatus();
     }
 
-    /**
-     * @param string|null $seed
-     * @return string
-     */
     public function get_search_suggestion_format(?string $seed = null): string
     {
         $config = config(OSPOS::class)->settings;
@@ -907,10 +897,6 @@ class Item extends Model
         return $seed;
     }
 
-    /**
-     * @param object $result_row
-     * @return string
-     */
     public function get_search_suggestion_label(object $result_row): string
     {
         $config = config(OSPOS::class)->settings;
@@ -950,9 +936,6 @@ class Item extends Model
 
     /**
      * Validates if a column name is in the allowed suggestions columns.
-     *
-     * @param string $columnName
-     * @return bool
      */
     private function suggestionColumnIsAllowed(string $columnName): bool
     {
@@ -961,9 +944,6 @@ class Item extends Model
 
     /**
      * Converts decimal money values to their correct locale format.
-     *
-     * @param object $result_row
-     * @return void
      */
     private function format_result_numbers(object &$result_row): void
     {
@@ -975,18 +955,12 @@ class Item extends Model
         }
     }
 
-    /**
-     * @param string $label
-     * @param string $item_field_name
-     * @param object $itemInfo
-     * @return void
-     */
     private function append_label(string &$label, string $item_field_name, object $itemInfo): void
     {
         if ($item_field_name !== '') {
             if ($label == '') {
-                if ($item_field_name == 'name') {    // TODO: This needs to be replaced with Ternary notation if possible
-                    $label .= implode(NAME_SEPARATOR, [$itemInfo->name, $itemInfo->pack_name]);    // TODO: no need for .= operator.  If it gets here then that means label is an empty string.
+                if ($item_field_name == 'name') {
+                    $label .= implode(NAME_SEPARATOR, [$itemInfo->name, $itemInfo->pack_name]);
                 } else {
                     $label .= $itemInfo->$item_field_name;
                 }
@@ -1000,13 +974,6 @@ class Item extends Model
         }
     }
 
-    /**
-     * @param string $search
-     * @param array $filters
-     * @param bool $unique
-     * @param int $limit
-     * @return array
-     */
     public function get_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1016,7 +983,7 @@ class Item extends Model
         $builder->select($this->get_search_suggestion_format('item_id, name, pack_name'));
         $builder->where('deleted', $filters['is_deleted']);
         $builder->whereIn('item_type', $nonKit); // Standard, exclude kit items since kits will be picked up later
-        $builder->like('name', $search);    // TODO: this and the next 11 lines are duplicated directly below.  We should extract a method here.
+        $builder->like('name', $search);
         $builder->orderBy('name', 'asc');
 
         foreach ($builder->get()->getResult() as $row) {
@@ -1039,7 +1006,7 @@ class Item extends Model
             $builder = $this->db->table('items');
             $builder->select('category');
             $builder->where('deleted', $filters['is_deleted']);
-            $builder->distinct();    // TODO: duplicate code.  Refactor method.
+            $builder->distinct();
             $builder->like('category', $search);
             $builder->orderBy('category', 'asc');
 
@@ -1066,7 +1033,7 @@ class Item extends Model
             $builder = $this->db->table('items');
             $builder->select($this->get_search_suggestion_format('item_id, name, pack_name, description'));
             $builder->where('deleted', $filters['is_deleted']);
-            $builder->like('description', $search);    // TODO: duplicate code, refactor method.
+            $builder->like('description', $search);
             $builder->orderBy('description', 'asc');
 
             foreach ($builder->get()->getResult() as $row) {
@@ -1104,13 +1071,6 @@ class Item extends Model
     }
 
 
-    /**
-     * @param string $search
-     * @param array $filters
-     * @param bool $unique
-     * @param int $limit
-     * @return array
-     */
     public function get_stock_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1175,7 +1135,7 @@ class Item extends Model
             $builder->where('deleted', $filters['is_deleted']);
             $builder->whereIn('item_type', $nonKit); // Standard, exclude kit items since kits will be picked up later
             $builder->where('stock_type', '0'); // Stocked items only
-            $builder->like('description', $search);    // TODO: duplicated code, refactor method.
+            $builder->like('description', $search);
             $builder->orderBy('description', 'asc');
 
             foreach ($builder->get()->getResult() as $row) {
@@ -1188,7 +1148,7 @@ class Item extends Model
             }
 
             // Search by custom fields
-            if ($filters['search_custom'] !== false) {    // TODO: duplicated code.  We should refactor out a method... this can be replaced with `if ($filters['search_custom']`... no need for the double negative
+            if ($filters['search_custom'] !== false) {
                 $builder = $this->db->table('attribute_links');
                 $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id');
                 $builder->join('attribute_definitions', 'attribute_definitions.definition_id = attribute_links.definition_id');
@@ -1211,17 +1171,10 @@ class Item extends Model
         return array_unique($suggestions, SORT_REGULAR);
     }
 
-    /**
-     * @param string $search
-     * @param array $filters
-     * @param bool $unique
-     * @param int $limit
-     * @return array
-     */
     public function get_kit_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
-        $nonKit = [ITEM, ITEM_AMOUNT_ENTRY];    // TODO: This variable is never used.
+        $nonKit = [ITEM, ITEM_AMOUNT_ENTRY];
 
         $builder = $this->db->table('items');
         $builder->select('item_id, name');
@@ -1251,7 +1204,7 @@ class Item extends Model
             $builder->select('category');
             $builder->where('deleted', $filters['is_deleted']);
             $builder->where('item_type', ITEM_KIT);
-            $builder->distinct();    // TODO: duplicated code, refactor method.
+            $builder->distinct();
             $builder->like('category', $search);
             $builder->orderBy('category', 'asc');
 
@@ -1291,7 +1244,7 @@ class Item extends Model
             }
 
             // Search in attributes
-            if ($filters['search_custom'] !== false) {    // TODO: Duplicate code... same as above... no double negatives
+            if ($filters['search_custom'] !== false) {
                 $builder = $this->db->table('attribute_links');
                 $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id');
                 $builder->join('attribute_definitions', 'attribute_definitions.definition_id = attribute_links.definition_id');
@@ -1314,10 +1267,6 @@ class Item extends Model
         return array_unique($suggestions, SORT_REGULAR);
     }
 
-    /**
-     * @param string $search
-     * @return array
-     */
     public function get_low_sell_suggestions(string $search): array
     {
         $suggestions = [];
@@ -1325,7 +1274,7 @@ class Item extends Model
         $builder = $this->db->table('items');
         $builder->select($this->get_search_suggestion_format('item_id, pack_name'));
         $builder->where('deleted', '0');
-        $builder->where('stock_type', '0'); // Stocked items only    // TODO: '0' should be replaced with a constant.
+        $builder->where('stock_type', '0'); // Stocked items only
         $builder->like('name', $search);
         $builder->orderBy('name', 'asc');
 
@@ -1336,10 +1285,6 @@ class Item extends Model
         return $suggestions;
     }
 
-    /**
-     * @param string $search
-     * @return array
-     */
     public function get_category_suggestions(string $search): array
     {
         $suggestions = [];
@@ -1358,10 +1303,6 @@ class Item extends Model
         return $suggestions;
     }
 
-    /**
-     * @param string $search
-     * @return array
-     */
     public function get_location_suggestions(string $search): array
     {
         $suggestions = [];
@@ -1382,7 +1323,7 @@ class Item extends Model
     /**
      * @return ResultInterface|false|string
      */
-    public function get_categories(): ResultInterface|bool    // TODO: This function is never called in the code.
+    public function get_categories(): ResultInterface|bool
     {
         $builder = $this->db->table('items');
         $builder->select('category');
@@ -1427,36 +1368,21 @@ class Item extends Model
         return $this->save_value($data, $itemId);
     }
 
-    /**
-     * @param int $itemId
-     * @param string $itemNumber
-     * @return void
-     */
     public function update_item_number(int $itemId, string $itemNumber): void
     {
         $builder = $this->db->table('items');
         $builder->where('item_id', $itemId);
-        $builder->update(['item_number' => $itemNumber]);    // TODO: this function should probably return the result of update() and add ": bool" to the function signature
+        $builder->update(['item_number' => $itemNumber]);
     }
 
-    /**
-     * @param int $itemId
-     * @param string $item_name
-     * @return void
-     */
-    public function update_item_name(int $itemId, string $item_name): void    // TODO: this function should probably return the result of update() and add ": bool" to the function signature
+    public function update_item_name(int $itemId, string $item_name): void
     {
         $builder = $this->db->table('items');
         $builder->where('item_id', $itemId);
         $builder->update(['name' => $item_name]);
     }
 
-    /**
-     * @param int $itemId
-     * @param string $item_description
-     * @return void
-     */
-    public function update_item_description(int $itemId, string $item_description): void    // TODO: this function should probably return the result of update() and add ": bool" to the function signature
+    public function update_item_description(int $itemId, string $item_description): void
     {
         $builder = $this->db->table('items');
         $builder->where('item_id', $itemId);
@@ -1472,13 +1398,13 @@ class Item extends Model
     {
         $config = config(OSPOS::class)->settings;
 
-        if ($as_name == null) {    // TODO: Replace with ternary notation
+        if ($as_name == null) {
             $as_name = '';
         } else {
             $as_name = ' AS ' . $as_name;
         }
 
-        if ($config['multi_pack_enabled']) {    // TODO: Replace with ternary notation
+        if ($config['multi_pack_enabled']) {
             $item_name = "concat(items.name,'" . NAME_SEPARATOR . '\', items.pack_name)' . $as_name;
         } else {
             $item_name = 'items.name' . $as_name;

@@ -55,7 +55,7 @@ class Customer extends Person
             $builder->where('person_id !=', $person_id);
         }
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -103,8 +103,6 @@ class Customer extends Person
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -204,7 +202,7 @@ class Customer extends Person
             $builder->where('customers.person_id !=', $customer_id);
         }
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -261,11 +259,6 @@ class Customer extends Person
         return $builder->update() && $this->db->affectedRows() > 0;
     }
 
-    /**
-     * @param $customer_id
-     * @param bool $purge
-     * @return bool
-     */
     public function delete($customer_id = null, bool $purge = false): bool
     {
         $result = true;
@@ -441,7 +434,7 @@ class Customer extends Person
         $builder->orLike('phone_number', $search);
         $builder->orLike('account_number', $search);
         $builder->orLike('company_name', $search);
-        $builder->orLike('CONCAT(first_name, " ", last_name)', $search);    // TODO: Duplicated code.
+        $builder->orLike('CONCAT(first_name, " ", last_name)', $search);
         $builder->groupEnd();
         $builder->where('deleted', 0);
 

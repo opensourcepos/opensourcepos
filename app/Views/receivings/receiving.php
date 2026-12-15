@@ -203,20 +203,20 @@ if (isset($success)) {
                         </td>
                     </tr>
                     <tr>
-                        <?php if ($item['allow_alt_description'] == 1) {    // TODO: ===?
+                        <?php if ($item['allow_alt_description'] == 1) {
                         ?>
                             <td style="color: #2F4F4F;"><?= lang('Sales.description_abbrv') . ':' ?></td>
                         <?php } ?>
                         <td colspan="2" style="text-align: left;">
                             <?php
-                            if ($item['allow_alt_description'] == 1) {    // TODO: ===?
+                            if ($item['allow_alt_description'] == 1) {
                                 echo form_input([
                                     'name'  => 'description',
                                     'class' => 'form-control input-sm',
                                     'value' => $item['description']
                                 ]);
                                 } else {
-                                    if ($item['description'] != '') {    // TODO: !==?
+                                    if ($item['description'] != '') {
                                         echo esc($item['description']);
                                         echo form_hidden('description', $item['description']);
                                     } else {

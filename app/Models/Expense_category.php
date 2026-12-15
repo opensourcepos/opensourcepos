@@ -29,7 +29,7 @@ class Expense_category extends Model
         $builder = $this->db->table('expense_categories');
         $builder->where('expense_category_id', $expense_category_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
     /**
@@ -53,7 +53,7 @@ class Expense_category extends Model
         $builder->where('deleted', 0);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         } else {
             // Get empty base parent object, as $item_kit_id is NOT an item kit

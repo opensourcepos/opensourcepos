@@ -40,9 +40,6 @@ class Customers extends Persons
         }
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_customer_manage_table_headers();
@@ -52,14 +49,13 @@ class Customers extends Persons
 
     /**
      * Gets one row for a customer manage table. This is called using AJAX to update one row.
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {
         $person = $this->customer->getInfo($row_id);
 
         // Retrieve the total amount the customer spent so far together with min, max and average values
-        $stats = $this->customer->get_stats($person->person_id);    // TODO: This and the next 11 lines are duplicated in search().  Extract a method.
+        $stats = $this->customer->get_stats($person->person_id);
 
         if (empty($stats)) {
             // Create object with empty properties.
@@ -80,8 +76,6 @@ class Customers extends Persons
 
     /**
      * Returns customer table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -98,7 +92,7 @@ class Customers extends Persons
 
         foreach ($customers->getResult() as $person) {
             // Retrieve the total amount the customer spent so far together with min, max and average values
-            $stats = $this->customer->get_stats($person->person_id);    // TODO: duplicated... see above
+            $stats = $this->customer->get_stats($person->person_id);
             if (empty($stats)) {
                 // Create object with empty properties.
                 $stats = new stdClass();
@@ -118,7 +112,6 @@ class Customers extends Persons
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -128,9 +121,6 @@ class Customers extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getGet('term');
@@ -141,7 +131,6 @@ class Customers extends Persons
 
     /**
      * Loads the customer edit form
-     * @return string
      */
     public function getView(int $customer_id = NEW_ENTRY): string
     {
@@ -236,7 +225,6 @@ class Customers extends Persons
 
     /**
      * Inserts/updates a customer
-     * @return ResponseInterface
      */
     public function postSave(int $customer_id = NEW_ENTRY): ResponseInterface
     {
@@ -280,7 +268,7 @@ class Customers extends Persons
         ];
 
         if ($this->customer->saveCustomer($personData, $customerData, $customer_id)) {
-            // Save customer to Mailchimp selected list    // TODO: addOrUpdateMember should be refactored. Potentially pass an array or object instead of 6 parameters.
+            // Save customer to Mailchimp selected list
             $mailchimp_status = $this->request->getPost('mailchimp_status');
             $this->mailchimp_lib->addOrUpdateMember(
                 $this->_list_id,
@@ -317,7 +305,6 @@ class Customers extends Persons
     /**
      * Verifies if an email address already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckEmail(): ResponseInterface
@@ -333,7 +320,6 @@ class Customers extends Persons
     /**
      * Verifies if an account number already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckAccountNumber(): ResponseInterface
@@ -345,7 +331,6 @@ class Customers extends Persons
 
     /**
      * This deletes customers from the customers table
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {
@@ -389,7 +374,6 @@ class Customers extends Persons
     /**
      * Displays the customer CSV import modal. Used in app/Views/people/manage.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCsvImport(): string
@@ -400,7 +384,6 @@ class Customers extends Persons
     /**
      * Imports a CSV file containing customers. Used in app/Views/customers/form_csv_import.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postImportCsvFile(): ResponseInterface

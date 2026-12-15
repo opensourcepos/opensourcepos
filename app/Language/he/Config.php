@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'הערת ברירת מחדל להצעת מחיר',
     'receipt'                                   => 'קבלה',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'הגדרות הדפסה קבלה',
     'receipt_default'                           => 'ברירת מחדל',

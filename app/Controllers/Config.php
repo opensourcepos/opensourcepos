@@ -74,7 +74,7 @@ class Config extends Secure_Controller
     /**
      * This function loads all the licenses starting with the first one being OSPOS one
      */
-    private function _licenses(): array    // TODO: remove hungarian notation.  Super long function.  Perhaps we need to refactor out functions?
+    private function _licenses(): array
     {
         $i = 0;
         $composer = false;
@@ -92,7 +92,7 @@ class Config extends Secure_Controller
 
         $dir = new DirectoryIterator('license');    // Read all the files in the dir license
 
-        foreach ($dir as $fileinfo) {    // TODO: $fileinfo doesn't match our variable naming convention
+        foreach ($dir as $fileinfo) {
             // License files must be in couples: .version (name & version) & .license (license text)
             if ($fileinfo->isFile()) {
                 if ($fileinfo->getExtension() == 'version') {
@@ -207,16 +207,15 @@ class Config extends Secure_Controller
 
     /**
      * This function loads all the available themes in the dist/bootswatch directory
-     * @return array
      */
-    private function _themes(): array    // TODO: Hungarian notation
+    private function _themes(): array
     {
         $themes = [];
 
         // Read all themes in the dist folder
         $dir = new DirectoryIterator('resources/bootswatch');
 
-        foreach ($dir as $dirinfo) {    // TODO: $dirinfo doesn't follow naming convention
+        foreach ($dir as $dirinfo) {
             if ($dirinfo->isDir() && !$dirinfo->isDot() && $dirinfo->getFileName() != 'fonts') {
                 $file = $dirinfo->getFileName();
                 $themes[$file] = ucfirst($file);
@@ -228,9 +227,6 @@ class Config extends Secure_Controller
         return $themes;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['config'] = $this->config;
@@ -270,7 +266,7 @@ class Config extends Secure_Controller
         $data['smtp_pass_set'] = !empty($this->config['smtp_pass']);
         $data['msg_pwd_set']   = !empty($this->config['msg_pwd']);
 
-        if (checkEncryption()) {    // TODO: Hungarian notation
+        if (checkEncryption()) {
             if (!isset($this->encrypter)) {
                 helper('security');
                 $this->encrypter = Services::encrypter();
@@ -300,7 +296,6 @@ class Config extends Secure_Controller
      * Saves company information. Used in app/Views/configs/info_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInfo(): ResponseInterface
@@ -331,9 +326,6 @@ class Config extends Secure_Controller
     }
 
 
-    /**
-     * @return array
-     */
     private function upload_logo(): array
     {
         $file = $this->request->getFile('company_logo');
@@ -380,7 +372,6 @@ class Config extends Secure_Controller
      * Saves general configuration. Used in app/Views/configs/general_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveGeneral(): ResponseInterface
@@ -451,7 +442,6 @@ class Config extends Secure_Controller
     /**
      * Checks a number against the currently selected locale. Used in app/Views/configs/locale_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckNumberLocale(): ResponseInterface
@@ -492,7 +482,6 @@ class Config extends Secure_Controller
      * Saves locale configuration. Used in app/Views/configs/locale_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocale(): ResponseInterface
@@ -545,7 +534,6 @@ class Config extends Secure_Controller
      * Saves email configuration. Used in app/Views/configs/email_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveEmail(): ResponseInterface
@@ -598,7 +586,6 @@ class Config extends Secure_Controller
      * Saves SMS message configuration. Used in app/Views/configs/message_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveMessage(): ResponseInterface
@@ -626,7 +613,7 @@ class Config extends Secure_Controller
     /**
      * This function fetches all the available lists from Mailchimp for the given API key
      */
-    private function _mailchimp(string $api_key = ''): array    // TODO: Hungarian notation
+    private function _mailchimp(string $api_key = ''): array
     {
         $mailchimp_lib = new Mailchimp_lib(['api_key' => $api_key]);
 
@@ -647,7 +634,6 @@ class Config extends Secure_Controller
     /**
      * Gets Mailchimp lists when a valid API key is inserted. Used in app/Views/configs/integrations_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckMailchimpApiKey(): ResponseInterface
@@ -666,7 +652,6 @@ class Config extends Secure_Controller
      * Saves Mailchimp configuration. Used in app/Views/configs/integrations_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveMailchimp(): ResponseInterface
@@ -702,7 +687,6 @@ class Config extends Secure_Controller
     /**
      * Gets all stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getStockLocations(): string
@@ -712,9 +696,6 @@ class Config extends Secure_Controller
         return view('partial/stock_locations', ['stock_locations' => $stock_locations]);
     }
 
-    /**
-     * @return string
-     */
     public function getDinnerTables(): string
     {
         $dinner_tables = $this->dinner_table->get_all()->getResultArray();
@@ -725,10 +706,8 @@ class Config extends Secure_Controller
 
     /**
      * Gets all tax categories.
-     *
-     * @return string
      */
-    public function ajax_tax_categories(): string    // TODO: Is this function called anywhere in the code?
+    public function ajax_tax_categories(): string
     {
         $tax_categories = $this->tax->get_all_tax_categories()->getResultArray();
 
@@ -738,7 +717,6 @@ class Config extends Secure_Controller
     /**
      * Gets all customer rewards. Used in app/Views/configs/reward_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCustomerRewards(): string
@@ -748,10 +726,7 @@ class Config extends Secure_Controller
         return view('partial/customer_rewards', ['customer_rewards' => $customer_rewards]);
     }
 
-    /**
-     * @return void
-     */
-    private function _clear_session_state(): void    // TODO: Hungarian notation
+    private function _clear_session_state(): void
     {
         $this->sale_lib->clear_sale_location();
         $this->sale_lib->clear_table();
@@ -765,7 +740,6 @@ class Config extends Secure_Controller
     /**
      * Saves stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocations(): ResponseInterface
@@ -898,7 +872,6 @@ class Config extends Secure_Controller
      * Saves all dinner tables. Used in app/Views/configs/table_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTables(): ResponseInterface
@@ -911,7 +884,7 @@ class Config extends Secure_Controller
 
         if ($dinner_table_enable) {
             $not_to_delete = [];
-            foreach ($this->request->getPost() as $key => $value) {    // TODO: Not sure if this is the best way to filter the array
+            foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'dinner_table') && $key != 'dinner_table_enable') {
                     $dinner_table_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
                     $not_to_delete[] = $dinner_table_id;
@@ -919,7 +892,7 @@ class Config extends Secure_Controller
                     // Save or update
                     $table_data = ['name' => $value];
                     if ($this->dinner_table->save_value($table_data, $dinner_table_id)) {
-                        $this->_clear_session_state();    // TODO: Remove hungarian notation.
+                        $this->_clear_session_state();
                     }
                 }
             }
@@ -945,7 +918,6 @@ class Config extends Secure_Controller
      * Saves tax configuration. Used in app/Views/configs/tax_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTax(): ResponseInterface
@@ -981,7 +953,6 @@ class Config extends Secure_Controller
      * Saves customer rewards configuration. Used in app/Views/configs/reward_config.php
      *
       * @throws ReflectionException
-      * @return ResponseInterface
       * @noinspection PhpUnused
       */
     public function postSaveRewards(): ResponseInterface
@@ -1010,7 +981,7 @@ class Config extends Secure_Controller
                 foreach ($array_save as $key => $value) {
                     // Save or update
                     $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
-                    $this->customer_rewards->save_value($package_data, $key);    // TODO: reflection exception
+                    $this->customer_rewards->save_value($package_data, $key);
                 }
             }
 
@@ -1035,7 +1006,6 @@ class Config extends Secure_Controller
      * Saves barcode configuration. Used in app/Views/configs/barcode_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveBarcode(): ResponseInterface
@@ -1067,7 +1037,6 @@ class Config extends Secure_Controller
      * Saves receipt configuration. Used in app/Views/configs/receipt_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveReceipt(): ResponseInterface
@@ -1103,7 +1072,6 @@ class Config extends Secure_Controller
     /**
      * Saves keyboard shortcut bindings.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveShortcuts(): ResponseInterface
@@ -1142,7 +1110,6 @@ class Config extends Secure_Controller
      * Saves invoice configuration. Used in app/Views/configs/invoice_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInvoice(): ResponseInterface
@@ -1184,7 +1151,6 @@ class Config extends Secure_Controller
     /**
      * Removes the company logo from the database. Used in app/Views/configs/info_config.php.
      *
-     * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
      */

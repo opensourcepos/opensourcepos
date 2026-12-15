@@ -65,7 +65,6 @@ function executeScript(string $path, bool $withTransaction = false, ?BaseConnect
  *
  * @param array $foreignKeys names of the foreign key constraints to drop
  * @param string $table name of the table the foreign key constraints are on
- * @return void
  */
 function dropForeignKeyConstraints(array $foreignKeys, string $table): void
 {
@@ -82,7 +81,6 @@ function dropForeignKeyConstraints(array $foreignKeys, string $table): void
 
 /**
  * Removes the database prefix from the current database connection.
- * TODO: This function should be moved to a more global location since it may be needed outside of migrations.
  * @return string The prefix before overriding.
  */
 function overridePrefix(string $prefix = '', ?BaseConnection $db = null): string {
@@ -96,10 +94,6 @@ function overridePrefix(string $prefix = '', ?BaseConnection $db = null): string
 
 /**
  * Creates a primary key on the specified table and index column.
- *
- * @param string $table
- * @param string $index
- * @return void
  */
 function createPrimaryKey(string $table, string $index): void {
     if (! primaryKeyExists($table)) {
@@ -126,8 +120,6 @@ function createPrimaryKey(string $table, string $index): void {
  * for "no constraints found", so callers never proceed with schema changes on a
  * wrong assumption.
  *
- * @param string|null $table
- * @param string|null $column
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
  *
  * @return array containing the deleted constraints in case they need to be recreated after.
@@ -244,10 +236,6 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
 
 /**
  * Deletes the specified index from the specified table.
- *
- * @param string $table
- * @param string $index
- * @return void
  */
 function deleteIndex(string $table, string $index): void {
     if (indexExists($table, $index)) {
@@ -259,11 +247,7 @@ function deleteIndex(string $table, string $index): void {
 /**
  * Checks if the specified index exists on the specified table.
  *
- * @param string $table
- * @param string $index
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
- *
- * @return bool
  *
  * @throws DatabaseException If the metadata query fails.
  */
@@ -296,10 +280,7 @@ function indexExists(string $table, string $index, ?BaseConnection $db = null): 
 /**
  * Checks if the specified table has a primary key.
  *
- * @param string $table
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
- *
- * @return bool
  *
  * @throws DatabaseException If the metadata query fails.
  */
@@ -342,8 +323,6 @@ function recreateForeignKeyConstraints(array $constraints): void {
 /**
  * Checks if a foreign key constraint exists in the specified table.
  *
- * @param string $constraintName
- * @param string $tableName
  * @return bool true when the constraint exists, false otherwise.
  */
 function foreignKeyExists(string $constraintName, string $tableName): bool {
@@ -371,7 +350,6 @@ function foreignKeyExists(string $constraintName, string $tableName): bool {
  *
  * @param string $table The name of the table.
  * @param string $column The name of the column to drop.
- * @return void
  */
 function dropColumnIfExists(string $table, string $column): void
 {

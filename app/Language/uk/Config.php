@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Кількість десятків за замовчуванням',
     'receipt'                                   => 'Квитанція',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Налаштування друку квитанції',
     'receipt_default'                           => 'За замовчуванням',

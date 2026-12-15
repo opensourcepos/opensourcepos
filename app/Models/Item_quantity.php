@@ -23,26 +23,15 @@ class Item_quantity extends Model
     protected $location_id;
     protected $quantity;
 
-    /**
-     * @param int $item_id
-     * @param int $location_id
-     * @return bool
-     */
     public function exists(int $item_id, int $location_id): bool
     {
         $builder = $this->db->table('item_quantities');
         $builder->where('item_id', $item_id);
         $builder->where('location_id', $location_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return ($builder->get()->getNumRows() == 1);
     }
 
-    /**
-     * @param array $location_detail
-     * @param int $item_id
-     * @param int $location_id
-     * @return bool
-     */
     public function save_value(array $location_detail, int $item_id, int $location_id): bool
     {
         if (!$this->exists($item_id, $location_id)) {
@@ -57,11 +46,6 @@ class Item_quantity extends Model
         return $builder->update($location_detail);
     }
 
-    /**
-     * @param int $item_id
-     * @param int $location_id
-     * @return array|Item_quantity|stdClass|null
-     */
     public function get_item_quantity(int $item_id, int $location_id): array|Item_quantity|StdClass|null
     {
         $builder = $this->db->table('item_quantities');
@@ -73,7 +57,7 @@ class Item_quantity extends Model
             // Get empty base parent object, as $item_id is NOT an item
             $result = model(Item_quantity::class);
 
-            // Get all the fields from items table (TODO: to be reviewed)
+            // Get all the fields from items table
             foreach ($this->db->getFieldNames('item_quantities') as $field) {
                 $result->$field = '';
             }

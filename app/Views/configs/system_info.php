@@ -38,10 +38,6 @@ use Config\OSPOS;
             <div class="text-left col-xs-9 col-sm-10">
                 Browser:
                 <?php
-                /**
-                 * @param string $userAgent
-                 * @return string
-                 */
                 function getBrowserNameAndVersion(string $userAgent): string
                 {
                     $browser = match (true) {
@@ -83,7 +79,7 @@ use Config\OSPOS;
                 <?php $logs = WRITEPATH . 'logs/';
                 $uploads = FCPATH. 'uploads/';
                 $images = FCPATH. 'uploads/item_pics/';
-                $importCustomers = WRITEPATH . '/uploads/importCustomers.csv';    // TODO: This variable does not follow naming conventions for the project.
+                $importCustomers = WRITEPATH . '/uploads/importCustomers.csv';
 
                 if (is_writable($logs)) {
                     echo substr(sprintf("%o", fileperms($logs)), -4) . ' · ' . '<span class="text-success">&#x2713 Writable</span>';

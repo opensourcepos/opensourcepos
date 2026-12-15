@@ -31,10 +31,6 @@ class Inventory_summary extends Report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $item = model(Item::class);
@@ -79,12 +75,10 @@ class Inventory_summary extends Report
      * calculates the total value of the given inventory summary by summing all sub_total_values (see Inventory_summary::getData())
      *
      * @param array $inputs expects the reports-data-array which Inventory_summary::getData() returns
-     *
-     * @return array
      */
     public function getSummaryData(array $inputs): array
     {
-        $return = [    // TODO: This variable name should be refactored to reflect what it is... perhaps summary_data
+        $return = [
             'total_inventory_value'   => 0,
             'total_quantity'          => 0,
             'total_low_sell_quantity' => 0,
@@ -103,8 +97,6 @@ class Inventory_summary extends Report
 
     /**
      * returns the array for the dropdown-element item-count in the form for the inventory summary-report
-     *
-     * @return array
      */
     public function getItemCountDropdownArray(): array
     {

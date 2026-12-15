@@ -32,6 +32,8 @@ class ReportPermissions extends BaseConfig
         'specific_supplier_input'   => 'reports_suppliers',
         'get_detailed_sales'        => 'reports_sales',
         'get_detailed_receivings'   => 'reports_receivings',
+        'get_detailed_sales_row'    => 'reports_sales',
+        'get_detailed_receivings_row' => 'reports_receivings',
     ];
 
     public array $helperRoutes = [

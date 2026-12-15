@@ -22,17 +22,11 @@ class Tax_codes extends Secure_Controller
     }
 
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return view('taxes/tax_codes', $this->get_data());
     }
 
-    /**
-     * @return array
-     */
     public function get_data(): array
     {
 
@@ -42,8 +36,6 @@ class Tax_codes extends Secure_Controller
 
     /**
      * Returns tax_category table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -65,10 +57,6 @@ class Tax_codes extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_tax_code_data_row($this->tax_code->get_info($row_id));
@@ -76,10 +64,6 @@ class Tax_codes extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $taxCodeId
-     * @return string
-     */
     public function getView(int $taxCodeId = NEW_ENTRY): string
     {
         $data['tax_code_info'] = $this->tax_code->get_info($taxCodeId);
@@ -88,10 +72,6 @@ class Tax_codes extends Secure_Controller
     }
 
 
-    /**
-     * @param int $taxCodeId
-     * @return ResponseInterface
-     */
     public function postSave(int $taxCodeId = NEW_ENTRY): ResponseInterface
     {
         $taxCodeData = [
@@ -124,9 +104,6 @@ class Tax_codes extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $tax_codes_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT);

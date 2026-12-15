@@ -12,10 +12,6 @@ use App\Models\Sale;
  */
 class Specific_employee extends Report
 {
-    /**
-     * @param array $inputs
-     * @return void
-     */
     public function create(array $inputs): void
     {
         // Create our temp tables to work with the data in our report
@@ -23,9 +19,6 @@ class Specific_employee extends Report
         $sale->create_temp_table($inputs);
     }
 
-    /**
-     * @return array
-     */
     public function getDataColumns(): array
     {
         return [
@@ -63,10 +56,6 @@ class Specific_employee extends Report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');
@@ -93,7 +82,7 @@ class Specific_employee extends Report
             MAX(payment_type) AS payment_type,
             MAX(comment) AS comment');
 
-        $builder->where('employee_id', $inputs['employee_id']);    // TODO: Duplicated code
+        $builder->where('employee_id', $inputs['employee_id']);
 
         switch ($inputs['sale_type']) {
             case 'complete':
@@ -156,17 +145,12 @@ class Specific_employee extends Report
         return $data;
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');
         $builder->select('SUM(subtotal) AS subtotal, SUM(tax) AS tax, SUM(total) AS total, SUM(cost) AS cost, SUM(profit) AS profit');
-        $builder->where('employee_id', $inputs['employee_id']);    // TODO: Duplicated code
+        $builder->where('employee_id', $inputs['employee_id']);
 
-        // TODO: this needs to be converted to a switch statement
         if ($inputs['sale_type'] == 'complete') {
             $builder->where('sale_status', COMPLETED);
             $builder->groupStart();

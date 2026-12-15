@@ -263,6 +263,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Comentarios predeterminados de presupuesto',
     'receipt'                                   => 'Recibo',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Configuración de impresión de recibos',
     'receipt_default'                           => 'Predeterminado',

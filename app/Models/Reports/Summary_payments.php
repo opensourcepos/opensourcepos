@@ -9,7 +9,7 @@ class Summary_payments extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function _get_data_columns(): array
     {
         return [
             ['trans_group'    => lang('Reports.trans_group')],
@@ -22,13 +22,9 @@ class Summary_payments extends Summary_report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
-        $cashPayment = lang('Sales.cash');    // TODO: This is never used.  Should it be?
+        $cashPayment = lang('Sales.cash');
         $config = config(OSPOS::class)->settings;
 
         $separator[] = [
@@ -41,9 +37,8 @@ class Summary_payments extends Summary_report
             'trans_due'      => ''
         ];
 
-        $where = '';    // TODO: Duplicated code
+        $where = '';
 
-        // TODO: this needs to be converted to ternary notation
         if (empty($config['date_or_time_format'])) {
             $where .= 'DATE(sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']);
         } else {
@@ -128,13 +123,8 @@ class Summary_payments extends Summary_report
         return array_merge($sales, $separator, $payments);
     }
 
-    /**
-     * @param string $where
-     * @return void
-     */
     protected function create_summary_payments_temp_tables(string $where): void
     {
-        // TODO: convert to using QueryBuilder. Use App/Models/Reports/Summary_taxes.php getData() as a reference template
         $decimals = totals_decimals();
 
         $trans_amount = 'SUM(CASE WHEN sales_items.discount_type = ' . PERCENT

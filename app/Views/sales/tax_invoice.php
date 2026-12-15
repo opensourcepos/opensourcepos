@@ -117,7 +117,7 @@ if (isset($error_message)) {
             <?php
             $invoice_columns = 6;
             if ($include_hsn) {
-                $invoice_columns += 1;    // TODO: $invoice_columns++; ?
+                $invoice_columns += 1;
             ?>
                 <th><?= lang('Sales.hsn') ?></th>
             <?php } ?>
@@ -127,7 +127,7 @@ if (isset($error_message)) {
             <th><?= lang('Sales.discount') ?></th>
             <?php
             if ($discount > 0) {
-                $invoice_columns += 1;    // TODO: $invoice_columns++; ?
+                $invoice_columns += 1;
             ?>
                 <th><?= lang('Sales.customer_discount') ?></th>
             <?php } ?>
@@ -136,7 +136,7 @@ if (isset($error_message)) {
 
         <?php
         foreach ($cart as $line => $item) {
-            if ($item['print_option'] == PRINT_YES) {    // TODO: === ?
+            if ($item['print_option'] == PRINT_YES) {
         ?>
                 <tr class="item-row">
                     <td><?= esc($item['item_number']) ?></td>
@@ -158,7 +158,7 @@ if (isset($error_message)) {
                         <td class="item-description" colspan="<?= $invoice_columns - 2 ?>">
                             <?= esc($item['description']) ?>
                         </td>
-                        <td style="text-align: center;"><?= esc($item['serialnumber'])    // TODO: serialnumber does not meet naming conventions for this project ?></td>
+                        <td style="text-align: center;"><?= esc($item['serialnumber']) ?></td>
                     </tr>
         <?php
                 }
