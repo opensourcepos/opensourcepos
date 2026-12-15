@@ -105,8 +105,13 @@ class EnvProvision extends BaseCommand
     {
         $envPath = config('SecurityEnv')->envPath;
 
-        if (is_file($envPath) && function_exists('chgrp')) {
-            @chgrp($envPath, 'www-data');
+        if (! is_file($envPath) || ! function_exists('chgrp')) {
+            return;
+        }
+
+        // Only tighten to 0640 if the group change succeeded; otherwise the
+        // web server could lose read access (e.g. non-Docker installs).
+        if (@chgrp($envPath, 'www-data')) {
             @chmod($envPath, 0640);
         }
     }
