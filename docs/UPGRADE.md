@@ -148,7 +148,7 @@ need to be migrated). See [INSTALL.md#local-install-using-docker](INSTALL.md#loc
 for the full setup guide.
 
 > [!IMPORTANT]
-> **The compose file now reads `.env` from `docker-config/`, not the repository root.** Before provisioning, move your existing `.env` into place: `mkdir -p docker-config && chmod 711 docker-config && mv -n .env docker-config/.env` (`chmod 711` lets the container's `www-data` user traverse the directory; `.env` itself stays `0640`; `-n` refuses to overwrite an existing `docker-config/.env`; if one already exists, compare the two files and keep the one holding your real `encryption.key`). If you skip this, `env:provision` generates a fresh `encryption.key` and your stored secrets become unreadable.
+> **The compose file now reads `.env` from `docker-config/`, not the repository root.** Before provisioning, move your existing `.env` into place: `mkdir -p docker-config && chmod 711 docker-config && mv -n .env docker-config/.env` (`chmod 711` lets the container's `www-data` user traverse the directory; `.env` itself stays `0640`; `-n` refuses to overwrite an existing `docker-config/.env`; if one already exists, compare the two files and merge them: keep your real `encryption.key` **and** copy over any other settings from the root `.env` that you need, because the container reads only `docker-config/.env`). If you skip this, `env:provision` generates a fresh `encryption.key` and your stored secrets become unreadable.
 
 > [!CAUTION]
 > **Preserve your legacy `ENCRYPTION_KEY` before restarting.** If your old
