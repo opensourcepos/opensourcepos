@@ -112,28 +112,26 @@ export THROTTLE_KEY="$(openssl rand -hex 32)"
 export ENCRYPTION_KEY="$(openssl rand -hex 32)"
 ```
 
-Create the config directory first. `chmod 711` lets `www-data` traverse it even under a restrictive umask:
+Create the config directory and the file privately first, and open the directory up only after the file is protected. The container's `www-data` user is normally UID/GID 33, which may not exist as a named group on the host. The final `chmod 711` lets `www-data` traverse the directory even under a restrictive umask:
 
 ```bash
+# 1. Private directory; if docker-config/.env already exists, protect it now
 mkdir -p docker-config
+chmod 700 docker-config
+[ -f docker-config/.env ] && sudo chgrp 33 docker-config/.env && chmod 640 docker-config/.env
+
+# 2. Create (or append to) the file with owner-only permissions from the start
+(umask 077; printf 'encryption.key=%s\nthrottle.key=%s\n' "$ENCRYPTION_KEY" "$THROTTLE_KEY" >> docker-config/.env)
+
+# 3. Hand the file to the container's group, then allow directory traversal
+sudo chgrp 33 docker-config/.env
+chmod 640 docker-config/.env
 chmod 711 docker-config
 ```
 
-Add them to your `docker-config/.env` file:
+If the file already contains an `encryption.key` or `throttle.key` line, edit that line instead of appending a second one.
 
-```
-encryption.key=<your-encryption-key>
-throttle.key=<your-throttle-key>
-```
-
-Because this path does not run `env:provision`, set the file's group and mode yourself before starting the stack. The container's `www-data` user is normally UID/GID 33, which may not exist as a named group on the host:
-
-```bash
-sudo chgrp 33 docker-config/.env
-chmod 640 docker-config/.env
-```
-
-Without this, a file created under umask `022` can be readable by other host users, and one created under umask `077` cannot be read by `www-data`.
+Because this path does not run `env:provision`, these permissions are not set for you. Without them, a file created under umask `022` can be readable by other host users, and one created under umask `077` cannot be read by `www-data`.
 
 If you are **upgrading** an existing installation, do **not** generate a new `ENCRYPTION_KEY` — retain the key your data is already encrypted under, or those stored secrets become unreadable.
 

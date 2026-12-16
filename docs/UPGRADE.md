@@ -150,10 +150,10 @@ for the full setup guide.
 > [!IMPORTANT]
 > **The compose file now reads `.env` from `docker-config/`, not the repository root.** Before provisioning, move your existing `.env` into place. If you skip this, `env:provision` generates a fresh `encryption.key` and your stored secrets become unreadable.
 >
-> 1. Create the directory without opening it up yet: `mkdir -p docker-config`
-> 2. If `docker-config/.env` already exists, protect it **before** the directory becomes traversable: `sudo chgrp 33 docker-config/.env && chmod 640 docker-config/.env` (UID/GID 33 is the container's `www-data`).
-> 3. Move your root `.env` in: `mv -n .env docker-config/.env`. `-n` refuses to overwrite an existing `docker-config/.env`; if one already exists, compare the two files and merge them: keep your real `encryption.key` **and** copy over any other settings you need from the root `.env`, because the container reads only `docker-config/.env`.
-> 4. Allow the container user to traverse the directory: `chmod 711 docker-config`. `.env` itself stays `0640`.
+> 1. Create the directory and keep it private until every file in it is protected: `mkdir -p docker-config && chmod 700 docker-config`
+> 2. Protect the files **before** the directory becomes traversable. Do this for the root `.env` (a moved file keeps its original mode) and for any existing `docker-config/.env`: `sudo chgrp 33 .env && chmod 640 .env`, and likewise for `docker-config/.env` if it exists (UID/GID 33 is the container's `www-data`).
+> 3. Move your root `.env` in: `mv -n .env docker-config/.env`. `-n` refuses to overwrite an existing `docker-config/.env`; if one already exists, compare the two files and merge them: keep your real `encryption.key` **and** copy over any other settings you need from the root `.env`, because the container reads only `docker-config/.env`. If you merged by editing or replacing the file, re-run `sudo chgrp 33 docker-config/.env && chmod 640 docker-config/.env`.
+> 4. Only now allow the container user to traverse the directory: `chmod 711 docker-config`. `.env` itself stays `0640`.
 > 5. **Keep Compose variables in the root `.env`.** Docker Compose reads interpolation values such as `OSPOS_DB_IMAGE` (used in `docker/docker-mysql.yml`) from a `.env` in the project directory. If your old `.env` set any of them, keep a root `.env` containing only those variables (or export them in your shell before running Compose). Otherwise Compose falls back to the default `mariadb:10.6` image, which may not start against an existing database volume.
 
 > [!CAUTION]
