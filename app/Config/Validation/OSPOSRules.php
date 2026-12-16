@@ -52,7 +52,8 @@ class OSPOSRules
             }
         }
 
-        $password = $data['password'];
+        // Password may be absent from the request; let the separate 'required' rule report it.
+        $password = $data['password'] ?? '';
         if (!$employee->login($username, $password)) {
             $error = lang('Login.invalid_username_and_password');
 
