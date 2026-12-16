@@ -77,8 +77,12 @@ Docker runs natively on Mac and Linux. Windows requires WSL2 to be installed. Pl
 ### Quick start
 
 ```bash
-# 1. Create the config directory that holds .env (kept out of the image)
+# 1. Create the config directory that holds .env (kept out of the image).
+#    chmod 711 lets the container's www-data user traverse the directory
+#    (even under a restrictive umask) without being able to list it; .env
+#    itself stays 0640.
 mkdir -p docker-config
+chmod 711 docker-config
 
 # 2. Generate the two runtime secrets (encryption.key and throttle.key)
 #    --rm creates a disposable container that writes the keys into docker-config/.env
