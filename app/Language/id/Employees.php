@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Anda tidak dapat menghapus Demo admin user.',
     'error_grant_change_disallowed'         => 'Perubahan izin dinonaktifkan dalam demo ini.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Perubahan kata sandi dinonaktifkan dalam demo ini.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Anda tidak dapat mengubah Demo admin user.',

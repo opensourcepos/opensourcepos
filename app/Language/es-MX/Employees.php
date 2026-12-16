@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'No puede borrar el usuario demo de administrador.',
     'error_grant_change_disallowed'         => 'Los cambios de permisos están deshabilitados en esta demo.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Los cambios de contraseña están deshabilitados en esta demo.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'No puede cambiar el usuario demo de administrador.',
