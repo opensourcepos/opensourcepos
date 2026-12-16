@@ -621,6 +621,9 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $inventoryRecords = $this->inventory->get_inventory_data_for_item($itemData['item_id'], 1);
         $this->assertGreaterThanOrEqual(1, $inventoryRecords->getNumRows());
+
+        $otherLocationRecords = $this->inventory->get_inventory_data_for_item($itemData['item_id'], 2);
+        $this->assertSame(0, $otherLocationRecords->getNumRows());
     }
 
     public function testImportItemWithTaxes(): void
