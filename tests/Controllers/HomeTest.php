@@ -80,8 +80,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test password validation rejects passwords shorter than 8 characters
-     *
-     * @return void
      */
     public function testPasswordMinLength_Rejects7Characters(): void
     {
@@ -110,8 +108,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test password validation accepts passwords with exactly 8 characters
-     *
-     * @return void
      */
     public function testPasswordMinLength_Accepts8Characters(): void
     {
@@ -147,8 +143,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test password validation rejects empty password
-     *
-     * @return void
      */
     public function testPasswordMinLength_RejectsEmptyString(): void
     {
@@ -172,8 +166,6 @@ class HomeTest extends CIUnitTestCase
      * Password validation is a raw strlen() check with no whitespace
      * handling, so a password consisting entirely of spaces still counts
      * toward the length minimum.
-     *
-     * @return void
      */
     public function testPasswordMinLength_WhitespaceOnlyPasswordCountsTowardLength(): void
     {
@@ -204,8 +196,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test password validation accepts passwords with special characters
      * as long as they meet minimum length
-     *
-     * @return void
      */
     public function testPasswordMinLength_AcceptsSpecialCharacters(): void
     {
@@ -244,8 +234,6 @@ class HomeTest extends CIUnitTestCase
      * Before fix: 1-character passwords like "a" were accepted because
      * code checked len(hashed_password) which is always 60 for bcrypt
      * After fix: Raw password is validated before hashing
-     *
-     * @return void
      */
     public function testPasswordMinLength_RejectsPreviousBehavior(): void
     {
@@ -313,8 +301,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Helper method to reset session
-     *
-     * @return void
      */
     protected function resetSession(): void
     {
@@ -355,9 +341,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Login as a specific user
-     *
-     * @param int $personId
-     * @return void
      */
     protected function loginAs(int $personId): void
     {
@@ -372,8 +355,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot view admin password change form
      * BOLA vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotViewAdminPasswordForm(): void
     {
@@ -388,8 +369,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot change admin password
      * BOLA vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotChangeAdminPassword(): void
     {
@@ -415,8 +394,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test user can view their own password change form
-     *
-     * @return void
      */
     public function testUserCanViewOwnPasswordForm(): void
     {
@@ -431,8 +408,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test user can change their own password
-     *
-     * @return void
      */
     public function testUserCanChangeOwnPassword(): void
     {
@@ -457,8 +432,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test admin can view any user's password form
-     *
-     * @return void
      */
     public function testAdminCanViewAnyPasswordForm(): void
     {
@@ -473,8 +446,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test admin can change any user's password
-     *
-     * @return void
      */
     public function testAdminCanChangeAnyPassword(): void
     {
@@ -546,8 +517,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test default employee_id parameter uses current user
-     *
-     * @return void
      */
     public function testDefaultEmployeeIdUsesCurrentUser(): void
     {
@@ -564,8 +533,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot view another non-admin's password form
      * IDOR vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotViewOtherNonAdminPasswordForm(): void
     {
@@ -586,8 +553,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot change another non-admin's password
      * IDOR vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotChangeOtherNonAdminPassword(): void
     {
@@ -624,8 +589,6 @@ class HomeTest extends CIUnitTestCase
      * double-decoded method name resolves to 'logout' must still be treated
      * as logout consistently - using the router's fully-resolved method name
      * removes any single-vs-double-decode mismatch as an attack surface.
-     *
-     * @return void
      */
     public function testLogoutStillBypassesGrantCheckAfterFix(): void
     {
@@ -795,8 +758,6 @@ class HomeTest extends CIUnitTestCase
      * A non-'logout' Home method must still enforce Secure_Controller's
      * module-grant check (i.e. parent::__construct() is not skipped) for a
      * logged-in employee with no 'home' grant.
-     *
-     * @return void
      */
     public function testNonLogoutMethodStillEnforcesModuleGrantCheck(): void
     {

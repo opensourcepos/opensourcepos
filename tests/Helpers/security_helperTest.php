@@ -165,7 +165,6 @@ class security_helperTest extends CIUnitTestCase
      * after the key has already been rotated.
      *
      * @param array<string,string> $values column => CI3 ciphertext
-     * @return Appconfig
      */
     private function failingFakeAppconfig(array $values): Appconfig
     {
@@ -622,7 +621,7 @@ class security_helperTest extends CIUnitTestCase
         $contents = file_get_contents($this->envPath);
         $this->assertStringContainsString("throttle.key='$existing'", $contents);
         // Should still be a single line
-        $this->assertSame(substr_count($contents, "throttle.key="), 1);
+        $this->assertSame(1, substr_count($contents, "throttle.key="));
     }
 
     // -- abortEncryptionConversion() / removeBackup() --
