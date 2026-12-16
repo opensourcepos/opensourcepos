@@ -100,7 +100,7 @@ class CashupControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $cashup = model(Cashup::class)->get_info($result['id']);
-        $this->assertEquals(60.0, (float) $cashup->closed_amount_total);
+        $this->assertSame(60.0, (float) $cashup->closed_amount_total);
     }
 
     public function testPostSave_StoresConsistentTotalAndForcesOwnerToAuthenticatedUser(): void
@@ -131,7 +131,7 @@ class CashupControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $cashup = model(Cashup::class)->get_info($result['id']);
-        $this->assertEquals(155.0, (float) $cashup->closed_amount_total);
+        $this->assertSame(155.0, (float) $cashup->closed_amount_total);
         $this->assertEquals($cashierId, (int) $cashup->open_employee_id);
         $this->assertEquals($cashierId, (int) $cashup->close_employee_id);
     }
