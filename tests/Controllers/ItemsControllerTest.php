@@ -1123,10 +1123,10 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $this->assertTrue($this->item->save_value($itemData));
 
-        $exists = $this->item->exists($itemData['item_id']);
+        $exists = $this->item->exists((string) $itemData['item_id']);
         $this->assertTrue($exists);
 
-        $notExists = $this->item->exists(999999);
+        $notExists = $this->item->exists('999999');
         $this->assertFalse($notExists);
     }
 
