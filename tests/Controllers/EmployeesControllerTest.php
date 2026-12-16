@@ -545,4 +545,78 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertNotNull($deleted, 'Target should still exist in DB');
         $this->assertSame('1', $deleted['deleted'], 'Target should be soft-deleted');
     }
+
+    public function testGetView_RejectsNonAdminViewingMorePrivilegedAccount(): void
+    {
+        $callerId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->get('/employees/view/' . $targetId);
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+    }
+
+    public function testPostDelete_RejectsMorePrivilegedAccountAndRetainsItsGrants(): void
+    {
+        $callerId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $grantsBefore = $this->fetchGrantSet($targetId);
+
+        $response = $this->post('/employees/delete', ['ids' => [(string) $targetId]]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $employeeRow = $this->db->table('employees')->where('person_id', $targetId)->get()->getRow();
+        $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
+
+        $this->assertNotEmpty($grantsBefore, 'Fixture target must have grants before the request');
+        $this->assertSame($grantsBefore, $this->fetchGrantSet($targetId), 'More-privileged employee must retain exactly their original grants');
+    }
+
+    /**
+     * @return list<string> sorted "permission_id|menu_group" entries for the employee
+     */
+    private function fetchGrantSet(int $personId): array
+    {
+        $rows = $this->db->table('grants')
+            ->select('permission_id, menu_group')
+            ->where('person_id', $personId)
+            ->get()
+            ->getResultArray();
+
+        $set = array_map(
+            static fn(array $row): string => $row['permission_id'] . '|' . $row['menu_group'],
+            $rows
+        );
+        sort($set);
+
+        return $set;
+    }
 }

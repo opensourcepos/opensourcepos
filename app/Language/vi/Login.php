@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Mật khẩu',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Quá nhiều lần thử. Vui lòng đợi một chút và thử lại.',
     'username'                      => 'Tài khoản',

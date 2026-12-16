@@ -34,4 +34,18 @@ class SecurityEnv extends BaseConfig
      * renamed/deleted while a handle to it is open.
      */
     public string $lockPath = ROOTPATH . '.env.lock';
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $envDir = getenv('OSPOS_ENV_DIR');
+
+        if ($envDir !== false && $envDir !== '') {
+            $dir = rtrim($envDir, '/') . '/';
+
+            $this->envPath  = $dir . '.env';
+            $this->lockPath = $dir . '.env.lock';
+        }
+    }
 }

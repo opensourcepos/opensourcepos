@@ -470,7 +470,7 @@ class Sale extends Model
                         'cash_refund'     => $cash_refund,
                         'cash_adjustment' => $cash_adjustment,
                         'employee_id'     => $employee_id,
-                        'reference_code'  => $payment['reference_code'] ?? null,
+                        'reference_code'  => $payment['reference_code'] ?? '',
                     ];
                     $success = $builder->insert($sales_payments_data);
                 } elseif ($payment_id != NEW_ENTRY) {

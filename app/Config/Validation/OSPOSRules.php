@@ -52,6 +52,15 @@ class OSPOSRules
             }
         }
 
+        // Never attempt a login without a usable password. Employee::login() starts the session on
+        // success, so reject missing, empty and whitespace-only values (the same values the
+        // 'required' rule rejects) before it runs; otherwise the session would outlive the failure.
+        if (!isset($data['password']) || !is_string($data['password']) || trim($data['password']) === '') {
+            $error = lang('Login.invalid_username_and_password');
+
+            return false;
+        }
+
         $password = $data['password'];
         if (!$employee->login($username, $password)) {
             $error = lang('Login.invalid_username_and_password');

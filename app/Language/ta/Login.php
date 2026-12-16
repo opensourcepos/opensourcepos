@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'கடவுச்சொல்',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'பல முறை முயற்சி செய்யப்பட்டது. தயவுசெய்து சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.',
     'username'                      => 'பயனர்பெயர்',
