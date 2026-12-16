@@ -45,9 +45,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * Create a non-admin employee for testing
-     *
-     * @param array $overrides
-     * @return int
      */
     protected function createNonAdminEmployee(array $overrides = []): int
     {
@@ -84,9 +81,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * Log in as the given employee
-     *
-     * @param int $personId
-     * @return void
      */
     protected function loginAs(int $personId): void
     {
@@ -99,8 +93,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * A non-admin employee with no reports_customers grant must be denied
      * access to the summary_customers report.
-     *
-     * @return void
      */
     public function testNonAdminWithoutReportGrantIsDeniedSummaryCustomers(): void
     {
@@ -124,8 +116,6 @@ class ReportsControllerTest extends CIUnitTestCase
      * Regression test for the double-URL-encoding bypass itself: replacing
      * the underscore with %255F must not change the outcome versus the
      * plain request in testNonAdminWithoutReportGrantIsDeniedSummaryCustomers().
-     *
-     * @return void
      */
     public function testDoubleEncodedUnderscoreCannotBypassSummaryCustomersGrantCheck(): void
     {
@@ -148,8 +138,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * Same bypass attempt against a different report prefix, to confirm the
      * fix isn't narrowly specific to the summary_ prefix's regex path.
-     *
-     * @return void
      */
     public function testDoubleEncodedUnderscoreCannotBypassDetailedSalesGrantCheck(): void
     {
@@ -172,8 +160,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * An employee with the reports_customers grant must be able to access
      * the summary_customers report.
-     *
-     * @return void
      */
     public function testEmployeeWithReportGrantCanAccessSummaryCustomers(): void
     {
@@ -195,8 +181,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * An employee with the base reports grant plus a submodule grant must be
      * able to access the base /reports listing route (no submodule id derivable).
-     *
-     * @return void
      */
     public function testEmployeeWithReportsGrantCanAccessBaseReportsIndex(): void
     {
@@ -219,9 +203,6 @@ class ReportsControllerTest extends CIUnitTestCase
      * Seed a customer whose company_name holds an attacker-controlled XSS payload.
      * company_name is stored raw on save (not nameize()'d), mirroring what an
      * attacker with customer-management permission can persist.
-     *
-     * @param string $companyName
-     * @return int
      */
     protected function createCustomerWithCompanyName(string $companyName): int
     {
@@ -254,8 +235,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * The detailed sales row refresh endpoint must require reports_sales.
-     *
-     * @return void
      */
     public function testGetGet_detailed_sales_row_RequiresReportsSalesGrant(): void
     {
@@ -277,8 +256,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * The detailed receivings row refresh endpoint must require reports_receivings.
-     *
-     * @return void
      */
     public function testGetGet_detailed_receivings_row_RequiresReportsReceivingsGrant(): void
     {
@@ -300,8 +277,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * The detailed item sales input form must require reports_sales.
-     *
-     * @return void
      */
     public function testDateInputItemSales_RequiresReportsSalesGrant(): void
     {
@@ -323,8 +298,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * The detailed item sales input form must accept the reports_sales grant.
-     *
-     * @return void
      */
     public function testDateInputItemSales_AcceptsReportsSalesGrant(): void
     {
@@ -347,8 +320,6 @@ class ReportsControllerTest extends CIUnitTestCase
      * A customer's company_name may hold an attacker-controlled XSS payload.
      * The Specific Customer report input page must render it as escaped text in
      * the dropdown label, never as live HTML (form_dropdown() does not escape).
-     *
-     * @return void
      */
     public function testSpecificCustomerReportEscapesCustomerCompanyName(): void
     {
@@ -377,8 +348,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * The specific customer input helper (explicit route /specific_customers) lists all customers and
      * must require the reports_customers grant, not just the parent reports grant.
-     *
-     * @return void
      */
     public function testSpecificCustomersInput_RequiresReportsCustomersGrant(): void
     {
@@ -401,8 +370,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * An employee with the reports_customers grant must be able to access
      * the specific customer input helper.
-     *
-     * @return void
      */
     public function testSpecificCustomersInput_AcceptsReportsCustomersGrant(): void
     {
@@ -424,8 +391,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * The specific employee input helper (explicit route /specific_employees) lists all employees and
      * must require the reports_employees grant.
-     *
-     * @return void
      */
     public function testSpecificEmployeesInput_RequiresReportsEmployeesGrant(): void
     {
@@ -448,8 +413,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * An employee with the reports_employees grant must be able to access
      * the specific employee input helper.
-     *
-     * @return void
      */
     public function testSpecificEmployeesInput_AcceptsReportsEmployeesGrant(): void
     {
@@ -471,8 +434,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * The specific supplier input helper (explicit route /specific_suppliers) lists all suppliers and
      * must require the reports_suppliers grant.
-     *
-     * @return void
      */
     public function testSpecificSuppliersInput_RequiresReportsSuppliersGrant(): void
     {
@@ -495,8 +456,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * An employee with the reports_suppliers grant must be able to access
      * the specific supplier input helper.
-     *
-     * @return void
      */
     public function testSpecificSuppliersInput_AcceptsReportsSuppliersGrant(): void
     {
