@@ -24,6 +24,7 @@ return [
     'migration_required'            => 'Este necesară migrarea bazei de date',
     'migration_running'             => 'Se rulează migrările bazei de date...',
     'password'                      => 'Parolă',
+    'required_password'             => '',
     'required_username'             => 'Câmpul utilizator este obligatoriu.',
     'too_many_attempts'             => 'Prea multe încercări. Vă rugăm să așteptați puțin și să încercați din nou.',
     'username'                      => 'Utilizator',
