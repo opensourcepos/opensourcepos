@@ -9,6 +9,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 use Config\OSPOS;
 use App\Models\Item;
 use App\Models\Item_quantity;
@@ -2191,8 +2192,6 @@ class ItemsControllerTest extends CIUnitTestCase
 
         return $itemId;
     }
-}
-
 
     public function testPostSave_ReportsAnItemCreatedByTheFormAsNewInTheItemSavedContext(): void
     {
