@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => '',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Masyadong maraming pagtatangka. Mangyaring maghintay sandali at subukang muli.',
     'username'                      => '',

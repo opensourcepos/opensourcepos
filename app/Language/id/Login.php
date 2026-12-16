@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Kata kunci',
+    'required_password'             => '',
     'required_username'             => 'Kolom nama pengguna wajib diisi.',
     'too_many_attempts'             => 'Terlalu banyak percobaan. Harap tunggu sebentar dan coba lagi.',
     'username'                      => 'Nama Anda',

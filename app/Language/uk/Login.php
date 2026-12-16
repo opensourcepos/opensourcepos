@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Пароль',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Забагато спроб. Будь ласка, зачекайте трохи і спробуйте знову.',
     'username'                      => 'Ім\'я користувача',
