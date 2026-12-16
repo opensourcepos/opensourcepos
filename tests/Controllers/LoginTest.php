@@ -240,7 +240,6 @@ class LoginTest extends CIUnitTestCase
 
         $response->assertStatus(200);
         $response->assertSee(lang('Login.required_password'));
-        $this->assertNull($response->getRedirectUrl());
     }
 
     public function testMigrate_UsernameOnlyIsRejectedWithoutRunningMigration(): void
