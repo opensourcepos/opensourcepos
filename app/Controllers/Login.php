@@ -101,12 +101,18 @@ class Login extends BaseController
                 return redirect()->to('login');
             }
 
-            $rules = ['username' => 'required|login_check[data]'];
+            $rules = [
+                'username' => 'required|login_check[data]',
+                'password' => 'required',
+            ];
             $messages = [
                 'username' => [
                     'required'    => lang('Login.required_username'),
                     'login_check' => lang('Login.invalid_username_and_password'),
-                ]
+                ],
+                'password' => [
+                    'required' => lang('Login.required_password'),
+                ],
             ];
 
             if (!$this->validate($rules, $messages)) {
@@ -134,12 +140,18 @@ class Login extends BaseController
         $isNewInstall = $currentVersion === 0;
 
         if (!$isNewInstall) {
-            $rules = ['username' => 'required|login_check[data]'];
+            $rules = [
+                'username' => 'required|login_check[data]',
+                'password' => 'required',
+            ];
             $messages = [
                 'username' => [
                     'required'    => lang('Login.required_username'),
                     'login_check' => lang('Login.invalid_username_and_password'),
-                ]
+                ],
+                'password' => [
+                    'required' => lang('Login.required_password'),
+                ],
             ];
 
             if (!$this->validate($rules, $messages)) {
