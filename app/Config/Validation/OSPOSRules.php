@@ -52,8 +52,15 @@ class OSPOSRules
             }
         }
 
-        // Password may be absent from the request; let the separate 'required' rule report it.
-        $password = $data['password'] ?? '';
+        // Never attempt a login without a supplied password. Do not default to an empty string:
+        // an account whose stored hash matches '' would otherwise authenticate.
+        if (!isset($data['password']) || !is_string($data['password'])) {
+            $error = lang('Login.invalid_username_and_password');
+
+            return false;
+        }
+
+        $password = $data['password'];
         if (!$employee->login($username, $password)) {
             $error = lang('Login.invalid_username_and_password');
 
