@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Heslo',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Příliš mnoho pokusů. Počkejte chvíli a zkuste to znovu.',
     'username'                      => 'Uživatelské jméno',

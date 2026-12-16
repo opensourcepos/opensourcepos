@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'كلمة السر',
+    'required_password'             => '',
     'required_username'             => 'خانة أسم المستخدم مطلوبة.',
     'too_many_attempts'             => 'عدد كبير جدًا من المحاولات. يرجى الانتظار لحظة والمحاولة مرة أخرى.',
     'username'                      => 'اسم المستخدم',

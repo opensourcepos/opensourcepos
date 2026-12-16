@@ -24,6 +24,7 @@ return [
     'migration_required'            => 'Database migratie vereist',
     'migration_running'             => 'Databasemigraties uitvoeren...',
     'password'                      => 'Wachtwoord',
+    'required_password'             => '',
     'required_username'             => 'Het gebruikersnaam veld is verplicht.',
     'too_many_attempts'             => 'Te veel pogingen. Wacht even en probeer het opnieuw.',
     'username'                      => 'Gebruikersnaam',
