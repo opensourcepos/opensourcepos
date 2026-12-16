@@ -148,7 +148,13 @@ need to be migrated). See [INSTALL.md#local-install-using-docker](INSTALL.md#loc
 for the full setup guide.
 
 > [!IMPORTANT]
-> **The compose file now reads `.env` from `docker-config/`, not the repository root.** Before provisioning, move your existing `.env` into place: `mkdir -p docker-config && chmod 711 docker-config && mv -n .env docker-config/.env` (`chmod 711` lets the container's `www-data` user traverse the directory; `.env` itself stays `0640`; `-n` refuses to overwrite an existing `docker-config/.env`; if one already exists, compare the two files and merge them: keep your real `encryption.key` **and** copy over any other settings from the root `.env` that you need, because the container reads only `docker-config/.env`). If you skip this, `env:provision` generates a fresh `encryption.key` and your stored secrets become unreadable.
+> **The compose file now reads `.env` from `docker-config/`, not the repository root.** Before provisioning, move your existing `.env` into place. If you skip this, `env:provision` generates a fresh `encryption.key` and your stored secrets become unreadable.
+>
+> 1. Create the directory without opening it up yet: `mkdir -p docker-config`
+> 2. If `docker-config/.env` already exists, protect it **before** the directory becomes traversable: `sudo chgrp 33 docker-config/.env && chmod 640 docker-config/.env` (UID/GID 33 is the container's `www-data`).
+> 3. Move your root `.env` in: `mv -n .env docker-config/.env`. `-n` refuses to overwrite an existing `docker-config/.env`; if one already exists, compare the two files and merge them: keep your real `encryption.key` **and** copy over any other settings you need from the root `.env`, because the container reads only `docker-config/.env`.
+> 4. Allow the container user to traverse the directory: `chmod 711 docker-config`. `.env` itself stays `0640`.
+> 5. **Keep Compose variables in the root `.env`.** Docker Compose reads interpolation values such as `OSPOS_DB_IMAGE` (used in `docker/docker-mysql.yml`) from a `.env` in the project directory. If your old `.env` set any of them, keep a root `.env` containing only those variables (or export them in your shell before running Compose). Otherwise Compose falls back to the default `mariadb:10.6` image, which may not start against an existing database volume.
 
 > [!CAUTION]
 > **Preserve your legacy `ENCRYPTION_KEY` before restarting.** If your old

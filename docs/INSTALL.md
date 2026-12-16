@@ -112,6 +112,13 @@ export THROTTLE_KEY="$(openssl rand -hex 32)"
 export ENCRYPTION_KEY="$(openssl rand -hex 32)"
 ```
 
+Create the config directory first. `chmod 711` lets `www-data` traverse it even under a restrictive umask:
+
+```bash
+mkdir -p docker-config
+chmod 711 docker-config
+```
+
 Add them to your `docker-config/.env` file:
 
 ```
