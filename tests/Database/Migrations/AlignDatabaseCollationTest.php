@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Database\Migrations;
 
 use App\Database\Migrations\AlignDatabaseCollation;

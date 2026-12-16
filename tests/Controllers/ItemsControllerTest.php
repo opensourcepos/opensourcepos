@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use CodeIgniter\Config\Factories;
@@ -621,6 +623,9 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $inventoryRecords = $this->inventory->get_inventory_data_for_item($itemData['item_id'], 1);
         $this->assertGreaterThanOrEqual(1, $inventoryRecords->getNumRows());
+
+        $otherLocationRecords = $this->inventory->get_inventory_data_for_item($itemData['item_id'], 2);
+        $this->assertSame(0, $otherLocationRecords->getNumRows());
     }
 
     public function testImportItemWithTaxes(): void
@@ -1120,10 +1125,10 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $this->assertTrue($this->item->save_value($itemData));
 
-        $exists = $this->item->exists($itemData['item_id']);
+        $exists = $this->item->exists((string) $itemData['item_id']);
         $this->assertTrue($exists);
 
-        $notExists = $this->item->exists(999999);
+        $notExists = $this->item->exists('999999');
         $this->assertFalse($notExists);
     }
 
