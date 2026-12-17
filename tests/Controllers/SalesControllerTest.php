@@ -1416,13 +1416,12 @@ class SalesControllerTest extends CIUnitTestCase
 
         $paymentId = base64url_encode('test_payment_123');
         
-        $response = $this->get('/sales/deletePayment/' . $paymentId);
-        
-        // Should return 405 Method Not Allowed or 404 Not Found
-        $this->assertTrue(
-            $response->getStatusCode() >= 400,
-            'GET request should be blocked'
-        );
+        try {
+            $response = $this->get('/sales/deletePayment/' . $paymentId);
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
     }
 
     public function testGetDeleteItemIsBlocked(): void
@@ -1431,13 +1430,12 @@ class SalesControllerTest extends CIUnitTestCase
         $saleId = $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
-        $response = $this->get('/sales/deleteItem/1');
-        
-        // Should return 405 Method Not Allowed or 404 Not Found
-        $this->assertTrue(
-            $response->getStatusCode() >= 400,
-            'GET request should be blocked'
-        );
+        try {
+            $response = $this->get('/sales/deleteItem/1');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
     }
 
     public function testGetRemoveCustomerIsBlocked(): void
@@ -1446,13 +1444,12 @@ class SalesControllerTest extends CIUnitTestCase
         $saleId = $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
-        $response = $this->get('/sales/removeCustomer');
-        
-        // Should return 405 Method Not Allowed or 404 Not Found
-        $this->assertTrue(
-            $response->getStatusCode() >= 400,
-            'GET request should be blocked'
-        );
+        try {
+            $response = $this->get('/sales/removeCustomer');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
     }
 
     public function testGetDiscardSuspendedSaleIsBlocked(): void
@@ -1461,12 +1458,11 @@ class SalesControllerTest extends CIUnitTestCase
         $saleId = $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
-        $response = $this->get('/sales/discardSuspendedSale');
-        
-        // Should return 405 Method Not Allowed or 404 Not Found
-        $this->assertTrue(
-            $response->getStatusCode() >= 400,
-            'GET request should be blocked'
-        );
+        try {
+            $response = $this->get('/sales/discardSuspendedSale');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
     }
 }
