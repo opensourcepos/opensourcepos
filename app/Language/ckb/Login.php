@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'وشەی نهێنی',
+    'required_password'             => '',
     'required_username'             => 'خانەی ناوی بەکارهێنەر پێویستە.',
     'too_many_attempts'             => 'هەوڵدانی زۆر زیادە. تکایە کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە.',
     'username'                      => 'ناوی بەکارهێنەر',

@@ -1,4 +1,5 @@
-[unreleased]: https://github.com/opensourcepos/opensourcepos/compare/3.4.3...HEAD
+[unreleased]: https://github.com/opensourcepos/opensourcepos/compare/3.4.4...HEAD
+[3.4.4]: https://github.com/opensourcepos/opensourcepos/compare/3.4.3...3.4.4
 [3.4.3]: https://github.com/opensourcepos/opensourcepos/compare/3.4.2...3.4.3
 [3.4.2]: https://github.com/opensourcepos/opensourcepos/compare/3.4.1...3.4.2
 [3.4.1]: https://github.com/opensourcepos/opensourcepos/compare/3.4.0...3.4.1
@@ -34,6 +35,77 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+
+## [3.4.4] - 2026-12-16
+- chore: bump version to 3.4.4-dev by @github-actions[bot]
+- chore: remove digitalocean as a sponsor by @Ollama
+- chore: fix sponsors table by @Ollama
+- fix(tests): standardize DB bootstrap/OSPOS mocking, fix stale-prefix bug by @objecttothis
+- fix(release): normalize version to clean 3.4.3 for official release (#4768) by @jekkos
+- Merge remote-tracking branch 'OpensourcePOS/master' into fix-unit-test-failures by @objecttothis
+- Revert "Merge remote-tracking branch 'OpensourcePOS/master' into fix-unit-test-failures" and test-standardization commit (#4770) by @objecttothis
+- fix(tests): standardize DB bootstrap/OSPOS mocking, fix stale-prefix bug (#4771) by @objecttothis
+- fix(i18n): align AZ, RU, and EN language files with project conventions (#4658) by @objecttothis
+- fix(release): normalize release tag version and automate template updates by @BudsieBuds
+- fix(items): allow empty tax rows on item save (#4774) by @jekkos
+- test(config): add coverage for email/locale/general security fixes (#4782) by @objecttothis
+- feat(stock-locations): add default location and sort order support (#4643) by @objecttothis
+- chore(i18n): remove unused Sales language keys (#4637) by @richardmilles
+- refactor: extract PSR-12 renames and independent bugfixes from plugin system PR (#4784) by @objecttothis
+- fix(i18n): migrate powered_by to named placeholders across all locales (#4661, #4727) by @jekkos
+- feat(php): add PHP 8.5 support, resolve deprecations, and optimize CI workflows (#4776) by @BudsieBuds
+- fix(sales): set discount_type on cart lines in apply_customer_discount (#4780) by @jekkos
+- refactor(cashups): extract value object and focused methods in Cashups controller (#4786) by @objecttothis
+- fix(migrations): prevent concurrent runs with pessimistic DB lock (#4769) by @jekkos
+- fix(sales): allow gift card credit for returns + surface errors (#4781) by @jekkos
+- fix(receivings): gate per-record endpoints behind reports_receivings grant (#4798) by @jekkos
+- fix(security): harden container permissions, validate platform reqs, and use rolling base image (#4789) by @BudsieBuds
+- refactor(i18n): standardize language catalogs, enforce dynamic fallback, and add test coverage by @BudsieBuds
+- fix(config): reject spaces in valid_path_strict to prevent command injection (#4797) by @jekkos
+- fix: validate stock_destination in Receivings postChangeMode (#4803) by @jekkos
+- fix(env): skip throttle provisioning when THROTTLE_KEY is set (#4810) by @jekkos
+- fix(security): harden password change, method validation, filter exclusions, and view escaping (#4813) by @FrancescoUK
+- perf(assets): defer table export scripts and scope page-specific assets (#4760) by @BudsieBuds
+- fix(reports): escape customer fields in Specific Customer report dropdown (#4816) by @jekkos
+- fix: enforce stock-location authorization on Items read endpoints (#4802) by @jekkos
+- docs(env): document Docker/Compose throttle & encryption key setup (#4818) by @jekkos
+- Fix home navigation for office-only employees (#4681) (#4744) by @SathwikReddyB
+- docs: consolidate installation guides from wiki into docs/install/ (#4824) by @jekkos
+- fix(sales): embed invoice_email.css in the work order PDF (#4835) by @Kabeer Ahmed
+- fix(reports): replace regex heuristic with explicit report permission map (#4799) by @jekkos
+- test: set $namespace to 'App' in all database test classes (#4827) by @objecttothis
+- chore: misc cleanups (PSR-12 renames, catalog fixes, tooltip) (#4829) by @objecttothis
+- fix(items): enforce stock location authorization in postSaveInventory (#4800) by @jekkos
+- fix(sales): cap gift card credit at the return total (#4817) by @Alex
+- fix(items): stop passing true as the getPost() filter in postSave (#4848) by @Lars Jansen
+- fix: search_cart_for_item_id should compare item_ids as strings by @jekkos
+- fix(items): preserve row numbers and validate headers in CSV import (#4830) (#4849) by @FrancescoUK
+- fix(composer): update lock file for codeigniter4/framework v4.7.6 (#4862) by @jekkos
+- refactor: convert local and parameter variables to camelCase (#4834) by @FrancescoUK
+- chore(composer): pin codeigniter4/framework to 4.7.6 (#4864) by @objecttothis
+- fix(installer): restrict .env file permissions in Ubuntu installer (#4869) by @jekkos
+- chore(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 (#4865) by @dependabot[bot]
+- Login: validate credentials before running pending migration (#4855) by @jekkos
+- Clean up TODO/FIXME comments from source, and move the related issues to GitHub (#4885) by @objecttothis
+- chore(ci,docs): drop support for MySQL 5.7 and MariaDB 10.5 (#4826) by @objecttothis
+- * fix: case-insensitive report permission lookup and add missing row endpoint entries by @jekkos
+- fix(composer): refresh PHP version constraint and use composer install (#4863) by @jekkos
+- docs(agents): document MVC layer responsibilities (#4828) by @objecttothis
+- chore(deps): bump dompurify from 3.4.17 to 3.5.1 (#4887) by @dependabot[bot]
+- Fix/GitHub actions nodejs (#4889) by @FrancescoUK
+- Add 58mm  receipt (#4269) by @diego-ramos
+- Sales: add authorization check to postChangeItemName/Number/Description (#4854) by @jekkos
+- fix(sales): prevent completing a suspended sale twice (#4820) by @Alex
+- fix: escape categories in item form dropdown by @Peter
+- Employee: fix password reset email bypass in employee delete (#4850) by @jekkos
+- [docblock] Remove @param, @return and @var tags that repeat native types (#4893) by @Tomas Votruba
+- fix: add missing error_out_of_scope translation (#4899) by @jekkos
+- fix: fix CSRF in image removal by enforcing POST-only (#4851) by @jekkos
+- i18n(ro): complete the Romanian translation (#4846) by @Ovidiu Alexa
+- test(employees): add grant-dominance regression tests (#4910) by @objecttothis
+- Sales: guard employee_id and payment amounts behind employees grant (#4852) by @jekkos
+- fix(security): require password field before running migration (#4908) by @jekkos
+- fix(docker): provision .env outside compose via a dedicated config dir (#4861) by @jekkos
 
 ## [3.4.3] - 2026-10-21
 - chore: bump version to 3.4.3 by @github-actions[bot]

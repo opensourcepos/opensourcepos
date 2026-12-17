@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
 use App\Models\Sale;
@@ -142,7 +144,7 @@ class SaleTest extends CIUnitTestCase
         $giftcardNumber = $this->createGiftcard(100.00);
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = SUSPENDED;
+        $saleStatus = (string) SUSPENDED;
         $items = $this->buildCartLine($itemId, 1, 30.00);
         $salesTaxes = [[], []];
         $payments = [
@@ -174,7 +176,7 @@ class SaleTest extends CIUnitTestCase
         $this->assertGreaterThan(0, $saleId);
         $this->assertEqualsWithDelta(100.00, $this->getGiftcardValue($giftcardNumber), 0.001);
 
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $result = $saleModel->save_value(
             $saleId,
             $saleStatus,
@@ -232,7 +234,7 @@ class SaleTest extends CIUnitTestCase
         $employeeId = $this->createEmployee();
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = SUSPENDED;
+        $saleStatus = (string) SUSPENDED;
         $items = $this->buildCartLine($itemId, 1, 30.00);
         $salesTaxes = [[], []];
 
@@ -301,7 +303,7 @@ class SaleTest extends CIUnitTestCase
         $employeeId = $this->createEmployee();
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = SUSPENDED;
+        $saleStatus = (string) SUSPENDED;
         $items = $this->buildCartLine($itemId, 1, 30.00);
         $salesTaxes = [[], []];
         $payments = [
@@ -359,7 +361,7 @@ class SaleTest extends CIUnitTestCase
 
         $saleModel = new Sale();
         (new ReflectionProperty(BaseModel::class, 'db'))->setValue($saleModel, $connection);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
 
         try {
             $result = $saleModel->save_value(
@@ -393,7 +395,7 @@ class SaleTest extends CIUnitTestCase
         $employeeId = $this->createEmployee();
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items = $this->buildCartLine($itemId, 1, 30.00);
         $salesTaxes = [[], []];
         $payments = [
@@ -440,7 +442,7 @@ class SaleTest extends CIUnitTestCase
         $giftcardNumber = $this->createGiftcard(50.00);
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = SUSPENDED;
+        $saleStatus = (string) SUSPENDED;
         $items = $this->buildCartLine($itemId, -1, 30.00);
         $salesTaxes = [[], []];
         $payments = [
@@ -478,7 +480,7 @@ class SaleTest extends CIUnitTestCase
         try {
             $otherSaleModel = new Sale();
             (new ReflectionProperty(BaseModel::class, 'db'))->setValue($otherSaleModel, $otherConnection);
-            $saleStatus = COMPLETED;
+            $saleStatus = (string) COMPLETED;
 
             $result = $otherSaleModel->save_value(
                 $saleId,
@@ -532,7 +534,7 @@ class SaleTest extends CIUnitTestCase
         $giftcardNumber = $this->createGiftcard(50.00);
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = SUSPENDED;
+        $saleStatus = (string) SUSPENDED;
         $items = $this->buildCartLine($itemId, -1, 30.00);
         $salesTaxes = [[], []];
         $payments = [
@@ -575,7 +577,7 @@ class SaleTest extends CIUnitTestCase
             )->getRow();
             $this->assertSame(SUSPENDED, (int) $lockedSale->sale_status);
             $db->query('SET SESSION innodb_lock_wait_timeout = 1');
-            $saleStatus = COMPLETED;
+            $saleStatus = (string) COMPLETED;
 
             $result = $saleModel->save_value(
                 $saleId,
@@ -614,7 +616,7 @@ class SaleTest extends CIUnitTestCase
         $giftcardNumber = $this->createGiftcard(50.00);
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = SUSPENDED;
+        $saleStatus = (string) SUSPENDED;
         $items = $this->buildCartLine($itemId, -1, 30.00);
         $salesTaxes = [[], []];
         $payments = [
@@ -647,7 +649,7 @@ class SaleTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
 
         $completionArgs = [
-            $saleId, COMPLETED, $items, NEW_ENTRY, $employeeId, 'test completed return',
+            $saleId, (string) COMPLETED, $items, NEW_ENTRY, $employeeId, 'test completed return',
             null, null, null, SALE_TYPE_RETURN, $payments, null, $salesTaxes,
         ];
         $db = Database::connect($this->DBGroup);
@@ -770,7 +772,7 @@ class SaleTest extends CIUnitTestCase
         $employeeId = $this->createEmployee();
         $itemId = $this->createTestItem(HAS_NO_STOCK);
         $saleModel = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items = $this->buildCartLine($itemId, 1, 30.00);
         $salesTaxes = [[], []];
         $payments = [
@@ -860,7 +862,7 @@ class SaleTest extends CIUnitTestCase
         $itemId         = $this->createTestItem(HAS_NO_STOCK);
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 1, 60.00);
         $payments   = [
             0 => [
@@ -900,7 +902,7 @@ class SaleTest extends CIUnitTestCase
         $itemId         = $this->createTestItem(HAS_NO_STOCK);
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 1, 60.00);
         $payments   = [
             0 => [
@@ -942,7 +944,7 @@ class SaleTest extends CIUnitTestCase
         $salesCountBefore = $this->countSalesRows();
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 1, 60.00);
         $payments   = [
             0 => [
@@ -985,7 +987,7 @@ class SaleTest extends CIUnitTestCase
         $salesCountBefore = $this->countSalesRows();
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 1, 60.00);
         $payments   = [
             0 => [
@@ -1031,7 +1033,7 @@ class SaleTest extends CIUnitTestCase
         ]);
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 3, 5.00);
         $payments   = [
             0 => [
@@ -1072,7 +1074,7 @@ class SaleTest extends CIUnitTestCase
         // Deliberately no item_quantities row inserted for this item/location.
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 3, 5.00);
         $payments   = [
             0 => [
@@ -1117,7 +1119,7 @@ class SaleTest extends CIUnitTestCase
         ]);
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 3, 5.00);
         $payments   = [
             0 => [
@@ -1172,7 +1174,7 @@ class SaleTest extends CIUnitTestCase
         $itemId         = $this->createTestItem(HAS_NO_STOCK);
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 1, 30.00);
         $payments   = [
             0 => [
@@ -1212,7 +1214,7 @@ class SaleTest extends CIUnitTestCase
         $itemId         = $this->createTestItem(HAS_NO_STOCK);
 
         $saleModel  = model(Sale::class);
-        $saleStatus = SUSPENDED;
+        $saleStatus = (string) SUSPENDED;
         $items      = $this->buildCartLine($itemId, 1, 30.00);
         $payments   = [
             0 => [
@@ -1253,7 +1255,7 @@ class SaleTest extends CIUnitTestCase
         $salesCountBefore = $this->countSalesRows();
 
         $saleModel  = model(Sale::class);
-        $saleStatus = COMPLETED;
+        $saleStatus = (string) COMPLETED;
         $items      = $this->buildCartLine($itemId, 1, 30.00);
         $payments   = [
             0 => [
