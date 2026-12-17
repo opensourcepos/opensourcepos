@@ -1045,7 +1045,7 @@ class Items extends Secure_Controller
         ];
 
         if (!$this->validate($validationRule)) {
-            return (['error' => $this->validator->getError('items_image')]);
+            return ['error' => $this->validator->getError('items_image')];
         }
 
         $filename = $file->getClientName();
@@ -1061,7 +1061,7 @@ class Items extends Secure_Controller
         ];
 
         $file->move(FCPATH . 'uploads/item_pics/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
-        return ($fileInfo);
+        return $fileInfo;
     }
 
 

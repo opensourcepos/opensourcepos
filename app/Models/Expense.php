@@ -37,7 +37,7 @@ class Expense extends Model
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**

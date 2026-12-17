@@ -42,7 +42,7 @@ class Cashup extends Model
         $builder = $this->db->table('cash_up');
         $builder->where('cashup_id', $cashupId);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**

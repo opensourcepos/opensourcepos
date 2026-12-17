@@ -34,7 +34,7 @@ class Item_kit extends Model
         $builder = $this->db->table('item_kits');
         $builder->where('item_kit_id', $item_kit_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -76,7 +76,7 @@ class Item_kit extends Model
             $builder->where('item_kit_id !=', (int) $item_kit_id);
         }
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     /**

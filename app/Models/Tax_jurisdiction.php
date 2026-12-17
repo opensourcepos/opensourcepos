@@ -34,7 +34,7 @@ class Tax_jurisdiction extends Model
         $builder = $this->db->table('tax_jurisdictions');
         $builder->where('jurisdiction_id', $jurisdiction_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**

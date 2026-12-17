@@ -42,7 +42,7 @@ class Person extends Model
         $builder = $this->db->table('people');
         $builder->where('people.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**

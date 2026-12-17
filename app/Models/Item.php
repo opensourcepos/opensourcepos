@@ -82,7 +82,7 @@ class Item extends Model
             $builder->where('deleted', $deleted);
         }
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     /**
@@ -106,7 +106,7 @@ class Item extends Model
         if (ctype_digit($itemId) && !str_starts_with($itemId, '0')) {
             $builder->where('item_id !=', intval($itemId));
         }
-        return ($builder->get()->getNumRows()) >= 1;
+        return $builder->get()->getNumRows() >= 1;
     }
 
     /**

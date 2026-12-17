@@ -25,7 +25,7 @@ class Customer_rewards extends Model
         $builder = $this->db->table('customers_packages');
         $builder->where('package_id', $package_id);
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     public function save_value(array $package_data, int $package_id): bool

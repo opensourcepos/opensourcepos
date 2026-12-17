@@ -29,7 +29,7 @@ class Expense_category extends Model
         $builder = $this->db->table('expense_categories');
         $builder->where('expense_category_id', $expense_category_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**

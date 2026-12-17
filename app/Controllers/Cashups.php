@@ -311,7 +311,7 @@ class Cashups extends Secure_Controller
      */
     private function calculateTotal(CashupAmounts $amounts): float
     {
-        return ($amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck);
+        return $amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck;
     }
 
     private function getCashupAmountsFromPost(): CashupAmounts

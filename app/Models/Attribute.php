@@ -74,7 +74,7 @@ class Attribute extends Model
         $builder->where('definition_id', $definitionId);
         $builder->where('deleted', $deleted);
 
-        return ($builder->get()->getNumRows() === 1);
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
