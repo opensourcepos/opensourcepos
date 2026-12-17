@@ -171,7 +171,11 @@ helper('url');
                         <tr>
                             <td>
                                 <?php
-                                echo anchor("$controller_name/deleteItem/$line", '<span class="glyphicon glyphicon-trash"></span>');
+                                echo form_button(
+                                    'delete_item_button_' . $line,
+                                    '<span class="glyphicon glyphicon-trash"></span>',
+                                    ['class' => 'btn btn-danger btn-sm delete_item_button', 'data-item-id' => $item['item_id']]
+                                );
                                 echo form_hidden('location', (string)$item['item_location']);
                                 echo form_input(['type' => 'hidden', 'name' => 'item_id', 'value' => $item['item_id']]);
                                 ?>
@@ -345,8 +349,8 @@ helper('url');
                     </tr>
                 </table>
 
-                <?= anchor(
-                    "$controller_name/removeCustomer",
+                <?= form_button(
+                    'remove_customer_button',
                     '<span class="glyphicon glyphicon-remove">&nbsp;</span>' . lang('Common.remove') . ' ' . lang('Customers.customer'),
                     ['class' => 'btn btn-danger btn-sm', 'id' => 'remove_customer_button', 'title' => lang('Common.remove') . ' ' . lang('Customers.customer')]
                 )
@@ -520,7 +524,11 @@ helper('url');
                         <tbody id="payment_contents">
                             <?php foreach ($payments as $payment_id => $payment) { ?>
                                 <tr>
-                                    <td><?= anchor("$controller_name/deletePayment/". esc(base64url_encode($payment_id), 'url'), '<span class="glyphicon glyphicon-trash"></span>') ?></td>
+                                    <td><?= form_button(
+                                        'delete_payment_button_' . $payment_id,
+                                        '<span class="glyphicon glyphicon-trash"></span>',
+                                        ['class' => 'btn btn-danger btn-sm delete_payment_button', 'data-payment-id' => base64url_encode($payment_id)]
+                                    ) ?></td>
                                     <td><?= $payment['payment_type'] ?></td>
                                     <td style="text-align: right;"><?= to_currency($payment['payment_amount']) ?></td>
                                 </tr>
