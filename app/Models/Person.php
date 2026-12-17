@@ -120,7 +120,6 @@ class Person extends Model
      * Gets information about people as an array of rows
      *
      * @param array $person_ids array of people identifiers
-     *
      */
     public function get_multiple_info(array $person_ids): ResultInterface
     {

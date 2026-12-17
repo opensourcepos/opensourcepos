@@ -1413,7 +1413,6 @@ class Item extends Model
      *
      * used in receiving-process to update cost-price if changed
      * caution: must be used before item_quantities gets updated, otherwise the average price is wrong!
-     *
      */
     public function change_cost_price(int $itemId, float $itemsReceived, float $newPrice, ?float $oldPrice = null): bool
     {

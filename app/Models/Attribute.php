@@ -1079,7 +1079,6 @@ class Attribute extends Model
     }
 
     /**
-     *
      * @param array $attributes attributes that need to be fixed
      * @param string $definitionType This dictates what column should be populated in any new attribute_values that are created
      */

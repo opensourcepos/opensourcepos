@@ -8,10 +8,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 
 /**
- *
- *
  * @property module module
- *
  */
 class Employees extends Persons
 {

@@ -8,7 +8,6 @@ use App\Models\Sale;
  * Token_invoice_count class
  *
  * @property sale sale
- *
  */
 class Token_invoice_count extends Token
 {

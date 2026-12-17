@@ -207,7 +207,6 @@ class Attributes extends Secure_Controller
     }
 
     /**
-     *
      * @noinspection PhpUnused
      */
     public function getSuggestAttribute(int $definition_id): ResponseInterface

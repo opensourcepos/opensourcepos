@@ -19,7 +19,6 @@ use Config\Services;
  * @property module module
  * @property array global_view_data
  * @property session session
- *
  */
 class Secure_Controller extends BaseController
 {

@@ -8,8 +8,6 @@ use App\Models\Appconfig;
 use CodeIgniter\Database\ResultInterface;
 
 /**
- *
- *
  * @property appconfig appconfig
  * @property tax_lib tax_lib
  */

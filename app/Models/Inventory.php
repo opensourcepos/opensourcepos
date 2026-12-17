@@ -9,7 +9,6 @@ use CodeIgniter\Model;
  * Inventory class
  *
  * @property employee employee
- *
  */
 class Inventory extends Model
 {

@@ -9,8 +9,6 @@ use ReflectionException;
 
 /**
  * Appconfig class
- *
- *
  */
 class Appconfig extends Model
 {
