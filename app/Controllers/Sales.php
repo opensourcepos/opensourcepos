@@ -21,6 +21,7 @@ use App\Models\Tokens\Token_invoice_count;
 use App\Models\Tokens\Token_customer;
 use App\Models\Tokens\Token_invoice_sequence;
 use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 use Config\Database;
@@ -79,7 +80,6 @@ class Sales extends Secure_Controller
     /**
      * Load the sale edit modal. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function getManage(): ResponseInterface|string
@@ -128,10 +128,6 @@ class Sales extends Secure_Controller
         }
     }
 
-    /**
-     * @param int $rowId
-     * @return ResponseInterface
-     */
     public function getRow(int $rowId): ResponseInterface
     {
         $personId = $this->session->get('person_id');
@@ -146,9 +142,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON($dataRow);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function getSearch(): ResponseInterface
     {
         $personId = $this->session->get('person_id');
@@ -261,7 +254,6 @@ class Sales extends Secure_Controller
     /**
      * Gets search suggestions for an item or item kit. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getItemSearch(): ResponseInterface
@@ -271,9 +263,15 @@ class Sales extends Secure_Controller
             ? $this->request->getGet('term')
             : null;
 
-        if ($this->sale_lib->get_mode() == 'return' && $this->sale->isValidReceipt($receipt)) {
-            // If a valid receipt or invoice was found the search term will be replaced with a receipt number (POS #)
-            $suggestions[] = $receipt;
+        if ($this->sale_lib->get_mode() == 'return') {
+            if (ctype_digit(trim($receipt))) {
+                $receipt = 'POS ' . trim($receipt);
+            }
+
+            if ($this->sale->isValidReceipt($receipt)) {
+                // If a valid receipt or invoice was found the search term will be replaced with a receipt number (POS #)
+                $suggestions[] = $receipt;
+            }
         }
         $suggestions = array_merge($suggestions, $this->item->get_search_suggestions($search, ['search_custom' => false, 'is_deleted' => false], true));
         $suggestions = array_merge($suggestions, $this->item_kit->get_search_suggestions($search));
@@ -281,9 +279,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term') != ''
@@ -298,7 +293,6 @@ class Sales extends Secure_Controller
     /**
      * Set a given customer. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postSelectCustomer(): ResponseInterface|string
@@ -321,7 +315,6 @@ class Sales extends Secure_Controller
     /**
      * Changes the sale mode in the register to carry out different types of sales
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postChangeMode(): ResponseInterface|string
@@ -367,10 +360,6 @@ class Sales extends Secure_Controller
         return $this->reload();
     }
 
-    /**
-     * @param int $sale_type
-     * @return ResponseInterface|string
-     */
     public function change_register_mode(int $sale_type): ResponseInterface|string
     {
         $mode = match ($sale_type) {
@@ -389,7 +378,6 @@ class Sales extends Secure_Controller
     /**
      * Sets the sales comment. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetComment(): ResponseInterface
@@ -434,7 +422,6 @@ class Sales extends Secure_Controller
     /**
      * Sets the flag to include prices in the work order. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetPriceWorkOrders(): ResponseInterface
@@ -447,7 +434,6 @@ class Sales extends Secure_Controller
     /**
      * Sets the flag to email receipt to the customer. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetEmailReceipt(): ResponseInterface
@@ -459,7 +445,6 @@ class Sales extends Secure_Controller
     /**
      * Add a payment to the sale. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postAddPayment(): ResponseInterface|string
@@ -598,7 +583,6 @@ class Sales extends Secure_Controller
     /**
      * Multiple Payments. Used in app/Views/sales/register.php
      *
-     * @param string $payment_id
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
@@ -641,6 +625,10 @@ class Sales extends Secure_Controller
         $mode = $this->sale_lib->get_mode();
         $quantity = ($mode == 'return') ? -$quantity : $quantity;
         $item_location = $this->sale_lib->get_sale_location();
+
+        if ($mode == 'return' && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
+            $item_id_or_number_or_item_kit_or_receipt = 'POS ' . trim($item_id_or_number_or_item_kit_or_receipt);
+        }
 
         if ($mode == 'return' && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
@@ -694,8 +682,6 @@ class Sales extends Secure_Controller
     /**
      * Edit an item in the sale. Used in app/Views/sales/register.php
      *
-     * @param string $line
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postEditItem(string $line): ResponseInterface|string
@@ -776,7 +762,6 @@ class Sales extends Secure_Controller
     /**
      * Deletes an item specified in the parameter from the shopping cart. Used in app/Views/sales/register.php
      *
-     * @param int $itemId
      * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
@@ -811,7 +796,6 @@ class Sales extends Secure_Controller
     /**
      * Complete and finalize a sale. Used in app/Views/sales/register.php
      *
-     * @return string
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -970,6 +954,10 @@ class Sales extends Secure_Controller
                     return $this->reload($data);
                 } else {
                     $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['sale_id']);
+
+                    $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                    triggerPluginEvent('sale_completed', $data['sale_id_num'], $saleType, $pluginData);
+
                     $this->sale_lib->clear_all();
                     return view('sales/' . $invoiceView, $data);
                 }
@@ -1092,6 +1080,14 @@ class Sales extends Secure_Controller
                 }
                 $data['receipt_template_view'] = $receiptTemplate;
 
+                $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                if ($this->sale_lib->is_return_mode()) {
+                    $originalSaleId = $this->sale_lib->getReturnOriginalSaleId();
+                    triggerPluginEvent('return_completed', $data['sale_id_num'], $originalSaleId, $pluginData);
+                } else {
+                    triggerPluginEvent('sale_completed', $data['sale_id_num'], $saleType, $pluginData);
+                }
+
                 $this->sale_lib->clear_all();
                 return view('sales/receipt', $data);
             }
@@ -1101,9 +1097,6 @@ class Sales extends Secure_Controller
     /**
      * Email PDF invoice to customer. Used in app/Views/sales/form.php, invoice.php, quote.php, tax_invoice.php and work_order.php
      *
-     * @param int $saleId
-     * @param string $type
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSendPdf(int $saleId, string $type = 'invoice'): ResponseInterface
@@ -1158,8 +1151,6 @@ class Sales extends Secure_Controller
     /**
      * Emails sales receipt to customer. Used in app/Views/sales/receipt.php
      *
-     * @param int $saleId
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSendReceipt(int $saleId): ResponseInterface
@@ -1195,12 +1186,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
-    /**
-     * @param int $customer_id
-     * @param array $data
-     * @param bool $stats
-     * @return array|stdClass|string|null
-     */
     private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
     {
         $customer_info = '';
@@ -1263,10 +1248,6 @@ class Sales extends Secure_Controller
         return $customer_info;
     }
 
-    /**
-     * @param $saleId
-     * @return array
-     */
     private function _load_sale_data($saleId): array
     {
         $this->sale_lib->clear_all();
@@ -1391,10 +1372,6 @@ class Sales extends Secure_Controller
             : null;
     }
 
-    /**
-     * @param array $data
-     * @return void
-     */
     private function reload(array $data = []): ResponseInterface|string
     {
         $saleId = $this->session->get('sale_id');
@@ -1486,6 +1463,7 @@ class Sales extends Secure_Controller
         $data['work_order_number'] = $this->sale_lib->get_work_order_number();
         $data['keyboardShortcuts'] = $this->sale_lib->getKeyShortcuts();
 
+    
         if ($this->sale_lib->get_mode() == 'sale_invoice') {
             $data['mode_label'] = lang('Sales.invoice');
             $data['customer_required'] = lang('Sales.customer_required');
@@ -1509,7 +1487,6 @@ class Sales extends Secure_Controller
     /**
      * Load the sales receipt for a sale. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @noinspection PhpUnused
      */
@@ -1530,7 +1507,6 @@ class Sales extends Secure_Controller
     /**
      * Loads the sales invoice for a sale. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @noinspection PhpUnused
      */
@@ -1551,7 +1527,6 @@ class Sales extends Secure_Controller
     /**
      * Edits an existing sale or work order. Used in app/Views/sales/form.php
      *
-     * @param int $saleId
      * @return string
      * @throws ReflectionException
      */
@@ -1611,8 +1586,6 @@ class Sales extends Secure_Controller
     }
 
     /**
-     * @param int $saleId
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postDelete(int $saleId = NEW_ENTRY, bool $updateInventory = true): ResponseInterface
@@ -1637,11 +1610,6 @@ class Sales extends Secure_Controller
         }
     }
 
-    /**
-     * @param int $saleId
-     * @param bool $updateInventory
-     * @return ResponseInterface
-     */
     public function restore(int $saleId = NEW_ENTRY, bool $updateInventory = true): ResponseInterface
     {
         $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
@@ -1667,8 +1635,6 @@ class Sales extends Secure_Controller
     /**
      * This saves the sale from the update sale view (sales/form).
      * It only updates the sales table and payments.
-     * @param int $saleId
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postSave(int $saleId = NEW_ENTRY): ResponseInterface
@@ -1681,6 +1647,7 @@ class Sales extends Secure_Controller
 
         $newdate = $this->request->getPost('date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
+        $submittedEmployeeId = $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT);
         $inventory = model(Inventory::class);
         $dateFormatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $newdate);
         $saleTime = $dateFormatter->format('Y-m-d H:i:s');
@@ -1688,10 +1655,13 @@ class Sales extends Secure_Controller
         $saleData = [
             'sale_time'      => $saleTime,
             'customer_id'    => $this->request->getPost('customer_id') != '' ? $this->request->getPost('customer_id', FILTER_SANITIZE_NUMBER_INT) : null,
-            'employee_id'    => $this->request->getPost('employee_id') != '' ? $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT) : null,
             'comment'        => $this->request->getPost('comment', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'invoice_number' => $this->request->getPost('invoice_number') != '' ? $this->request->getPost('invoice_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null
         ];
+
+        if ($this->employee->has_grant('employees', $employeeId)) {
+            $saleData['employee_id'] = !empty($submittedEmployeeId) ? $submittedEmployeeId : null;
+        }
 
         // Validate reference_code for the new payment if applicable
         $paymentTypeNewCheck = $this->request->getPost('payment_type_new', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -1721,11 +1691,25 @@ class Sales extends Secure_Controller
         $amountTendered = 0;
         $numberOfPayments = $this->request->getPost('number_of_payments', FILTER_SANITIZE_NUMBER_INT);
         for ($i = 0; $i < $numberOfPayments; ++$i) {
+            $isStoredPayment = false;
             $paymentId = $this->request->getPost("payment_id_$i", FILTER_SANITIZE_NUMBER_INT);
             $paymentType = $this->request->getPost("payment_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $paymentAmount = parse_decimals($this->request->getPost("payment_amount_$i"));
             $refundType = $this->request->getPost("refund_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $cashRefund = parse_decimals($this->request->getPost("refund_amount_$i"));
+
+            // Existing payments: amounts must come from the database, not the request.
+            // The code comment above states only the payment type may change for past payments.
+            if ($paymentId != NEW_ENTRY) {
+                $existingPayment = db_connect()->table('sales_payments')
+                    ->where('payment_id', $paymentId)->get()->getRowArray();
+                if ($existingPayment) {
+                    $paymentAmount = $existingPayment['payment_amount'];
+                    $cashRefund = $existingPayment['cash_refund'];
+                    $isStoredPayment = true;
+                }
+            }
+
             $referenceCode = $this->request->getPost("reference_code_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?: null;
 
             $cashAdjustment = $paymentType == lang('Sales.cash_adjustment') ? CASH_ADJUSTMENT_TRUE : CASH_ADJUSTMENT_FALSE;
@@ -1735,7 +1719,7 @@ class Sales extends Secure_Controller
             }
 
             // Non-cash positive refund amounts
-            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0) {
+            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
                 $paymentAmount = $paymentAmount - $cashRefund;
@@ -1846,7 +1830,6 @@ class Sales extends Secure_Controller
      * If the current sale is already suspended then update the existing suspended sale otherwise create
      * it as a new suspended sale. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postSuspend(): ResponseInterface|string
@@ -1891,7 +1874,6 @@ class Sales extends Secure_Controller
 
     /**
      * List suspended sales
-     * @return string
      */
     public function getSuspended(): string
     {
@@ -1933,7 +1915,6 @@ class Sales extends Secure_Controller
     /**
      * Show Keyboard shortcut modal. Used in app/Views/sales/register.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getSalesKeyboardHelp(): string
@@ -1946,7 +1927,6 @@ class Sales extends Secure_Controller
     /**
      * Check the validity of an invoice number. Used in app/Views/sales/form.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckInvoiceNumber(): ResponseInterface
@@ -1957,10 +1937,6 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(!$exists ? 'true' : 'false');
     }
 
-    /**
-     * @param array $cart
-     * @return array
-     */
     public function get_filtered(array $cart): array
     {
         $filtered_cart = [];
@@ -1981,76 +1957,71 @@ class Sales extends Secure_Controller
     /**
      * Update the item number in the register. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postChangeItemNumber(): ResponseInterface
     {
-        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
-        $itemNumber = $this->request->getPost('item_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $this->item->update_item_number($itemId, $itemNumber);
-        $cart = $this->sale_lib->get_cart();
-        $x = $this->search_cart_for_item_id($itemId, $cart);
-        if ($x !== null) {
-            $cart[$x]['item_number'] = $itemNumber;
-        }
-        $this->sale_lib->set_cart($cart);
-        return $this->response->setJSON(['success' => true]);
+        return $this->postChangeItemField('item_number', 'item_id', 'item_number');
     }
 
     /**
      * Change a given item name. Used in app/Views/sales/register.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postChangeItemName(): ResponseInterface
     {
-        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
-        $name = $this->request->getPost('item_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-
-        $this->item->update_item_name($itemId, $name);
-
-        $cart = $this->sale_lib->get_cart();
-        $x = $this->search_cart_for_item_id($itemId, $cart);
-
-        if ($x !== null) {
-            $cart[$x]['name'] = $name;
-        }
-
-        $this->sale_lib->set_cart($cart);
-        return $this->response->setJSON(['success' => true]);
+        return $this->postChangeItemField('item_name', 'item_id', 'name');
     }
 
     /**
      * Update the given item description.  Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postChangeItemDescription(): ResponseInterface
     {
-        $itemId = $this->request->getPost('item_id', FILTER_SANITIZE_NUMBER_INT);
-        $description = $this->request->getPost('item_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-
-        $this->item->update_item_description($itemId, $description);
-
-        $cart = $this->sale_lib->get_cart();
-        $x = $this->search_cart_for_item_id($itemId, $cart);
-
-        if ($x !== null) {
-            $cart[$x]['description'] = $description;
-        }
-
-        $this->sale_lib->set_cart($cart);
-        return $this->response->setJSON(['success' => true]);
+        return $this->postChangeItemField('item_description', 'item_id', 'description');
     }
 
     /**
-     * @param int $search_item_id
-     * @param array $shopping_cart
-     * @return int|string|null
+     * Change an item field (name, description, or item_number).
+     * Allowed when the item's current type is ITEM_TEMP, or the user holds the items grant.
      */
+    private function postChangeItemField(string $requestKey, string $idKey, string $cartField): ResponseInterface
+    {
+        $itemId = $this->request->getPost($idKey, FILTER_SANITIZE_NUMBER_INT);
+        $fieldValue = $this->request->getPost($requestKey, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        $cart = $this->sale_lib->get_cart();
+        $line = $this->search_cart_for_item_id($itemId, $cart);
+        $itemInfo = $this->item->getInfo($itemId);
+        $isTempItem = isset($itemInfo->item_type) && (int) $itemInfo->item_type === ITEM_TEMP;
+
+        if (!($isTempItem && $line !== null) && !$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        }
+
+        switch ($cartField) {
+            case 'item_number':
+                $this->item->update_item_number($itemId, $fieldValue);
+                break;
+            case 'name':
+                $this->item->update_item_name($itemId, $fieldValue);
+                break;
+            case 'description':
+                $this->item->update_item_description($itemId, $fieldValue);
+                break;
+        }
+
+        if ($line !== null) {
+            $cart[$line][$cartField] = $fieldValue;
+        }
+        $this->sale_lib->set_cart($cart);
+
+        return $this->response->setJSON(['success' => true]);
+    }
+
     public function search_cart_for_item_id(int $search_item_id, array $shopping_cart): int|string|null
     {
         foreach ($shopping_cart as $key => $val) {
@@ -2062,4 +2033,3 @@ class Sales extends Secure_Controller
         return null;
     }
 }
-# trigger-ci

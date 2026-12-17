@@ -13,6 +13,7 @@ use App\Models\Item_taxes;
 use App\Models\Stock_location;
 use App\Models\Supplier;
 use App\Models\Tax_category;
+use CodeIgniter\Events\Events;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Images\Handlers\BaseHandler;
@@ -69,9 +70,6 @@ class Items extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $this->session->set('allow_temp_items', 0);
@@ -319,8 +317,6 @@ class Items extends Secure_Controller
 
     /**
      * AJAX function. Processes thumbnail of image. Called via tabular_helper
-     * @param string $picFilename
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getPicThumb(string $picFilename): ResponseInterface
@@ -367,7 +363,6 @@ class Items extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function suggest_search(): ResponseInterface
@@ -385,7 +380,6 @@ class Items extends Secure_Controller
 
     /**
      * AJAX Function used to get search suggestions from the model and return them in JSON format
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggest(): ResponseInterface
@@ -397,7 +391,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestLowSell(): ResponseInterface
@@ -408,7 +401,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestKits(): ResponseInterface
@@ -420,7 +412,6 @@ class Items extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for. Called from the view.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestCategory(): ResponseInterface
@@ -432,7 +423,6 @@ class Items extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestLocation(): ResponseInterface
@@ -442,10 +432,6 @@ class Items extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @param string $itemIds
-     * @return ResponseInterface
-     */
     public function getRow(string $itemIds): ResponseInterface
     {
         $locationId = $this->item_lib->get_item_location();
@@ -464,10 +450,6 @@ class Items extends Secure_Controller
         return $this->response->setJSON($result);
     }
 
-    /**
-     * @param int $item_id
-     * @return string
-     */
     public function getView(int $item_id = NEW_ENTRY): string
     {
         $item_id ??= NEW_ENTRY;
@@ -606,8 +588,6 @@ class Items extends Secure_Controller
     /**
      * AJAX called function which returns the update inventory form view for an item
      *
-     * @param int $item_id
-     * @return string
      * @noinspection PhpUnused
      */
     public function getInventory(int $item_id = NEW_ENTRY): string
@@ -635,8 +615,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $item_id
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCountDetails(int $item_id = NEW_ENTRY): string
@@ -716,7 +694,6 @@ class Items extends Secure_Controller
      *  AJAX called function that generates barcodes for selected items.
      *
      * @param string $item_ids Colon separated list of item_id values to generate barcodes for.
-     * @return string
      * @noinspection PhpUnused
      */
     public function getGenerateBarcodes(string $item_ids): string
@@ -741,9 +718,6 @@ class Items extends Secure_Controller
 
     /**
      * Gathers attribute value information for an item and returns it in a view.
-     *
-     * @param int $item_id
-     * @return string
      */
     public function getAttributes(int $item_id = NEW_ENTRY): string
     {
@@ -777,8 +751,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $item_id
-     * @return string
      * @noinspection PhpUnused
      */
     public function postAttributes(int $item_id = NEW_ENTRY): string
@@ -815,7 +787,6 @@ class Items extends Secure_Controller
     /**
      * Edit multiple items. Used in app/Views/items/manage.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getBulkEdit(): string
@@ -919,8 +890,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param int $itemId
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postSave(int $itemId = NEW_ENTRY): ResponseInterface
@@ -948,7 +917,7 @@ class Items extends Secure_Controller
         $costPrice = parse_decimals($this->request->getPost('cost_price'));
         $unitPrice = parse_decimals($this->request->getPost('unit_price'));
         $reorderLevel = parse_quantity($this->request->getPost('reorder_level'));
-        $qtyPerPack = parse_quantity($this->request->getPost('qty_per_pack') ?? '');
+        $quantityPerPack = parse_quantity($this->request->getPost('qty_per_pack') ?? '');
 
         // Save item data
         $itemData = [
@@ -965,7 +934,7 @@ class Items extends Secure_Controller
             'receiving_quantity'    => $receivingQuantity,
             'allow_alt_description' => $this->request->getPost('allow_alt_description') != null,
             'is_serialized'         => $this->request->getPost('is_serialized') != null,
-            'qty_per_pack'          => $this->request->getPost('qty_per_pack') == null ? 1 : parse_quantity($qtyPerPack),
+            'qty_per_pack'          => $this->request->getPost('qty_per_pack') == null ? 1 : parse_quantity($quantityPerPack),
             'pack_name'             => $this->request->getPost('pack_name') == null ? $defaultPackName : $this->request->getPost('pack_name'),
             'low_sell_item_id'      => $this->request->getPost('low_sell_item_id') === null ? $itemId : intval($this->request->getPost('low_sell_item_id')),
             'deleted'               => $this->request->getPost('is_deleted') != null,
@@ -1094,21 +1063,26 @@ class Items extends Secure_Controller
         // Check all success conditions before committing
         if ($success && $uploadSuccess) {
             $db->transCommit();
+
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('item_saved', [$itemId], $pluginData, ['source' => 'form', 'new_item_ids' => $newItem ? [$itemId] : []]);
+
             $message = lang('Items.successful_' . ($newItem ? 'adding' : 'updating')) . ' ' . $itemData['name'];
 
             return $this->response->setJSON(['success' => true, 'message' => $message, 'id' => $itemId]);
+        } else {
+            $message = lang('Items.error_adding_updating') . ' ' . $itemData['name'];
+
+            // Rollback on failure
+            $db->transRollback();
+            $message = $uploadSuccess ? lang('Items.error_adding_updating') . ' ' . $itemData['name'] : strip_tags($uploadData['error']);
+
+            return $this->response->setJSON(['success' => false, 'message' => $message, 'id' => $itemId ?? NEW_ENTRY]);
         }
-
-        // Rollback on failure
-        $db->transRollback();
-        $message = $uploadSuccess ? lang('Items.error_adding_updating') . ' ' . $itemData['name'] : strip_tags($uploadData['error']);
-
-        return $this->response->setJSON(['success' => false, 'message' => $message, 'id' => $itemId]);
     }
 
     /**
      * Let files be uploaded with their original name
-     * @return array
      */
     private function upload_image(): array
     {
@@ -1156,7 +1130,6 @@ class Items extends Secure_Controller
     /**
      * Ajax call to check to see if the item number, a.k.a. barcode, is already used by another item
      * If it exists then that is an error condition so return true for "error found"
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckItemNumber(): ResponseInterface
@@ -1168,8 +1141,6 @@ class Items extends Secure_Controller
 
     /**
      * Checks to see if an item kit with the same name as the item already exists.
-     *
-     * @return ResponseInterface
      */
     public function check_kit_exists(): ResponseInterface
     {
@@ -1183,20 +1154,17 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @param $item_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
-    public function getRemoveLogo($item_id): ResponseInterface
+    public function postRemoveLogo($item_id): ResponseInterface
     {
-        $item_data = ['pic_filename' => null];
-        $result = $this->item->save_value($item_data, $item_id);
+        $data = ['pic_filename' => null];
+        $saved = $this->item->save_value($data, $item_id);
 
-        return $this->response->setJSON(['success' => $result]);
+        return $this->response->setJSON(['success' => $saved]);
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -1246,7 +1214,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postBulkUpdate(): ResponseInterface
@@ -1284,14 +1251,13 @@ class Items extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $items_to_delete = $this->request->getPost('ids');
 
         if ($this->item->delete_list($items_to_delete)) {
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('item_deleted', $items_to_delete, $pluginData);
             $message = lang('Items.successful_deleted') . ' ' . count($items_to_delete) . ' ' . lang('Items.one_or_multiple');
             return $this->response->setJSON(['success' => true, 'message' => $message]);
         } else {
@@ -1302,7 +1268,6 @@ class Items extends Secure_Controller
     /**
      * Generates a template CSV file for item import/update containing headers for current stock locations and attributes. Used in app/Views/items/form_csv_import.php
      *
-     * @return DownloadResponse
      * @noinspection PhpUnused
      */
     public function getGenerateCsvFile(): DownloadResponse
@@ -1317,7 +1282,6 @@ class Items extends Secure_Controller
     }
 
     /**
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCsvImport(): string
@@ -1326,8 +1290,7 @@ class Items extends Secure_Controller
     }
 
     /**
-     * Imports items from a CSV formatted file.
-     * @return ResponseInterface
+     * Imports items from a CSV-formatted file.
      * @noinspection PhpUnused
      */
     public function postImportCsvFile(): ResponseInterface
@@ -1369,6 +1332,8 @@ class Items extends Secure_Controller
                     $db = db_connect();
                     $db->transBegin();
 
+                    $itemIds = [];
+                    $newItemIds = [];
                     foreach ($csvRows as $key => $row) {
                         $isFailedRow = false;
                         $itemId = (int)$row['Id'];
@@ -1441,6 +1406,12 @@ class Items extends Secure_Controller
                             if ($isUpdate) {
                                 $itemData = array_merge($itemData, get_object_vars($this->item->get_info_by_id_or_number($itemId)));
                             }
+
+                            $itemIds[] = $itemData['item_id'];
+
+                            if (!$isUpdate) {
+                                $newItemIds[] = $itemData['item_id'];
+                            }
                         } else {
                             $failedRow = $key + 2;
                             $failCodes[] = $failedRow;
@@ -1460,6 +1431,9 @@ class Items extends Secure_Controller
                     } else {
                         $db->transCommit();
                         $this->attribute->deleteOrphanedValues();
+
+                        $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                        triggerPluginEvent('item_saved', $itemIds, $pluginData, ['source' => 'csv_import', 'new_item_ids' => $newItemIds]);
 
                         return $this->response->setJSON(['success' => true, 'message' => lang('Items.csv_import_success')]);
                     }
@@ -1490,8 +1464,6 @@ class Items extends Secure_Controller
     /**
      * Validates that stock location columns in CSV row are valid locations
      *
-     * @param array $row
-     * @param array $allowedLocations
      * @return array Returns array of invalid location names, empty if all valid
      */
     private function validateCSVStockLocations(array $row, array $allowedLocations): array
@@ -1514,11 +1486,6 @@ class Items extends Secure_Controller
     /**
      * Checks the entire line of data in an import file for errors
      *
-     * @param array $row
-     * @param array $itemData
-     * @param array $allowedStockLocations
-     * @param array $definitionNames
-     * @param array $attributeData
      * @return    bool    Returns false if all data checks out and true when there is an error in the data
      */
     private function validateCSVData(array $row, array $itemData, array $allowedStockLocations, array $definitionNames, array $attributeData): bool
@@ -1631,10 +1598,6 @@ class Items extends Secure_Controller
     /**
      * Saves inventory quantities for the row in the appropriate stock locations.
      *
-     * @param array $row
-     * @param array $item_data
-     * @param array $allowed_locations
-     * @param int $employee_id
      * @return bool Returns true on success, false on failure
      * @throws ReflectionException
      */
@@ -1678,8 +1641,6 @@ class Items extends Secure_Controller
     /**
      * Saves the tax data found in the line of the CSV items import file
      *
-     * @param array $row
-     * @param array $item_data
      * @return bool Returns true on success, false on failure
      */
     private function save_tax_data(array $row, array $item_data): bool

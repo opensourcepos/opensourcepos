@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
 use CodeIgniter\Test\CIUnitTestCase;
@@ -57,8 +59,8 @@ class ItemSearchTest extends CIUnitTestCase
 
         $this->assertCount(1, $results);
         $this->assertEquals($uniqueName, $results[0]->name);
-        $this->assertEquals(12.50, (float) $results[0]->cost_price);
-        $this->assertEquals(24.99, (float) $results[0]->unit_price);
+        $this->assertSame(12.50, (float) $results[0]->cost_price);
+        $this->assertSame(24.99, (float) $results[0]->unit_price);
     }
 
     public function testSearchExcludesNonMatchingItems(): void

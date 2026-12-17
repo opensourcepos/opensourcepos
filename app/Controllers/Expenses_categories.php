@@ -21,9 +21,6 @@ class Expenses_categories extends Secure_Controller
         $this->expense_category = model(Expense_category::class);
     }
 
-    /**
-     * @return void
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_expense_category_manage_table_headers();
@@ -83,10 +80,6 @@ class Expenses_categories extends Secure_Controller
         return $this->response->download($file['filename'], $file['body'], true);
     }
 
-    /**
-     * @param int $row_id
-     * @return void
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_expense_category_data_row($this->expense_category->get_info($row_id));
@@ -94,10 +87,6 @@ class Expenses_categories extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $expenseCategoryId
-     * @return void
-     */
     public function getView(int $expenseCategoryId = NEW_ENTRY): string
     {
         $data['category_info'] = $this->expense_category->get_info($expenseCategoryId);
@@ -105,10 +94,6 @@ class Expenses_categories extends Secure_Controller
         return view("expenses_categories/form", $data);
     }
 
-    /**
-     * @param int $expenseCategoryId
-     * @return void
-     */
     public function postSave(int $expenseCategoryId = NEW_ENTRY): ResponseInterface
     {
         $expenseCategoryData = [
@@ -140,9 +125,6 @@ class Expenses_categories extends Secure_Controller
         }
     }
 
-    /**
-     * @return void
-     */
     public function postDelete(): ResponseInterface
     {
         $expense_category_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);

@@ -42,6 +42,7 @@ const MENUBAR_ICONS = [
     { source: 'shop.svg', renamed: 'items.svg' },
     { source: 'smartphone.svg', renamed: 'messages.svg' },
     { source: 'tools.svg', renamed: 'migrate.svg' },
+    { source: 'plugin.svg', renamed: 'plugins.svg' },
     { source: 'dolly.svg', renamed: 'receivings.svg' },
     { source: 'bar-chart.svg', renamed: 'reports.svg' },
     { source: 'cart.svg', renamed: 'sales.svg' },
@@ -260,7 +261,8 @@ gulp.task('debug-js', function() {
         './public/js/imgpreview.full.jquery.js',
         './public/js/manage_tables.js',
         './public/js/report_tables.js',
-        './public/js/nominatim.autocomplete.js'
+        './public/js/nominatim.autocomplete.js',
+        './public/js/plugin_data_helper.js'
     ]).pipe(rev()).pipe(gulp.dest('public/resources/js'));
 
     const debugDeferredJs = gulp.src([
@@ -310,7 +312,8 @@ gulp.task('prod-js', function() {
         './public/js/imgpreview.full.jquery.js',
         './public/js/manage_tables.js',
         './public/js/report_tables.js',
-        './public/js/nominatim.autocomplete.js'
+        './public/js/nominatim.autocomplete.js',
+        './public/js/plugin_data_helper.js'
     ]).pipe(uglify());
 
     const coreBundleStream = streamSeries(preminifiedVendorJs, uglifiedAppJs)

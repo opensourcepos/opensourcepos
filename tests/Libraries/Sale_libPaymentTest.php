@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Libraries;
 
 use App\Libraries\Sale_lib;
@@ -58,9 +60,7 @@ class Sale_libPaymentTest extends CIUnitTestCase
             Sale::class,
             Stock_location::class,
         ] as $modelClass) {
-            $mock = $this->getMockBuilder($modelClass)
-                ->disableOriginalConstructor()
-                ->getMock();
+            $mock = $this->createMock($modelClass);
             Factories::injectMock('models', $modelClass, $mock);
         }
 

@@ -602,10 +602,8 @@ function itemExportHeaders(): array
 /**
  * Get the html data row for the item
  *
- * @param object $item
  * @param array $definitionNames Attribute definitions with types, keyed by definition_id (see Attribute::getDefinitionsByFlags(..., true))
  * @param array $taxPercentsByItemId Pre-computed tax percent strings, keyed by item_id (see Items::buildTaxPercentsByItem())
- * @return array
  */
 function getItemDataRow(object $item, array $definitionNames, array $taxPercentsByItemId): array
 {
@@ -857,11 +855,6 @@ function getItemKitExportRow(object $itemKit): array
     ];
 }
 
-/**
- * @param array $columns
- * @param array $row
- * @return array
- */
 function parse_attribute_values(array $columns, array $row): array
 {
     $attributeValues = [];
@@ -876,9 +869,7 @@ function parse_attribute_values(array $columns, array $row): array
 
 /**
  * @param array $definitionNames Array of definition_id => ['name' => name, 'type' => type] or definition_id => name
- * @param array $row
  * @param bool $raw When true, skip locale formatting of DECIMAL attributes and return the raw value instead
- * @return array
  */
 function expandAttributeValues(array $definitionNames, array $row, bool $raw = false): array
 {
@@ -923,18 +914,11 @@ function attribute_definition_headers(): array
     ];
 }
 
-/**
- * @return string
- */
 function get_attribute_definition_manage_table_headers(): string
 {
     return transform_headers(attribute_definition_headers());
 }
 
-/**
- * @param object $attributeRow
- * @return array
- */
 function get_attribute_definition_data_row(object $attributeRow): array
 {
 
@@ -1289,7 +1273,6 @@ function getCashupExportRow(object $cashUp): array
 
 /**
  * Returns the right-most part of the controller name
- * @return string
  */
 function get_controller(): string
 {
@@ -1297,6 +1280,55 @@ function get_controller(): string
     $controller_name = strtolower($router->controllerName());
     $controller_name_parts = explode('\\', $controller_name);
     return end($controller_name_parts);
+}
+
+function pluginHeaders(): array
+{
+    return [
+        ['name'        => lang('Plugins.name'),    'escape' => false],
+        ['description' => lang('Plugins.description')],
+        ['version'     => lang('Plugins.version'), 'escape' => false],
+        ['status'      => lang('Plugins.status'),  'escape' => false],
+    ];
+}
+
+function getPluginManageTableHeaders(): string
+{
+    return transform_headers(pluginHeaders(), false, true);
+}
+
+function getPluginDataRow(array $plugin): array
+{
+    $pluginId = $plugin['id'];
+
+    $statusHtml = $plugin['enabled']
+        ? '<span class="label label-success">' . lang('Plugins.active') . '</span>'
+        : '<span class="label label-default">' . lang('Plugins.inactive') . '</span>';
+
+    $editHtml = $plugin['enabled']
+        ? '<button class="btn btn-warning btn-xs plugin-action" data-action="disable" data-plugin-id="' . esc($pluginId) . '">'
+          . '<span class="glyphicon glyphicon-pause"></span> ' . lang('Plugins.disable') . '</button>'
+        : '<button class="btn btn-success btn-xs plugin-action" data-action="enable" data-plugin-id="' . esc($pluginId) . '">'
+          . '<span class="glyphicon glyphicon-play"></span> ' . lang($plugin['installed'] ? 'Plugins.enable' : 'Plugins.install') . '</button>';
+
+    if ($plugin['has_config'] && $plugin['enabled']) {
+        $editHtml .= ' <button class="btn btn-primary btn-xs plugin-config" data-plugin-id="' . esc($pluginId) . '">'
+            . '<span class="glyphicon glyphicon-cog"></span> ' . lang('Plugins.configure') . '</button>';
+    }
+
+    if (!$plugin['enabled'] && $plugin['installed']) {
+        $editHtml .= ' <button class="btn btn-danger btn-xs plugin-action" data-action="uninstall" data-plugin-id="' . esc($pluginId) . '">'
+            . '<span class="glyphicon glyphicon-trash"></span> ' . lang('Plugins.uninstall') . '</button>';
+    }
+
+    return [
+        'plugin_id'   => $pluginId,
+        'name'        => '<strong>' . esc($plugin['name']) . '</strong><br><small class="text-muted">' . esc($pluginId) . '</small>',
+        'description' => esc($plugin['description']),
+        'version'     => '<span class="label label-default">' . esc($plugin['version']) . '</span>',
+        'status'      => $statusHtml,
+        'edit'        => $editHtml,
+    ];
 }
 
 /**

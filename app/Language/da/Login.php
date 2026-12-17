@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => '',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'For mange forsøg. Vent et øjeblik, og prøv igen.',
     'username'                      => '',

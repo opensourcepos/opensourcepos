@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
-use App\Libraries\Mailchimp_lib;
 use App\Libraries\Receiving_lib;
 use App\Libraries\Sale_lib;
 use App\Libraries\Tax_lib;
@@ -207,7 +206,6 @@ class Config extends Secure_Controller
 
     /**
      * This function loads all the available themes in the dist/bootswatch directory
-     * @return array
      */
     private function _themes(): array
     {
@@ -228,9 +226,6 @@ class Config extends Secure_Controller
         return $themes;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['config'] = $this->config;
@@ -266,7 +261,6 @@ class Config extends Secure_Controller
         $data['selected_image_allowed_types'] = explode(',', $this->config['image_allowed_types']);
 
         // Integrations Related fields
-        $data['mailchimp']     = [];
         $data['smtp_pass_set'] = !empty($this->config['smtp_pass']);
         $data['msg_pwd_set']   = !empty($this->config['msg_pwd']);
 
@@ -276,22 +270,8 @@ class Config extends Secure_Controller
                 $this->encrypter = Services::encrypter();
             }
 
-            $data['mailchimp']['api_key']     = '';
-            $data['mailchimp']['api_key_set'] = !empty($this->config['mailchimp_api_key']);
-
-            $data['mailchimp']['list_id'] = (isset($this->config['mailchimp_list_id']) && !empty($this->config['mailchimp_list_id']))
-                ? $this->encrypter->decrypt($this->config['mailchimp_list_id'])
-                : '';
-
-            // Remove any backup of .env created by check_encryption()
             removeBackup();
-        } else {
-            $data['mailchimp']['api_key']     = '';
-            $data['mailchimp']['api_key_set'] = false;
-            $data['mailchimp']['list_id']     = '';
         }
-
-        $data['mailchimp']['lists'] = $this->_mailchimp();
 
         return view('configs/manage', $data);
     }
@@ -300,7 +280,6 @@ class Config extends Secure_Controller
      * Saves company information. Used in app/Views/configs/info_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInfo(): ResponseInterface
@@ -331,9 +310,6 @@ class Config extends Secure_Controller
     }
 
 
-    /**
-     * @return array
-     */
     private function upload_logo(): array
     {
         $file = $this->request->getFile('company_logo');
@@ -380,7 +356,6 @@ class Config extends Secure_Controller
      * Saves general configuration. Used in app/Views/configs/general_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveGeneral(): ResponseInterface
@@ -451,7 +426,6 @@ class Config extends Secure_Controller
     /**
      * Checks a number against the currently selected locale. Used in app/Views/configs/locale_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckNumberLocale(): ResponseInterface
@@ -492,7 +466,6 @@ class Config extends Secure_Controller
      * Saves locale configuration. Used in app/Views/configs/locale_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocale(): ResponseInterface
@@ -545,7 +518,6 @@ class Config extends Secure_Controller
      * Saves email configuration. Used in app/Views/configs/email_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveEmail(): ResponseInterface
@@ -598,7 +570,6 @@ class Config extends Secure_Controller
      * Saves SMS message configuration. Used in app/Views/configs/message_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveMessage(): ResponseInterface
@@ -624,85 +595,8 @@ class Config extends Secure_Controller
     }
 
     /**
-     * This function fetches all the available lists from Mailchimp for the given API key
-     */
-    private function _mailchimp(string $api_key = ''): array
-    {
-        $mailchimp_lib = new Mailchimp_lib(['api_key' => $api_key]);
-
-        $result = [];
-
-        $lists = $mailchimp_lib->getLists();
-        if ($lists !== false) {
-            if (is_array($lists) && !empty($lists['lists']) && is_array($lists['lists'])) {
-                foreach ($lists['lists'] as $list) {
-                    $result[$list['id']] = $list['name'] . ' [' . $list['stats']['member_count'] . ']';
-                }
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Gets Mailchimp lists when a valid API key is inserted. Used in app/Views/configs/integrations_config.php
-     *
-     * @return ResponseInterface
-     * @noinspection PhpUnused
-     */
-    public function postCheckMailchimpApiKey(): ResponseInterface
-    {
-        $lists = $this->_mailchimp($this->request->getPost('mailchimp_api_key'));
-        $success = count($lists) > 0;
-
-        return $this->response->setJSON([
-            'success'         => $success,
-            'message'         => lang('Config.mailchimp_key_' . ($success ? '' : 'un') . 'successfully'),
-            'mailchimp_lists' => $lists
-        ]);
-    }
-
-    /**
-     * Saves Mailchimp configuration. Used in app/Views/configs/integrations_config.php
-     *
-     * @throws ReflectionException
-     * @return ResponseInterface
-     * @noinspection PhpUnused
-     */
-    public function postSaveMailchimp(): ResponseInterface
-    {
-        $postedKey  = (string) $this->request->getPost('mailchimp_api_key');
-        $postedList = (string) $this->request->getPost('mailchimp_list_id');
-
-        if (checkEncryption()) {
-            $api_key = $postedKey !== ''
-                ? $this->encrypter->encrypt($postedKey)
-                : (string) ($this->config['mailchimp_api_key'] ?? '');
-
-            $list_id = $postedList !== ''
-                ? $this->encrypter->encrypt($postedList)
-                : (string) ($this->config['mailchimp_list_id'] ?? '');
-        } else {
-            $api_key = $postedKey !== ''
-                ? (string) $postedKey
-                : (string) ($this->config['mailchimp_api_key'] ?? '');
-
-            $list_id = $postedList !== ''
-                ? (string) $postedList
-                : (string) ($this->config['mailchimp_list_id'] ?? '');
-        }
-
-        $batchSaveData = ['mailchimp_api_key' => $api_key, 'mailchimp_list_id' => $list_id];
-
-        $success = $this->appconfig->batch_save($batchSaveData);
-
-        return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
-    }
-
-    /**
      * Gets all stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getStockLocations(): string
@@ -712,9 +606,6 @@ class Config extends Secure_Controller
         return view('partial/stock_locations', ['stock_locations' => $stock_locations]);
     }
 
-    /**
-     * @return string
-     */
     public function getDinnerTables(): string
     {
         $dinner_tables = $this->dinner_table->get_all()->getResultArray();
@@ -725,8 +616,6 @@ class Config extends Secure_Controller
 
     /**
      * Gets all tax categories.
-     *
-     * @return string
      */
     public function ajax_tax_categories(): string
     {
@@ -738,7 +627,6 @@ class Config extends Secure_Controller
     /**
      * Gets all customer rewards. Used in app/Views/configs/reward_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCustomerRewards(): string
@@ -748,9 +636,6 @@ class Config extends Secure_Controller
         return view('partial/customer_rewards', ['customer_rewards' => $customer_rewards]);
     }
 
-    /**
-     * @return void
-     */
     private function _clear_session_state(): void
     {
         $this->sale_lib->clear_sale_location();
@@ -765,7 +650,6 @@ class Config extends Secure_Controller
     /**
      * Saves stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocations(): ResponseInterface
@@ -898,7 +782,6 @@ class Config extends Secure_Controller
      * Saves all dinner tables. Used in app/Views/configs/table_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTables(): ResponseInterface
@@ -945,7 +828,6 @@ class Config extends Secure_Controller
      * Saves tax configuration. Used in app/Views/configs/tax_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTax(): ResponseInterface
@@ -981,7 +863,6 @@ class Config extends Secure_Controller
      * Saves customer rewards configuration. Used in app/Views/configs/reward_config.php
      *
       * @throws ReflectionException
-      * @return ResponseInterface
       * @noinspection PhpUnused
       */
     public function postSaveRewards(): ResponseInterface
@@ -1035,7 +916,6 @@ class Config extends Secure_Controller
      * Saves barcode configuration. Used in app/Views/configs/barcode_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveBarcode(): ResponseInterface
@@ -1067,7 +947,6 @@ class Config extends Secure_Controller
      * Saves receipt configuration. Used in app/Views/configs/receipt_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveReceipt(): ResponseInterface
@@ -1103,7 +982,6 @@ class Config extends Secure_Controller
     /**
      * Saves keyboard shortcut bindings.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveShortcuts(): ResponseInterface
@@ -1142,7 +1020,6 @@ class Config extends Secure_Controller
      * Saves invoice configuration. Used in app/Views/configs/invoice_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInvoice(): ResponseInterface
@@ -1184,7 +1061,6 @@ class Config extends Secure_Controller
     /**
      * Removes the company logo from the database. Used in app/Views/configs/info_config.php.
      *
-     * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
      */

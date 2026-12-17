@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Du kan inte radera demo admin-användaren.',
     'error_grant_change_disallowed'         => 'Behörighetsändringar är inaktiverade i denna demo.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Lösenordsändringar är inaktiverade i denna demo.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Du kan inte ändra demo admin-användaren.',

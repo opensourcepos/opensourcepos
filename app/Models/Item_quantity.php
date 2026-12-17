@@ -23,11 +23,6 @@ class Item_quantity extends Model
     protected $location_id;
     protected $quantity;
 
-    /**
-     * @param int $item_id
-     * @param int $location_id
-     * @return bool
-     */
     public function exists(int $item_id, int $location_id): bool
     {
         $builder = $this->db->table('item_quantities');
@@ -37,12 +32,6 @@ class Item_quantity extends Model
         return ($builder->get()->getNumRows() == 1);
     }
 
-    /**
-     * @param array $location_detail
-     * @param int $item_id
-     * @param int $location_id
-     * @return bool
-     */
     public function save_value(array $location_detail, int $item_id, int $location_id): bool
     {
         if (!$this->exists($item_id, $location_id)) {
@@ -57,11 +46,6 @@ class Item_quantity extends Model
         return $builder->update($location_detail);
     }
 
-    /**
-     * @param int $item_id
-     * @param int $location_id
-     * @return array|Item_quantity|stdClass|null
-     */
     public function get_item_quantity(int $item_id, int $location_id): array|Item_quantity|StdClass|null
     {
         $builder = $this->db->table('item_quantities');
@@ -82,6 +66,27 @@ class Item_quantity extends Model
         }
 
         return $result;
+    }
+
+    /**
+     * Get all the quantities of the given items. Used by plugins. Do not remove from code.
+     */
+    public function getBulkItemQuantities(array $itemIds, bool $getDeleted = false): array
+    {
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $builder = $this->db->table('item_quantities');
+        $builder->whereIn('item_quantities.item_id', $itemIds);
+
+        if (!$getDeleted) {
+            $builder->join('stock_locations', 'stock_locations.location_id = item_quantities.location_id');
+            $builder->where('stock_locations.deleted', 0);
+            $builder->select('item_quantities.*');
+        }
+
+        return $builder->get()->getResultArray();
     }
 
     /**

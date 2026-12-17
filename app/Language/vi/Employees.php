@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Bạn không thể xóa người dùng demo admin.',
     'error_grant_change_disallowed'         => 'Thay đổi quyền bị vô hiệu hóa trong bản demo này.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Thay đổi mật khẩu bị vô hiệu hóa trong bản demo này.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Bạn không thể thay đổi người dùng demo admin.',

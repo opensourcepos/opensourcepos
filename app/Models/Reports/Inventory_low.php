@@ -26,10 +26,6 @@ class Inventory_low extends Report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $item = model(Item::class);
@@ -50,10 +46,6 @@ class Inventory_low extends Report
         return $query ? $query->getResultArray() : [];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         return [];

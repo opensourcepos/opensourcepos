@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use CodeIgniter\HTTP\DownloadResponse;
@@ -412,5 +414,259 @@ class EmployeesControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
         $this->assertStringContainsString('application/pdf', $response->response()->getHeaderLine('Content-Type'));
+    }
+
+    public function testNonAdminCannotResetPasswordOfMorePrivilegedEmployee(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'caller5c7f@test.com',
+            username: 'caller5c7f_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            email: 'target5c7f@test.com',
+            username: 'target5c7f_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/save/' . $targetId, [
+            'first_name' => 'Target',
+            'last_name'  => 'User',
+            'email'      => 'target5c7f@test.com',
+            'username'   => 'target5c7f',
+            'password'   => 'PwnedByCaller123!',
+            'language'   => 'en:english'
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('admin', strtolower($result['message']));
+    }
+
+    public function testNonAdminCannotDeleteMorePrivilegedEmployee(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'caller5c7fdel@test.com',
+            username: 'caller5c7fdel_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            email: 'target5c7fdel@test.com',
+            username: 'target5c7fdel_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/delete', ['ids' => [(string)$targetId]]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testNonAdminSubsetsCanStillManage(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'callersubset@test.com',
+            username: 'callersubset_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+                ['permission_id' => 'office', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            email: 'targetsubset@test.com',
+            username: 'targetsubset_' . uniqid(),
+            grants: [
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+                ['permission_id' => 'office', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/save/' . $targetId, [
+            'first_name' => 'Target',
+            'last_name'  => 'User',
+            'email'      => 'targetsubset@test.com',
+            'username'   => 'targetsubset',
+            'language'   => 'en:english'
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
+    public function testNonAdminDeleteRejectsMixedSelectionWithDeniedTarget(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'mixeddel@test.com',
+            username: 'mixeddel_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+
+        $allowedId = $this->createEmployee(
+            email: 'allowedmixed@test.com',
+            username: 'allowedmixed_' . uniqid(),
+            grants: [
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+
+        $deniedId = $this->createEmployee(
+            email: 'deniedmixed@test.com',
+            username: 'deniedmixed_' . uniqid(),
+            grants: [
+                ['permission_id' => 'config', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+            ],
+        );
+
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/delete', ['ids' => [(string)$allowedId, (string)$deniedId]]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        // Verify both employees still exist with their original grants
+        $db = \Config\Database::connect();
+        $allowedAfter = $db->table('employees')->where('person_id', $allowedId)->get()->getRowArray();
+        $deniedAfter = $db->table('employees')->where('person_id', $deniedId)->get()->getRowArray();
+        $this->assertNotNull($allowedAfter, 'Allowed employee should not be deleted');
+        $this->assertNotNull($deniedAfter, 'Denied employee should not be deleted');
+        $this->assertSame(0, (int) $allowedAfter['deleted'], 'Allowed employee must not be soft-deleted');
+        $this->assertSame(0, (int) $deniedAfter['deleted'], 'Denied employee must not be soft-deleted');
+    }
+
+    public function testNonAdminSubsetDeleteSucceedsForSubsetGrants(): void
+    {
+        $callerId = $this->createEmployee(
+            email: 'subsetdel@test.com',
+            username: 'subsetdel_' . uniqid(),
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+                ['permission_id' => 'office', 'menu_group' => 'home'],
+            ],
+        );
+
+        $targetId = $this->createEmployee(
+            email: 'targetsubsetdel@test.com',
+            username: 'targetsubsetdel',
+            grants: [
+                ['permission_id' => 'home', 'menu_group' => 'home'],
+                ['permission_id' => 'office', 'menu_group' => 'home'],
+            ],
+        );
+
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->post('/employees/delete', ['ids' => [(string)$targetId]]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        // Verify the target was soft-deleted
+        $db = \Config\Database::connect();
+        $deleted = $db->table('employees')->where('person_id', $targetId)->get()->getRowArray();
+        $this->assertNotNull($deleted, 'Target should still exist in DB');
+        $this->assertSame('1', $deleted['deleted'], 'Target should be soft-deleted');
+    }
+
+    public function testGetView_RejectsNonAdminViewingMorePrivilegedAccount(): void
+    {
+        $callerId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->get('/employees/view/' . $targetId);
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+    }
+
+    public function testPostDelete_RejectsMorePrivilegedAccountAndRetainsItsGrants(): void
+    {
+        $callerId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $grantsBefore = $this->fetchGrantSet($targetId);
+
+        $response = $this->post('/employees/delete', ['ids' => [(string) $targetId]]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $employeeRow = $this->db->table('employees')->where('person_id', $targetId)->get()->getRow();
+        $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
+
+        $this->assertNotEmpty($grantsBefore, 'Fixture target must have grants before the request');
+        $this->assertSame($grantsBefore, $this->fetchGrantSet($targetId), 'More-privileged employee must retain exactly their original grants');
+    }
+
+    /**
+     * @return list<string> sorted "permission_id|menu_group" entries for the employee
+     */
+    private function fetchGrantSet(int $personId): array
+    {
+        $rows = $this->db->table('grants')
+            ->select('permission_id, menu_group')
+            ->where('person_id', $personId)
+            ->get()
+            ->getResultArray();
+
+        $set = array_map(
+            static fn(array $row): string => $row['permission_id'] . '|' . $row['menu_group'],
+            $rows
+        );
+        sort($set);
+
+        return $set;
     }
 }

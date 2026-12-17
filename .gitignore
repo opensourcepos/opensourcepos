@@ -96,3 +96,4 @@ auth.json
 /public/fonts/unifont/*.cw.dat
 /public/fonts/unifont/*.cw127.php
 /public/fonts/unifont/*.mtx.php
+/CLAUDE.md

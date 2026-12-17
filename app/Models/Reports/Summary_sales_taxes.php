@@ -28,11 +28,6 @@ class Summary_sales_taxes extends Summary_report
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @param object $builder
-     * @return void
-     */
     protected function _where(array $inputs, object &$builder): void
     {
         $builder->where('sales.sale_status', COMPLETED);
@@ -46,10 +41,6 @@ class Summary_sales_taxes extends Summary_report
         }
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_taxes');

@@ -29,8 +29,6 @@ class Employees extends Persons
 
     /**
      * Returns employee table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -83,8 +81,6 @@ class Employees extends Persons
 
     /**
      * AJAX called function gives search suggestions based on what is being searched for.
-     *
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -94,9 +90,6 @@ class Employees extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term');
@@ -107,7 +100,6 @@ class Employees extends Persons
 
     /**
      * Loads the employee edit form
-     * @return string
      */
     public function getView(int $employee_id = NEW_ENTRY): string
     {
@@ -147,7 +139,6 @@ class Employees extends Persons
 
     /**
      * Inserts/updates an employee
-     * @return ResponseInterface
      */
     public function postSave(int $employeeId = NEW_ENTRY): ResponseInterface
     {
@@ -319,18 +310,15 @@ class Employees extends Persons
 
     /**
      * This deletes employees from the employees table
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {
         $employees_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $current_user = $this->employee->get_logged_in_employee_info();
 
-        if (!$this->employee->isAdmin($current_user->person_id)) {
-            foreach ($employees_to_delete as $emp_id) {
-                if ($this->employee->isAdmin((int)$emp_id)) {
-                    return $this->response->setJSON(['success' => false, 'message' => lang('Employees.error_deleting_admin')]);
-                }
+        foreach ($employees_to_delete as $emp_id) {
+            if (!$this->employee->canModifyEmployee((int)$emp_id, $current_user->person_id)) {
+                return $this->response->setJSON(['success' => false, 'message' => lang('Employees.error_out_of_scope')]);
             }
         }
 
@@ -347,8 +335,6 @@ class Employees extends Persons
     /**
      * Checks an employee username against the database. Used in app\Views\employees\form.php
      *
-     * @param $employee_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getCheckUsername($employee_id): ResponseInterface

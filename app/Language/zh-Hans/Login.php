@@ -24,6 +24,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => '密码',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => '太多次尝试。请稍等片刻后重试。',
     'username'                      => '用户名',

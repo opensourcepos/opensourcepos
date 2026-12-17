@@ -21,9 +21,6 @@ class Suppliers extends Persons
         $this->supplier = model(Supplier::class);
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_suppliers_manage_table_headers();
@@ -33,8 +30,6 @@ class Suppliers extends Persons
 
     /**
      * Gets one row for a supplier manage table. This is called using AJAX to update one row.
-     * @param $row_id
-     * @return ResponseInterface
      */
     public function getRow($row_id): ResponseInterface
     {
@@ -46,7 +41,6 @@ class Suppliers extends Persons
 
     /**
      * Returns Supplier table data rows. This will be called with AJAX.
-     * @return void
      **/
     public function getSearch(): ResponseInterface
     {
@@ -108,7 +102,6 @@ class Suppliers extends Persons
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      **/
     public function getSuggest(): ResponseInterface
     {
@@ -118,9 +111,6 @@ class Suppliers extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term');
@@ -131,9 +121,6 @@ class Suppliers extends Persons
 
     /**
      * Loads the supplier edit form
-     *
-     * @param int $supplier_id
-     * @return string
      */
     public function getView(int $supplier_id = NEW_ENTRY): string
     {
@@ -149,9 +136,6 @@ class Suppliers extends Persons
 
     /**
      * Inserts/updates a supplier
-     *
-     * @param int $supplier_id
-     * @return ResponseInterface
      */
     public function postSave(int $supplier_id = NEW_ENTRY): ResponseInterface
     {
@@ -213,8 +197,6 @@ class Suppliers extends Persons
 
     /**
      * This deletes suppliers from the suppliers table
-     *
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {
