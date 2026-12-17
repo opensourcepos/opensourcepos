@@ -2,7 +2,6 @@
 
 namespace app\Libraries;
 
-use CodeIgniter\Model;
 use CodeIgniter\Session\Session;
 use App\Models\Stock_location;
 

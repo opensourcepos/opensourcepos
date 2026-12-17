@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Tax_code;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
  * @property tax_code tax_code

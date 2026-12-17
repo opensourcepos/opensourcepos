@@ -6,7 +6,6 @@ use App\Models\Expense;
 use App\Models\Expense_category;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 
 class Expenses extends Secure_Controller
 {

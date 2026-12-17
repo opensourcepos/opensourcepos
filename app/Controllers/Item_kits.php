@@ -8,7 +8,6 @@ use App\Models\Item;
 use App\Models\Item_kit;
 use App\Models\Item_kit_items;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 class Item_kits extends Secure_Controller
 {

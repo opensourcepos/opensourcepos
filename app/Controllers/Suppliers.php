@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Supplier;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 class Suppliers extends Persons
 {

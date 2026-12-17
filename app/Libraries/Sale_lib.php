@@ -14,7 +14,6 @@ use App\Models\Sale;
 use CodeIgniter\Session\Session;
 use App\Models\Stock_location;
 use Config\OSPOS;
-use ReflectionException;
 
 /**
  * Sale library

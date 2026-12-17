@@ -6,7 +6,6 @@ namespace Tests\Libraries;
 
 use App\Libraries\CI3SecretConverter;
 use App\Models\Appconfig;
-use CodeIgniter\Encryption\EncrypterInterface;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Encryption as EncryptionConfig;
 use Config\Services;

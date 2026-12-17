@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Expense_category;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 class Expenses_categories extends Secure_Controller
 {

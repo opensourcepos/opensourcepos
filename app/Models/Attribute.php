@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use CodeIgniter\Database\BaseResult;
-use CodeIgniter\Database\Query;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
 use CodeIgniter\Database\RawSql;
 use Config\OSPOS;
 use DateTime;
-use InvalidArgumentException;
 use stdClass;
 use ReflectionClass;
 

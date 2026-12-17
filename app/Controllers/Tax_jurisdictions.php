@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Tax_jurisdiction;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
  * @property tax_jurisdiction tax_jurisdiction
