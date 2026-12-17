@@ -115,7 +115,7 @@ class Expenses extends Secure_Controller
         $data['payments'] = [];
         foreach ($this->expense->get_expense_payment($expense_id)->getResult() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
-                $payment->$property = $value;
+                $payment->{$property} = $value;
             }
 
             $data['payments'][] = $payment;

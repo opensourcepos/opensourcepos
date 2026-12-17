@@ -76,7 +76,7 @@ class Employees extends Persons
         }
 
         foreach (get_object_vars($person_info) as $property => $value) {
-            $person_info->$property = $value;
+            $person_info->{$property} = $value;
         }
         $data['person_info'] = $person_info;
         $data['employee_id'] = $employee_id;

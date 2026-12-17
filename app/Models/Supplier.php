@@ -81,7 +81,7 @@ class Supplier extends Person
             // Get all the fields from supplier table
             // Append those fields to base parent object, we have a complete empty object
             foreach ($this->db->getFieldNames('suppliers') as $field) {
-                $person_obj->$field = '';
+                $person_obj->{$field} = '';
             }
 
             return $person_obj;

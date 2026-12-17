@@ -150,11 +150,11 @@ class Tax extends Model
 
             // Get all the fields from tax_codes table
             foreach ($this->db->getFieldNames('tax_rates') as $field) {
-                $tax_rate_obj->$field = '';
+                $tax_rate_obj->{$field} = '';
             }
             // Get all the fields from tax_rates table
             foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_rate_obj->$field = '';
+                $tax_rate_obj->{$field} = '';
             }
 
             return $tax_rate_obj;

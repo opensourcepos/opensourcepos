@@ -59,7 +59,7 @@ class Item_quantity extends Model
 
             // Get all the fields from items table
             foreach ($this->db->getFieldNames('item_quantities') as $field) {
-                $result->$field = '';
+                $result->{$field} = '';
             }
 
             $result->quantity = 0;

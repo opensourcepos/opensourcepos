@@ -101,7 +101,7 @@ class Employee extends Person
         // Get all the fields from employee table
         // Append those fields to base parent object, we have a complete empty object
         foreach ($this->db->getFieldNames('employees') as $field) {
-            $person_obj->$field = null;
+            $person_obj->{$field} = null;
         }
 
         return $person_obj;

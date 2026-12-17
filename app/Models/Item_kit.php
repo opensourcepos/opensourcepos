@@ -136,7 +136,7 @@ class Item_kit extends Model
 
             // Get all the fields from items table
             foreach ($this->db->getFieldNames('item_kits') as $field) {
-                $item_obj->$field = '';
+                $item_obj->{$field} = '';
             }
 
             return $item_obj;

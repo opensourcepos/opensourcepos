@@ -241,7 +241,7 @@ class Attributes extends Secure_Controller
     {
         $info = $this->attribute->getAttributeInfo($definitionId);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
 
         $data['definition_id'] = $definitionId;

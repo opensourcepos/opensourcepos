@@ -66,7 +66,7 @@ class Tax_jurisdiction extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_jurisdictions') as $field) {
-                $tax_jurisdiction_obj->$field = '';
+                $tax_jurisdiction_obj->{$field} = '';
             }
             return $tax_jurisdiction_obj;
         }

@@ -156,7 +156,7 @@ class Attribute extends Model
 
             // Get all the fields from attribute_definitions table
             foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
-                $item_obj->$field = '';
+                $item_obj->{$field} = '';
             }
 
             return $item_obj;
@@ -715,7 +715,7 @@ class Attribute extends Model
         $builder->limit(1);
         $row = $builder->get()->getRow();
 
-        return $row ? $row->$dataType : null;
+        return $row ? $row->{$dataType} : null;
     }
 
     /**
@@ -731,9 +731,9 @@ class Attribute extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 

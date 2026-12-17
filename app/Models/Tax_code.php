@@ -67,7 +67,7 @@ class Tax_code extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_codes') as $field) {
-                $tax_code_obj->$field = null;
+                $tax_code_obj->{$field} = null;
             }
             return $tax_code_obj;
         }

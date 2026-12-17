@@ -129,7 +129,7 @@ class Customers extends Persons
 
         $info = $this->customer->getInfo($customerId);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
         $data['person_info'] = $info;
 
@@ -162,7 +162,7 @@ class Customers extends Persons
         $stats = $this->customer->get_stats($customerId);
         if (!empty($stats)) {
             foreach (get_object_vars($stats) as $property => $value) {
-                $info->$property = $value;
+                $info->{$property} = $value;
             }
             $data['stats'] = $stats;
         }

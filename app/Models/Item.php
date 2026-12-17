@@ -675,9 +675,9 @@ class Item extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -989,14 +989,14 @@ class Item extends Model
             $this->append_label($label, $label2, $result_row);
             $this->append_label($label, $label3, $result_row);
         } else {
-            $label = $result_row->$label1;
+            $label = $result_row->{$label1};
 
             if ($label2 !== '') {
-                $label .= NAME_SEPARATOR . $result_row->$label2;
+                $label .= NAME_SEPARATOR . $result_row->{$label2};
             }
 
             if ($label3 !== '') {
-                $label .= NAME_SEPARATOR . $result_row->$label3;
+                $label .= NAME_SEPARATOR . $result_row->{$label3};
             }
         }
 
@@ -1031,13 +1031,13 @@ class Item extends Model
                 if ($item_field_name == 'name') {
                     $label .= implode(NAME_SEPARATOR, [$itemInfo->name, $itemInfo->pack_name]);
                 } else {
-                    $label .= $itemInfo->$item_field_name;
+                    $label .= $itemInfo->{$item_field_name};
                 }
             } else {
                 if ($item_field_name == 'name') {
                     $label .= implode(NAME_SEPARATOR, ['', $itemInfo->name, $itemInfo->pack_name]);
                 } else {
-                    $label .= NAME_SEPARATOR . $itemInfo->$item_field_name;
+                    $label .= NAME_SEPARATOR . $itemInfo->{$item_field_name};
                 }
             }
         }

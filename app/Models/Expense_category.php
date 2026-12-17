@@ -61,7 +61,7 @@ class Expense_category extends Model
 
             // Get all the fields from items table
             foreach ($this->db->getFieldNames('expense_categories') as $field) {
-                $expense_obj->$field = '';
+                $expense_obj->{$field} = '';
             }
 
             return $expense_obj;

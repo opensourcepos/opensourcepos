@@ -533,7 +533,7 @@ class Items extends Secure_Controller
         $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
-            $item_info->$property = $value;
+            $item_info->{$property} = $value;
         }
 
         $data['item_info'] = $item_info;
@@ -560,7 +560,7 @@ class Items extends Secure_Controller
         $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
-            $item_info->$property = $value;
+            $item_info->{$property} = $value;
         }
 
         $data['item_info'] = $item_info;
