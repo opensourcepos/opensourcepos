@@ -2,10 +2,10 @@
 
 namespace App\Controllers;
 
-use App\TransferObjects\Cashups\CashupAmounts;
 use App\Models\Cashup;
 use App\Models\Expense;
 use App\Models\Reports\Summary_payments;
+use App\TransferObjects\Cashups\CashupAmounts;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
 

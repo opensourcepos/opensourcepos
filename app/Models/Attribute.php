@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use CodeIgniter\Database\RawSql;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
-use CodeIgniter\Database\RawSql;
 use Config\OSPOS;
 use DateTime;
-use stdClass;
 use ReflectionClass;
+use stdClass;
 
 /**
  * Attribute class

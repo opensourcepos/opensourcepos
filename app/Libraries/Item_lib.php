@@ -2,8 +2,8 @@
 
 namespace app\Libraries;
 
-use CodeIgniter\Session\Session;
 use App\Models\Stock_location;
+use CodeIgniter\Session\Session;
 
 /**
  * Item library
