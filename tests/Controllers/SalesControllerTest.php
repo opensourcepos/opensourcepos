@@ -1354,7 +1354,6 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(50.00, (float) $payments[1]['payment_amount'], 0.001);
         $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
     }
-}
 
     /**
      * Test that POST endpoints work correctly after CSRF fix.
