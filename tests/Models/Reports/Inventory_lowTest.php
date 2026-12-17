@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models\Reports;
 
 use App\Models\Reports\Inventory_low;

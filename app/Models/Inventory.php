@@ -37,7 +37,7 @@ class Inventory extends Model
     /**
      * Retrieves inventory data given an item_id.
      */
-    public function get_inventory_data_for_item(int $itemId, bool $location_id = false): ResultInterface
+    public function get_inventory_data_for_item(int $itemId, int|false $location_id = false): ResultInterface
     {
         $builder = $this->db->table('inventory');
         $builder->where('trans_items', $itemId);
