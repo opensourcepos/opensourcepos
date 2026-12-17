@@ -11,7 +11,6 @@ class MailchimpController extends Secure_Controller
     /**
      * Gets Mailchimp lists when a valid API key is inserted. Used in App/Plugins/MailchimpPlugin/Views/config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckMailchimpApiKey(): ResponseInterface

@@ -1,4 +1,3 @@
-<?= view('partial/header') ?>
 <?php
 /**
  * WhatsApp landing page: send a free-form message and browse recent conversations.
@@ -8,6 +7,7 @@
  * @var string $saved_message
  */
 ?>
+<?= view('partial/header') ?>
 
 <script type="text/javascript">
     dialog_support.init("a.modal-dlg");

@@ -34,7 +34,6 @@ class MailchimpLibrary
      *   Associative array of optional request parameters.
      *   By the default it places a simple query to list name & id and count of members & merge_fields
      *   NOTE: no space between , and next word is allowed. You will not get the filter to work in full but just the first tag
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/#read-get_lists
      */
     public function getLists(array $parameters = ['fields' => 'lists.id,lists.name,lists.stats.member_count,lists.stats.merge_field_count']): bool|array
@@ -48,7 +47,6 @@ class MailchimpLibrary
      * @param string $listId
      *   The ID of the list.
      * @param array $parameters Associative array of optional request parameters.
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/#read-get_lists_list_id
      */
     public function getList(string $listId, array $parameters = ['fields' => 'id,name,stats.member_count,stats.merge_field_count']): bool|array
@@ -61,11 +59,8 @@ class MailchimpLibrary
      *
      * @param string $listId
      *   The ID of the list.
-     * @param int $count
-     * @param int $offset
      * @param array $parameters
      *   Associative array of optional request parameters.
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/members/#read-get_lists_list_id_members
      */
     public function getMembers(string $listId, int $count, int $offset, array $parameters = ['fields' => 'members.id,members.email_address,members.unique_email_id,members.status,members.merge_fields']): bool|array
@@ -87,7 +82,6 @@ class MailchimpLibrary
      *   The member's email address md5 hash which is the id.
      * @param array $parameters
      *   Associative array of optional request parameters.
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/members/#read-get_lists_list_id_members_subscriber_hash
      */
     public function getMemberInfoById(string $listId, string $md5id, array $parameters = ['fields' => 'email_address,status,merge_fields']): bool|array
@@ -104,7 +98,6 @@ class MailchimpLibrary
      *   The member's email address.
      * @param array $parameters
      *   Associative array of optional request parameters.
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/members/#read-get_lists_list_id_members_subscriber_hash
      */
     public function getMemberInfo(string $listId, string $email, array $parameters = []): bool|array
@@ -133,11 +126,8 @@ class MailchimpLibrary
      *   The ID of the list.
      * @param string $email
      *   The email address to add.
-     * @param string $firstName
-     * @param string $lastName
      * @param array $parameters
      *   Associative array of optional request parameters.
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/members/#create-post_lists_list_id_members
      */
     public function addMember(string $listId, string $email, string $firstName, string $lastName, array $parameters = []): bool|array
@@ -177,11 +167,8 @@ class MailchimpLibrary
      *   The ID of the list.
      * @param string $email
      *   The member's email address.
-     * @param string $firstName
-     * @param string $lastName
      * @param array $parameters
      *   Associative array of optional request parameters.
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/members/#edit-patch_lists_list_id_members_subscriber_hash
      */
     public function updateMember(string $listId, string $email, string $firstName, string $lastName, array $parameters = []): bool|array
@@ -204,12 +191,8 @@ class MailchimpLibrary
      *   The ID of the list.
      * @param string $email
      *   The member's email address.
-     * @param string $firstName
-     * @param string $lastName
-     * @param string $status
      * @param array $parameters
      *   Associative array of optional request parameters.
-     * @return array|bool
      * @see http://developer.mailchimp.com/documentation/mailchimp/reference/lists/members/#edit-put_lists_list_id_members_subscriber_hash
      */
     public function addOrUpdateMember(string $listId, string $email, string $firstName, string $lastName, string $status, array $parameters = []): bool|array

@@ -32,10 +32,6 @@ class Item_taxes extends Model
 
     /**
      * Get all the taxes of given items. Used by plugins. Do not remove from code.
-     *
-     * @param array $itemIds
-     * @param bool $getDeleted
-     * @return array
      */
     public function getBulkInfo(array $itemIds, bool $getDeleted = false): array
     {

@@ -70,10 +70,6 @@ class Item_quantity extends Model
 
     /**
      * Get all the quantities of the given items. Used by plugins. Do not remove from code.
-     *
-     * @param array $itemIds
-     * @param bool $getDeleted
-     * @return array
      */
     public function getBulkItemQuantities(array $itemIds, bool $getDeleted = false): array
     {

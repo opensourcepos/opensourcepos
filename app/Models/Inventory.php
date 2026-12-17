@@ -54,7 +54,6 @@ class Inventory extends Model
     /**
      * Retrieves the earliest transaction date (date added) for an item.
      *
-     * @param int $itemId
      * @return string|null The earliest trans_date in Y-m-d H:i:s format, or null if no transactions exist
      */
     public function getDateAdded(int $itemId): ?string
