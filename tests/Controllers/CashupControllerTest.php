@@ -176,7 +176,7 @@ class CashupControllerTest extends CIUnitTestCase
 
         $cashupId = $this->createCashup($cashierId, $cashierId, ['closed_amount_cash' => 75.00]);
 
-        $response = $this->get("/cashups/view/$cashupId");
+        $response = $this->get("/cashups/view/{$cashupId}");
 
         $response->assertStatus(200);
         $response->assertSee(to_currency_no_money('75.00'));
@@ -201,7 +201,7 @@ class CashupControllerTest extends CIUnitTestCase
         $categoryId = $this->createExpenseCategory();
         $this->createExpense($cashierId, $categoryId, ['amount' => 15]);
 
-        $response = $this->get("/cashups/view/$cashupId");
+        $response = $this->get("/cashups/view/{$cashupId}");
 
         $response->assertStatus(200);
         $response->assertSeeInField('closed_amount_cash', to_currency_no_money('145'));

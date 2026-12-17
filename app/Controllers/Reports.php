@@ -1252,7 +1252,7 @@ class Reports extends Secure_Controller
 
         $customer_info = $this->customer->getInfo($customer_id);
         $customer_name = !empty($customer_info->company_name)
-            ? "[ $customer_info->company_name ]"
+            ? "[ {$customer_info->company_name} ]"
             : $customer_info->company_name;
 
         $data = [

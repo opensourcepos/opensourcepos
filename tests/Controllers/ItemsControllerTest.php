@@ -1364,7 +1364,7 @@ class ItemsControllerTest extends CIUnitTestCase
         ];
 
         foreach ($allowedLocations as $locationId => $locationName) {
-            $columnName = "location_$locationName";
+            $columnName = "location_{$locationName}";
             if (isset($csvRowSimulated[$columnName]) || $csvRowSimulated[$columnName] === '0') {
                 $quantityData = [
                     'item_id' => $itemData['item_id'],

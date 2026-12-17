@@ -201,7 +201,7 @@ class Stock_location extends Model
         $bindings = array_merge($bindings, $orderedLocationIds);
 
         $this->db->query(
-            "UPDATE $table SET sort_order = $caseSql WHERE location_id IN ($placeholders)",
+            "UPDATE {$table} SET sort_order = {$caseSql} WHERE location_id IN ({$placeholders})",
             $bindings
         );
     }
@@ -225,7 +225,7 @@ class Stock_location extends Model
 
             $this->db->transStart();
 
-            $row = $this->db->query("SELECT COUNT(*) AS count FROM $table WHERE deleted = 0 FOR UPDATE")->getRow();
+            $row = $this->db->query("SELECT COUNT(*) AS count FROM {$table} WHERE deleted = 0 FOR UPDATE")->getRow();
             $locationDataToSave['sort_order'] = (int) $row->count;
 
             $builder = $this->db->table('stock_locations');

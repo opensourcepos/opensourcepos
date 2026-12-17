@@ -41,7 +41,7 @@ class Db_log
 
         $message = '*** Query: ' . date('Y-m-d H:i:s T') . ' *******************'
             . "\n" . $lastQuery->getQuery()
-            . "\n Affected rows: $affectedRows"
+            . "\n Affected rows: {$affectedRows}"
             . "\n Execution Time: " . $executionTime['time'] . ' ' . $executionTime['unit'];
 
         $longQuery = ($executionTime['unit'] === 's') && ($executionTime['time'] > 0.5);

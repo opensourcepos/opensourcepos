@@ -203,7 +203,7 @@ class Token_lib
 
         $results = [];
 
-        if (preg_match("/$pattern/", $string, $matches)) {
+        if (preg_match("/{$pattern}/", $string, $matches)) {
             foreach ($found_tokens as $token) {
                 $index = array_search($token, $found_tokens);
                 $match = $matches[$index + 1];

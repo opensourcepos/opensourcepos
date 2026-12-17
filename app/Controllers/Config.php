@@ -132,13 +132,13 @@ class Config extends Secure_Controller
 
             if (isset($array['dependencies'])) {
                 foreach ($array['dependencies'] as $dependency => $details) {
-                    $license[$i]['text'] .= "library: $dependency\n";
+                    $license[$i]['text'] .= "library: {$dependency}\n";
 
                     foreach ($details as $key => $value) {
                         if (is_array($value)) {
-                            $license[$i]['text'] .= "$key: " . implode(' ', $value) . "\n";
+                            $license[$i]['text'] .= "{$key}: " . implode(' ', $value) . "\n";
                         } else {
-                            $license[$i]['text'] .= "$key: $value\n";
+                            $license[$i]['text'] .= "{$key}: {$value}\n";
                         }
                     }
 

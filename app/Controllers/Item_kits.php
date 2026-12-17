@@ -171,7 +171,7 @@ class Item_kits extends Secure_Controller
                     $item_kit_items[] = [
                         'item_id'      => $item_id,
                         'quantity'     => $item_kit_qty === null ? 0 : parse_quantity($item_kit_qty),
-                        'kit_sequence' => $this->request->getPost("item_kit_seq[$item_id]") === null ? 0 : intval($this->request->getPost("item_kit_seq[$item_id]")),
+                        'kit_sequence' => $this->request->getPost("item_kit_seq[{$item_id}]") === null ? 0 : intval($this->request->getPost("item_kit_seq[{$item_id}]")),
                     ];
                 }
             }

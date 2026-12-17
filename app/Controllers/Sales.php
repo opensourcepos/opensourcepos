@@ -418,7 +418,7 @@ class Sales extends Secure_Controller
             $max      = (int)($this->config['payment_reference_code_max'] ?? 20);
             $rules    = [
                 'amount_tendered' => $amountTenderedRule,
-                'reference_code'  => "trim|required|alpha_numeric|min_length[$min]|max_length[$max]",
+                'reference_code'  => "trim|required|alpha_numeric|min_length[{$min}]|max_length[{$max}]",
             ];
             $messages = [
                 'amount_tendered' => [
@@ -1069,7 +1069,7 @@ class Sales extends Secure_Controller
 
             // Generate email attachment: invoice in PDF format
             $view = Services::renderer();
-            $html = $view->setData($saleData)->render("sales/$type" . '_email', $saleData);
+            $html = $view->setData($saleData)->render("sales/{$type}" . '_email', $saleData);
 
             // Load PDF helper
             helper(['dompdf', 'file']);
@@ -1609,7 +1609,7 @@ class Sales extends Secure_Controller
             $min = (int)($this->config['payment_reference_code_min'] ?? 3);
             $max = (int)($this->config['payment_reference_code_max'] ?? 40);
             $rules = [
-                'reference_code_new' => "trim|required|alpha_numeric|min_length[$min]|max_length[$max]",
+                'reference_code_new' => "trim|required|alpha_numeric|min_length[{$min}]|max_length[{$max}]",
             ];
             $messages = [
                 'reference_code_new' => [
@@ -1630,11 +1630,11 @@ class Sales extends Secure_Controller
         $numberOfPayments = $this->request->getPost('number_of_payments', FILTER_SANITIZE_NUMBER_INT);
         for ($i = 0; $i < $numberOfPayments; ++$i) {
             $isStoredPayment = false;
-            $paymentId = $this->request->getPost("payment_id_$i", FILTER_SANITIZE_NUMBER_INT);
-            $paymentType = $this->request->getPost("payment_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            $paymentAmount = parse_decimals($this->request->getPost("payment_amount_$i"));
-            $refundType = $this->request->getPost("refund_type_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            $cashRefund = parse_decimals($this->request->getPost("refund_amount_$i"));
+            $paymentId = $this->request->getPost("payment_id_{$i}", FILTER_SANITIZE_NUMBER_INT);
+            $paymentType = $this->request->getPost("payment_type_{$i}", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $paymentAmount = parse_decimals($this->request->getPost("payment_amount_{$i}"));
+            $refundType = $this->request->getPost("refund_type_{$i}", FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $cashRefund = parse_decimals($this->request->getPost("refund_amount_{$i}"));
 
             // Existing payments: amounts must come from the database, not the request.
             // The code comment above states only the payment type may change for past payments.
@@ -1648,7 +1648,7 @@ class Sales extends Secure_Controller
                 }
             }
 
-            $referenceCode = $this->request->getPost("reference_code_$i", FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?: null;
+            $referenceCode = $this->request->getPost("reference_code_{$i}", FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?: null;
 
             $cashAdjustment = $paymentType == lang('Sales.cash_adjustment') ? CASH_ADJUSTMENT_TRUE : CASH_ADJUSTMENT_FALSE;
 

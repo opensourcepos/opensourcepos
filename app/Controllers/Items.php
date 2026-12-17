@@ -277,12 +277,12 @@ class Items extends Secure_Controller
             return $this->response->setStatusCode(400)->setBody('Invalid file type');
         }
 
-        $images = glob("./uploads/item_pics/$picFilename");
+        $images = glob("./uploads/item_pics/{$picFilename}");
         $basePath = './uploads/item_pics/' . pathinfo($picFilename, PATHINFO_FILENAME);
 
         if (sizeof($images) > 0) {
             $imagePath = $images[0];
-            $thumbPath = $basePath . "_thumb.$fileExtension";
+            $thumbPath = $basePath . "_thumb.{$fileExtension}";
 
             if (sizeof($images) < 2 && !file_exists($thumbPath)) {
                 $image = Services::image('gd2');
@@ -492,9 +492,9 @@ class Items extends Secure_Controller
         if ($item_info->pic_filename != null) {
             $fileExtension = pathinfo($item_info->pic_filename, PATHINFO_EXTENSION);
             if (empty($fileExtension)) {
-                $images = glob("./uploads/item_pics/$item_info->pic_filename.*");
+                $images = glob("./uploads/item_pics/{$item_info->pic_filename}.*");
             } else {
-                $images = glob("./uploads/item_pics/$item_info->pic_filename");
+                $images = glob("./uploads/item_pics/{$item_info->pic_filename}");
             }
             $data['image_path']    = sizeof($images) > 0 ? base_url(implode('/', array_map('rawurlencode', explode('/', ltrim($images[0], './'))))) : '';
         } else {
@@ -1140,11 +1140,11 @@ class Items extends Secure_Controller
         ];
 
         if ($this->item_quantity->save_value($item_quantity_data, $item_id, $location_id)) {
-            $message = lang('Items.successful_updating') . " $cur_item_info->name";
+            $message = lang('Items.successful_updating') . " {$cur_item_info->name}";
 
             return $this->response->setJSON(['success' => true, 'message' => $message, 'id' => $item_id]);
         } else {
-            $message = lang('Items.error_adding_updating') . " $cur_item_info->name";
+            $message = lang('Items.error_adding_updating') . " {$cur_item_info->name}";
 
             return $this->response->setJSON(['success' => false, 'message' => $message, 'id' => NEW_ENTRY]);
         }
@@ -1336,7 +1336,7 @@ class Items extends Secure_Controller
                             if ($isFailedRow) {
                                 $failedRow = $key + 2;
                                 $failCodes[] = $failedRow;
-                                log_message('error', "CSV Item import failed on line $failedRow while saving item.");
+                                log_message('error', "CSV Item import failed on line {$failedRow} while saving item.");
                                 continue;
                             }
 
@@ -1352,7 +1352,7 @@ class Items extends Secure_Controller
                         } else {
                             $failedRow = $key + 2;
                             $failCodes[] = $failedRow;
-                            log_message('error', "CSV Item import failed on line $failedRow. This item was not imported.");
+                            log_message('error', "CSV Item import failed on line {$failedRow}. This item was not imported.");
                         }
 
                         unset($csvRows[$key]);
@@ -1439,7 +1439,7 @@ class Items extends Secure_Controller
 
         foreach ($valuesToCheckForEmpty as $key => $value) {
             if (($value === null || $value === '') && !$isUpdate) {
-                log_message('error', "Empty required value in $key.");
+                log_message('error', "Empty required value in {$key}.");
                 return true;
             }
         }
@@ -1448,7 +1448,7 @@ class Items extends Secure_Controller
             $itemData['cost_price'] = empty($itemData['cost_price']) ? 0 : $itemData['cost_price'];    // Allow for zero wholesale price
         } else {
             if (!$this->item->exists($itemId)) {
-                log_message('error', "non-existent item_id: '$itemId' when either existing item_id or no item_id is required.");
+                log_message('error', "non-existent item_id: '{$itemId}' when either existing item_id or no item_id is required.");
                 return true;
             }
         }
@@ -1464,13 +1464,13 @@ class Items extends Secure_Controller
         ];
 
         foreach ($allowedStockLocations as $location_name) {
-            $valuesToCheckForNumeric[] = $row["location_$location_name"];
+            $valuesToCheckForNumeric[] = $row["location_{$location_name}"];
         }
 
         // Check for non-numeric values which require numeric
         foreach ($valuesToCheckForNumeric as $key => $value) {
             if (!is_numeric($value) && !empty($value)) {
-                log_message('error', "non-numeric: '$value' for '$key' when numeric is required");
+                log_message('error', "non-numeric: '{$value}' for '{$key}' when numeric is required");
                 return true;
             }
         }
@@ -1494,7 +1494,7 @@ class Items extends Secure_Controller
 
         // Check Attribute Data
         foreach ($definitionNames as $definitionName) {
-            $attributeColumn = "attribute_$definitionName";
+            $attributeColumn = "attribute_{$definitionName}";
             if (array_key_exists($attributeColumn, $row) && $row[$attributeColumn] != '') {
                 $definitionType = $attributeData[$definitionName]['definition_type'];
                 $attributeValue = $row[$attributeColumn];
@@ -1509,19 +1509,19 @@ class Items extends Secure_Controller
                         $dropdownValues[] = '';
 
                         if (!empty($attributeValue) && !in_array($attributeValue, $dropdownValues)) {
-                            log_message('error', "Value: '$attributeValue' is not an acceptable DROPDOWN value");
+                            log_message('error', "Value: '{$attributeValue}' is not an acceptable DROPDOWN value");
                             return true;
                         }
                         break;
                     case DECIMAL:
                         if (!is_numeric($attributeValue) && !empty($attributeValue)) {
-                            log_message('error', "'$attributeValue' is not an acceptable DECIMAL value");
+                            log_message('error', "'{$attributeValue}' is not an acceptable DECIMAL value");
                             return true;
                         }
                         break;
                     case DATE:
                         if (!isValidDate($attributeValue) && !empty($attributeValue)) {
-                            log_message('error', "'$attributeValue' is not an acceptable DATE value. The value must match the set locale.");
+                            log_message('error', "'{$attributeValue}' is not an acceptable DATE value. The value must match the set locale.");
                             return true;
                         }
                         break;
@@ -1555,11 +1555,11 @@ class Items extends Secure_Controller
                 'trans_location' => $location_id,
             ];
 
-            if (!empty($row["location_$location_name"]) || $row["location_$location_name"] === '0') {
-                $item_quantity_data['quantity'] = $row["location_$location_name"];
+            if (!empty($row["location_{$location_name}"]) || $row["location_{$location_name}"] === '0') {
+                $item_quantity_data['quantity'] = $row["location_{$location_name}"];
                 $success &= $this->item_quantity->save_value($item_quantity_data, $item_data['item_id'], $location_id);
 
-                $csv_data['trans_inventory'] = $row["location_$location_name"];
+                $csv_data['trans_inventory'] = $row["location_{$location_name}"];
                 $success &= (bool)$this->inventory->insert($csv_data, false);
             } elseif ($is_update) {
                 continue;
@@ -1620,7 +1620,7 @@ class Items extends Secure_Controller
         if (!empty($filename)) {
             $ext = pathinfo($item->pic_filename, PATHINFO_EXTENSION);
             if (empty($ext)) {
-                $images = glob(FCPATH . "uploads/item_pics/$item->pic_filename.*");
+                $images = glob(FCPATH . "uploads/item_pics/{$item->pic_filename}.*");
                 if (sizeof($images) > 0) {
                     $new_pic_filename = pathinfo($images[0], PATHINFO_BASENAME);
                     $item_data = ['pic_filename' => $new_pic_filename];

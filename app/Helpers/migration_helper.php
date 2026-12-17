@@ -14,7 +14,7 @@ use Config\Database;
 function executeScript(string $path, bool $withTransaction = false, ?BaseConnection $db = null): bool
 {
     $version = explode('_', basename($path, '.sql'), 2)[0];
-    log_message('info', "Migrating to $version (file: $path)");
+    log_message('info', "Migrating to {$version} (file: {$path})");
 
     $sqls = explode(';', file_get_contents($path));
     array_pop($sqls);
@@ -28,18 +28,18 @@ function executeScript(string $path, bool $withTransaction = false, ?BaseConnect
     $success = true; // whether *all* queries succeeded
     try {
         foreach ($sqls as $statement) {
-            $statement = "$statement;";
+            $statement = "{$statement};";
             $hadError = $withTransaction ? !$db->query($statement) : !$db->simpleQuery($statement);
 
             if ($hadError) {
                 $success = false;
                 foreach ($db->error() as $error) {
-                    log_message('error', "error: $error");
+                    log_message('error', "error: {$error}");
                 }
             }
         }
     } catch (Exception $e) {
-        log_message('error', "Could not migrate to $version: " . $e->getMessage());
+        log_message('error', "Could not migrate to {$version}: " . $e->getMessage());
         if ($withTransaction) {
             $db->transRollback();
         }
@@ -47,9 +47,9 @@ function executeScript(string $path, bool $withTransaction = false, ?BaseConnect
     }
 
     if ($success) {
-        log_message('info', "Successfully migrated to $version");
+        log_message('info', "Successfully migrated to {$version}");
     } else {
-        log_message('info', "Could not migrate to $version.");
+        log_message('info', "Could not migrate to {$version}.");
     }
 
     if ($withTransaction) {
@@ -253,7 +253,7 @@ function deleteIndex(string $table, string $index): void {
  */
 function indexExists(string $table, string $index, ?BaseConnection $db = null): bool {
     $db ??= Database::connect();
-    $result = $db->query('SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = \'' . $db->getPrefix() . "$table' AND index_name = '$index'");
+    $result = $db->query('SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = \'' . $db->getPrefix() . "{$table}' AND index_name = '{$index}'");
 
     if ($result === false) {
         $detail = 'unknown error';
@@ -286,7 +286,7 @@ function indexExists(string $table, string $index, ?BaseConnection $db = null): 
  */
 function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
     $db ??= Database::connect();
-    $result = $db->query('SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = \'' . $db->getPrefix() . "$table' AND constraint_type = 'PRIMARY KEY'");
+    $result = $db->query('SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = \'' . $db->getPrefix() . "{$table}' AND constraint_type = 'PRIMARY KEY'");
 
     if ($result === false) {
         $detail = 'unknown error';
@@ -370,7 +370,7 @@ function dropColumnIfExists(string $table, string $column): void
         if ($query->getNumRows() > 0)
         {
             // Drop the column if it exists
-            $db->query('ALTER TABLE `' . $prefix . "$table` DROP COLUMN `$column`");
+            $db->query('ALTER TABLE `' . $prefix . "{$table}` DROP COLUMN `{$column}`");
         }
     } finally {
         overridePrefix($prefix);

@@ -113,19 +113,19 @@ function getSaleDataRow(object $sale): array
         $row['invoice'] = empty($sale->invoice_number)
             ? '-'
             : anchor(
-                "$controller/invoice/$sale->sale_id",
+                "{$controller}/invoice/{$sale->sale_id}",
                 '<span class="glyphicon glyphicon-list-alt"></span>',
                 ['title' => lang('Sales.show_invoice')]
             );
     }
 
     $row['receipt'] = anchor(
-        "$controller/receipt/$sale->sale_id",
+        "{$controller}/receipt/{$sale->sale_id}",
         '<span class="glyphicon glyphicon-usd"></span>',
         ['title' => lang('Sales.show_receipt')]
     );
     $row['edit'] = anchor(
-        "$controller/edit/$sale->sale_id",
+        "{$controller}/edit/{$sale->sale_id}",
         '<span class="glyphicon glyphicon-edit"></span>',
         [
             'class'           => 'modal-dlg print_hide',
@@ -227,7 +227,7 @@ function get_person_data_row(object $person): array
         'messages'         => empty($person->phone_number)
             ? ''
             : anchor(
-                "Messages/view/$person->person_id",
+                "Messages/view/{$person->person_id}",
                 '<span class="glyphicon glyphicon-phone"></span>',
                 [
                     'class'           => 'modal-dlg',
@@ -236,7 +236,7 @@ function get_person_data_row(object $person): array
                 ]
             ),
         'edit'             => anchor(
-            "$controller/view/$person->person_id",
+            "{$controller}/view/{$person->person_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -294,7 +294,7 @@ function get_customer_data_row(object $person, object $stats): array
         'messages'         => empty($person->phone_number)
             ? ''
             : anchor(
-                "Messages/view/$person->person_id",
+                "Messages/view/{$person->person_id}",
                 '<span class="glyphicon glyphicon-phone"></span>',
                 [
                     'class'           => 'modal-dlg',
@@ -303,7 +303,7 @@ function get_customer_data_row(object $person, object $stats): array
                 ]
             ),
         'edit'             => anchor(
-            "$controller/view/$person->person_id",
+            "{$controller}/view/{$person->person_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -364,7 +364,7 @@ function get_supplier_data_row(object $supplier): array
         'messages'         => empty($supplier->phone_number)
             ? ''
             : anchor(
-                "Messages/view/$supplier->person_id",
+                "Messages/view/{$supplier->person_id}",
                 '<span class="glyphicon glyphicon-phone"></span>',
                 [
                     'class'           => 'modal-dlg',
@@ -373,7 +373,7 @@ function get_supplier_data_row(object $supplier): array
                 ]
             ),
         'edit'             => anchor(
-            "$controller/view/$supplier->person_id",
+            "{$controller}/view/{$supplier->person_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -469,8 +469,8 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
         $ext = pathinfo($item->pic_filename, PATHINFO_EXTENSION);
 
         $images = $ext == ''
-            ? glob("./uploads/item_pics/$item->pic_filename.*")
-            : glob("./uploads/item_pics/$item->pic_filename");
+            ? glob("./uploads/item_pics/{$item->pic_filename}.*")
+            : glob("./uploads/item_pics/{$item->pic_filename}");
 
         if (sizeof($images) > 0) {
             $imagePath = ltrim($images[0], './');
@@ -497,7 +497,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
 
     $icons = [
         'inventory' => anchor(
-            "$controller/inventory/$item->item_id",
+            "{$controller}/inventory/{$item->item_id}",
             '<span class="glyphicon glyphicon-pushpin"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -506,7 +506,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             ]
         ),
         'stock'     => anchor(
-            "$controller/countDetails/$item->item_id",
+            "{$controller}/countDetails/{$item->item_id}",
             '<span class="glyphicon glyphicon-list-alt"></span>',
             [
                 'class' => 'modal-dlg',
@@ -514,7 +514,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             ]
         ),
         'edit'      => anchor(
-            "$controller/view/$item->item_id",
+            "{$controller}/view/{$item->item_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -560,7 +560,7 @@ function get_giftcard_data_row(object $giftcard): array
         'giftcard_number' => $giftcard->giftcard_number,
         'value'           => to_currency($giftcard->value),
         'edit'            => anchor(
-            "$controller/view/$giftcard->giftcard_id",
+            "{$controller}/view/{$giftcard->giftcard_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -606,7 +606,7 @@ function get_item_kit_data_row(object $item_kit): array
         'total_cost_price' => to_currency($item_kit->total_cost_price),
         'total_unit_price' => to_currency($item_kit->total_unit_price),
         'edit'             => anchor(
-            "$controller/view/$item_kit->item_kit_id",
+            "{$controller}/view/{$item_kit->item_kit_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -651,12 +651,12 @@ function expand_attribute_values(array $definitionNames, array $row): array
 
             // Format DECIMAL attributes according to locale
             if (is_array($definitionInfo) && isset($definitionInfo['type']) && $definitionInfo['type'] === DECIMAL) {
-                $attributeValues["$definitionId"] = to_decimals($rawValue);
+                $attributeValues["{$definitionId}"] = to_decimals($rawValue);
             } else {
-                $attributeValues["$definitionId"] = $rawValue;
+                $attributeValues["{$definitionId}"] = $rawValue;
             }
         } else {
-            $attributeValues["$definitionId"] = '';
+            $attributeValues["{$definitionId}"] = '';
         }
     }
 
@@ -700,7 +700,7 @@ function get_attribute_definition_data_row(object $attributeRow): array
         'definition_group' => $attributeRow->definition_group,
         'definition_flags' => $definitionFlags,
         'edit'             => anchor(
-            "$controller/view/$attributeRow->definition_id",
+            "{$controller}/view/{$attributeRow->definition_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -740,7 +740,7 @@ function get_expense_category_data_row(object $expense_category): array
         'category_name'        => $expense_category->category_name,
         'category_description' => $expense_category->category_description,
         'edit'                 => anchor(
-            "$controller/view/$expense_category->expense_category_id",
+            "{$controller}/view/{$expense_category->expense_category_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -794,7 +794,7 @@ function get_expenses_data_row(object $expense): array
         'description'       => $expense->description,
         'created_by'        => $expense->first_name . ' ' . $expense->last_name,
         'edit'              => anchor(
-            "$controller/view/$expense->expense_id",
+            "{$controller}/view/{$expense->expense_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -896,7 +896,7 @@ function get_cash_up_data_row(object $cash_up): array
         'closed_amount_check'  => to_currency($cash_up->closed_amount_check),
         'closed_amount_total'  => to_currency($cash_up->closed_amount_total),
         'edit'                 => anchor(
-            "$controller/view/$cash_up->cashup_id",
+            "{$controller}/view/{$cash_up->cashup_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',

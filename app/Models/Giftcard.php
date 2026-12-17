@@ -359,7 +359,7 @@ class Giftcard extends Model
     {
         $value = str_replace('.', 'DE', $value);
         $random = bin2hex(openssl_random_pseudo_bytes(3));
-        $giftcardName = "$random-$value";
+        $giftcardName = "{$random}-{$value}";
 
         if ($this->exists_giftcard_name($giftcardName)) {
             $this->generate_unique_giftcard_name($value);
