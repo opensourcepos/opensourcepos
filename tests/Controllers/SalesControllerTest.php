@@ -1354,4 +1354,86 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(50.00, (float) $payments[1]['payment_amount'], 0.001);
         $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
     }
+
+    private function createCompletedServiceSaleWithEmailCustomer(int $employeeId): int
+    {
+        $db = Database::connect();
+        $saleId = $this->createSale($employeeId);
+
+        $db->table('people')->insert([
+            'first_name'   => 'Mail',
+            'last_name'    => 'Customer',
+            'email'        => 'customer-' . uniqid() . '@test.com',
+            'phone_number' => '',
+            'address_1'    => '',
+            'address_2'    => '',
+            'city'         => '',
+            'state'        => '',
+            'zip'          => '',
+            'country'      => '',
+            'comments'     => '',
+        ]);
+        $customerId = (int) $db->insertID();
+        $db->table('customers')->insert(['person_id' => $customerId, 'employee_id' => $employeeId]);
+        $db->table('sales')->where('sale_id', $saleId)->update(['customer_id' => $customerId, 'sale_status' => COMPLETED]);
+
+        $itemId = $db->table('sales_items')->where('sale_id', $saleId)->get()->getRow()->item_id;
+        $db->table('items')->where('item_id', $itemId)->update(['stock_type' => HAS_NO_STOCK]);
+
+        return $saleId;
+    }
+
+    private function saleStatus(int $saleId): int
+    {
+        return (int) Database::connect()->table('sales')->where('sale_id', $saleId)->get()->getRow()->sale_status;
+    }
+
+    public function testGetSendPdf_InvalidTypeDoesNotLoadSaleIntoRegister(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $this->loginAs($employeeId);
+
+        try {
+            $this->get("/sales/sendPdf/$saleId/x");
+        } catch (\Throwable) {
+            // The unpatched controller throws a ViewException after loading the sale.
+        }
+
+        $this->assertNotSame($saleId, Services::session()->get('sale_id'));
+    }
+
+    public function testPostCancel_DoesNotCancelCompletedSaleFromSession(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $this->loginAs($employeeId);
+        $this->withSession(array_merge($this->session, ['sale_id' => $saleId, 'sale_type' => SALE_TYPE_POS]));
+
+        try {
+            $this->post('/sales/cancel');
+        } catch (\Throwable) {
+            // Only the persisted sale status matters here, not the re-rendered register.
+        }
+
+        $this->assertSame(COMPLETED, $this->saleStatus($saleId));
+    }
+
+    public function testPostSuspend_DoesNotRewriteCompletedSaleFromSession(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->loginAs($employeeId);
+        $this->seedCartLine(1, '1.00', $itemId);
+        $this->withSession(array_merge($this->session, ['sale_id' => $saleId]));
+
+        try {
+            $this->post('/sales/suspend');
+        } catch (\Throwable) {
+            // Only the persisted sale status matters here, not the re-rendered register.
+        }
+
+        $this->assertSame(COMPLETED, $this->saleStatus($saleId));
+    }
 }
