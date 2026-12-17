@@ -11,7 +11,7 @@ require_once('Secure_Controller.php');
 
 /**
  * Attributes controls the custom attributes assigned to items
- **/
+ */
 class Attributes extends Secure_Controller
 {
     private Attribute $attribute;
@@ -25,7 +25,7 @@ class Attributes extends Secure_Controller
 
     /**
      * Gets and sends the main view for Attributes to the browser.
-     **/
+     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_attribute_definition_manage_table_headers();

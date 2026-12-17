@@ -48,7 +48,7 @@ class Tax_jurisdiction extends Model
         return $builder->countAllResults();
     }
 
-    /***
+    /*
      * Gets information about the particular record
      */
     public function get_info(int $jurisdiction_id): object

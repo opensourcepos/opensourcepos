@@ -37,7 +37,7 @@ class Suppliers extends Persons
 
     /**
      * Returns Supplier table data rows. This will be called with AJAX.
-     **/
+     */
     public function getSearch(): ResponseInterface
     {
         $search = $this->request->getGet('search');
@@ -62,7 +62,7 @@ class Suppliers extends Persons
 
     /**
      * Gives search suggestions based on what is being searched for
-     **/
+     */
     public function getSuggest(): ResponseInterface
     {
         $search = $this->request->getGet('term');
