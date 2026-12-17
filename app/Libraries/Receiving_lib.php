@@ -312,7 +312,7 @@ class Receiving_lib
         // RECV #
         $pieces = explode(' ', $receiptReceivingId);
 
-        if (preg_match("/(RECV|KIT)/", $pieces[0])) {
+        if (preg_match('/(RECV|KIT)/', $pieces[0])) {
             $receivingId = $pieces[1];
         } else {
             $receivingId = $this->receiving->get_receiving_by_reference($receiptReceivingId)->getRow()->receiving_id;

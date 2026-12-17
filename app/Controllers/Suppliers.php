@@ -90,7 +90,7 @@ class Suppliers extends Persons
         $data['person_info'] = $info;
         $data['categories'] = $this->supplier->get_categories();
 
-        return view("suppliers/form", $data);
+        return view('suppliers/form', $data);
     }
 
     /**

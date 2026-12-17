@@ -43,10 +43,10 @@ class Summary_taxes extends Summary_report
         $db_prefix = $this->db->getPrefix();
 
         $sale_amount = '(CASE WHEN ' . $db_prefix . 'sales_items.discount_type = ' . PERCENT
-            . " THEN " . $db_prefix . "sales_items.quantity_purchased * " . $db_prefix . "sales_items.item_unit_price - ROUND(" . $db_prefix . "sales_items.quantity_purchased * " . $db_prefix . "sales_items.item_unit_price * " . $db_prefix . "sales_items.discount / 100, $decimals)"
-            . ' ELSE ' . $db_prefix . 'sales_items.quantity_purchased * (' . $db_prefix . "sales_items.item_unit_price - " . $db_prefix . "sales_items.discount) END)";
+            . ' THEN ' . $db_prefix . 'sales_items.quantity_purchased * ' . $db_prefix . 'sales_items.item_unit_price - ROUND(' . $db_prefix . 'sales_items.quantity_purchased * ' . $db_prefix . 'sales_items.item_unit_price * ' . $db_prefix . "sales_items.discount / 100, $decimals)"
+            . ' ELSE ' . $db_prefix . 'sales_items.quantity_purchased * (' . $db_prefix . 'sales_items.item_unit_price - ' . $db_prefix . 'sales_items.discount) END)';
 
-        $sale_tax = "IFNULL(" . $db_prefix . "sales_items_taxes.item_tax_amount, 0)";
+        $sale_tax = 'IFNULL(' . $db_prefix . 'sales_items_taxes.item_tax_amount, 0)';
 
         if ($this->config['tax_included']) {
             $sale_subtotal = "ROUND($sale_amount - $sale_tax, $decimals)";
@@ -58,9 +58,9 @@ class Summary_taxes extends Summary_report
 
         $subquery_builder = $this->db->table('sales_items');
         $subquery_builder->select(
-            "name AS name, "
+            'name AS name, '
             . "CONCAT(IFNULL(ROUND(percent, $decimals), 0), '%') AS percent, "
-            . "sales.sale_id AS sale_id, "
+            . 'sales.sale_id AS sale_id, '
             . "$sale_subtotal AS subtotal, "
             . "$sale_tax_rounded AS tax, "
             . "$sale_total AS total"
@@ -89,7 +89,7 @@ class Summary_taxes extends Summary_report
 
         $builder = $this->db->newQuery()->fromSubquery($subquery_builder, 'temp_taxes');
         $builder->select(
-            "name, percent, COUNT(DISTINCT sale_id) AS count, "
+            'name, percent, COUNT(DISTINCT sale_id) AS count, '
             . "ROUND(SUM(subtotal), $decimals) AS subtotal, "
             . "ROUND(SUM(tax), $decimals) AS tax, "
             . "ROUND(SUM(total), $decimals) AS total"

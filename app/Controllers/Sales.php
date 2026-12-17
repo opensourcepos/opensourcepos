@@ -758,11 +758,11 @@ class Sales extends Secure_Controller
         $data['company_info'] = implode("\n", [$this->config['address'], $this->config['phone']]);
 
         if ($this->config['account_number']) {
-            $data['company_info'] .= "\n" . lang('Sales.account_number') . ": " . $this->config['account_number'];
+            $data['company_info'] .= "\n" . lang('Sales.account_number') . ': ' . $this->config['account_number'];
         }
 
         if ($this->config['tax_id'] != '') {
-            $data['company_info'] .= "\n" . lang('Sales.tax_id') . ": " . $this->config['tax_id'];
+            $data['company_info'] .= "\n" . lang('Sales.tax_id') . ': ' . $this->config['tax_id'];
         }
 
         $data['invoice_number_enabled'] = $this->sale_lib->is_invoice_mode();
@@ -773,15 +773,15 @@ class Sales extends Secure_Controller
         $data['email_receipt'] = $this->sale_lib->is_email_receipt();
         $customerId = $this->sale_lib->get_customer();
         $invoiceNumber = $this->sale_lib->get_invoice_number();
-        $data["invoice_number"] = $invoiceNumber;
+        $data['invoice_number'] = $invoiceNumber;
         $workOrderNumber = $this->sale_lib->get_work_order_number();
-        $data["work_order_number"] = $workOrderNumber;
+        $data['work_order_number'] = $workOrderNumber;
         $quoteNumber = $this->sale_lib->get_quote_number();
-        $data["quote_number"] = $quoteNumber;
+        $data['quote_number'] = $quoteNumber;
         $customerInfo = $this->_load_customer_data($customerId, $data);
 
         if ($customerInfo != null) {
-            $data["customer_comments"] = $customerInfo->comments;
+            $data['customer_comments'] = $customerInfo->comments;
             $data['tax_id'] = $customerInfo->tax_id;
         }
         $taxDetails = $this->tax_lib->get_taxes($data['cart']);
@@ -1052,7 +1052,7 @@ class Sales extends Secure_Controller
 
         if (!empty($saleData['customer_email'])) {
             $to = $saleData['customer_email'];
-            $number = array_key_exists($type . "_number", $saleData) ?  $saleData[$type . "_number"] : "";
+            $number = array_key_exists($type . '_number', $saleData) ?  $saleData[$type . '_number'] : '';
             $subject = lang('Sales.' . $type) . ' ' . $number;
 
             $text = $this->config['invoice_email_message'];
@@ -1078,7 +1078,7 @@ class Sales extends Secure_Controller
                 $result = $this->email_lib->sendEmail($to, $subject, $text, $filename);
             }
 
-            $message = lang($result ? "Sales." . $type . "_sent" : "Sales." . $type . "_unsent") . ' ' . $to;
+            $message = lang($result ? 'Sales.' . $type . '_sent' : 'Sales.' . $type . '_unsent') . ' ' . $to;
         }
 
         $this->sale_lib->clear_all();
@@ -1174,11 +1174,11 @@ class Sales extends Secure_Controller
             ]);
 
             if ($data['customer_account_number']) {
-                $data['customer_info'] .= "\n" . lang('Sales.account_number') . ": " . $data['customer_account_number'];
+                $data['customer_info'] .= "\n" . lang('Sales.account_number') . ': ' . $data['customer_account_number'];
             }
 
             if ($customer_info->tax_id != '') {
-                $data['customer_info'] .= "\n" . lang('Sales.tax_id') . ": " . $customer_info->tax_id;
+                $data['customer_info'] .= "\n" . lang('Sales.tax_id') . ': ' . $customer_info->tax_id;
             }
             $data['tax_id'] = $customer_info->tax_id;
         }
@@ -1245,10 +1245,10 @@ class Sales extends Secure_Controller
         $data['company_info'] = implode("\n", [$this->config['address'], $this->config['phone']]);
 
         if ($this->config['account_number']) {
-            $data['company_info'] .= "\n" . lang('Sales.account_number') . ": " . $this->config['account_number'];
+            $data['company_info'] .= "\n" . lang('Sales.account_number') . ': ' . $this->config['account_number'];
         }
         if ($this->config['tax_id'] != '') {
-            $data['company_info'] .= "\n" . lang('Sales.tax_id') . ": " . $this->config['tax_id'];
+            $data['company_info'] .= "\n" . lang('Sales.tax_id') . ': ' . $this->config['tax_id'];
         }
 
         $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['sale_id']);
@@ -1419,7 +1419,7 @@ class Sales extends Secure_Controller
             $data['customer_required'] = lang('Sales.customer_optional');
         }
 
-        return view("sales/register", $data);
+        return view('sales/register', $data);
     }
 
     /**
@@ -1516,7 +1516,7 @@ class Sales extends Secure_Controller
         $data['reference_code_payment_types'] = get_reference_code_payment_types();
 
         // Set up a slightly modified list of payment types for new payment entry
-        $paymentOptions["--"] = lang('Common.none_selected_text');
+        $paymentOptions['--'] = lang('Common.none_selected_text');
 
         $data['new_payment_options'] = $paymentOptions;
 

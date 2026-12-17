@@ -168,7 +168,7 @@ class Customers extends Persons
 
         Events::trigger('customer_loaded', $customerId, []);
 
-        return view("customers/form", $data);
+        return view('customers/form', $data);
     }
 
     /**

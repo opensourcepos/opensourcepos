@@ -136,7 +136,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->loginAsItemsEmployee($employeeId);
 
         $postData = $this->baseItemPostData();
-        $postData['tax_names'] = ["Impôt, incl."];
+        $postData['tax_names'] = ['Impôt, incl.'];
 
         $response = $this->post('/items/save', $postData);
 
@@ -186,7 +186,7 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $response = $this->post('/items/bulkupdate', [
             'item_ids'     => '1',
-            'tax_names'    => ["Impôt, incl."],
+            'tax_names'    => ['Impôt, incl.'],
             'tax_percents' => ['5'],
         ]);
 
@@ -502,7 +502,7 @@ class ItemsControllerTest extends CIUnitTestCase
     public function testBomExists(): void
     {
         $bom = pack('CCC', 0xef, 0xbb, 0xbf);
-        $contentWithBom = $bom . "test content";
+        $contentWithBom = $bom . 'test content';
 
         $tempFile = tempnam(sys_get_temp_dir(), 'bom_test_');
         file_put_contents($tempFile, $contentWithBom);
@@ -517,7 +517,7 @@ class ItemsControllerTest extends CIUnitTestCase
 
     public function testBomNotExists(): void
     {
-        $contentWithoutBom = "test content without BOM";
+        $contentWithoutBom = 'test content without BOM';
 
         $tempFile = tempnam(sys_get_temp_dir(), 'no_bom_test_');
         file_put_contents($tempFile, $contentWithoutBom);

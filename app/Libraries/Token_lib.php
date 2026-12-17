@@ -196,7 +196,7 @@ class Token_lib
                     $found_tokens[] = $token;
                     $keys = array_keys($token_length);
                     $length = array_shift($keys);
-                    $pattern = str_replace(array_shift($token_length), "({$token->get_value()}{" . $length . "})", $pattern);
+                    $pattern = str_replace(array_shift($token_length), "({$token->get_value()}{" . $length . '})', $pattern);
                 }
             }
         }

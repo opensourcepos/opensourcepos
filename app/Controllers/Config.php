@@ -484,7 +484,7 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid language']);
         }
 
-        $exploded = explode(":", $language);
+        $exploded = explode(':', $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
         $batchSaveData = [
             'currency_symbol'            => htmlspecialchars($currency_symbol ?? ''),
@@ -796,7 +796,7 @@ class Config extends Secure_Controller
             $not_to_delete = [];
             foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'dinner_table') && $key != 'dinner_table_enable') {
-                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $dinner_table_id;
 
                     // Save or update
@@ -878,11 +878,11 @@ class Config extends Secure_Controller
             $array_save = [];
             foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'customer_reward') && $key != 'customer_reward_enable') {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $customer_reward_id;
                     $array_save[$customer_reward_id]['package_name'] = $value;
                 } elseif (str_contains($key, 'reward_points')) {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $array_save[$customer_reward_id]['points_percent'] = $value;
                 }
             }

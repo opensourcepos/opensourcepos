@@ -59,7 +59,7 @@ class Tax_categories extends Secure_Controller
     {
         $data['tax_category_info'] = $this->tax_category->get_info($tax_category_id);
 
-        return view("taxes/tax_category_form", $data);
+        return view('taxes/tax_category_form', $data);
     }
 
 

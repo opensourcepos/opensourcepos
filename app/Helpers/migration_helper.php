@@ -370,7 +370,7 @@ function dropColumnIfExists(string $table, string $column): void
         if ($query->getNumRows() > 0)
         {
             // Drop the column if it exists
-            $db->query("ALTER TABLE `" . $prefix . "$table` DROP COLUMN `$column`");
+            $db->query('ALTER TABLE `' . $prefix . "$table` DROP COLUMN `$column`");
         }
     } finally {
         overridePrefix($prefix);

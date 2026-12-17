@@ -56,7 +56,7 @@ class Expenses_categories extends Secure_Controller
     {
         $data['category_info'] = $this->expense_category->get_info($expenseCategoryId);
 
-        return view("expenses_categories/form", $data);
+        return view('expenses_categories/form', $data);
     }
 
     public function postSave(int $expenseCategoryId = NEW_ENTRY): ResponseInterface

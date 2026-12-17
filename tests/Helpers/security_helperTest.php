@@ -309,7 +309,7 @@ class security_helperTest extends CIUnitTestCase
     {
         $this->skipIfRoot();
         file_put_contents($this->envPath, "# tmp\n");
-        file_put_contents($this->lockPath, "");
+        file_put_contents($this->lockPath, '');
         chmod($this->lockPath, 0444);
 
         try {
@@ -364,7 +364,7 @@ class security_helperTest extends CIUnitTestCase
         $this->skipIfRoot();
         config('Encryption')->key = '';
         file_put_contents($this->envPath, "encryption.key=''\n");
-        file_put_contents($this->lockPath, "");
+        file_put_contents($this->lockPath, '');
         chmod($this->lockPath, 0444);
 
         try {
@@ -478,7 +478,7 @@ class security_helperTest extends CIUnitTestCase
         putenv('throttle.key');
         unset($_ENV['throttle.key'], $_SERVER['throttle.key']);
         file_put_contents($this->envPath, "encryption.key='abc'\n");
-        file_put_contents($this->lockPath, "");
+        file_put_contents($this->lockPath, '');
         chmod($this->lockPath, 0444);
 
         try {
@@ -621,7 +621,7 @@ class security_helperTest extends CIUnitTestCase
         $contents = file_get_contents($this->envPath);
         $this->assertStringContainsString("throttle.key='$existing'", $contents);
         // Should still be a single line
-        $this->assertSame(1, substr_count($contents, "throttle.key="));
+        $this->assertSame(1, substr_count($contents, 'throttle.key='));
     }
 
     // -- abortEncryptionConversion() / removeBackup() --

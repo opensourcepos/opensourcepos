@@ -45,7 +45,7 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
             'field'      => key($element),
             'title'      => current($element),
             'switchable' => $element['switchable'] ?? !preg_match('(^$|&nbsp)', current($element)),
-            'escape'     => !preg_match("/(edit|email|messages|item_pic)/", key($element)) && !(isset($element['escape']) && !$element['escape']),
+            'escape'     => !preg_match('/(edit|email|messages|item_pic)/', key($element)) && !(isset($element['escape']) && !$element['escape']),
             'sortable'   => $element['sortable'] ?? current($element) != '',
             'checkbox'   => $element['checkbox'] ?? false,
             'class'      => isset($element['checkbox']) || preg_match('(^$|&nbsp)', current($element)) ? 'print_hide' : '',
@@ -131,7 +131,7 @@ function getSaleDataRow(object $sale): array
             'class'           => 'modal-dlg print_hide',
             'data-btn-delete' => lang('Common.delete'),
             'data-btn-submit' => lang('Common.submit'),
-            'title'           => lang(ucfirst($controller) . ".update"),
+            'title'           => lang(ucfirst($controller) . '.update'),
         ]
     );
 
@@ -308,7 +308,7 @@ function get_customer_data_row(object $person, object $stats): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -367,7 +367,7 @@ function get_supplier_data_row(object $supplier): array
                 "Messages/view/$supplier->person_id",
                 '<span class="glyphicon glyphicon-phone"></span>',
                 [
-                    'class'           => "modal-dlg",
+                    'class'           => 'modal-dlg',
                     'data-btn-submit' => lang('Common.submit'),
                     'title'           => lang('Messages.sms_send'),
                 ]
@@ -376,9 +376,9 @@ function get_supplier_data_row(object $supplier): array
             "$controller/view/$supplier->person_id",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
-                'class'           => "modal-dlg",
+                'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -502,7 +502,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".count"),
+                'title'           => lang(ucfirst($controller) . '.count'),
             ]
         ),
         'stock'     => anchor(
@@ -510,7 +510,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             '<span class="glyphicon glyphicon-list-alt"></span>',
             [
                 'class' => 'modal-dlg',
-                'title' => lang(ucfirst($controller) . ".details_count"),
+                'title' => lang(ucfirst($controller) . '.details_count'),
             ]
         ),
         'edit'      => anchor(
@@ -519,7 +519,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -565,7 +565,7 @@ function get_giftcard_data_row(object $giftcard): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -611,7 +611,7 @@ function get_item_kit_data_row(object $item_kit): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -656,7 +656,7 @@ function expand_attribute_values(array $definitionNames, array $row): array
                 $attributeValues["$definitionId"] = $rawValue;
             }
         } else {
-            $attributeValues["$definitionId"] = "";
+            $attributeValues["$definitionId"] = '';
         }
     }
 
@@ -688,7 +688,7 @@ function get_attribute_definition_data_row(object $attributeRow): array
     if (count($attribute->getDefinitionFlags()) == 0) {
         $definitionFlags = lang('Common.none_selected_text');
     } elseif ($attribute->definition_type == GROUP) {
-        $definitionFlags = "-";
+        $definitionFlags = '-';
     } else {
         $definitionFlags = implode(', ', $attributeRow->definition_flags);
     }
@@ -705,7 +705,7 @@ function get_attribute_definition_data_row(object $attributeRow): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -745,7 +745,7 @@ function get_expense_category_data_row(object $expense_category): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -799,7 +799,7 @@ function get_expenses_data_row(object $expense): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -901,7 +901,7 @@ function get_cash_up_data_row(object $cash_up): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
