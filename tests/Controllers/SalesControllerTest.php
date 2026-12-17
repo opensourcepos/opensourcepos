@@ -1355,3 +1355,118 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
     }
 }
+
+    /**
+     * Test that POST endpoints work correctly after CSRF fix.
+     */
+    public function testPostDeletePaymentWorks(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        // Create a payment first
+        $paymentId = base64url_encode('test_payment_123');
+        
+        $response = $this->post('/sales/deletePayment/' . $paymentId);
+        
+        $response->assertStatus(200);
+    }
+
+    public function testPostDeleteItemWorks(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->post('/sales/deleteItem/1');
+        
+        $response->assertStatus(200);
+    }
+
+    public function testPostRemoveCustomerWorks(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->post('/sales/removeCustomer');
+        
+        $response->assertStatus(200);
+    }
+
+    public function testPostDiscardSuspendedSaleWorks(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->post('/sales/discardSuspendedSale');
+        
+        $response->assertStatus(200);
+    }
+
+    /**
+     * Test that GET endpoints are no longer accessible (CSRF protection).
+     */
+    public function testGetDeletePaymentIsBlocked(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $paymentId = base64url_encode('test_payment_123');
+        
+        $response = $this->get('/sales/deletePayment/' . $paymentId);
+        
+        // Should return 405 Method Not Allowed or 404 Not Found
+        $this->assertTrue(
+            $response->getStatusCode() === 405 || $response->getStatusCode() === 404,
+            'GET request should be blocked'
+        );
+    }
+
+    public function testGetDeleteItemIsBlocked(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->get('/sales/deleteItem/1');
+        
+        // Should return 405 Method Not Allowed or 404 Not Found
+        $this->assertTrue(
+            $response->getStatusCode() === 405 || $response->getStatusCode() === 404,
+            'GET request should be blocked'
+        );
+    }
+
+    public function testGetRemoveCustomerIsBlocked(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->get('/sales/removeCustomer');
+        
+        // Should return 405 Method Not Allowed or 404 Not Found
+        $this->assertTrue(
+            $response->getStatusCode() === 405 || $response->getStatusCode() === 404,
+            'GET request should be blocked'
+        );
+    }
+
+    public function testGetDiscardSuspendedSaleIsBlocked(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->get('/sales/discardSuspendedSale');
+        
+        // Should return 405 Method Not Allowed or 404 Not Found
+        $this->assertTrue(
+            $response->getStatusCode() === 405 || $response->getStatusCode() === 404,
+            'GET request should be blocked'
+        );
+    }
