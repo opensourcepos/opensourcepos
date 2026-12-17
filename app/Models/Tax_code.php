@@ -21,7 +21,7 @@ class Tax_code extends Model
         'tax_code_name',
         'city',
         'state',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -139,7 +139,7 @@ class Tax_code extends Model
                 'tax_code_name' => $value['tax_code_name'],
                 'city'          => $value['city'],
                 'state'         => $value['state'],
-                'deleted'       => '0'
+                'deleted'       => '0',
             ];
             $this->save($tax_code_data);
             $not_to_delete[] = $tax_code_data['tax_code'];
@@ -300,8 +300,8 @@ class Tax_code extends Model
                 'tax_code_name' => '',
                 'city'          => '',
                 'state'         => '',
-                'deleted'       => 0
-            ]
+                'deleted'       => 0,
+            ],
         ];
     }
 }

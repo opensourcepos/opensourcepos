@@ -50,7 +50,7 @@ class Cashups extends Secure_Controller
         $filters = [
             'start_date' => $this->request->getGet('start_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'end_date'   => $this->request->getGet('end_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'is_deleted' => false
+            'is_deleted' => false,
         ];
 
         // Check if any filter is set in the multiselect dropdown
@@ -178,7 +178,7 @@ class Cashups extends Secure_Controller
             'start_date'  => $startDate,
             'end_date'    => $endDate,
             'sale_type'   => 'complete',
-            'location_id' => 'all'
+            'location_id' => 'all',
         ];
     }
 
@@ -211,7 +211,7 @@ class Cashups extends Secure_Controller
             'only_check'  => false,
             'only_credit' => false,
             'only_debit'  => false,
-            'is_deleted'  => false
+            'is_deleted'  => false,
         ];
 
         $payments = $this->expense->get_payments_summary('', array_merge($inputs, $filters));
@@ -264,7 +264,7 @@ class Cashups extends Secure_Controller
             'description'          => $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'open_employee_id'     => $loggedInEmployee->person_id,
             'close_employee_id'    => $loggedInEmployee->person_id,
-            'deleted'              => $this->request->getPost('deleted') != null
+            'deleted'              => $this->request->getPost('deleted') != null,
         ];
     }
 

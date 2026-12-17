@@ -17,7 +17,7 @@ class Dinner_table extends Model
     protected $allowedFields = [
         'name',
         'status',
-        'deleted'
+        'deleted',
     ];
 
     public function exists(int $dinner_table_id): bool

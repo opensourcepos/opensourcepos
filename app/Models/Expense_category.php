@@ -18,7 +18,7 @@ class Expense_category extends Model
     protected $allowedFields = [
         'category_name',
         'category_description',
-        'deleted'
+        'deleted',
     ];
 
     /**

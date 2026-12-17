@@ -281,7 +281,7 @@ class Summary_taxes_test extends CIUnitTestCase
             'start_date' => date('Y-m-d', strtotime('-1 day')),
             'end_date' => date('Y-m-d', strtotime('+1 day')),
             'sale_type' => 'complete',
-            'location_id' => 'all'
+            'location_id' => 'all',
         ];
     }
 }

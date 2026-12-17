@@ -16,7 +16,7 @@ class Item_quantity extends Model
     protected $useAutoIncrement = false;
     protected $useSoftDeletes = false;
     protected $allowedFields = [
-        'quantity'
+        'quantity',
     ];
 
     protected $item_id;

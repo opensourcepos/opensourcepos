@@ -71,7 +71,7 @@ class Tax_jurisdictions extends Secure_Controller
     {
         $taxJurisdictionData = [
             'jurisdiction_name'   => $this->request->getPost('jurisdiction_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'reporting_authority' => $this->request->getPost('reporting_authority', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'reporting_authority' => $this->request->getPost('reporting_authority', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         if ($this->tax_jurisdiction->save_value($taxJurisdictionData)) {
@@ -79,20 +79,20 @@ class Tax_jurisdictions extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_jurisdictions.successful_adding'),
-                    'id'      => $taxJurisdictionData['jurisdiction_id']
+                    'id'      => $taxJurisdictionData['jurisdiction_id'],
                 ]);
             } else {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_jurisdictions.successful_updating'),
-                    'id'      => $jurisdictionId
+                    'id'      => $jurisdictionId,
                 ]);
             }
         } else {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Tax_jurisdictions.error_adding_updating') . ' ' . $taxJurisdictionData['jurisdiction_name'],
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -104,7 +104,7 @@ class Tax_jurisdictions extends Secure_Controller
         if ($this->tax_jurisdiction->delete_list($tax_jurisdictions_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Tax_jurisdictions.successful_deleted') . ' ' . count($tax_jurisdictions_to_delete) . ' ' . lang('Tax_jurisdictions.one_or_multiple')
+                'message' => lang('Tax_jurisdictions.successful_deleted') . ' ' . count($tax_jurisdictions_to_delete) . ' ' . lang('Tax_jurisdictions.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Tax_jurisdictions.cannot_be_deleted')]);
