@@ -167,7 +167,6 @@ abstract class Summary_report extends Report
      * in general it should not be extended unless there is a valid reason
      * like a non sale report (e.g. expenses)
      */
-
     public function getDataColumns(): array
     {
         return $this->_get_data_columns();

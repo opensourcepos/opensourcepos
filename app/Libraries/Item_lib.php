@@ -11,7 +11,6 @@ use App\Models\Stock_location;
  *
  * Library with utilities to manage items
  */
-
 class Item_lib
 {
     private Session $session;

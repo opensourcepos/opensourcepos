@@ -9,7 +9,6 @@ use stdClass;
 /**
  * Tax Jurisdiction class
  */
-
 class Tax_jurisdiction extends Model
 {
     protected $table = 'tax_jurisdictions';

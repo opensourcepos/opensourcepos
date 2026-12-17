@@ -15,7 +15,6 @@ use Config\Services;
  *
  * Library with utilities to configure and send emails
  */
-
 class Email_lib
 {
     private Email $email;
