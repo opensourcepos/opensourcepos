@@ -117,7 +117,7 @@ class Secure_Controller extends BaseController
     /**
      * @return mixed|void
      */
-    public function getConfig($key)
+    public function getConfig(string $key)
     {
         if (isset($config[$key])) {
             return $config[$key];

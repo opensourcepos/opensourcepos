@@ -54,6 +54,15 @@ class Stock_location extends Model
         return $builder->get();
     }
 
+    public function getUndeleted(): array
+    {
+        return $this->db->table('stock_locations')
+            ->select('location_id, location_name')
+            ->where('deleted', 0)
+            ->get()
+            ->getResultArray();
+    }
+
     public function getUndeletedAll(string $moduleId = 'items'): ResultInterface
     {
         $builder = $this->db->table('stock_locations');

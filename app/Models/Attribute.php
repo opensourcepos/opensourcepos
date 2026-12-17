@@ -741,7 +741,7 @@ class Attribute extends Model
     }
 
 
-    public function get_attribute_values(int $itemId): array
+    public function getAttributeValues(int $itemId): array
     {
         $builder = $this->db->table('attribute_links');
         $builder->select('attribute_values.attribute_value, attribute_values.attribute_decimal, attribute_values.attribute_date, attribute_links.definition_id');
@@ -751,6 +751,48 @@ class Attribute extends Model
         $results = $builder->get()->getResultArray();
 
         return $this->to_array($results, 'definition_id');
+    }
+
+    /**
+     * Gets all attribute values for multiple items in bulk. Used by plugins, do not remove.
+     *
+     * @param array $itemIds Array of item IDs
+     * @param array $definitionIds Optional list of definition IDs to restrict the result to. When
+     * empty, values for all definitions are returned.
+     * @return array A nested array keyed by [item_id][definition_id] with attribute value arrays
+     */
+    public function getAttributeValuesBulk(array $itemIds, array $definitionIds = []): array
+    {
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $builder = $this->db->table('attribute_links');
+        $builder->select('attribute_links.item_id, attribute_links.attribute_id, attribute_values.attribute_value, attribute_values.attribute_decimal, attribute_values.attribute_date, attribute_links.definition_id');
+        $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id');
+        $builder->whereIn('attribute_links.item_id', $itemIds);
+
+        if (! empty($definitionIds)) {
+            $builder->whereIn('attribute_links.definition_id', $definitionIds);
+        }
+
+        $builder->where('attribute_links.sale_id', null);
+        $builder->where('attribute_links.receiving_id', null);
+
+        $results = $builder->get()->getResultArray();
+
+        $map = [];
+        foreach ($results as $row) {
+            $itemId = $row['item_id'];
+            $defId = $row['definition_id'];
+            $map[$itemId][$defId] = [
+                'attribute_id'      => $row['attribute_id'],
+                'attribute_value'   => $row['attribute_value'],
+                'attribute_decimal' => $row['attribute_decimal'],
+                'attribute_date'    => $row['attribute_date'],
+            ];
+        }
+        return $map;
     }
 
     public function copy_attribute_links(int $itemId, string $saleReceivingFk, int $id): void
@@ -1087,7 +1129,7 @@ class Attribute extends Model
      * Deletes Attribute Links associated with a specific definition ID and attribute ID.
      * Does not delete rows where sale_id or receiving_id has a value to retain records.
      */
-    private function deleteAttributeLinksByDefinitionIdAndAttributeId(int $definitionId, int $attributeId): void
+    public function deleteAttributeLinksByDefinitionIdAndAttributeId(int $definitionId, int $attributeId): void
     {
         $builder = $this->db->table('attribute_links');
         $builder->where('sale_id', null);
@@ -1127,5 +1169,24 @@ class Attribute extends Model
             $itemsBuilder->where('category', $attributeValue);
             $itemsBuilder->update();
         }
+    }
+
+    /**
+     * Given an attribute_definition gets all the items and their values associated with the attribute_definition.
+     *
+     * @param int $definition_id of the attribute to search by.
+     * @return array containing item_id => attribute_value pairs.
+     */
+    public function getAllValuesByDefinition(int $definition_id): array
+    {
+        $builder = $this->db->table('attribute_links');
+        $builder->select('attribute_links.item_id, attribute_links.attribute_id, attribute_values.attribute_value');
+        $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
+        $builder->where('definition_id', $definition_id);
+        $builder->where('item_id IS NOT NULL');
+        $builder->where('sale_id', null);
+        $builder->where('receiving_id', null);
+
+        return $builder->get()->getResultArray();
     }
 }
