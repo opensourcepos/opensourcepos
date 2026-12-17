@@ -1369,8 +1369,11 @@ class SalesControllerTest extends CIUnitTestCase
         $paymentId = base64url_encode('test_payment_123');
         
         $response = $this->post('/sales/deletePayment/' . $paymentId);
-        
-        $this->assertTrue(in_array($response->getStatusCode(), [200, 302]), 'POST request should succeed with 200 or 302');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deletePayment should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
     }
 
     public function testPostDeleteItem_AcceptsPostRequest(): void
@@ -1379,20 +1382,15 @@ class SalesControllerTest extends CIUnitTestCase
         $saleId = $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
-        // Seed a cart line in the session
-        $cartLine = [
-            'item_id' => 1,
-            'item_name' => 'Test Item',
-            'sell_price' => 10.0,
-            'quantity' => 1,
-            'taxes' => [],
-            'discounts' => []
-        ];
-        $this->withSession(['sales_cart' => ['1' => $cartLine]]);
+        // Seed a complete cart line in the session (mirrors Sale_lib::add_item shape)
+        $this->seedCartLine(1, '10.0', 1);
 
         $response = $this->post('/sales/deleteItem/1');
-        
-        $this->assertTrue(in_array($response->getStatusCode(), [200, 302]), 'POST request should succeed with 200 or 302');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deleteItem should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
     }
 
     public function testPostRemoveCustomer_AcceptsPostRequest(): void
@@ -1402,8 +1400,11 @@ class SalesControllerTest extends CIUnitTestCase
         $this->loginAs($cashierId);
 
         $response = $this->post('/sales/removeCustomer');
-        
-        $this->assertTrue(in_array($response->getStatusCode(), [200, 302]), 'POST request should succeed with 200 or 302');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/removeCustomer should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
     }
 
     public function testPostDiscardSuspendedSale_AcceptsPostRequest(): void
@@ -1413,11 +1414,14 @@ class SalesControllerTest extends CIUnitTestCase
         $this->loginAs($cashierId);
 
         // Set the suspended_id in the session
-        $this->withSession(['suspended_id' => $suspendedSaleId]);
+        $this->withSession(array_merge($this->session, ['suspended_id' => $suspendedSaleId]));
 
         $response = $this->post('/sales/discardSuspendedSale');
-        
-        $this->assertTrue(in_array($response->getStatusCode(), [200, 302]), 'POST request should succeed with 200 or 302');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
     }
 
     /**
