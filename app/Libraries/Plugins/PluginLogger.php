@@ -48,7 +48,7 @@ class PluginLogger
         }
 
         $date = date($this->dateFormat);
-        $line = strtoupper($level) . ' - ' . $date . ' --> ' . $message . "\n";
+        $line = strtoupper($level) . ' - ' . $date . ' --> ' . str_replace(["\r", "\n"], ' ', $message) . "\n";
 
         flock($fp, LOCK_EX);
 

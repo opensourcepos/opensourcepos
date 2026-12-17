@@ -64,4 +64,28 @@ class MailchimpConnectorTest extends CIUnitTestCase
             $this->assertSame('https://us2.api.mailchimp.com/3.0/lists/abc', $this->urlFor($connector, 'lists/abc', $verb, ['x' => 1]), $verb);
         }
     }
+
+    public function testConstruct_RejectsDatacenterThatIsNotAMailchimpLabel(): void
+    {
+        foreach (['key-127.0.0.1:8080/?', 'key-evil.com', 'key-us19.evil.com', 'key-us19/x', 'key-', 'key-19', 'key-usa123'] as $apiKey) {
+            $this->assertSame('https://<dc>.api.mailchimp.com/3.0/', $this->endpointOf(new MailchimpConnector($apiKey)), $apiKey);
+        }
+    }
+
+    public function testConstruct_NormalizesDatacenterToLowercase(): void
+    {
+        $this->assertSame('https://us19.api.mailchimp.com/3.0/', $this->endpointOf(new MailchimpConnector('key-US19')));
+    }
+
+    public function testCall_ReturnsFalseWhenDatacenterIsInvalid(): void
+    {
+        $this->assertFalse((new MailchimpConnector('key-127.0.0.1:8080/?'))->call('/lists', 'GET'));
+    }
+
+    public function testIsUsable_RequiresKeyWithValidDatacenter(): void
+    {
+        $this->assertTrue((new MailchimpConnector('key-us2'))->isUsable());
+        $this->assertFalse((new MailchimpConnector('keywithoutdatacenter'))->isUsable());
+        $this->assertFalse((new MailchimpConnector(''))->isUsable());
+    }
 }

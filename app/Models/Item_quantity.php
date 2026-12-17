@@ -73,6 +73,10 @@ class Item_quantity extends Model
      */
     public function getBulkItemQuantities(array $itemIds, bool $getDeleted = false): array
     {
+        if (empty($itemIds)) {
+            return [];
+        }
+
         $builder = $this->db->table('item_quantities');
         $builder->whereIn('item_quantities.item_id', $itemIds);
 

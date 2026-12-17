@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\MailchimpPlugin\Tests;
 
+use App\Models\Appconfig;
 use App\Models\PluginConfig;
 use App\Plugins\MailchimpPlugin\MailchimpPlugin;
 use CodeIgniter\Events\Events;
@@ -51,6 +52,7 @@ class MailchimpPluginTest extends PluginTestCase
     private function cleanMailchimpState(): void
     {
         Database::connect()->table('plugin_config')->where('plugin_id', 'mailchimp')->delete();
+        Database::connect()->table('app_config')->whereIn('key', ['mailchimp_api_key', 'mailchimp_list_id'])->delete();
     }
 
     private function stored(string $key): ?string
@@ -104,7 +106,40 @@ class MailchimpPluginTest extends PluginTestCase
 
         $this->assertSame('', $this->stored('api_key'));
         $this->assertSame('', $this->stored('list_id'));
-        $this->assertSame('1', $this->stored('sync_on_save'));
+        $this->assertNull($this->stored('sync_on_save'));
+    }
+
+    public function testInstall_ImportsLegacyAppConfigKeyAndList(): void
+    {
+        $encrypter = Services::encrypter();
+        $appConfig = model(Appconfig::class);
+        $appConfig->save(['mailchimp_api_key' => $encrypter->encrypt('legacykey-us3')]);
+        $appConfig->save(['mailchimp_list_id' => $encrypter->encrypt('legacylist')]);
+
+        $this->assertTrue($this->plugin->install());
+
+        $this->assertSame('legacykey-us3', $this->decrypted('api_key'));
+        $this->assertSame('legacylist', $this->stored('list_id'));
+    }
+
+    public function testInstall_SkipsLegacyImportWhenKeyUndecryptable(): void
+    {
+        model(Appconfig::class)->save(['mailchimp_api_key' => 'not-a-ciphertext']);
+
+        $this->assertTrue($this->plugin->install());
+
+        $this->assertSame('', $this->stored('api_key'));
+    }
+
+    public function testInstall_KeepsExistingPluginKeyOverLegacyValue(): void
+    {
+        $this->plugin->saveSettings(['api_key' => 'current-us1', 'list_id' => 'currentlist']);
+        model(Appconfig::class)->save(['mailchimp_api_key' => Services::encrypter()->encrypt('legacykey-us3')]);
+
+        $this->plugin->install();
+
+        $this->assertSame('current-us1', $this->decrypted('api_key'));
+        $this->assertSame('currentlist', $this->stored('list_id'));
     }
 
     public function testUninstall_ReturnsTrue(): void
@@ -136,33 +171,57 @@ class MailchimpPluginTest extends PluginTestCase
         $this->assertSame('list-9', $this->stored('list_id'));
     }
 
-    public function testSaveSettings_ClearsListIdWhenApiKeyEmptied(): void
+    public function testSaveSettings_KeepsStoredKeyWhenApiKeyBlank(): void
     {
         $this->plugin->saveSettings(['api_key' => 'abc123-us1', 'list_id' => 'list-9']);
 
-        $this->plugin->saveSettings(['api_key' => '', 'list_id' => 'list-9']);
+        $this->plugin->saveSettings(['api_key' => '', 'list_id' => 'list-10']);
 
-        $this->assertSame('', $this->stored('api_key'));
-        $this->assertSame('', $this->stored('list_id'));
+        $this->assertSame('abc123-us1', $this->decrypted('api_key'));
+        $this->assertSame('list-10', $this->stored('list_id'));
     }
 
-    public function testSaveSettings_NormalizesSyncOnSaveToOneOrZero(): void
+    public function testSaveSettings_KeepsStoredKeyWhenChangedFlagIsZero(): void
     {
-        $this->plugin->saveSettings(['sync_on_save' => 'on']);
-        $this->assertSame('1', $this->stored('sync_on_save'));
+        $this->plugin->saveSettings(['api_key' => 'abc123-us1']);
 
-        $this->plugin->saveSettings(['sync_on_save' => '']);
-        $this->assertSame('0', $this->stored('sync_on_save'));
+        $this->plugin->saveSettings(['api_key' => '', 'api_key_changed' => '0']);
 
-        $this->plugin->saveSettings(['sync_on_save' => '0']);
-        $this->assertSame('0', $this->stored('sync_on_save'));
+        $this->assertSame('abc123-us1', $this->decrypted('api_key'));
+    }
+
+    public function testSaveSettings_ClearsStoredKeyWhenBlankAndChangedFlagSet(): void
+    {
+        $this->plugin->saveSettings(['api_key' => 'abc123-us1', 'list_id' => 'list-9']);
+
+        $this->assertTrue($this->plugin->saveSettings(['api_key' => '', 'api_key_changed' => '1', 'list_id' => 'list-9']));
+
+        $this->assertSame('', $this->stored('api_key'));
+        $this->assertFalse($this->plugin->getSettings()['api_key_set']);
+        $this->assertSame([], $this->plugin->getSettings()['lists']);
+    }
+
+    public function testSaveSettings_StoresNewKeyWhenChangedFlagSet(): void
+    {
+        $this->plugin->saveSettings(['api_key' => 'abc123-us1']);
+
+        $this->plugin->saveSettings(['api_key' => 'new456-us2', 'api_key_changed' => '1']);
+
+        $this->assertSame('new456-us2', $this->decrypted('api_key'));
+    }
+
+    public function testSaveSettings_DoesNotPersistChangedFlag(): void
+    {
+        $this->plugin->saveSettings(['api_key' => 'abc123-us1', 'api_key_changed' => '1']);
+
+        $this->assertNull($this->stored('api_key_changed'));
     }
 
     public function testSaveSettings_LeavesUnsubmittedKeysUntouched(): void
     {
         $this->plugin->saveSettings(['list_id' => 'list-9']);
 
-        $this->plugin->saveSettings(['sync_on_save' => '1']);
+        $this->plugin->saveSettings([]);
 
         $this->assertSame('list-9', $this->stored('list_id'));
         $this->assertNull($this->stored('api_key'));
@@ -173,10 +232,31 @@ class MailchimpPluginTest extends PluginTestCase
         $settings = $this->plugin->getSettings();
 
         $this->assertSame('', $settings['api_key']);
+        $this->assertFalse($settings['api_key_set']);
         $this->assertSame('', $settings['list_id']);
         $this->assertSame([], $settings['lists']);
-        $this->assertSame('1', $settings['sync_on_save']);
+        $this->assertArrayNotHasKey('sync_on_save', $settings);
         $this->assertSame('0', $settings['enabled']);
+    }
+
+    public function testGetSettings_NeverExposesStoredApiKey(): void
+    {
+        $this->plugin->saveSettings(['api_key' => 'abc123']);
+
+        $settings = $this->plugin->getSettings();
+
+        $this->assertSame('', $settings['api_key']);
+        $this->assertTrue($settings['api_key_set']);
+    }
+
+    public function testGetSettings_TreatsUndecryptableStoredKeyAsUnset(): void
+    {
+        $this->config->setValue('mailchimp', 'api_key', 'garbage-not-encrypted');
+
+        $settings = $this->plugin->getSettings();
+
+        $this->assertSame('', $settings['api_key']);
+        $this->assertFalse($settings['api_key_set']);
     }
 
     public function testGetSettings_ReportsEnabledFlag(): void

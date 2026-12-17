@@ -55,7 +55,7 @@ class WhatsAppMessage extends Model
      */
     public function existsByWaMessageId(string $waMessageId): bool
     {
-        return $this->db->table('whatsapp_messages')
+        return $this->builder()
             ->where('wa_message_id', $waMessageId)
             ->countAllResults() > 0;
     }
@@ -65,7 +65,7 @@ class WhatsAppMessage extends Model
      */
     public function getConversation(string $phone, int $limit = 200): ResultInterface
     {
-        $builder = $this->db->table('whatsapp_messages');
+        $builder = $this->builder();
         $builder->where('phone', $phone);
         $builder->orderBy('created_at', 'asc');
         $builder->orderBy('message_id', 'asc');
@@ -82,7 +82,7 @@ class WhatsAppMessage extends Model
         // Grouped by phone only: inbound webhook messages and general outbound
         // sends log person_id => null, while sale sends log a real person_id.
         // Grouping on both would split one customer's thread into two rows.
-        $builder = $this->db->table('whatsapp_messages');
+        $builder = $this->builder();
         $builder->select('phone, MAX(person_id) AS person_id, MAX(created_at) AS last_activity, COUNT(*) AS message_count');
         $builder->groupBy('phone');
         $builder->orderBy('last_activity', 'desc');
@@ -111,7 +111,7 @@ class WhatsAppMessage extends Model
     {
         $rank = ['sent' => 1, 'delivered' => 2, 'read' => 3];
 
-        $builder = $this->db->table('whatsapp_messages')->where('wa_message_id', $waMessageId);
+        $builder = $this->builder()->where('wa_message_id', $waMessageId);
 
         if (isset($rank[$status])) {
             $overtakes = array_keys(array_filter($rank, static fn (int $r): bool => $r < $rank[$status]));

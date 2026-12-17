@@ -20,14 +20,17 @@
                             <span class="glyphicon glyphicon-cloud"></span>
                         </span>
                     <?= form_input([
-                        'name'  => 'api_key',
-                        'id'    => 'api_key',
-                        'class' => 'form-control input-sm',
-                        'value' => esc($settings['api_key'] ?? '')
+                        'name'         => 'api_key',
+                        'id'           => 'api_key',
+                        'class'        => 'form-control input-sm',
+                        'value'        => '',
+                        'placeholder'  => lang('MailchimpPlugin.api_key_keep_placeholder'),
+                        'autocomplete' => 'off'
                     ]) ?>
+                    <?= form_hidden('api_key_changed', '0') ?>
                     <span class="input-group-addon input-sm">
                         <a href="https://eepurl.com/b9a05b" target="_blank">
-                            <span class="glyphicon glyphicon-info-sign" data-toggle="tooltip" data-placement="right" title="<?= lang('MailchimpPlugin.tooltip') ?>"></span>
+                            <span class="glyphicon glyphicon-info-sign" data-toggle="tooltip" data-placement="right" title="<?= esc(lang('MailchimpPlugin.tooltip'), 'attr') ?>"></span>
                         </a>
                     </span>
                 </div>
@@ -70,11 +73,16 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
-        let apiKeyValid = <?= !empty($settings['api_key']) ? 'true' : 'false' ?>;
+        let apiKeyValid = <?= !empty($settings['api_key_set']) ? 'true' : 'false' ?>;
+
+        $('#api_key').on('input', function() {
+            $('input[name="api_key_changed"]').val('1');
+        });
 
         $('#api_key').on('change', function() {
             const apiKey = $(this).val();
             if (!apiKey) {
+                $('#list_id').empty();
                 apiKeyValid = true;
                 return;
             }
@@ -107,7 +115,7 @@
             submitHandler: function(form) {
                 if (!apiKeyValid) {
                     $('#config_form').data('validator').showErrors({
-                        'api_key': '<?= lang('MailchimpPlugin.key_unsuccessfully') ?>'
+                        'api_key': <?= json_encode(lang('MailchimpPlugin.key_unsuccessfully'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
                     });
                     return;
                 }

@@ -1002,8 +1002,8 @@ class Items extends Secure_Controller
         if ($success && $uploadSuccess) {
             $db->transCommit();
 
-            $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-            Events::trigger('item_saved', [$itemId], $pluginData, ['source' => 'form', 'new_item_ids' => $newItem ? [$itemId] : []]);
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('item_saved', [$itemId], $pluginData, ['source' => 'form', 'new_item_ids' => $newItem ? [$itemId] : []]);
 
             $message = lang('Items.successful_' . ($newItem ? 'adding' : 'updating')) . ' ' . $itemData['name'];
 
@@ -1194,8 +1194,8 @@ class Items extends Secure_Controller
         $items_to_delete = $this->request->getPost('ids');
 
         if ($this->item->delete_list($items_to_delete)) {
-            $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-            Events::trigger('item_deleted', $items_to_delete, $pluginData);
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('item_deleted', $items_to_delete, $pluginData);
             $message = lang('Items.successful_deleted') . ' ' . count($items_to_delete) . ' ' . lang('Items.one_or_multiple');
             return $this->response->setJSON(['success' => true, 'message' => $message]);
         } else {
@@ -1370,8 +1370,8 @@ class Items extends Secure_Controller
                         $db->transCommit();
                         $this->attribute->deleteOrphanedValues();
 
-                        $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-                        Events::trigger('item_saved', $itemIds, $pluginData, ['source' => 'csv_import', 'new_item_ids' => $newItemIds]);
+                        $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                        triggerPluginEvent('item_saved', $itemIds, $pluginData, ['source' => 'csv_import', 'new_item_ids' => $newItemIds]);
 
                         return $this->response->setJSON(['success' => true, 'message' => lang('Items.csv_import_success')]);
                     }

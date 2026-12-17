@@ -105,39 +105,17 @@ class WebhookController extends BaseController
     private function process(array $payload): void
     {
         $messageModel = model(WhatsAppMessage::class);
-        $connector    = $this->plugin->connector();
 
         foreach ($payload['entry'] ?? [] as $entry) {
             foreach ($entry['changes'] ?? [] as $change) {
                 $value = $change['value'] ?? [];
 
                 foreach ($value['messages'] ?? [] as $message) {
-                    $phone = $connector->normalizePhone((string) ($message['from'] ?? ''));
-
-                    if ($phone === '') {
-                        continue;
+                    try {
+                        $this->storeInboundMessage($messageModel, $message);
+                    } catch (Throwable $e) {
+                        $this->log('error', 'Inbound message could not be stored: ' . $e->getMessage());
                     }
-
-                    $waMessageId = isset($message['id']) ? (string) $message['id'] : null;
-
-                    if ($waMessageId !== null && $messageModel->existsByWaMessageId($waMessageId)) {
-                        continue;
-                    }
-
-                    $type = (string) ($message['type'] ?? 'text');
-
-                    $messageModel->storeWhatsAppMessage([
-                        'person_id'     => null,
-                        'phone'         => $phone,
-                        'direction'     => 'in',
-                        'type'          => $type,
-                        'body'          => $this->extractInboundBody($message, $type),
-                        'wa_message_id' => $waMessageId,
-                        'status'        => 'received',
-                        'created_at'    => isset($message['timestamp'])
-                            ? date('Y-m-d H:i:s', (int) $message['timestamp'])
-                            : date('Y-m-d H:i:s'),
-                    ]);
                 }
 
                 foreach ($value['statuses'] ?? [] as $status) {
@@ -147,6 +125,35 @@ class WebhookController extends BaseController
                 }
             }
         }
+    }
+
+    private function storeInboundMessage(WhatsAppMessage $messageModel, mixed $message): void
+    {
+        if (!is_array($message)) {
+            return;
+        }
+
+        $phone       = preg_replace('/\D+/', '', (string) ($message['from'] ?? '')) ?? '';
+        $waMessageId = (string) ($message['id'] ?? '');
+
+        if ($phone === '' || $waMessageId === '' || $messageModel->existsByWaMessageId($waMessageId)) {
+            return;
+        }
+
+        $type = (string) ($message['type'] ?? 'text');
+
+        $messageModel->storeWhatsAppMessage([
+            'person_id'     => null,
+            'phone'         => $phone,
+            'direction'     => 'in',
+            'type'          => $type,
+            'body'          => $this->extractInboundBody($message, $type),
+            'wa_message_id' => $waMessageId,
+            'status'        => 'received',
+            'created_at'    => isset($message['timestamp'])
+                ? date('Y-m-d H:i:s', (int) $message['timestamp'])
+                : date('Y-m-d H:i:s'),
+        ]);
     }
 
     private function extractInboundBody(array $message, string $type): string
@@ -161,10 +168,6 @@ class WebhookController extends BaseController
 
     private function hasValidSignature(string $raw, string $appSecret): bool
     {
-        if ($appSecret === '') {
-            return false;
-        }
-
         $header = $this->request->getHeaderLine('X-Hub-Signature-256');
 
         if ($header === '' || ! str_starts_with($header, 'sha256=')) {

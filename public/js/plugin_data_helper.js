@@ -14,8 +14,14 @@ $(function() {
         const pluginData = {};
 
         $('[data-plugin-field]').each(function() {
-            const key = $(this).data('plugin-field');
             const $el = $(this);
+            const $owner = $el.closest('form[data-plugin-form]');
+
+            if ($owner.length && !$owner.is($form)) {
+                return;
+            }
+
+            const key = $el.data('plugin-field');
             let val;
 
             if ($el.is(':checkbox')) {

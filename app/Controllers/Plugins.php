@@ -3,7 +3,10 @@
 namespace App\Controllers;
 
 use App\Libraries\Plugins\PluginManager;
+use App\Models\PluginConfig;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\Services;
+use Throwable;
 
 class Plugins extends Secure_Controller
 {
@@ -23,11 +26,15 @@ class Plugins extends Secure_Controller
 
     public function getSearch(): ResponseInterface
     {
-        $search = strtolower($this->request->getGet('search') ?? '');
-        $limit  = (int)($this->request->getGet('limit') ?? 0);
-        $offset = (int)($this->request->getGet('offset') ?? 0);
-        $sort   = $this->sanitizeSortColumn(pluginHeaders(), $this->request->getGet('sort', FILTER_SANITIZE_FULL_SPECIAL_CHARS), 'name');
-        $order  = strtolower($this->request->getGet('order', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? 'asc');
+        $rawSearch = $this->request->getGet('search');
+        $rawSort   = $this->request->getGet('sort', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $rawOrder  = $this->request->getGet('order', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+        $search = is_string($rawSearch) ? strtolower($rawSearch) : '';
+        $limit  = max(0, (int)($this->request->getGet('limit') ?? 0));
+        $offset = max(0, (int)($this->request->getGet('offset') ?? 0));
+        $sort   = $this->sanitizeSortColumn(pluginHeaders(), is_string($rawSort) ? $rawSort : null, 'name');
+        $order  = is_string($rawOrder) && strtolower($rawOrder) === 'desc' ? 'desc' : 'asc';
 
         $pluginData = $this->buildPluginDataArray();
 
@@ -56,7 +63,7 @@ class Plugins extends Secure_Controller
     {
         $plugin = $this->pluginManager->getPlugin($pluginId);
         if (!$plugin) {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Plugins.not_found')]);
+            return $this->response->setStatusCode(404)->setJSON([]);
         }
 
         $enabled = $this->pluginManager->getEnabledPlugins();
@@ -96,9 +103,14 @@ class Plugins extends Secure_Controller
 
     public function postEnable(string $pluginId): ResponseInterface
     {
-        if ($this->pluginManager->enablePlugin($pluginId)) {
-            return $this->response->setJSON(['success' => true, 'message' => lang('Plugins.enabled')]);
+        try {
+            if ($this->pluginManager->enablePlugin($pluginId)) {
+                return $this->response->setJSON(['success' => true, 'message' => lang('Plugins.enabled')]);
+            }
+        } catch (Throwable $e) {
+            log_message('error', "Failed to enable plugin {$pluginId}: " . $e->getMessage());
         }
+
         return $this->response->setJSON(['success' => false, 'message' => lang('Plugins.enable_failed')]);
     }
 
@@ -136,7 +148,7 @@ class Plugins extends Secure_Controller
 
         // Plugin views may live outside app/Views/ (absolute path from plugin's __DIR__)
         if (is_file($configView . '.php')) {
-            $renderer = \Config\Services::renderer(dirname($configView) . DIRECTORY_SEPARATOR, null, false);
+            $renderer = Services::renderer(dirname($configView) . DIRECTORY_SEPARATOR, null, false);
             echo $renderer->setData($data)->render(basename($configView));
         } else {
             echo view($configView, $data);
@@ -145,13 +157,6 @@ class Plugins extends Secure_Controller
         return $this->response;
     }
 
-    /**
-     * Save plugin settings by calling the plugin's saveSettings method.
-     *
-     * @param string $pluginId The plugin ID for the current plugin
-     * @return ResponseInterface The JSON response
-     * @noinspection PhpUnused Called via AJAX
-     */
     public function postSaveConfig(string $pluginId): ResponseInterface
     {
         $plugin = $this->pluginManager->getPlugin($pluginId);
@@ -162,6 +167,10 @@ class Plugins extends Secure_Controller
 
         $settings = $this->request->getPost();
         unset($settings['_method'], $settings[csrf_token()]);
+
+        foreach (PluginConfig::RESERVED_KEYS as $reservedKey) {
+            unset($settings[$reservedKey]);
+        }
 
         if ($plugin->saveSettings($settings)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Plugins.settings_saved')]);

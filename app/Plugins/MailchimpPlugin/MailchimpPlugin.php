@@ -3,11 +3,13 @@
 namespace App\Plugins\MailchimpPlugin;
 
 use App\Libraries\Plugins\BasePlugin;
+use App\Models\Appconfig;
 use App\Models\Customer;
 use App\Plugins\MailchimpPlugin\Enums\SubscriptionStatus;
 use App\Plugins\MailchimpPlugin\Libraries\MailchimpLibrary;
 use CodeIgniter\Events\Events;
 use Config\Services;
+use Exception;
 use stdClass;
 
 /**
@@ -16,19 +18,19 @@ use stdClass;
  */
 class MailchimpPlugin extends BasePlugin
 {
-    private MailchimpLibrary $mailchimpLibrary;
+    private ?MailchimpLibrary $mailchimpLibrary = null;
+    private ?array $formattedLists = null;
 
-    public function __construct()
+    private function getMailchimpLibrary(): MailchimpLibrary
     {
-        parent::__construct();
+        if ($this->mailchimpLibrary === null) {
+            $this->mailchimpLibrary = new MailchimpLibrary([
+                'api_key' => $this->decryptApiKey($this->getSetting('api_key', '')),
+                'list_id' => $this->getSetting('list_id', ''),
+            ]);
+        }
 
-        $apiKey = $this->decryptApiKey($this->getSetting('api_key', ''));
-        $this->mailchimpLibrary = new MailchimpLibrary([
-            'api_key'      => $apiKey,
-            'list_id'      => $this->getSetting('list_id', ''),
-            'sync_on_save' => $this->getSetting('sync_on_save', '1'),
-        ]);
-        log_message('debug', 'MailchimpPlugin initialized');
+        return $this->mailchimpLibrary;
     }
 
     public function getPluginId(): string
@@ -57,19 +59,55 @@ class MailchimpPlugin extends BasePlugin
         Events::on('customer_deleted', [$this, 'onCustomerDeleted']);
         Events::on('view:customer_tab_nav', [$this, 'injectMailchimpTabNav']);
         Events::on('view:customer_tab_panels', [$this, 'injectMailchimpTabPanel']);
-
-        log_message('debug', 'Mailchimp plugin events registered');
     }
 
     public function install(): bool
     {
         log_message('info', 'Installing Mailchimp plugin');
 
-        $this->setSetting('api_key', '');
-        $this->setSetting('list_id', '');
-        $this->setSetting('sync_on_save', '1');
+        foreach (['api_key', 'list_id'] as $key) {
+            if ($this->getSetting($key) === null) {
+                $this->setSetting($key, '');
+            }
+        }
+
+        $this->importLegacyConfig();
 
         return true;
+    }
+
+    private function importLegacyConfig(): void
+    {
+        if ($this->getSetting('api_key', '') !== '') {
+            return;
+        }
+
+        $appConfig = model(Appconfig::class);
+        $apiKey = $this->decryptLegacyValue($appConfig->get_value('mailchimp_api_key'));
+
+        if ($apiKey === '') {
+            return;
+        }
+
+        $this->saveSettings([
+            'api_key' => $apiKey,
+            'list_id' => $this->decryptLegacyValue($appConfig->get_value('mailchimp_list_id')),
+        ]);
+        $this->log('info', 'Imported legacy Mailchimp configuration');
+    }
+
+    private function decryptLegacyValue(string $stored): string
+    {
+        if ($stored === '') {
+            return '';
+        }
+
+        try {
+            return Services::encrypter()->decrypt($stored);
+        } catch (Exception) {
+            $this->log('warning', 'Legacy Mailchimp value could not be decrypted and was not imported');
+            return '';
+        }
     }
 
     public function uninstall(): bool
@@ -89,11 +127,11 @@ class MailchimpPlugin extends BasePlugin
         $apiKey = $this->decryptApiKey($this->getSetting('api_key', ''));
 
         return [
-            'api_key'      => $apiKey,
-            'list_id'      => $this->getSetting('list_id', ''),
-            'lists'        => $this->getFormattedLists($apiKey),
-            'sync_on_save' => $this->getSetting('sync_on_save', '1'),
-            'enabled'      => $this->getSetting('enabled', '0'),
+            'api_key'     => '',
+            'api_key_set' => $apiKey !== '',
+            'list_id'     => $this->getSetting('list_id', ''),
+            'lists'       => $this->getFormattedLists($apiKey),
+            'enabled'     => $this->getSetting('enabled', '0'),
         ];
     }
 
@@ -102,15 +140,17 @@ class MailchimpPlugin extends BasePlugin
         if (empty($encryptedKey)) {
             return '';
         }
+
         try {
             $decoded = base64_decode($encryptedKey, true);
             if ($decoded !== false) {
                 return Services::encrypter()->decrypt($decoded);
             }
-        } catch (\Exception) {
-            // Legacy plaintext or old binary-encrypted key — fall through
+        } catch (Exception) {
         }
-        return $encryptedKey;
+
+        $this->log('error', 'Stored Mailchimp API key could not be decrypted');
+        return '';
     }
 
     private function getFormattedLists(string $apiKey): array
@@ -119,17 +159,21 @@ class MailchimpPlugin extends BasePlugin
             return [];
         }
 
+        if ($this->formattedLists !== null) {
+            return $this->formattedLists;
+        }
+
         $tempLibrary = new MailchimpLibrary(['api_key' => $apiKey]);
         $result = [];
 
         $lists = $tempLibrary->getLists();
-        if ($lists !== false && is_array($lists) && !empty($lists['lists'])) {
+        if (is_array($lists) && !empty($lists['lists']) && is_array($lists['lists'])) {
             foreach ($lists['lists'] as $list) {
-                $result[$list['id']] = $list['name'] . ' [' . $list['stats']['member_count'] . ']';
+                $result[$list['id']] = $list['name'] . ' [' . ($list['stats']['member_count'] ?? 0) . ']';
             }
         }
 
-        return $result;
+        return $this->formattedLists = $result;
     }
 
     public function saveSettings(array $settings): bool
@@ -138,25 +182,21 @@ class MailchimpPlugin extends BasePlugin
 
         if (array_key_exists('api_key', $settings)) {
             $rawKey = (string)$settings['api_key'];
-            $normalized['api_key'] = !empty($rawKey)
-                ? base64_encode(Services::encrypter()->encrypt($rawKey))
-                : '';
+            if ($rawKey !== '') {
+                $normalized['api_key'] = base64_encode(Services::encrypter()->encrypt($rawKey));
+            } elseif ((string)($settings['api_key_changed'] ?? '') === '1') {
+                $normalized['api_key'] = '';
+            }
         }
 
         if (array_key_exists('list_id', $settings)) {
             $normalized['list_id'] = (string)$settings['list_id'];
         }
 
-        // Clear list_id if api_key is empty
-        if (isset($normalized['api_key']) && empty($normalized['api_key'])) {
-            $normalized['list_id'] = '';
-        }
+        $this->mailchimpLibrary = null;
+        $this->formattedLists = null;
 
-        if (array_key_exists('sync_on_save', $settings)) {
-            $normalized['sync_on_save'] = !empty($settings['sync_on_save']) ? '1' : '0';
-        }
-
-        return parent::saveSettings($normalized);
+        return $normalized === [] || parent::saveSettings($normalized);
     }
 
     public function injectMailchimpTabNav(array $data): void
@@ -167,7 +207,7 @@ class MailchimpPlugin extends BasePlugin
     public function injectMailchimpTabPanel(array $data): void
     {
         $customerData = $data['customer'] ?? new stdClass();
-        $mailchimpData = $this->mailchimpLibrary->getMailchimpViewData($customerData);
+        $mailchimpData = $this->getMailchimpLibrary()->getMailchimpViewData($customerData);
 
         $mailchimpInfo = $mailchimpData['mailchimpActivity'] ?? [];
         $viewData = [
@@ -192,15 +232,13 @@ class MailchimpPlugin extends BasePlugin
 
     public function onCustomerSaved(array $customerIds): void
     {
-        if (!$this->shouldSyncOnSave()) {
+        if (!$this->getMailchimpLibrary()->isConfigured()) {
             return;
         }
 
         $customerModel = new Customer();
 
         foreach ($customerIds as $customerId) {
-            log_message('debug', "Customer saved event received for ID: {$customerId}");
-
             $customer = $customerModel->getInfo($customerId);
 
             if (empty($customer->consent)) {
@@ -210,7 +248,7 @@ class MailchimpPlugin extends BasePlugin
 
             $subscriptionStatus = SubscriptionStatus::tryFrom((int) service('request')->getPost('status'));
 
-            if ($subscriptionStatus === null) {
+            if ($subscriptionStatus === null || $subscriptionStatus === SubscriptionStatus::CLEANED) {
                 log_message('debug', "Mailchimp sync skipped for customer ID {$customerId}: no status selected");
                 continue;
             }
@@ -221,7 +259,7 @@ class MailchimpPlugin extends BasePlugin
                 'last_name'  => $customer->last_name ?? '',
             ];
 
-            $this->mailchimpLibrary->synchronizeSubscription(
+            $this->getMailchimpLibrary()->synchronizeSubscription(
                 $personData,
                 ['person_id' => $customerId],
                 strtolower($subscriptionStatus->name),
@@ -230,27 +268,29 @@ class MailchimpPlugin extends BasePlugin
         }
     }
 
-    public function onCustomerDeleted(int $customerId, string $email): void
+    public function onCustomerDeleted(int $customerId, string $email, array $pluginData = []): void
     {
-        log_message('debug', "Customer deleted event received for ID: {$customerId}");
+        if ($email === '' || !$this->getMailchimpLibrary()->isConfigured()) {
+            return;
+        }
 
         $customer = new stdClass();
         $customer->person_id = $customerId;
         $customer->email = $email;
 
-        $result = $this->mailchimpLibrary->deleteSubscription($customer);
+        $result = $this->getMailchimpLibrary()->deleteSubscription($customer);
 
         if ($result === true) {
             log_message('info', "MailchimpPlugin: deleted subscription for customer ID: {$customerId}");
+        } elseif (is_array($result) && ($result['status'] ?? 0) === 404) {
+            log_message('info', "MailchimpPlugin: no subscription to delete for customer ID: {$customerId}");
         } elseif (is_array($result)) {
-            log_message('error', "MailchimpPlugin: deleteSubscription API error for customer ID: {$customerId} — {$result['title']} (HTTP {$result['status']}): {$result['detail']}");
+            $title = $result['title'] ?? '';
+            $status = $result['status'] ?? '';
+            $detail = $result['detail'] ?? '';
+            log_message('error', "MailchimpPlugin: deleteSubscription API error for customer ID: {$customerId} — {$title} (HTTP {$status}): {$detail}");
         } else {
             log_message('error', "MailchimpPlugin: deleteSubscription transport failure for customer ID: {$customerId}");
         }
-    }
-
-    private function shouldSyncOnSave(): bool
-    {
-        return $this->getSetting('sync_on_save', '1') === '1';
     }
 }

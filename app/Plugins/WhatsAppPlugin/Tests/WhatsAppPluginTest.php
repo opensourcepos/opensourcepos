@@ -111,6 +111,17 @@ class WhatsAppPluginTest extends PluginTestCase
         $this->assertSame('', ob_get_clean());
     }
 
+    public function testRegisterEvents_RendersNothingWithoutWhatsappGrant(): void
+    {
+        session()->remove('person_id');
+        $this->plugin->registerEvents();
+
+        ob_start();
+        Events::trigger('view:sales_receipt_buttons', ['saleId' => 5]);
+
+        $this->assertSame('', ob_get_clean());
+    }
+
     public function testInjectModuleIcon_OutputsIconImage(): void
     {
         ob_start();
@@ -292,6 +303,34 @@ class WhatsAppPluginTest extends PluginTestCase
     public function testSaveSettings_RejectsLookalikeSubdomain(): void
     {
         $this->assertFalse($this->plugin->saveSettings(['api_url' => 'https://graph.facebook.com.evil.example.com']));
+    }
+
+    public function testSaveSettings_ReportsReasonForRejectedApiUrl(): void
+    {
+        $this->plugin->saveSettings(['api_url' => 'https://evil.example.com']);
+
+        $this->assertSame(lang('WhatsAppPlugin.api_url_invalid'), $this->plugin->getSaveError());
+    }
+
+    public function testSaveSettings_AcceptsWellFormedApiVersion(): void
+    {
+        $this->assertTrue($this->plugin->saveSettings(['api_version' => 'v22.1']));
+        $this->assertNull($this->plugin->getSaveError());
+        $this->assertSame('v22.1', $this->stored('api_version'));
+    }
+
+    public function testSaveSettings_RejectsMalformedApiVersion(): void
+    {
+        $this->assertFalse($this->plugin->saveSettings(['api_version' => '../v21.0']));
+        $this->assertSame(lang('WhatsAppPlugin.api_version_invalid'), $this->plugin->getSaveError());
+        $this->assertNull($this->stored('api_version'));
+    }
+
+    public function testSaveSettings_RejectsNonNumericPhoneId(): void
+    {
+        $this->assertFalse($this->plugin->saveSettings(['phone_id' => '123/messages']));
+        $this->assertSame(lang('WhatsAppPlugin.phone_id_invalid'), $this->plugin->getSaveError());
+        $this->assertNull($this->stored('phone_id'));
     }
 
     public function testGetSettings_NeverReturnsSecretsOnlyConfiguredFlags(): void

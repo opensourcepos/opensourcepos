@@ -217,8 +217,8 @@ class Customers extends Persons
         ];
 
         if ($this->customer->saveCustomer($personData, $customerData, $customerId)) {
-            $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-            Events::trigger('customer_saved', [$customerData['person_id']], $pluginData);
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('customer_saved', [$customerData['person_id']], $pluginData);
 
             // New customer
             if ($customerId == NEW_ENTRY) {
@@ -281,8 +281,8 @@ class Customers extends Persons
         $count = 0;
         foreach ($customers->getResult() as $customer) {
             if ($this->customer->delete($customer->person_id)) {
-                $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-                Events::trigger('customer_deleted', (int)$customer->person_id, (string)$customer->email, $pluginData);
+                $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                triggerPluginEvent('customer_deleted', (int)$customer->person_id, (string)$customer->email, $pluginData);
                 $count++;
             }
         }
@@ -405,8 +405,8 @@ class Customers extends Persons
 
                     return $this->response->setJSON(['success' => false, 'message' => $message]);
                 } else {
-                    $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-                    Events::trigger('customer_saved', $customerIds, $pluginData);
+                    $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                    triggerPluginEvent('customer_saved', $customerIds, $pluginData);
 
                     return $this->response->setJSON(['success' => true, 'message' => lang('Customers.csv_import_success')]);
                 }

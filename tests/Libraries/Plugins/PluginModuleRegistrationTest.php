@@ -8,22 +8,27 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Config\Database;
 use ReflectionProperty;
+use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\TestModulePlugin;
 
 class PluginModuleRegistrationTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
+    use DatabaseBootstrapTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = true;
-    protected $refresh     = true;
-    protected $namespace   = null;
+    protected $seedOnce    = true;
+    protected $refresh     = false;
+    protected $namespace   = 'App';
 
     private TestModulePlugin $plugin;
     private PluginConfig $configModel;
 
     protected function setUp(): void
     {
+        $this->resetDatabaseOnce();
+
         parent::setUp();
         $this->plugin = new TestModulePlugin();
         $this->configModel = new PluginConfig();
@@ -74,6 +79,13 @@ class PluginModuleRegistrationTest extends CIUnitTestCase
         $this->plugin->publicRegisterModule('testmodule');
         $this->assertFalse($this->plugin->publicRegisterSubPermission('unrelated_extra', 'testmodule'));
         $this->assertSame(0, Database::connect()->table('permissions')->where('permission_id', 'unrelated_extra')->countAllResults());
+    }
+
+    public function testRegisterSubPermissionRejectsUnprefixedModuleId(): void
+    {
+        $this->plugin->publicRegisterModule('testmodule');
+        $this->assertFalse($this->plugin->publicRegisterSubPermission('testmodule_extra', 'sales'));
+        $this->assertSame(0, Database::connect()->table('permissions')->where('permission_id', 'testmodule_extra')->countAllResults());
     }
 
     public function testDoubleRegisterIsIdempotent(): void

@@ -244,6 +244,7 @@ class Sale_lib
     public function empty_cart(): void
     {
         $this->session->remove('sales_cart');
+        $this->session->remove('return_original_sale_id');
     }
 
     public function remove_temp_items(): void
@@ -725,6 +726,10 @@ class Sale_lib
     public function set_mode(string $mode): void
     {
         $this->session->set('sales_mode', $mode);
+
+        if ($mode !== 'return') {
+            $this->session->remove('return_original_sale_id');
+        }
     }
 
     public function clear_mode(): void
@@ -1073,9 +1078,9 @@ class Sale_lib
         // POS #
         $pieces = explode(' ', $receipt_sale_id);
         $sale_id = $pieces[1];
-        $this->session->set('return_original_sale_id', (int)$sale_id);
 
         $this->empty_cart();
+        $this->session->set('return_original_sale_id', (int)$sale_id);
         $this->remove_customer();
 
         foreach ($this->sale->get_sale_items_ordered($sale_id)->getResult() as $row) {

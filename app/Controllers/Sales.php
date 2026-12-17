@@ -893,6 +893,10 @@ class Sales extends Secure_Controller
                     return $this->reload($data);
                 } else {
                     $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['sale_id']);
+
+                    $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                    triggerPluginEvent('sale_completed', $data['sale_id_num'], $saleType, $pluginData);
+
                     $this->sale_lib->clear_all();
                     return view('sales/' . $invoiceView, $data);
                 }
@@ -1015,12 +1019,12 @@ class Sales extends Secure_Controller
                 }
                 $data['receipt_template_view'] = $receiptTemplate;
 
-                $pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
+                $pluginData = decodePluginData($this->request->getPost('plugin_data'));
                 if ($this->sale_lib->is_return_mode()) {
                     $originalSaleId = $this->sale_lib->getReturnOriginalSaleId();
-                    Events::trigger('return_completed', $data['sale_id_num'], $originalSaleId, $pluginData);
+                    triggerPluginEvent('return_completed', $data['sale_id_num'], $originalSaleId, $pluginData);
                 } else {
-                    Events::trigger('sale_completed', $data['sale_id_num'], $saleType, $pluginData);
+                    triggerPluginEvent('sale_completed', $data['sale_id_num'], $saleType, $pluginData);
                 }
 
                 $this->sale_lib->clear_all();

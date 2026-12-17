@@ -2,6 +2,9 @@
 
 namespace App\Libraries\Plugins;
 
+use App\Models\Grant;
+use App\Models\Module;
+use App\Models\Permission;
 use App\Models\PluginConfig;
 
 abstract class BasePlugin implements PluginInterface
@@ -102,31 +105,18 @@ abstract class BasePlugin implements PluginInterface
      * Language keys resolved from plugin's Language/{locale}/Module.php file.
      */
     protected function registerModule(
-        string $module_id,
+        string $moduleId,
         int $sort = 500,
-        string $admin_menu_group = 'office'
+        string $adminMenuGroup = 'office'
     ): bool {
-        if (!$this->idMatchesPluginConvention($module_id)) {
-            $this->log('error', "Module id '{$module_id}' must be '{$this->getPluginId()}' or prefixed with '{$this->getPluginId()}_'");
+        if (!$this->idMatchesPluginConvention($moduleId)) {
+            $this->log('error', "Module id '{$moduleId}' must be '{$this->getPluginId()}' or prefixed with '{$this->getPluginId()}_'");
             return false;
         }
-        $db = \Config\Database::connect();
-        $db->table('modules')->ignore(true)->insert([
-            'module_id'     => $module_id,
-            'name_lang_key' => 'module_' . $module_id,
-            'desc_lang_key' => 'module_' . $module_id . '_desc',
-            'sort'          => $sort,
-        ]);
-        $db->table('permissions')->ignore(true)->insert([
-            'permission_id' => $module_id,
-            'module_id'     => $module_id,
-        ]);
-        $db->table('grants')->ignore(true)->insert([
-            'permission_id' => $module_id,
-            'person_id'     => 1,
-            'menu_group'    => $admin_menu_group,
-        ]);
-        return true;
+
+        return (new Module())->registerModule($moduleId, $sort)
+            && (new Permission())->register($moduleId, $moduleId)
+            && (new Grant())->grantToPerson($moduleId, 1, $adminMenuGroup);
     }
 
     /**
@@ -140,12 +130,10 @@ abstract class BasePlugin implements PluginInterface
      * Note: ospos_permissions has no FK cascade from ospos_modules, so
      * permissions must be deleted before the module row.
      */
-    protected function unregisterModule(string $module_id): bool
+    protected function unregisterModule(string $moduleId): bool
     {
-        $db = \Config\Database::connect();
-        $db->table('permissions')->where('module_id', $module_id)->delete();
-        $db->table('modules')->where('module_id', $module_id)->delete();
-        return true;
+        return (new Permission())->unregisterByModule($moduleId)
+            && (new Module())->unregisterModule($moduleId);
     }
 
     /**
@@ -153,23 +141,20 @@ abstract class BasePlugin implements PluginInterface
      * Sub-permissions use menu_group '--' per core convention.
      * Call from install() after registerModule().
      */
-    protected function registerSubPermission(string $permission_id, string $module_id): bool
+    protected function registerSubPermission(string $permissionId, string $moduleId): bool
     {
-        if (!$this->idMatchesPluginConvention($permission_id)) {
-            $this->log('error', "Permission id '{$permission_id}' must be '{$this->getPluginId()}' or prefixed with '{$this->getPluginId()}_'");
+        if (!$this->idMatchesPluginConvention($permissionId)) {
+            $this->log('error', "Permission id '{$permissionId}' must be '{$this->getPluginId()}' or prefixed with '{$this->getPluginId()}_'");
             return false;
         }
-        $db = \Config\Database::connect();
-        $db->table('permissions')->ignore(true)->insert([
-            'permission_id' => $permission_id,
-            'module_id'     => $module_id,
-        ]);
-        $db->table('grants')->ignore(true)->insert([
-            'permission_id' => $permission_id,
-            'person_id'     => 1,
-            'menu_group'    => '--',
-        ]);
-        return true;
+
+        if (!$this->idMatchesPluginConvention($moduleId)) {
+            $this->log('error', "Module id '{$moduleId}' must be '{$this->getPluginId()}' or prefixed with '{$this->getPluginId()}_'");
+            return false;
+        }
+
+        return (new Permission())->register($permissionId, $moduleId)
+            && (new Grant())->grantToPerson($permissionId, 1, '--');
     }
 
     /**
@@ -177,10 +162,8 @@ abstract class BasePlugin implements PluginInterface
      * unregisterModule() already handles this for all sub-permissions under a module,
      * so only call this directly when removing a sub-permission independently.
      */
-    protected function unregisterSubPermission(string $permission_id): bool
+    protected function unregisterSubPermission(string $permissionId): bool
     {
-        \Config\Database::connect()->table('permissions')
-            ->where('permission_id', $permission_id)->delete();
-        return true;
+        return (new Permission())->unregister($permissionId);
     }
 }

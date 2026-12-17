@@ -8,7 +8,7 @@
 ?>
 
 
-<div class="tab-pane" id="activity_info">
+<div class="tab-pane" id="mailchimp_activity_info">
                 <fieldset>
                     <div class="form-group form-group-sm">
                         <?= form_label(lang('MailchimpPlugin.status'), 'status', ['class' => 'control-label col-xs-3']) ?>

@@ -21,6 +21,8 @@ class WhatsAppConnector
 {
     private const PLUGIN_ID = 'whatsapp';
 
+    public const MAX_MESSAGE_LENGTH = 4096;
+
     private array $settings;
     private WhatsAppMessage $messageModel;
 
@@ -45,6 +47,13 @@ class WhatsAppConnector
     {
         $to       = $this->normalizePhone($phone);
         $logEntry = new OutboundMessage($to, 'text', $message, $personId);
+
+        if (mb_strlen($message) > self::MAX_MESSAGE_LENGTH) {
+            $logEntry->error = lang('WhatsAppPlugin.message_too_long');
+            $this->logOutbound($logEntry);
+
+            return false;
+        }
 
         if (! $this->isConfigured() || $to === '' || $message === '') {
             $logEntry->error = lang('WhatsAppPlugin.not_configured');
@@ -192,7 +201,8 @@ class WhatsAppConnector
                 return (string) $body['id'];
             }
 
-            $this->logApi('error', 'Media upload failed: ' . (string) $response->getBody());
+            $errorCode = is_array($body) ? ($body['error']['code'] ?? null) : null;
+            $this->logApi('error', 'Media upload failed: HTTP ' . $response->getStatusCode() . ', error code ' . (is_scalar($errorCode) ? $errorCode : 'unknown'));
         } catch (Throwable $e) {
             $this->logApi('error', 'Media upload exception: ' . $e->getMessage());
         }

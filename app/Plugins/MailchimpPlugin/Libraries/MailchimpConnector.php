@@ -23,10 +23,16 @@ class MailchimpConnector
         if (!empty($this->apiKey)) {
             // Replace <dc> with correct datacenter obtained from the last part of the api key
             $strings = explode('-', $this->apiKey);
-            if (is_array($strings) && !empty($strings[1])) {
-                $this->apiEndpoint = str_replace('<dc>', $strings[1], $this->apiEndpoint);
+            $datacenter = strtolower($strings[1] ?? '');
+            if (preg_match('/^[a-z]{2,3}\d{1,2}$/', $datacenter) === 1) {
+                $this->apiEndpoint = str_replace('<dc>', $datacenter, $this->apiEndpoint);
             }
         }
+    }
+
+    public function isUsable(): bool
+    {
+        return !empty($this->apiKey) && !str_contains($this->apiEndpoint, '<dc>');
     }
 
     /**
@@ -40,7 +46,7 @@ class MailchimpConnector
      */
     public function call(string $method, string $httpVerb = 'POST', array $args = []): bool|array
     {
-        return !empty($this->apiKey)
+        return $this->isUsable()
             ? $this->request($httpVerb, $method, $args)
             : false;
     }
@@ -81,15 +87,17 @@ class MailchimpConnector
         curl_setopt($ch, CURLOPT_USERAGENT, 'PHP-MCAPI/3.0');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($args));
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $httpVerb);
+        if ($httpVerb !== 'GET' && $httpVerb !== 'DELETE') {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($args));
+        }
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
         if ($response === false) {
+            log_plugin_message('error', 'Mailchimp request failed: ' . curl_error($ch), 'mailchimp');
             return false;
         }
 

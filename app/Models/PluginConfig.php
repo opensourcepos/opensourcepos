@@ -6,6 +6,8 @@ use CodeIgniter\Model;
 
 class PluginConfig extends Model
 {
+    public const RESERVED_KEYS = ['enabled', 'installed'];
+
     protected $table = 'plugin_config';
     protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
@@ -76,18 +78,44 @@ class PluginConfig extends Model
         return $builder->delete(['plugin_id' => $pluginId, 'is_control' => 0]);
     }
 
+    public function isControlKey(string $pluginId, string $key): bool
+    {
+        if (in_array($key, self::RESERVED_KEYS, true)) {
+            return true;
+        }
+
+        return $this->db->table('plugin_config')
+            ->where(['plugin_id' => $pluginId, 'key' => $key, 'is_control' => 1])
+            ->countAllResults() > 0;
+    }
+
     public function batchSave(string $pluginId, array $data): bool
     {
-        $this->db->transBegin();
+        if (!$this->db->transBegin()) {
+            return false;
+        }
 
         foreach ($data as $key => $value) {
-            if (!$this->setValue($pluginId, $key, $value)) {
+            if ($this->isControlKey($pluginId, (string)$key)) {
+                continue;
+            }
+
+            if (!$this->setValue($pluginId, (string)$key, (string)$value)) {
                 $this->db->transRollback();
                 return false;
             }
         }
 
-        $this->db->transCommit();
+        if (!$this->db->transStatus()) {
+            $this->db->transRollback();
+            return false;
+        }
+
+        if (!$this->db->transCommit()) {
+            $this->db->transRollback();
+            return false;
+        }
+
         return true;
     }
 

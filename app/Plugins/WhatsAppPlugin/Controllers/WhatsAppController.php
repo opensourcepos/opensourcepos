@@ -3,7 +3,8 @@
 namespace App\Plugins\WhatsAppPlugin\Controllers;
 
 use App\Controllers\Secure_Controller;
-use App\Models\Person;
+use App\Models\Customer;
+use App\Models\Stock_location;
 use App\Plugins\WhatsAppPlugin\Libraries\SaleDocument;
 use App\Plugins\WhatsAppPlugin\Libraries\WhatsAppConnector;
 use App\Plugins\WhatsAppPlugin\Models\WhatsAppMessage;
@@ -58,8 +59,14 @@ class WhatsAppController extends Secure_Controller
      */
     public function getView(int $personId = NEW_ENTRY): string
     {
-        $info  = model(Person::class)->getInfo($personId);
-        $phone = $this->connector->normalizePhone($info->phone_number ?? '');
+        $customerModel = model(Customer::class);
+
+        if (!$customerModel->exists($personId)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        $info  = $customerModel->getInfo($personId);
+        $phone = $this->connector->normalizePhone((string) $info->phone_number);
 
         return $this->plugin->renderPluginView('form_whatsapp', [
             'person_info'   => $info,
@@ -108,15 +115,21 @@ class WhatsAppController extends Secure_Controller
      */
     public function postSendForm(int $personId = NEW_ENTRY): ResponseInterface
     {
-        $phone = $this->request->getPost('phone', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $customerModel = model(Customer::class);
+
+        if (!$customerModel->exists($personId)) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'success'   => false,
+                'message'   => lang('WhatsAppPlugin.no_phone'),
+                'person_id' => NEW_ENTRY,
+            ]);
+        }
+
+        $phone = $this->connector->normalizePhone((string) $customerModel->getInfo($personId)->phone_number);
         // See postSend() for why the body is not escaped here.
         $message = trim((string) $this->request->getPost('message'));
 
-        $sent = $this->connector->sendText(
-            (string) $phone,
-            $message,
-            $personId === NEW_ENTRY ? null : $personId,
-        );
+        $sent = $this->connector->sendText($phone, $message, $personId);
 
         return $this->response->setJSON([
             'success'   => $sent,
@@ -134,11 +147,46 @@ class WhatsAppController extends Secure_Controller
     public function postSendDocument(int $saleId, string $type = 'invoice'): ResponseInterface
     {
         // $type is interpolated into a view path, so restrict it to known types.
-        if (! in_array($type, WhatsAppPlugin::DOCUMENT_TYPES, true)) {
-            $type = 'invoice';
+        if (!in_array($type, WhatsAppPlugin::DOCUMENT_TYPES, true)) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'success' => false,
+                'message' => lang('WhatsAppPlugin.document_type_invalid'),
+                'id'      => $saleId,
+            ]);
+        }
+
+        $personId = (int) $this->session->get('person_id');
+
+        if (!$this->employee->has_grant('sales', $personId)) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'success' => false,
+                'message' => lang('WhatsAppPlugin.sale_access_denied'),
+                'id'      => $saleId,
+            ]);
         }
 
         $saleDocument = new SaleDocument();
+        $locations    = $saleDocument->saleLocations($saleId);
+
+        if ($locations === null) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'success' => false,
+                'message' => lang('WhatsAppPlugin.sale_not_found'),
+                'id'      => $saleId,
+            ]);
+        }
+
+        $stockLocationModel = model(Stock_location::class);
+
+        foreach ($locations as $locationId) {
+            if (!$stockLocationModel->is_allowed_location($locationId, 'sales')) {
+                return $this->response->setStatusCode(403)->setJSON([
+                    'success' => false,
+                    'message' => lang('WhatsAppPlugin.sale_access_denied'),
+                    'id'      => $saleId,
+                ]);
+            }
+        }
 
         // Checked before rendering so a missing phone number and a failed PDF are
         // never reported as each other.
@@ -162,16 +210,18 @@ class WhatsAppController extends Secure_Controller
             ]);
         }
 
-        $sent = $this->connector->sendDocument(
-            $document['phone'],
-            $document['path'],
-            $document['display_name'],
-            $document['caption'],
-            $document['person_id'],
-        );
-
-        if (is_file($document['path'])) {
-            unlink($document['path']);
+        try {
+            $sent = $this->connector->sendDocument(
+                $document['phone'],
+                $document['path'],
+                $document['display_name'],
+                $document['caption'],
+                $document['person_id'],
+            );
+        } finally {
+            if (is_file($document['path'])) {
+                unlink($document['path']);
+            }
         }
 
         return $this->response->setJSON([

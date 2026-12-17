@@ -154,6 +154,24 @@ class WhatsAppConnectorTest extends PluginTestCase
         $this->assertCount(0, $calls);
     }
 
+    public function testSendText_RejectsMessageOverLengthCap(): void
+    {
+        $calls = $this->injectCurl([]);
+
+        $sent = $this->connector()->sendText('15550001111', str_repeat('a', WhatsAppConnector::MAX_MESSAGE_LENGTH + 1));
+
+        $this->assertFalse($sent);
+        $this->assertCount(0, $calls);
+        $this->assertSame(lang('WhatsAppPlugin.message_too_long'), $this->messageRows('15550001111')[0]->error);
+    }
+
+    public function testSendText_AcceptsMessageAtLengthCap(): void
+    {
+        $this->injectCurl(['{"messages":[{"id":"wamid.cap"}]}']);
+
+        $this->assertTrue($this->connector()->sendText('15550001111', str_repeat('a', WhatsAppConnector::MAX_MESSAGE_LENGTH)));
+    }
+
     public function testSendText_RejectsPhoneWithoutDigits(): void
     {
         $calls = $this->injectCurl([]);

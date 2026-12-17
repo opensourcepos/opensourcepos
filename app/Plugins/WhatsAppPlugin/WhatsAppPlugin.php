@@ -3,6 +3,7 @@
 namespace App\Plugins\WhatsAppPlugin;
 
 use App\Libraries\Plugins\BasePlugin;
+use App\Models\Employee;
 use App\Models\PluginMigrationModel;
 use App\Plugins\WhatsAppPlugin\Libraries\SaleDocument;
 use App\Plugins\WhatsAppPlugin\Libraries\WhatsAppConnector;
@@ -49,6 +50,8 @@ class WhatsAppPlugin extends BasePlugin
      * Also guards the $type route segment, which is interpolated into a view path.
      */
     public const DOCUMENT_TYPES = ['invoice', 'quote', 'work_order', 'receipt'];
+
+    private ?string $saveError = null;
 
     public function getPluginId(): string
     {
@@ -170,7 +173,8 @@ class WhatsAppPlugin extends BasePlugin
      */
     public function saveSettings(array $settings): bool
     {
-        $normalized = [];
+        $this->saveError = null;
+        $normalized      = [];
 
         foreach ($settings as $key => $value) {
             if (! array_key_exists($key, self::DEFAULT_SETTINGS)) {
@@ -208,8 +212,33 @@ class WhatsAppPlugin extends BasePlugin
                     $raw = self::DEFAULT_SETTINGS['api_url'];
                 }
 
-                if (! $this->apiUrlAllowed($raw)) {
+                if (!$this->apiUrlAllowed($raw)) {
                     $this->log('warning', 'Refusing to store an API base URL outside the WhatsApp Cloud API: ' . $raw);
+                    $this->saveError = lang('WhatsAppPlugin.api_url_invalid');
+
+                    return false;
+                }
+            }
+
+            if ($key === 'api_version') {
+                $raw = trim($raw);
+
+                if ($raw === '') {
+                    $raw = self::DEFAULT_SETTINGS['api_version'];
+                }
+
+                if (preg_match('/^v\d+\.\d+$/', $raw) !== 1) {
+                    $this->saveError = lang('WhatsAppPlugin.api_version_invalid');
+
+                    return false;
+                }
+            }
+
+            if ($key === 'phone_id') {
+                $raw = trim($raw);
+
+                if (preg_match('/^\d+$/', $raw) !== 1) {
+                    $this->saveError = lang('WhatsAppPlugin.phone_id_invalid');
 
                     return false;
                 }
@@ -219,6 +248,11 @@ class WhatsAppPlugin extends BasePlugin
         }
 
         return parent::saveSettings($normalized);
+    }
+
+    public function getSaveError(): ?string
+    {
+        return $this->saveError;
     }
 
     public function connector(): WhatsAppConnector
@@ -271,9 +305,10 @@ class WhatsAppPlugin extends BasePlugin
      */
     private function injectSaleDocumentButton(string $type, array $data): void
     {
-        $saleId = (int) ($data['saleId'] ?? 0);
+        $saleId   = (int) ($data['saleId'] ?? 0);
+        $personId = (int) session()->get('person_id');
 
-        if ($saleId === 0) {
+        if ($saleId === 0 || $personId === 0 || !model(Employee::class)->has_module_grant('whatsapp', $personId)) {
             return;
         }
 

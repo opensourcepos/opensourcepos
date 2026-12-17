@@ -40,4 +40,12 @@ class SubscriptionStatusTest extends CIUnitTestCase
         $this->assertNull(SubscriptionStatus::tryFrom(0));
         $this->assertNull(SubscriptionStatus::tryFrom(5));
     }
+
+    public function testSelectable_ExcludesCleaned(): void
+    {
+        $this->assertSame(
+            [SubscriptionStatus::SUBSCRIBED, SubscriptionStatus::UNSUBSCRIBED, SubscriptionStatus::PENDING],
+            SubscriptionStatus::selectable()
+        );
+    }
 }

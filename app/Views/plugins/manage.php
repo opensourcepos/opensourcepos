@@ -20,8 +20,8 @@
         });
 
         $('#table').on('click', '.plugin-action', function() {
-            var action = $(this).data('action');
-            var pluginId = $(this).data('plugin-id');
+            const action = $(this).data('action');
+            const pluginId = $(this).data('plugin-id');
 
             if (action === 'uninstall') {
                 $('#uninstall-confirm-modal').data('plugin-id', pluginId).modal('show');
@@ -44,7 +44,7 @@
         });
 
         $('#uninstall-confirm-btn').on('click', function() {
-            var pluginId = $('#uninstall-confirm-modal').data('plugin-id');
+            const pluginId = $('#uninstall-confirm-modal').data('plugin-id');
             $('#uninstall-confirm-modal').modal('hide');
             $.ajax({
                 url: '<?= site_url('plugins') ?>/uninstall/' + pluginId,
@@ -62,7 +62,7 @@
         });
 
         $('#table').on('click', '.plugin-config', function() {
-            var pluginId = $(this).data('plugin-id');
+            const pluginId = $(this).data('plugin-id');
             $('#plugin-config-content').load('<?= site_url('plugins/config') ?>/' + pluginId);
             $('#plugin-config-modal').modal('show');
         });

@@ -140,11 +140,15 @@ OSPOS fires these events that plugins can listen to:
 | `customer_deleted`    | `int $personId, string $email, array $pluginData = []`            | Customer deleted                                        |
 | `item_saved`          | `array $itemIds, array $pluginData = [], array $context = []`     | Item created/updated via form save or CSV import        |
 | `item_deleted`        | `array $itemIds, array $pluginData = []`                          | Item(s) deleted                                         |
-| `sale_completed`      | `int $saleIdNum, int $saleType, array $pluginData = []`           | Sale finalized and receipt rendered (non-return sales only) |
+| `sale_completed`      | `int $saleIdNum, int $saleType, array $pluginData = []`           | Sale finalized (non-return sales only): receipt rendered, or invoice-mode sale saved as completed (`$saleType = SALE_TYPE_INVOICE`) |
 | `return_completed`    | `int $returnSaleId, int $originalSaleId, array $pluginData = []`  | Return finalized — fired instead of `sale_completed` when mode is return. `$originalSaleId` is the sale being returned against; `0` if the return was not initiated via `return_entire_sale()` |
 | `receiving_completed` | `int $receivingId, string $mode, array $pluginData = []`          | Receiving finalized and items added to inventory        |
 
 > **Note:** `customer_saved` and `item_saved` always receive an array of IDs.
+
+> **Note:** `sale_completed` also fires for invoice-mode sales, because saving an invoice completes the sale (payments, stock, gift card and reward effects are applied). Listeners that should only react to point-of-sale receipts must check `$saleType` and ignore `SALE_TYPE_INVOICE`. Quote and work-order saves are not completed sales and never fire it.
+
+> **Note:** Core fires these events through `triggerPluginEvent()` after the data is committed. An exception thrown by a listener is logged and does not reach the user or undo the save.
 
 > **Note:** `item_saved` passes a third argument, `$context`, so a listener can tell new items from edits and a form save from a CSV import: `['source' => 'form'|'csv_import', 'new_item_ids' => int[]]`. A form save reports the item in `new_item_ids` only when it was just created; a CSV import lists the rows that were created (rows that updated an existing item by `Id` are only in `$itemIds`). Listeners declared with fewer parameters keep working because PHP ignores the extra argument.
 
@@ -309,6 +313,8 @@ public function postDoThing(): ResponseInterface
 }
 ```
 
+Plugin routes stay registered even while the plugin is disabled, because route discovery has to run before the database is consulted. A plugin controller must therefore refuse to serve requests when its plugin is disabled, for example by returning a 404 when `service('pluginManager')->isPluginEnabled('myplugin')` is false.
+
 Define the route in `Config/Routes.php`:
 
 ```php
@@ -329,13 +335,13 @@ When a plugin injects a UI control (checkbox, input, etc.) that should influence
 <?= form_open("sales/complete", ['id' => 'buttons_form', 'data-plugin-form' => 'true']) ?>
 ```
 
-2. **Core JS** (`plugin_data_helper.js`, bundled globally) listens for that form's submit event. It sweeps the entire page for any input with `data-plugin-field`, serializes their values to JSON, and injects a hidden `plugin_data` field into the form before it posts.
+2. **Core JS** (`plugin_data_helper.js`, bundled globally) listens for that form's submit event. It collects every input with `data-plugin-field` that sits inside that form or outside any `data-plugin-form` form (so the register's buttons area still works), serializes their values to JSON, and injects a hidden `plugin_data` field into the form before it posts. Inputs inside a different `data-plugin-form` form are ignored.
 
 3. **Core controller** reads `plugin_data` from POST and passes it as the final argument to `Events::trigger()`:
 
 ```php
-$pluginData = json_decode($this->request->getPost('plugin_data') ?? '{}', true) ?: [];
-Events::trigger('sale_completed', $data['sale_id_num'], $sale_type, $pluginData);
+$pluginData = decodePluginData($this->request->getPost('plugin_data'));
+triggerPluginEvent('sale_completed', $data['sale_id_num'], $saleType, $pluginData);
 ```
 
 4. **Plugin listener** receives `$pluginData` and reads its own namespaced key:
@@ -382,7 +388,7 @@ The plugin's injected partial only needs the `data-plugin-field` attribute — n
 </div>
 ```
 
-The `plugin_data_helper.js` finds the element by `data-plugin-field` regardless of where it sits in the DOM — inside or outside the form, in any injected partial.
+The `plugin_data_helper.js` finds the element by `data-plugin-field` whether it sits inside or outside the form, in any injected partial, as long as it is not inside another `data-plugin-form` form.
 
 #### Thin Contract
 
@@ -660,6 +666,8 @@ $routes->get('plugins/example/webhook', '\App\Plugins\ExamplePlugin\Controllers\
 $routes->post('plugins/example/webhook', '\App\Plugins\ExamplePlugin\Controllers\WebhookController::index');
 ```
 
+The same pattern is also exempt from the `isLoggedIn` session filter, so the endpoint is reachable without a login.
+
 The exemption is anchored, so only that exact path is exempt — sibling routes such as
 `plugins/example/sync` keep full CSRF protection.
 
@@ -745,6 +753,10 @@ $this->saveSettings(['key1' => 'value1', 'key2' => 'value2']);
 ```
 
 Settings are prefixed with the plugin ID (e.g., `example_api_key`) and stored in `ospos_plugin_config` table.
+
+The keys `enabled` and `installed` are reserved control keys managed by the framework. `saveSettings()` and the plugin configuration endpoint silently drop them, as well as any key already stored as a control entry.
+
+Settings are stored in plain text. A plugin that keeps secrets (API keys, tokens, signing secrets) must encrypt them before saving and decrypt them on use; the framework does not do it.
 
 ## Namespace Reference
 

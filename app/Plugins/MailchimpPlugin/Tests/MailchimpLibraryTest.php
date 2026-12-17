@@ -105,4 +105,61 @@ class MailchimpLibraryTest extends CIUnitTestCase
     {
         $this->assertSame([], $this->unconfigured()->getMailchimpViewData($this->customer('a@example.com')));
     }
+
+    public function testDeleteSubscription_ReturnsFalseWithoutListId(): void
+    {
+        $library = new MailchimpLibrary(['api_key' => 'key-us1', 'list_id' => '']);
+
+        $this->assertFalse($library->deleteSubscription($this->customer('a@example.com')));
+    }
+
+    public function testDeleteSubscription_ReturnsFalseWithoutEmail(): void
+    {
+        $library = new MailchimpLibrary(['api_key' => 'key-us1', 'list_id' => 'list1']);
+
+        $this->assertFalse($library->deleteSubscription($this->customer('')));
+    }
+
+    public function testIsConfigured_RequiresApiKeyAndListId(): void
+    {
+        $this->assertTrue((new MailchimpLibrary(['api_key' => 'key-us1', 'list_id' => 'list1']))->isConfigured());
+        $this->assertFalse((new MailchimpLibrary(['api_key' => 'key-us1', 'list_id' => '']))->isConfigured());
+        $this->assertFalse($this->unconfigured()->isConfigured());
+    }
+
+    public function testHasUsableApiKey_RejectsKeyWithInvalidDatacenter(): void
+    {
+        $this->assertTrue((new MailchimpLibrary(['api_key' => 'key-us1']))->hasUsableApiKey());
+        $this->assertFalse((new MailchimpLibrary(['api_key' => 'key-evil.com']))->hasUsableApiKey());
+    }
+
+    public function testGetMailchimpViewData_ReturnsEmptyArrayWithoutListId(): void
+    {
+        $library = new MailchimpLibrary(['api_key' => 'key-us1', 'list_id' => '']);
+
+        $this->assertSame([], $library->getMailchimpViewData($this->customer('a@example.com')));
+    }
+
+    public function testSynchronizeSubscription_SendsConfiguredListIdAndEmail(): void
+    {
+        $library = new class (['api_key' => 'key-us1', 'list_id' => 'list42']) extends MailchimpLibrary {
+            public array $captured = [];
+
+            public function addOrUpdateMember(string $listId, string $email, string $firstName, string $lastName, string $status, array $parameters = []): bool|array
+            {
+                $this->captured = [$listId, $email, $status];
+
+                return true;
+            }
+        };
+
+        $synced = $library->synchronizeSubscription(
+            ['email' => 'a@example.com', 'first_name' => 'Ann', 'last_name' => 'Lee'],
+            ['person_id' => 7],
+            'subscribed'
+        );
+
+        $this->assertTrue($synced);
+        $this->assertSame(['list42', 'a@example.com', 'subscribed'], $library->captured);
+    }
 }

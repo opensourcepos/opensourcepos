@@ -6,8 +6,10 @@ namespace App\Plugins\WhatsAppPlugin\Tests;
 
 use App\Libraries\Plugins\PluginManager;
 use App\Plugins\WhatsAppPlugin\Controllers\WebhookController;
+use App\Plugins\WhatsAppPlugin\Models\WhatsAppMessage;
 use App\Plugins\WhatsAppPlugin\Tests\Support\WhatsAppFixtureTrait;
 use App\Plugins\WhatsAppPlugin\WhatsAppPlugin;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\Response;
@@ -18,6 +20,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use Config\App;
 use Config\Database;
 use Config\Services;
+use RuntimeException;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
@@ -54,6 +57,7 @@ class WebhookControllerTest extends PluginTestCase
 
     protected function tearDown(): void
     {
+        Factories::reset('models');
         $this->tearDownWhatsApp();
 
         parent::tearDown();
@@ -232,6 +236,70 @@ class WebhookControllerTest extends PluginTestCase
         $this->signedPost($this->inboundPayload($message));
 
         $this->assertSame(0, $this->storedCount());
+    }
+
+    public function testIndex_StoresInboundPhoneAsDigitsOnlyWithoutDefaultCountryCode(): void
+    {
+        $this->plugin->saveSettings(['default_country_code' => '44']);
+        $message         = $this->textMessage();
+        $message['from'] = '+1 (555) 000-1111';
+
+        $this->signedPost($this->inboundPayload($message));
+
+        $this->assertCount(1, $this->messageRows('15550001111'));
+    }
+
+    public function testIndex_SkipsMessageWithoutId(): void
+    {
+        $message = $this->textMessage();
+        unset($message['id']);
+
+        $this->signedPost($this->inboundPayload($message));
+
+        $this->assertSame(0, $this->storedCount());
+    }
+
+    public function testIndex_StoresValidMessageAfterMalformedEntry(): void
+    {
+        $payload = ['entry' => [['changes' => [['value' => ['messages' => ['garbage', $this->textMessage()]]]]]]];
+
+        $this->signedPost($payload);
+
+        $this->assertSame(1, $this->storedCount());
+    }
+
+    public function testIndex_StoresRemainingMessagesWhenOneMessageFailsToStore(): void
+    {
+        $stored = [];
+        $calls  = 0;
+
+        $mock = $this->createMock(WhatsAppMessage::class);
+        $mock->method('existsByWaMessageId')->willReturn(false);
+        $mock->method('storeWhatsAppMessage')->willReturnCallback(
+            static function (array $data) use (&$stored, &$calls): bool {
+                $calls++;
+
+                if ($calls === 1) {
+                    throw new RuntimeException('db down');
+                }
+
+                $stored[] = $data['wa_message_id'];
+
+                return true;
+            }
+        );
+        Factories::injectMock('models', WhatsAppMessage::class, $mock);
+
+        $payload = ['entry' => [['changes' => [['value' => ['messages' => [
+            $this->textMessage('wamid.a'),
+            $this->textMessage('wamid.b'),
+            $this->textMessage('wamid.c'),
+        ]]]]]]];
+
+        $response = $this->signedPost($payload);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(['wamid.b', 'wamid.c'], $stored);
     }
 
     public function testIndex_AppliesDeliveryStatusUpdates(): void

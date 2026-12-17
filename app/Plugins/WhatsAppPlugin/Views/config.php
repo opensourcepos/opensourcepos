@@ -25,7 +25,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                         'name'  => 'phone_id',
                         'id'    => 'phone_id',
                         'class' => 'form-control input-sm required',
-                        'value' => esc($settings['phone_id'] ?? ''),
+                        'value' => $settings['phone_id'] ?? '',
                     ]) ?>
                 </div>
             </div>
@@ -38,7 +38,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                     'name'  => 'business_id',
                     'id'    => 'business_id',
                     'class' => 'form-control input-sm',
-                    'value' => esc($settings['business_id'] ?? ''),
+                    'value' => $settings['business_id'] ?? '',
                 ]) ?>
             </div>
         </div>
@@ -75,7 +75,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                     'name'  => 'api_url',
                     'id'    => 'api_url',
                     'class' => 'form-control input-sm',
-                    'value' => esc($settings['api_url'] ?? 'https://graph.facebook.com'),
+                    'value' => $settings['api_url'] ?? 'https://graph.facebook.com',
                 ]) ?>
             </div>
         </div>
@@ -87,7 +87,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                     'name'  => 'api_version',
                     'id'    => 'api_version',
                     'class' => 'form-control input-sm',
-                    'value' => esc($settings['api_version'] ?? 'v21.0'),
+                    'value' => $settings['api_version'] ?? 'v21.0',
                 ]) ?>
             </div>
         </div>
@@ -99,7 +99,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                     'name'        => 'default_country_code',
                     'id'          => 'default_country_code',
                     'class'       => 'form-control input-sm',
-                    'value'       => esc($settings['default_country_code'] ?? ''),
+                    'value'       => $settings['default_country_code'] ?? '',
                     'placeholder' => lang('WhatsAppPlugin.default_country_code_placeholder'),
                 ]) ?>
             </div>
@@ -128,7 +128,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                     'name'     => 'webhook_url_display',
                     'id'       => 'webhook_url_display',
                     'class'    => 'form-control input-sm',
-                    'value'    => esc($webhook_url ?? ''),
+                    'value'    => $webhook_url ?? '',
                     'readonly' => 'true',
                 ]) ?>
                 <span class="help-block"><?= lang('WhatsAppPlugin.webhook_url_help') ?></span>
@@ -142,7 +142,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                     'name'  => 'verify_token',
                     'id'    => 'verify_token',
                     'class' => 'form-control input-sm',
-                    'value' => esc($settings['verify_token'] ?? ''),
+                    'value' => $settings['verify_token'] ?? '',
                 ]) ?>
             </div>
         </div>
@@ -200,6 +200,10 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
         // The read-only webhook URL is display-only; keep it out of the submitted settings.
         $('#webhook_url_display').prop('disabled', true);
 
+        $.validator.addMethod('whatsappApiVersion', function(value) {
+            return value === '' || /^v\d+\.\d+$/.test(value);
+        });
+
         $('#config_form').validate($.extend(form_support.handler, {
             submitHandler: function(form) {
                 $(form).ajaxSubmit({
@@ -219,11 +223,16 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
             // stored one", so it is required only until one has been saved, which
             // the field's own class expresses.
             rules: {
-                phone_id: 'required'
+                phone_id: { required: true, digits: true },
+                api_version: { whatsappApiVersion: true }
             },
 
             messages: {
-                phone_id: '<?= esc(lang('WhatsAppPlugin.phone_id_required'), 'js') ?>',
+                phone_id: {
+                    required: '<?= esc(lang('WhatsAppPlugin.phone_id_required'), 'js') ?>',
+                    digits: '<?= esc(lang('WhatsAppPlugin.phone_id_invalid'), 'js') ?>'
+                },
+                api_version: '<?= esc(lang('WhatsAppPlugin.api_version_invalid'), 'js') ?>',
                 token: '<?= esc(lang('WhatsAppPlugin.token_required'), 'js') ?>'
             }
         }));

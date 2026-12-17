@@ -35,6 +35,10 @@ class Item_taxes extends Model
      */
     public function getBulkInfo(array $itemIds, bool $getDeleted = false): array
     {
+        if (empty($itemIds)) {
+            return [];
+        }
+
         $builder = $this->db->table($this->table);
         $builder->whereIn('items_taxes.item_id', $itemIds);
 

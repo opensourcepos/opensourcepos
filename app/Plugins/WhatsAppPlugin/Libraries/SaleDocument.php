@@ -100,6 +100,29 @@ class SaleDocument
     }
 
     /**
+     * @return int[]|null Stock locations the sale's items were taken from, or null when the sale does not exist.
+     */
+    public function saleLocations(int $saleId): ?array
+    {
+        $db = Database::connect();
+
+        $exists = $db->table('sales')->where('sale_id', $saleId)->countAllResults() > 0;
+
+        if (!$exists) {
+            return null;
+        }
+
+        $rows = $db->table('sales_items')
+            ->select('item_location')
+            ->distinct()
+            ->where('sale_id', $saleId)
+            ->get()
+            ->getResultArray();
+
+        return array_map(static fn (array $row): int => (int) $row['item_location'], $rows);
+    }
+
+    /**
      * Renders a sale document to a temporary PDF file. $type is one of
      * invoice|quote|work_order|receipt, already validated by the caller, which
      * also owns the returned file and must unlink it.
@@ -123,7 +146,12 @@ class SaleDocument
 
     private function render(int $saleId, string $type): ?array
     {
-        $data   = $this->buildData($saleId);
+        $data = $this->buildData($saleId);
+
+        if ($data === null) {
+            return null;
+        }
+
         $number = $this->documentNumber($data, $type);
 
         $emailLib         = new Email_lib();
@@ -190,18 +218,25 @@ class SaleDocument
      *
      * Like core, this loads the sale into the register cart to compute totals.
      * renderPdf() puts the cart back afterwards.
+     *
+     * @return array|null Null when the sale does not exist.
      */
-    private function buildData(int $saleId): array
+    private function buildData(int $saleId): ?array
     {
         $saleModel = model(Sale::class);
         $saleLib   = new Sale_lib();
         $taxLib    = new Tax_lib();
 
+        $saleInfo = $saleModel->getInfo($saleId)->getRowArray();
+
+        if ($saleInfo === null) {
+            return null;
+        }
+
         $saleLib->clear_all();
 
         $data = ['cash_rounding' => $saleLib->reset_cash_rounding()];
 
-        $saleInfo = $saleModel->getInfo($saleId)->getRowArray();
         $saleLib->copy_entire_sale($saleId);
 
         $data['cart']                  = $saleLib->get_cart();
@@ -213,7 +248,7 @@ class SaleDocument
         $data['discount']             = $saleLib->get_discount();
         $data['transaction_time']     = to_datetime(strtotime($saleInfo['sale_time']));
         $data['transaction_date']     = to_date(strtotime($saleInfo['sale_time']));
-        $data['show_stock_locations'] = model(Stock_location::class)->show_locations('sales');
+        $data['show_stock_locations'] = model(Stock_location::class)->showLocations('sales');
         $data['include_hsn']          = (bool) $this->config['include_hsn'];
 
         $totals  = $saleLib->get_totals($taxDetails[0]);

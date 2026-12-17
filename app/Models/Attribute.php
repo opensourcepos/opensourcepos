@@ -770,7 +770,7 @@ class Attribute extends Model
         $builder = $this->db->table('attribute_links');
         $builder->select('attribute_links.item_id, attribute_links.attribute_id, attribute_values.attribute_value, attribute_values.attribute_decimal, attribute_values.attribute_date, attribute_links.definition_id');
         $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id');
-        $builder->whereIn('item_id', $itemIds);
+        $builder->whereIn('attribute_links.item_id', $itemIds);
 
         if (! empty($definitionIds)) {
             $builder->whereIn('attribute_links.definition_id', $definitionIds);

@@ -776,6 +776,10 @@ class Item extends Model
 
     public function getItems(array $itemIds, array $columns = []): array
     {
+        if (empty($itemIds)) {
+            return [];
+        }
+
         $builder = $this->db->table($this->table)->whereIn('item_id', $itemIds);
         if (!empty($columns)) {
             $builder->select(implode(', ', $columns));

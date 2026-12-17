@@ -35,7 +35,7 @@
             <div class="col-xs-10">
                 <div class="input-group">
                     <span class="input-group-addon input-sm"><span class="glyphicon glyphicon-phone-alt"></span></span>
-                    <?= form_input(['class' => 'form-control input-sm required', 'type' => 'text', 'name' => 'phone', 'value' => $phone !== '' ? $phone : $person_info->phone_number]) ?>
+                    <?= form_input(['class' => 'form-control input-sm required', 'type' => 'text', 'name' => 'phone', 'value' => $phone !== '' ? $phone : $person_info->phone_number, 'readonly' => 'true']) ?>
                 </div>
             </div>
         </div>
@@ -62,7 +62,7 @@
                 $(form).ajaxSubmit({
                     success: function(response) {
                         dialog_support.hide();
-                        table_support.handle_submit("<?= esc($controller_name ?? '') ?>", response);
+                        table_support.handle_submit(<?= json_encode($controller_name ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>, response);
                     },
                     dataType: 'json'
                 });

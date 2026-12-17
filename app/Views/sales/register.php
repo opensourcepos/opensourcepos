@@ -24,6 +24,7 @@
  * @var float $amount_due
  * @var bool $payments_cover_total
  * @var array $payment_options
+ * @var array $reference_code_payment_types
  * @var array $selected_payment_type
  * @var bool $pos_mode
  * @var array $payments
@@ -342,12 +343,6 @@ helper('url');
                         <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.customer_total') ?></th>
                         <th style="width: 45%; text-align: right;"><?= to_currency($customer_total) ?></th>
                     </tr>
-                    <?php if (!empty($mailchimp_info)) { ?>
-                        <tr>
-                            <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.mailchimp_customer_status') ?></th>
-                            <th style="width: 45%; text-align: right;"><?= esc($mailchimp_info['status']) ?></th>
-                        </tr>
-                    <?php } ?>
                 </table>
 
                 <?= anchor(

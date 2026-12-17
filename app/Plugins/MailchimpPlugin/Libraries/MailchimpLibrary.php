@@ -27,6 +27,16 @@ class MailchimpLibrary
         $this->settings = $settings;
     }
 
+    public function hasUsableApiKey(): bool
+    {
+        return $this->connector->isUsable();
+    }
+
+    public function isConfigured(): bool
+    {
+        return !empty($this->settings['api_key']) && !empty($this->settings['list_id']);
+    }
+
     /**
      * Gets information about all lists owned by the authenticated account.
      *
@@ -51,7 +61,7 @@ class MailchimpLibrary
      */
     public function getList(string $listId, array $parameters = ['fields' => 'id,name,stats.member_count,stats.merge_field_count']): bool|array
     {
-        return $this->connector->call("/lists/$listId", 'GET', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId), 'GET', $parameters);
     }
 
     /**
@@ -70,7 +80,7 @@ class MailchimpLibrary
             'offset' => $offset
         ];
 
-        return $this->connector->call("/lists/$listId/members", 'GET', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members', 'GET', $parameters);
     }
 
     /**
@@ -86,7 +96,7 @@ class MailchimpLibrary
      */
     public function getMemberInfoById(string $listId, string $md5id, array $parameters = ['fields' => 'email_address,status,merge_fields']): bool|array
     {
-        return $this->connector->call("/lists/$listId/members/$md5id", 'GET', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . rawurlencode($md5id), 'GET', $parameters);
     }
 
     /**
@@ -102,7 +112,7 @@ class MailchimpLibrary
      */
     public function getMemberInfo(string $listId, string $email, array $parameters = []): bool|array
     {
-        return $this->connector->call("/lists/$listId/members/" . md5(strtolower($email)), 'GET', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . md5(strtolower($email)), 'GET', $parameters);
     }
 
     /**
@@ -116,7 +126,7 @@ class MailchimpLibrary
      */
     public function getMemberActivity(string $listId, string $email, array $parameters = []): bool|array
     {
-        return $this->connector->call("/lists/$listId/members/" . md5(strtolower($email)) . '/activity', 'GET', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . md5(strtolower($email)) . '/activity', 'GET', $parameters);
     }
 
     /**
@@ -141,7 +151,7 @@ class MailchimpLibrary
             ]
         ];
 
-        return $this->connector->call("/lists/$listId/members/", 'POST', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/', 'POST', $parameters);
     }
 
     /**
@@ -157,7 +167,7 @@ class MailchimpLibrary
      */
     public function removeMember(string $listId, string $email): bool|array
     {
-        return $this->connector->call("/lists/$listId/members/" . md5(strtolower($email)), 'DELETE');
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . md5(strtolower($email)), 'DELETE');
     }
 
     /**
@@ -181,7 +191,7 @@ class MailchimpLibrary
             ]
         ];
 
-        return $this->connector->call("/lists/$listId/members/" . md5(strtolower($email)), 'PATCH', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . md5(strtolower($email)), 'PATCH', $parameters);
     }
 
     /**
@@ -207,7 +217,7 @@ class MailchimpLibrary
             ]
         ];
 
-        return $this->connector->call("/lists/$listId/members/" . md5(strtolower($email)), 'PUT', $parameters);
+        return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . md5(strtolower($email)), 'PUT', $parameters);
     }
 
     public function synchronizeSubscription(array $personData, array $customerData, string $subscriptionStatus, bool $vip = false): bool
@@ -222,10 +232,7 @@ class MailchimpLibrary
 
     private function subscribeCustomer(array $personData, array $customerData, string $subscriptionStatus, bool $vip = false): bool
     {
-        $apiKey = $this->settings['api_key'];
-        $listId = $this->settings['list_id'];
-
-        if (empty($apiKey) || empty($listId)) {
+        if (!$this->isConfigured()) {
             log_message('warning', 'Mailchimp API key or List ID not configured');
             return false;
         }
@@ -236,7 +243,7 @@ class MailchimpLibrary
         }
 
         $result = $this->addOrUpdateMember(
-            $listId,
+            $this->settings['list_id'],
             $personData['email'],
             $personData['first_name'] ?? '',
             $personData['last_name'] ?? '',
@@ -265,16 +272,18 @@ class MailchimpLibrary
      */
     public function deleteSubscription(stdClass $customer): bool|array
     {
-        $listId = $this->settings['list_id'];
+        $email = (string) ($customer->email ?? '');
 
-        $this->addOrUpdateMember($listId, $customer->email, '', '', 'unsubscribed');
+        if (!$this->isConfigured() || $email === '') {
+            return false;
+        }
 
-        return $this->removeMember($listId, $customer->email);
+        return $this->removeMember($this->settings['list_id'], $email);
     }
 
     public function getMailchimpViewData(stdClass $customerData): array
     {
-        if (!empty($customerData->email)) {
+        if (!empty($customerData->email) && $this->isConfigured()) {
             $listId = $this->settings['list_id'];
             $mailchimpInfo = $this->getMemberInfo($listId, $customerData->email);
 
@@ -284,24 +293,24 @@ class MailchimpLibrary
                 $mailchimpData['subscriptionStatusOptions'] = $this->getSubscriptionStatusOptionViewData();
 
                 $customerActivities = $this->getMemberActivity($listId, $customerData->email);
-                if ($customerActivities !== false) {
-                    if (array_key_exists('activity', $customerActivities)) {
+                if (is_array($customerActivities)) {
+                    if (isset($customerActivities['activity']) && is_array($customerActivities['activity'])) {
                         $sent = 0;
                         $open = 0;
                         $click = 0;
                         $lastOpen = '';
 
                         foreach ($customerActivities['activity'] as $activity) {
-                            if ($activity['action'] === 'sent') {
+                            if (($activity['action'] ?? '') === 'sent') {
                                 ++$sent;
-                            } elseif ($activity['action'] === 'open') {
+                            } elseif (($activity['action'] ?? '') === 'open') {
                                 if (empty($lastOpen)) {
-                                    $lastOpen = substr($activity['timestamp'], 0, 10);
+                                    $lastOpen = substr((string) ($activity['timestamp'] ?? ''), 0, 10);
                                 }
                                 ++$open;
-                            } elseif ($activity['action'] === 'click') {
+                            } elseif (($activity['action'] ?? '') === 'click') {
                                 if (empty($lastOpen)) {
-                                    $lastOpen = substr($activity['timestamp'], 0, 10);
+                                    $lastOpen = substr((string) ($activity['timestamp'] ?? ''), 0, 10);
                                 }
                                 ++$click;
                             }
@@ -325,7 +334,7 @@ class MailchimpLibrary
     private function getSubscriptionStatusOptionViewData(): array
     {
         $statusOptions = [];
-        foreach (SubscriptionStatus::cases() as $case) {
+        foreach (SubscriptionStatus::selectable() as $case) {
             $lowercaseName = strtolower($case->name);
             $statusOptions[$case->value] = lang("MailchimpPlugin.subscription_status_{$lowercaseName}");
         }
