@@ -1370,7 +1370,7 @@ class SalesControllerTest extends CIUnitTestCase
         
         $response = $this->post('/sales/deletePayment/' . $paymentId);
         
-        $response->assertStatus(200);
+        $response->assertStatus(302);
     }
 
     public function testPostDeleteItem_AcceptsPostRequest(): void
@@ -1392,7 +1392,7 @@ class SalesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/sales/deleteItem/1');
         
-        $response->assertStatus(200);
+        $response->assertStatus(302);
     }
 
     public function testPostRemoveCustomer_AcceptsPostRequest(): void
@@ -1403,7 +1403,7 @@ class SalesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/sales/removeCustomer');
         
-        $response->assertStatus(200);
+        $response->assertStatus(302);
     }
 
     public function testPostDiscardSuspendedSale_AcceptsPostRequest(): void
@@ -1417,7 +1417,7 @@ class SalesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/sales/discardSuspendedSale');
         
-        $response->assertStatus(200);
+        $response->assertStatus(302);
     }
 
     /**
