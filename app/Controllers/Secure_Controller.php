@@ -115,16 +115,6 @@ class Secure_Controller extends BaseController
     }
 
     /**
-     * @return mixed|void
-     */
-    public function getConfig(string $key)
-    {
-        if (isset($config[$key])) {
-            return $config[$key];
-        }
-    }
-
-    /**
      * @return false
      */
     public function getIndex()
