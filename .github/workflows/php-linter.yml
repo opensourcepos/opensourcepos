@@ -17,7 +17,6 @@ jobs:
       fail-fast: false
       matrix:
         php-version:
-          - '8.2'
           - '8.3'
           - '8.4'
           - '8.5'
@@ -34,11 +33,7 @@ jobs:
 
       - name: Run PHP Lint
         run: |
-          if [ "${{ matrix.php-version }}" = "8.2" ]; then
-            find . -type f -name "*.php" ! -path "./vendor/*" ! -path "./node_modules/*" -exec sh -c 'for file do php -l "$file" || exit 1; done' sh {} +
-          else
-            find . -type f -name "*.php" ! -path "./vendor/*" ! -path "./node_modules/*" -exec php -l {} +
-          fi
+          find . -type f -name "*.php" ! -path "./vendor/*" ! -path "./node_modules/*" -exec php -l {} +
           php -l spark
 
   rector:
@@ -52,7 +47,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: intl, mbstring
           coverage: none
 
