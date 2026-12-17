@@ -8,6 +8,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Config\Services;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use App\Models\Employee;
 use Config\Database;
 use Config\OSPOS;
@@ -1358,7 +1359,7 @@ class SalesControllerTest extends CIUnitTestCase
     /**
      * Test that POST endpoints work correctly after CSRF fix.
      */
-    public function testPostDeletePaymentWorks(): void
+    public function testPostDeletePayment_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId = $this->createSale($cashierId);
@@ -1372,18 +1373,29 @@ class SalesControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
     }
 
-    public function testPostDeleteItemWorks(): void
+    public function testPostDeleteItem_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId = $this->createSale($cashierId);
         $this->loginAs($cashierId);
+
+        // Seed a cart line in the session
+        $cartLine = [
+            'item_id' => 1,
+            'item_name' => 'Test Item',
+            'sell_price' => 10.0,
+            'quantity' => 1,
+            'taxes' => [],
+            'discounts' => []
+        ];
+        $this->withSession(['sales_cart' => ['1' => $cartLine]]);
 
         $response = $this->post('/sales/deleteItem/1');
         
         $response->assertStatus(200);
     }
 
-    public function testPostRemoveCustomerWorks(): void
+    public function testPostRemoveCustomer_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId = $this->createSale($cashierId);
@@ -1394,11 +1406,14 @@ class SalesControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
     }
 
-    public function testPostDiscardSuspendedSaleWorks(): void
+    public function testPostDiscardSuspendedSale_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $suspendedSaleId = $this->createSuspendedSale($cashierId);
         $this->loginAs($cashierId);
+
+        // Set the suspended_id in the session
+        $this->withSession(['suspended_id' => $suspendedSaleId]);
 
         $response = $this->post('/sales/discardSuspendedSale');
         
@@ -1408,7 +1423,7 @@ class SalesControllerTest extends CIUnitTestCase
     /**
      * Test that GET endpoints are no longer accessible (CSRF protection).
      */
-    public function testGetDeletePaymentIsBlocked(): void
+    public function testGetDeletePayment_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId = $this->createSale($cashierId);
@@ -1419,12 +1434,12 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/deletePayment/' . $paymentId);
             $this->fail('GET request should be blocked but succeeded');
-        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+        } catch (PageNotFoundException $e) {
             $this->assertTrue(true);
         }
     }
 
-    public function testGetDeleteItemIsBlocked(): void
+    public function testGetDeleteItem_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId = $this->createSale($cashierId);
@@ -1433,12 +1448,12 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/deleteItem/1');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+        } catch (PageNotFoundException $e) {
             $this->assertTrue(true);
         }
     }
 
-    public function testGetRemoveCustomerIsBlocked(): void
+    public function testGetRemoveCustomer_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId = $this->createSale($cashierId);
@@ -1447,12 +1462,12 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/removeCustomer');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+        } catch (PageNotFoundException $e) {
             $this->assertTrue(true);
         }
     }
 
-    public function testGetDiscardSuspendedSaleIsBlocked(): void
+    public function testGetDiscardSuspendedSale_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId = $this->createSale($cashierId);
@@ -1461,7 +1476,7 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/discardSuspendedSale');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (\CodeIgniter\Exceptions\PageNotFoundException $e) {
+        } catch (PageNotFoundException $e) {
             $this->assertTrue(true);
         }
     }

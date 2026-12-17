@@ -174,7 +174,7 @@ helper('url');
                                 echo form_button(
                                     'delete_item_button_' . $line,
                                     '<span class="glyphicon glyphicon-trash"></span>',
-                                    ['class' => 'btn btn-danger btn-sm delete_item_button', 'data-item-id' => $item['item_id']]
+                                    ['class' => 'btn btn-danger btn-sm delete_item_button', 'data-item-id' => $line]
                                 );
                                 echo form_hidden('location', (string)$item['item_location']);
                                 echo form_input(['type' => 'hidden', 'name' => 'item_id', 'value' => $item['item_id']]);
