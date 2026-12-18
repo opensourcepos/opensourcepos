@@ -138,10 +138,10 @@ class ThrottleTest extends CIUnitTestCase
         $ip = '203.0.113.5';
 
         for ($i = 0; $i < 5; $i++) {
-            $this->filter->before($this->makeRequest('POST', $ip, null));
+            $this->filter->before($this->makeRequest('POST', $ip));
         }
 
-        $result = $this->filter->before($this->makeRequest('POST', $ip, null));
+        $result = $this->filter->before($this->makeRequest('POST', $ip));
 
         $this->assertNotNull($result);
         $this->assertSame(429, $result->getStatusCode());
