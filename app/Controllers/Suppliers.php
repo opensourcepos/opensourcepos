@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Supplier;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 class Suppliers extends Persons
 {
@@ -86,12 +85,12 @@ class Suppliers extends Persons
     {
         $info = $this->supplier->getInfo($supplier_id);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
         $data['person_info'] = $info;
         $data['categories'] = $this->supplier->get_categories();
 
-        return view("suppliers/form", $data);
+        return view('suppliers/form', $data);
     }
 
     /**
@@ -119,7 +118,7 @@ class Suppliers extends Persons
             'state'        => $this->request->getPost('state', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'zip'          => $this->request->getPost('zip', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'country'      => $this->request->getPost('country', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'comments'     => $this->request->getPost('comments', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'comments'     => $this->request->getPost('comments', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         $supplier_data = [
@@ -127,7 +126,7 @@ class Suppliers extends Persons
             'agency_name'    => $this->request->getPost('agency_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'category'       => $this->request->getPost('category', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'account_number' => $this->request->getPost('account_number') == '' ? null : $this->request->getPost('account_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'tax_id'         => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT)
+            'tax_id'         => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->supplier->save_supplier($person_data, $supplier_data, $supplier_id)) {
@@ -136,21 +135,21 @@ class Suppliers extends Persons
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Suppliers.successful_adding') . ' ' . $supplier_data['company_name'],
-                    'id'      => $supplier_data['person_id']
+                    'id'      => $supplier_data['person_id'],
                 ]);
             } else { // Existing supplier
 
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Suppliers.successful_updating') . ' ' . $supplier_data['company_name'],
-                    'id'      => $supplier_id
+                    'id'      => $supplier_id,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Suppliers.error_adding_updating') . ' ' .     $supplier_data['company_name'],
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -165,7 +164,7 @@ class Suppliers extends Persons
         if ($this->supplier->delete_list($suppliers_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Suppliers.successful_deleted') . ' ' . count($suppliers_to_delete) . ' ' . lang('Suppliers.one_or_multiple')
+                'message' => lang('Suppliers.successful_deleted') . ' ' . count($suppliers_to_delete) . ' ' . lang('Suppliers.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Suppliers.cannot_be_deleted')]);

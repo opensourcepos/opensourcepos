@@ -23,7 +23,7 @@ class Stock_location extends Model
         'location_name',
         'deleted',
         'is_default',
-        'sort_order'
+        'sort_order',
     ];
 
     private Session $session;
@@ -41,7 +41,7 @@ class Stock_location extends Model
         $builder = $this->db->table('stock_locations');
         $builder->where('location_id', $location_id);
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     public function getAll(): ResultInterface
@@ -109,7 +109,7 @@ class Stock_location extends Model
         $builder->where('stock_locations.location_id', $location_id);
         $builder->where('deleted', 0);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     public function getDefaultLocationId(string $moduleId = 'items'): ?int
@@ -200,7 +200,7 @@ class Stock_location extends Model
         $bindings = array_merge($bindings, $orderedLocationIds);
 
         $this->db->query(
-            "UPDATE $table SET sort_order = $caseSql WHERE location_id IN ($placeholders)",
+            "UPDATE {$table} SET sort_order = {$caseSql} WHERE location_id IN ({$placeholders})",
             $bindings
         );
     }
@@ -224,7 +224,7 @@ class Stock_location extends Model
 
             $this->db->transStart();
 
-            $row = $this->db->query("SELECT COUNT(*) AS count FROM $table WHERE deleted = 0 FOR UPDATE")->getRow();
+            $row = $this->db->query("SELECT COUNT(*) AS count FROM {$table} WHERE deleted = 0 FOR UPDATE")->getRow();
             $locationDataToSave['sort_order'] = (int) $row->count;
 
             $builder = $this->db->table('stock_locations');
@@ -245,7 +245,7 @@ class Stock_location extends Model
                 $quantityData = [
                     'item_id'     => $item['item_id'],
                     'location_id' => $locationId,
-                    'quantity'    => 0
+                    'quantity'    => 0,
                 ];
                 $builder->insert($quantityData);
             }

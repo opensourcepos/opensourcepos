@@ -10,9 +10,9 @@ use App\Models\Appconfig;
 use App\Models\Attribute;
 use App\Models\Customer_rewards;
 use App\Models\Dinner_table;
+use App\Models\Enums\Rounding_mode;
 use App\Models\Item;
 use App\Models\Module;
-use App\Models\Enums\Rounding_mode;
 use App\Models\Stock_location;
 use App\Models\Tax;
 use CodeIgniter\Database\BaseConnection;
@@ -132,13 +132,13 @@ class Config extends Secure_Controller
 
             if (isset($array['dependencies'])) {
                 foreach ($array['dependencies'] as $dependency => $details) {
-                    $license[$i]['text'] .= "library: $dependency\n";
+                    $license[$i]['text'] .= "library: {$dependency}\n";
 
                     foreach ($details as $key => $value) {
                         if (is_array($value)) {
-                            $license[$i]['text'] .= "$key: " . implode(' ', $value) . "\n";
+                            $license[$i]['text'] .= "{$key}: " . implode(' ', $value) . "\n";
                         } else {
-                            $license[$i]['text'] .= "$key: $value\n";
+                            $license[$i]['text'] .= "{$key}: {$value}\n";
                         }
                     }
 
@@ -294,7 +294,7 @@ class Config extends Secure_Controller
             'email'         => strtolower($this->request->getPost('email', FILTER_SANITIZE_EMAIL)),
             'fax'           => $this->request->getPost('fax'),
             'website'       => $this->request->getPost('website', FILTER_SANITIZE_URL),
-            'return_policy' => $this->request->getPost('return_policy')
+            'return_policy' => $this->request->getPost('return_policy'),
         ];
 
         if (!empty($upload_data['orig_name']) && $upload_data['raw_name']) {
@@ -328,12 +328,12 @@ class Config extends Secure_Controller
                     'mime_in[company_logo,image/png,image/jpg,image/jpeg,image/gif]',
                     'ext_in[company_logo,png,jpg,gif]',
                     'max_dims[company_logo,800,680]',
-                ]
-            ]
+                ],
+            ],
         ];
 
         if (!$this->validate($validationRule)) {
-            return (['error' => $this->validator->getError('company_logo')]);
+            return ['error' => $this->validator->getError('company_logo')];
         }
 
 
@@ -344,12 +344,12 @@ class Config extends Secure_Controller
         $fileInfo = [
             'orig_name' => $filename,
             'raw_name'  => sanitize_filename($info['filename']),
-            'file_ext'  => $file->guessExtension()
+            'file_ext'  => $file->guessExtension(),
         ];
 
         $file->move(FCPATH . 'uploads/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
 
-        return ($fileInfo);
+        return $fileInfo;
     }
 
     /**
@@ -394,7 +394,7 @@ class Config extends Secure_Controller
             'derive_sale_quantity'              => $this->request->getPost('derive_sale_quantity') != null,
             'multi_pack_enabled'                => $this->request->getPost('multi_pack_enabled') != null,
             'include_hsn'                       => $this->request->getPost('include_hsn') != null,
-            'category_dropdown'                 => $this->request->getPost('category_dropdown') != null
+            'category_dropdown'                 => $this->request->getPost('category_dropdown') != null,
         ];
 
         $this->module->set_show_office_group($this->request->getPost('show_office_group') != null);
@@ -484,7 +484,7 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid language']);
         }
 
-        $exploded = explode(":", $language);
+        $exploded = explode(':', $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
         $batchSaveData = [
             'currency_symbol'            => htmlspecialchars($currency_symbol ?? ''),
@@ -506,7 +506,7 @@ class Config extends Secure_Controller
             'date_or_time_format'        => $this->request->getPost('date_or_time_format') != null,
             'cash_decimals'              => $this->request->getPost('cash_decimals', FILTER_SANITIZE_NUMBER_INT),
             'cash_rounding_code'         => $this->request->getPost('cash_rounding_code'),
-            'financial_year'             => $this->request->getPost('financial_year', FILTER_SANITIZE_NUMBER_INT)
+            'financial_year'             => $this->request->getPost('financial_year', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         $success = $this->appconfig->batch_save($batchSaveData);
@@ -536,14 +536,14 @@ class Config extends Secure_Controller
         $rules = [
             'mailpath' => [
                 'label' => lang('Config.email_mailpath'),
-                'rules' => ($protocol === 'sendmail' ? 'required' : 'permit_empty') . '|valid_path_strict'
-            ]
+                'rules' => ($protocol === 'sendmail' ? 'required' : 'permit_empty') . '|valid_path_strict',
+            ],
         ];
         $messages = [
             'mailpath' => [
                 'required'          => lang('Config.mailpath_invalid'),
-                'valid_path_strict' => lang('Config.mailpath_invalid')
-            ]
+                'valid_path_strict' => lang('Config.mailpath_invalid'),
+            ],
         ];
 
         if ($error = $this->validateFields($rules, $messages)) {
@@ -558,7 +558,7 @@ class Config extends Secure_Controller
             'smtp_pass'    => $password,
             'smtp_port'    => $this->request->getPost('smtp_port', FILTER_SANITIZE_NUMBER_INT),
             'smtp_timeout' => $this->request->getPost('smtp_timeout', FILTER_SANITIZE_NUMBER_INT),
-            'smtp_crypto'  => $this->request->getPost('smtp_crypto')
+            'smtp_crypto'  => $this->request->getPost('smtp_crypto'),
         ];
 
         $success = $this->appconfig->batch_save($batchSaveData);
@@ -586,7 +586,7 @@ class Config extends Secure_Controller
             'msg_msg' => $this->request->getPost('msg_msg'),
             'msg_uid' => $this->request->getPost('msg_uid'),
             'msg_pwd' => $password,
-            'msg_src' => $this->request->getPost('msg_src')
+            'msg_src' => $this->request->getPost('msg_src'),
         ];
 
         $success = $this->appconfig->batch_save($batchSaveData);
@@ -796,7 +796,7 @@ class Config extends Secure_Controller
             $not_to_delete = [];
             foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'dinner_table') && $key != 'dinner_table_enable') {
-                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $dinner_table_id;
 
                     // Save or update
@@ -849,7 +849,7 @@ class Config extends Secure_Controller
             'default_tax_code'          => $this->request->getPost('default_tax_code'),
             'default_tax_category'      => $this->request->getPost('default_tax_category'),
             'default_tax_jurisdiction'  => $this->request->getPost('default_tax_jurisdiction'),
-            'tax_id'                    => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT)
+            'tax_id'                    => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         $success = $this->appconfig->batch_save($batchSaveData);
@@ -878,11 +878,11 @@ class Config extends Secure_Controller
             $array_save = [];
             foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'customer_reward') && $key != 'customer_reward_enable') {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $customer_reward_id;
                     $array_save[$customer_reward_id]['package_name'] = $value;
                 } elseif (str_contains($key, 'reward_points')) {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $array_save[$customer_reward_id]['points_percent'] = $value;
                 }
             }
@@ -935,7 +935,7 @@ class Config extends Secure_Controller
             'barcode_generate_if_empty' => $this->request->getPost('barcode_generate_if_empty') != null,
             'allow_duplicate_barcodes'  => $this->request->getPost('allow_duplicate_barcodes') != null,
             'barcode_content'           => $this->request->getPost('barcode_content'),
-            'barcode_formats'           => json_encode($this->request->getPost('barcode_formats'))
+            'barcode_formats'           => json_encode($this->request->getPost('barcode_formats')),
         ];
 
         $success = $this->appconfig->batch_save($batchSaveData);
@@ -971,7 +971,7 @@ class Config extends Secure_Controller
             'print_top_margin'              => $this->request->getPost('print_top_margin', FILTER_SANITIZE_NUMBER_INT),
             'print_left_margin'             => $this->request->getPost('print_left_margin', FILTER_SANITIZE_NUMBER_INT),
             'print_bottom_margin'           => $this->request->getPost('print_bottom_margin', FILTER_SANITIZE_NUMBER_INT),
-            'print_right_margin'            => $this->request->getPost('print_right_margin', FILTER_SANITIZE_NUMBER_INT)
+            'print_right_margin'            => $this->request->getPost('print_right_margin', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         $success = $this->appconfig->batch_save($batchSaveData);
@@ -1004,7 +1004,7 @@ class Config extends Secure_Controller
         if (!empty($duplicateValues)) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => lang('Config.shortcuts_duplicate_bindings')
+                'message' => lang('Config.shortcuts_duplicate_bindings'),
             ]);
         }
 
@@ -1012,7 +1012,7 @@ class Config extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
@@ -1040,7 +1040,7 @@ class Config extends Secure_Controller
             'last_used_work_order_number' => $this->request->getPost('last_used_work_order_number', FILTER_SANITIZE_NUMBER_INT),
             'invoice_type'                => Sale_lib::isValidInvoiceType($this->request->getPost('invoice_type'))
                 ? $this->request->getPost('invoice_type')
-                : 'invoice'
+                : 'invoice',
         ];
 
         $success = $this->appconfig->batch_save($batchSaveData);

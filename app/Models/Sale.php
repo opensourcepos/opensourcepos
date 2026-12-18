@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Libraries\Sale_lib;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
-use App\Libraries\Sale_lib;
 use Config\OSPOS;
 use ReflectionException;
 
@@ -28,7 +28,7 @@ class Sale extends Model
         'invoice_number',
         'dinner_table_id',
         'work_order_number',
-        'sale_type'
+        'sale_type',
     ];
 
     public function __construct()
@@ -49,12 +49,12 @@ class Sale extends Model
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
         $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
+            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
             . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
 
         $sale_total = $config['tax_included']
-            ? "ROUND(SUM($sale_price), $decimals) + $cash_adjustment"
-            : "ROUND(SUM($sale_price), $decimals) + $sales_tax + $cash_adjustment";
+            ? "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}"
+            : "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
 
         $sql = 'sales.sale_id AS sale_id,
                 MAX(DATE(sales.sale_time)) AS sale_date,
@@ -73,9 +73,9 @@ class Sale extends Model
                 MAX(IFnull(payments.sale_cash_adjustment, 0)) AS cash_adjustment,
                 MAX(IFnull(payments.sale_cash_refund, 0)) AS cash_refund,
                 ' . "
-                $sale_total AS amount_due,
+                {$sale_total} AS amount_due,
                 MAX(IFnull(payments.sale_payment_amount, 0)) AS amount_tendered,
-                (MAX(payments.sale_payment_amount)) - ($sale_total) AS change_due,
+                (MAX(payments.sale_payment_amount)) - ({$sale_total}) AS change_due,
                 " . '
                 MAX(payments.payment_type) AS payment_type,
                 MAX(payments.reference_code) AS reference_code';
@@ -134,7 +134,7 @@ class Sale extends Model
         $this->create_temp_table_sales_payments_data($where);
 
         $sale_price = 'CASE WHEN `sales_items`.`discount_type` = ' . PERCENT
-            . " THEN `sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` - ROUND(`sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` * `sales_items`.`discount` / 100, $decimals) "
+            . " THEN `sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` - ROUND(`sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` * `sales_items`.`discount` / 100, {$decimals}) "
             . 'ELSE `sales_items`.`quantity_purchased` * (`sales_items`.`item_unit_price` - `sales_items`.`discount`) END';
 
         $sale_cost = 'SUM(`sales_items`.`item_cost_price` * `sales_items`.`quantity_purchased`)';
@@ -144,8 +144,8 @@ class Sale extends Model
         $internal_tax = 'IFNULL(SUM(`sales_items_taxes`.`internal_tax`), 0)';
         $cash_adjustment = 'IFNULL(SUM(`payments`.`sale_cash_adjustment`), 0)';
 
-        $sale_subtotal = "ROUND(SUM($sale_price), $decimals) - $internal_tax";
-        $sale_total = "ROUND(SUM($sale_price), $decimals) + $sales_tax + $cash_adjustment";
+        $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax}";
+        $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
 
         $this->create_temp_table_sales_items_taxes_data($where);
 
@@ -172,7 +172,7 @@ class Sale extends Model
                 $sale_total . ' AS amount_due',
                 'MAX(`payments`.`sale_payment_amount`) AS amount_tendered',
                 '(MAX(`payments`.`sale_payment_amount`)) - (' . $sale_total . ') AS change_due',
-                'MAX(`payments`.`payment_type`) AS payment_type'
+                'MAX(`payments`.`payment_type`) AS payment_type',
             ], false);
         }
 
@@ -390,10 +390,10 @@ class Sale extends Model
         $builder = $this->db->table('sales');
         $builder->select('COUNT( 1 ) AS number_year');
         $builder->where('DATE_FORMAT(sale_time, "%Y" ) = ', $year);
-        $builder->where("$field IS NOT NULL");
+        $builder->where("{$field} IS NOT NULL");
         $result = $builder->get()->getRowArray();
 
-        return ($start_from + $result['number_year']);
+        return $start_from + $result['number_year'];
     }
 
     /**
@@ -431,7 +431,7 @@ class Sale extends Model
         $builder = $this->db->table('sales');
         $builder->where('sale_id', $saleId);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -480,7 +480,7 @@ class Sale extends Model
                             'payment_type'    => $payment_type,
                             'payment_amount'  => $payment_amount,
                             'cash_refund'     => $cash_refund,
-                            'cash_adjustment' => $cash_adjustment
+                            'cash_adjustment' => $cash_adjustment,
                         ];
 
                         $builder->where('payment_id', $payment_id);
@@ -541,7 +541,7 @@ class Sale extends Model
             'quote_number'      => $quoteNumber,
             'work_order_number' => $workOrderNumber,
             'dinner_table_id'   => $dinnerTableId,
-            'sale_type'         => $saleType
+            'sale_type'         => $saleType,
         ];
 
         // Run these queries as a transaction, we want to make sure we do all or nothing
@@ -633,7 +633,7 @@ class Sale extends Model
                 'item_cost_price'    => $itemData['cost_price'],
                 'item_unit_price'    => $itemData['price'],
                 'item_location'      => $itemData['item_location'],
-                'print_option'       => $itemData['print_option']
+                'print_option'       => $itemData['print_option'],
             ];
 
             $builder = $this->db->table('sales_items');
@@ -664,7 +664,7 @@ class Sale extends Model
                     'trans_user'      => $employeeId,
                     'trans_location'  => $itemData['item_location'],
                     'trans_comment'   => $saleRemarks,
-                    'trans_inventory' => -$itemData['quantity']
+                    'trans_inventory' => -$itemData['quantity'],
                 ];
 
                 $inventory->insert($invData, false);
@@ -769,7 +769,7 @@ class Sale extends Model
                 'item_tax_amount'   => $tax_item['item_tax_amount'],
                 'sales_tax_code_id' => $tax_item['sales_tax_code_id'],
                 'tax_category_id'   => $tax_item['tax_category_id'],
-                'jurisdiction_id'   => $tax_item['jurisdiction_id']
+                'jurisdiction_id'   => $tax_item['jurisdiction_id'],
             ];
 
             $builder->insert($sales_items_taxes);
@@ -864,7 +864,7 @@ class Sale extends Model
                         'trans_user'      => $employee_id,
                         'trans_comment'   => 'Deleting sale ' . $saleId,
                         'trans_location'  => $item_data['item_location'],
-                        'trans_inventory' => $item_data['quantity_purchased']
+                        'trans_inventory' => $item_data['quantity_purchased'],
                     ];
                     // Update inventory
                     $inventory->insert($inv_data, false);
@@ -1018,7 +1018,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -1033,7 +1033,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -1047,7 +1047,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -1088,7 +1088,7 @@ class Sale extends Model
         $decimals = totals_decimals();
 
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
+            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
             . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
 
         $sale_cost = 'SUM(sales_items.item_cost_price * sales_items.quantity_purchased)';
@@ -1099,11 +1099,11 @@ class Sale extends Model
         $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
 
         if ($config['tax_included']) {
-            $sale_total = "ROUND(SUM($sale_price), $decimals) + $cash_adjustment";
-            $sale_subtotal = "$sale_total - $internal_tax";
+            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}";
+            $sale_subtotal = "{$sale_total} - {$internal_tax}";
         } else {
-            $sale_subtotal = "ROUND(SUM($sale_price), $decimals) - $internal_tax + $cash_adjustment";
-            $sale_total = "ROUND(SUM($sale_price), $decimals) + $sales_tax + $cash_adjustment";
+            $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax} + {$cash_adjustment}";
+            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
         }
 
         // Create a temporary table to contain all the sum of taxes per sale item
@@ -1184,11 +1184,11 @@ class Sale extends Model
                     MAX(payments.payment_type) AS payment_type,
                     MAX(payments.sale_payment_amount) AS sale_payment_amount,
                     ' . "
-                    $sale_subtotal AS subtotal,
-                    $tax AS tax,
-                    $sale_total AS total,
-                    $sale_cost AS cost,
-                    ($sale_subtotal - $sale_cost) AS profit
+                    {$sale_subtotal} AS subtotal,
+                    {$tax} AS tax,
+                    {$sale_total} AS total,
+                    {$sale_cost} AS cost,
+                    ({$sale_subtotal} - {$sale_cost}) AS profit
                     " . '
                 FROM ' . $this->db->prefixTable('sales_items') . ' AS sales_items
                 INNER JOIN ' . $this->db->prefixTable('sales') . ' AS sales
@@ -1445,7 +1445,7 @@ class Sale extends Model
             'SUM(CASE WHEN `payments`.`cash_adjustment` = 1 THEN `payments`.`payment_amount` ELSE 0 END) AS sale_cash_adjustment',
             'SUM(`payments`.`cash_refund`) AS sale_cash_refund',
             'GROUP_CONCAT(CONCAT(`payments`.`payment_type`, " ", (`payments`.`payment_amount` - `payments`.`cash_refund`)) SEPARATOR ", ") AS payment_type',
-            'GROUP_CONCAT(NULLIF(`payments`.`reference_code`, "") SEPARATOR ", ") AS reference_code'
+            'GROUP_CONCAT(NULLIF(`payments`.`reference_code`, "") SEPARATOR ", ") AS reference_code',
         ]);
         $builder->join('sales', 'sales.sale_id = payments.sale_id', 'inner');
         $builder->where($where);
@@ -1472,7 +1472,7 @@ class Sale extends Model
             'sales_items_taxes.line AS line',
             'SUM(sales_items_taxes.item_tax_amount) AS tax',
             'SUM(CASE WHEN sales_items_taxes.tax_type = 0 THEN sales_items_taxes.item_tax_amount ELSE 0 END) AS internal_tax',
-            'SUM(CASE WHEN sales_items_taxes.tax_type = 1 THEN sales_items_taxes.item_tax_amount ELSE 0 END) AS sales_tax'
+            'SUM(CASE WHEN sales_items_taxes.tax_type = 1 THEN sales_items_taxes.item_tax_amount ELSE 0 END) AS sales_tax',
         ]);
         $builder->join('sales', 'sales.sale_id = sales_items_taxes.sale_id', 'inner');
         $builder->join('sales_items', 'sales_items.sale_id = sales_items_taxes.sale_id AND sales_items.line = sales_items_taxes.line', 'inner');

@@ -17,7 +17,7 @@ class Dinner_table extends Model
     protected $allowedFields = [
         'name',
         'status',
-        'deleted'
+        'deleted',
     ];
 
     public function exists(int $dinner_table_id): bool
@@ -25,7 +25,7 @@ class Dinner_table extends Model
         $builder = $this->db->table('dinner_tables');
         $builder->where('dinner_table_id', $dinner_table_id);
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     public function save_value(array $table_data, int $dinner_table_id): bool
@@ -85,7 +85,7 @@ class Dinner_table extends Model
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
 
-            return ($builder->get()->getRow()->status == 1);
+            return $builder->get()->getRow()->status == 1;
         }
     }
 

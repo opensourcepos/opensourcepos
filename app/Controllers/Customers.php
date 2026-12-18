@@ -9,7 +9,6 @@ use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 use stdClass;
 
 class Customers extends Persons
@@ -129,7 +128,7 @@ class Customers extends Persons
 
         $info = $this->customer->getInfo($customerId);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
         $data['person_info'] = $info;
 
@@ -162,14 +161,14 @@ class Customers extends Persons
         $stats = $this->customer->get_stats($customerId);
         if (!empty($stats)) {
             foreach (get_object_vars($stats) as $property => $value) {
-                $info->$property = $value;
+                $info->{$property} = $value;
             }
             $data['stats'] = $stats;
         }
 
         Events::trigger('customer_loaded', $customerId, []);
 
-        return view("customers/form", $data);
+        return view('customers/form', $data);
     }
 
     /**
@@ -197,7 +196,7 @@ class Customers extends Persons
             'state'        => $this->request->getPost('state'),
             'zip'          => $this->request->getPost('zip'),
             'country'      => $this->request->getPost('country'),
-            'comments'     => $this->request->getPost('comments')
+            'comments'     => $this->request->getPost('comments'),
         ];
 
         $dateFormatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $this->request->getPost('date'));
@@ -213,7 +212,7 @@ class Customers extends Persons
             'taxable'           => $this->request->getPost('taxable') != null,
             'date'              => $dateFormatter->format('Y-m-d H:i:s'),
             'employee_id'       => $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT),
-            'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT)
+            'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->customer->saveCustomer($personData, $customerData, $customerId)) {
@@ -224,21 +223,21 @@ class Customers extends Persons
             if ($customerId == NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => lang('Customers.successful_adding') . " $firstName $lastName",
-                    'id'      => $customerData['person_id']
+                    'message' => lang('Customers.successful_adding') . " {$firstName} {$lastName}",
+                    'id'      => $customerData['person_id'],
                 ]);
             } else { // Existing customer
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => lang('Customers.successful_updating') . " $firstName $lastName",
-                    'id'      => $customerId
+                    'message' => lang('Customers.successful_updating') . " {$firstName} {$lastName}",
+                    'id'      => $customerId,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
-                'message' => lang('Customers.error_adding_updating') . " $firstName $lastName",
-                'id'      => NEW_ENTRY
+                'message' => lang('Customers.error_adding_updating') . " {$firstName} {$lastName}",
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -290,7 +289,7 @@ class Customers extends Persons
         if ($count === count($customersToDelete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Customers.successful_deleted') . ' ' . $count . ' ' . lang('Customers.one_or_multiple')
+                'message' => lang('Customers.successful_deleted') . ' ' . $count . ' ' . lang('Customers.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Customers.cannot_be_deleted')]);
@@ -306,7 +305,7 @@ class Customers extends Persons
     public function getCsv(): DownloadResponse
     {
         $name = 'importCustomers.csv';
-        $data = file_get_contents(WRITEPATH . "uploads/$name");
+        $data = file_get_contents(WRITEPATH . "uploads/{$name}");
         return $this->response->download($name, $data);
     }
 
@@ -363,7 +362,7 @@ class Customers extends Persons
                             'state'        => $data[9],
                             'zip'          => $data[10],
                             'country'      => $data[11],
-                            'comments'     => $data[12]
+                            'comments'     => $data[12],
                         ];
 
                         $customerData = [
@@ -373,7 +372,7 @@ class Customers extends Persons
                             'discount_type' => $data[16],
                             'taxable'       => $data[17] == '' ? 0 : 1,
                             'date'          => date('Y-m-d H:i:s'),
-                            'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id
+                            'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id,
                         ];
                         $accountNumber = $data[14];
 
@@ -390,7 +389,7 @@ class Customers extends Persons
 
                     if ($invalidated) {
                         $failCodes[] = $rowNumber;
-                        log_message('error', "Row $rowNumber was not imported: Either email or account number already exist or data was invalid.");
+                        log_message('error', "Row {$rowNumber} was not imported: Either email or account number already exist or data was invalid.");
                     } elseif ($this->customer->saveCustomer($personData, $customerData)) {
                         $customerIds[] = $customerData['person_id'];
                     } else {

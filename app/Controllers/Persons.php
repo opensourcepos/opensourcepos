@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Person;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 use function Tamtamchik\NameCase\str_name_case;
 
 abstract class Persons extends Secure_Controller

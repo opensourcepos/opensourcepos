@@ -270,7 +270,7 @@ class Summary_taxes_test extends CIUnitTestCase
         $taxGroups = [];
         foreach ($data as $row) {
             $key = $row['name'] . '|' . $row['percent'];
-            $this->assertArrayNotHasKey($key, $taxGroups, "Each tax name+percent combination should appear only once in results");
+            $this->assertArrayNotHasKey($key, $taxGroups, 'Each tax name+percent combination should appear only once in results');
             $taxGroups[$key] = true;
         }
     }
@@ -281,7 +281,7 @@ class Summary_taxes_test extends CIUnitTestCase
             'start_date' => date('Y-m-d', strtotime('-1 day')),
             'end_date' => date('Y-m-d', strtotime('+1 day')),
             'sale_type' => 'complete',
-            'location_id' => 'all'
+            'location_id' => 'all',
         ];
     }
 }

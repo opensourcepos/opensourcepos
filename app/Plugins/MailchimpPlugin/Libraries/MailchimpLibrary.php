@@ -76,7 +76,7 @@ class MailchimpLibrary
     {
         $parameters += [
             'count'  => $count,
-            'offset' => $offset
+            'offset' => $offset,
         ];
 
         return $this->connector->call('/lists/' . rawurlencode($listId) . '/members', 'GET', $parameters);
@@ -146,8 +146,8 @@ class MailchimpLibrary
             'status'        => 'subscribed',
             'merge_fields'  => [
                 'FNAME' => $firstName,
-                'LNAME' => $lastName
-            ]
+                'LNAME' => $lastName,
+            ],
         ];
 
         return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/', 'POST', $parameters);
@@ -186,8 +186,8 @@ class MailchimpLibrary
             'status'       => 'subscribed',
             'merge_fields' => [
                 'FNAME' => $firstName,
-                'LNAME' => $lastName
-            ]
+                'LNAME' => $lastName,
+            ],
         ];
 
         return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . md5(strtolower($email)), 'PATCH', $parameters);
@@ -212,8 +212,8 @@ class MailchimpLibrary
             'status_if_new' => 'subscribed',
             'merge_fields'  => [
                 'FNAME' => $firstName,
-                'LNAME' => $lastName
-            ]
+                'LNAME' => $lastName,
+            ],
         ];
 
         return $this->connector->call('/lists/' . rawurlencode($listId) . '/members/' . md5(strtolower($email)), 'PUT', $parameters);

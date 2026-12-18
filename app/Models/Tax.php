@@ -20,7 +20,7 @@ class Tax extends Model
         'rate_tax_category_id',
         'rate_jurisdiction_id',
         'tax_rate',
-        'tax_rounding_code'
+        'tax_rounding_code',
     ];
 
     /**
@@ -31,7 +31,7 @@ class Tax extends Model
         $builder = $this->db->table('tax_rates');
         $builder->where('tax_rate_id', $tax_rate_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -150,11 +150,11 @@ class Tax extends Model
 
             // Get all the fields from tax_codes table
             foreach ($this->db->getFieldNames('tax_rates') as $field) {
-                $tax_rate_obj->$field = '';
+                $tax_rate_obj->{$field} = '';
             }
             // Get all the fields from tax_rates table
             foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_rate_obj->$field = '';
+                $tax_rate_obj->{$field} = '';
             }
 
             return $tax_rate_obj;

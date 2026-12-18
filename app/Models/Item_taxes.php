@@ -15,7 +15,7 @@ class Item_taxes extends Model
     protected $useSoftDeletes = false;
     protected $allowedFields = [
         'name',
-        'percent'
+        'percent',
     ];
 
     /**
