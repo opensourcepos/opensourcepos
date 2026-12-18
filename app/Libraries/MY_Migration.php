@@ -39,7 +39,7 @@ class MY_Migration extends MigrationRunner
                 $result = $builder->get()->getRow();
                 return $result ? (int) $result->version : 0;
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
             // Database unavailable — distinct from a confirmed empty database.
             // Catches mysqli_sql_exception which is not a DatabaseException.
             return null;
@@ -98,7 +98,7 @@ class MY_Migration extends MigrationRunner
                 $result = $builder->get()->getRow();
                 return $result ? $result->version : false;
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
             // Database not available yet (e.g. fresh install before schema).
             // Catches mysqli_sql_exception which is not a DatabaseException.
         }

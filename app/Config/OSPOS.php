@@ -48,7 +48,7 @@ class OSPOS extends BaseConfig
                 $this->settings[$app_config->key] = $app_config->value;
             }
             $this->cache->save('settings', encode_array($this->settings));
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $this->settings = $this->getDefaultSettings();
         }
     }
