@@ -2,8 +2,8 @@
 
 namespace App\Events;
 
-use Config\Database;
 use Config\App;
+use Config\Database;
 
 class Db_log
 {

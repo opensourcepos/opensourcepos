@@ -3,9 +3,6 @@
 namespace app\Libraries;
 
 use CodeIgniter\Email\Email;
-use CodeIgniter\Encryption\Encryption;
-use CodeIgniter\Encryption\EncrypterInterface;
-use CodeIgniter\Encryption\Exceptions\EncryptionException;
 use Config\OSPOS;
 use Config\Services;
 
@@ -51,7 +48,7 @@ class Email_lib
             'SMTPPass'    => $smtpPass,
             'SMTPPort'    => (int)(!empty($this->config['smtp_port']) ? $this->config['smtp_port'] : 465),
             'SMTPTimeout' => (int)(!empty($this->config['smtp_timeout']) ? $this->config['smtp_timeout'] : 5),
-            'SMTPCrypto'  => $this->config['smtp_crypto'] ?? 'ssl'
+            'SMTPCrypto'  => $this->config['smtp_crypto'] ?? 'ssl',
         ];
         $this->email->initialize($emailConfig);
     }

@@ -2,8 +2,8 @@
 
 namespace App\Models\Reports;
 
-use Config\OSPOS;
 use CodeIgniter\Database\BaseBuilder;
+use Config\OSPOS;
 
 abstract class Summary_report extends Report
 {

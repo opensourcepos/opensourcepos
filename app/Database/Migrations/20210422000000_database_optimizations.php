@@ -2,10 +2,9 @@
 
 namespace App\Database\Migrations;
 
+use App\Models\Attribute;
 use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\ResultInterface;
-use App\Models\Attribute;
-use Config\Database;
 use Config\OSPOS;
 use DateTime;
 

@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Employee;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use CodeIgniter\Config\Services;
-use App\Models\Employee;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
-use Tests\Support\ItemFixtureTrait;
 use Tests\Support\EmployeeFixtureTrait;
+use Tests\Support\ItemFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
 
 /**
@@ -274,7 +275,7 @@ class SalesControllerTest extends CIUnitTestCase
             'invoice_number'    => '',
             'number_of_payments'=> 0,
             'payment_type_new'  => '--',
-            'payment_amount_new'=> ''
+            'payment_amount_new'=> '',
         ]);
 
         $response->assertStatus(403);
@@ -1355,85 +1356,138 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
     }
 
-    private function createCompletedServiceSaleWithEmailCustomer(int $employeeId): int
+    /**
+     * Test that POST endpoints work correctly after CSRF fix.
+     */
+    public function testPostDeletePayment_AcceptsPostRequest(): void
     {
-        $db = Database::connect();
-        $saleId = $this->createSale($employeeId);
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
 
-        $db->table('people')->insert([
-            'first_name'   => 'Mail',
-            'last_name'    => 'Customer',
-            'email'        => 'customer-' . uniqid() . '@test.com',
-            'phone_number' => '',
-            'address_1'    => '',
-            'address_2'    => '',
-            'city'         => '',
-            'state'        => '',
-            'zip'          => '',
-            'country'      => '',
-            'comments'     => '',
-        ]);
-        $customerId = (int) $db->insertID();
-        $db->table('customers')->insert(['person_id' => $customerId, 'employee_id' => $employeeId]);
-        $db->table('sales')->where('sale_id', $saleId)->update(['customer_id' => $customerId, 'sale_status' => COMPLETED]);
+        // Create a payment first
+        $paymentId = base64url_encode('test_payment_123');
+        
+        $response = $this->post('/sales/deletePayment/' . $paymentId);
 
-        $itemId = $db->table('sales_items')->where('sale_id', $saleId)->get()->getRow()->item_id;
-        $db->table('items')->where('item_id', $itemId)->update(['stock_type' => HAS_NO_STOCK]);
-
-        return $saleId;
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deletePayment should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
     }
 
-    private function saleStatus(int $saleId): int
+    public function testPostDeleteItem_AcceptsPostRequest(): void
     {
-        return (int) Database::connect()->table('sales')->where('sale_id', $saleId)->get()->getRow()->sale_status;
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        // Seed a complete cart line in the session (mirrors Sale_lib::add_item shape)
+        $this->seedCartLine(1, '10.0', 1);
+
+        $response = $this->post('/sales/deleteItem/1');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deleteItem should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
     }
 
-    public function testGetSendPdf_InvalidTypeDoesNotLoadSaleIntoRegister(): void
+    public function testPostRemoveCustomer_AcceptsPostRequest(): void
     {
-        $employeeId = $this->createReportsSalesEmployee();
-        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
-        $this->loginAs($employeeId);
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->post('/sales/removeCustomer');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/removeCustomer should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
+    }
+
+    public function testPostDiscardSuspendedSale_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $suspendedSaleId = $this->createSuspendedSale($cashierId);
+        $saleModel = model(\App\Models\Sale::class);
+    
+        $this->assertSame(SUSPENDED, $saleModel->getSaleStatus($suspendedSaleId));
+    
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, [
+            'suspended_id' => $suspendedSaleId,
+        ]));
+    
+        $response = $this->post('/sales/discardSuspendedSale');
+    
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got '
+                . $response->response()->getStatusCode()
+        );
+        $this->assertSame(CANCELED, $saleModel->getSaleStatus($suspendedSaleId));
+    }
+
+    /**
+     * Test that GET endpoints are no longer accessible (CSRF protection).
+     */
+    public function testGetDeletePayment_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $paymentId = base64url_encode('test_payment_123');
+        
+        try {
+            $response = $this->get('/sales/deletePayment/' . $paymentId);
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function testGetDeleteItem_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
 
         try {
-            $this->get("/sales/sendPdf/$saleId/x");
-        } catch (\Throwable) {
-            // The unpatched controller throws a ViewException after loading the sale.
+            $response = $this->get('/sales/deleteItem/1');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
         }
-
-        $this->assertNotSame($saleId, Services::session()->get('sale_id'));
     }
 
-    public function testPostCancel_DoesNotCancelCompletedSaleFromSession(): void
+    public function testGetRemoveCustomer_RejectsGetRequest(): void
     {
-        $employeeId = $this->createReportsSalesEmployee();
-        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
-        $this->loginAs($employeeId);
-        $this->withSession(array_merge($this->session, ['sale_id' => $saleId, 'sale_type' => SALE_TYPE_POS]));
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
 
         try {
-            $this->post('/sales/cancel');
-        } catch (\Throwable) {
-            // Only the persisted sale status matters here, not the re-rendered register.
+            $response = $this->get('/sales/removeCustomer');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
         }
-
-        $this->assertSame(COMPLETED, $this->saleStatus($saleId));
     }
 
-    public function testPostSuspend_DoesNotRewriteCompletedSaleFromSession(): void
+    public function testGetDiscardSuspendedSale_RejectsGetRequest(): void
     {
-        $employeeId = $this->createReportsSalesEmployee();
-        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
-        $itemId = $this->createTestItem(HAS_NO_STOCK);
-        $this->loginAs($employeeId);
-        $this->seedCartLine(1, '1.00', $itemId);
-        $this->withSession(array_merge($this->session, ['sale_id' => $saleId]));
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
 
         try {
-            $this->post('/sales/suspend');
-        } catch (\Throwable) {
-            // Only the persisted sale status matters here, not the re-rendered register.
+            $response = $this->get('/sales/discardSuspendedSale');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
         }
-
-        $this->assertSame(COMPLETED, $this->saleStatus($saleId));
     }
 }

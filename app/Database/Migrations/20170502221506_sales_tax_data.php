@@ -238,8 +238,8 @@ class Migration_Sales_Tax_Data extends Migration
                     'name'            => $name,
                     'tax_rate'        => $tax_rate,
                     'sales_tax_code'  => $tax_code,
-                    'rounding_code'   => $rounding_code
-                ]
+                    'rounding_code'   => $rounding_code,
+                ],
             ];
             // Add to existing array
             $sales_taxes += $sales_tax;

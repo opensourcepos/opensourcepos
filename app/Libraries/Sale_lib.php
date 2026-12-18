@@ -5,16 +5,15 @@ namespace app\Libraries;
 use App\Models\Attribute;
 use App\Models\Customer;
 use App\Models\Dinner_table;
+use App\Models\Enums\Rounding_mode;
 use App\Models\Item;
 use App\Models\Item_kit_items;
 use App\Models\Item_quantity;
 use App\Models\Item_taxes;
-use App\Models\Enums\Rounding_mode;
 use App\Models\Sale;
-use CodeIgniter\Session\Session;
 use App\Models\Stock_location;
+use CodeIgniter\Session\Session;
 use Config\OSPOS;
-use ReflectionException;
 
 /**
  * Sale library
@@ -69,7 +68,7 @@ class Sale_lib
         return [
             '0' => lang('Sales.entry'),
             '1' => lang('Sales.group_by_type'),
-            '2' => lang('Sales.group_by_category')
+            '2' => lang('Sales.group_by_category'),
         ];
     }
 
@@ -99,13 +98,13 @@ class Sale_lib
         'invoice',
         'tax_invoice',
         'custom_invoice',
-        'custom_tax_invoice'
+        'custom_tax_invoice',
     ];
 
     private const ALLOWED_RECEIPT_TEMPLATES = [
         'receipt_default',
         'receipt_short',
-        'receipt_58mm'
+        'receipt_58mm',
     ];
 
     public function get_invoice_type_options(): array
@@ -149,7 +148,7 @@ class Sale_lib
             $keyboardShortcuts[$name] = [
                 'value' => $value,
                 'code'  => (int)($parts[0] ?? $default['code']),
-                'label' => $parts[1] ?? $default['label']
+                'label' => $parts[1] ?? $default['label'],
             ];
         }
 
@@ -364,27 +363,27 @@ class Sale_lib
 
     public function is_invoice_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'sale_invoice'    && $this->config['invoice_enable']);
+        return $this->session->get('sales_mode') == 'sale_invoice'    && $this->config['invoice_enable'];
     }
 
     public function is_sale_by_receipt_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'sale');
+        return $this->session->get('sales_mode') == 'sale';
     }
 
     public function is_quote_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'sale_quote');
+        return $this->session->get('sales_mode') == 'sale_quote';
     }
 
     public function is_return_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'return');
+        return $this->session->get('sales_mode') == 'return';
     }
 
     public function is_work_order_mode(): bool
     {
-        return ($this->session->get('sales_mode') == 'sale_work_order');
+        return $this->session->get('sales_mode') == 'sale_work_order';
     }
 
     public function set_price_work_orders(string $price_work_orders): void
@@ -394,8 +393,8 @@ class Sale_lib
 
     public function is_price_work_orders(): bool
     {
-        return ($this->session->get('sales_price_work_orders') == 'true'
-            || $this->session->get('sales_price_work_orders') == '1');
+        return $this->session->get('sales_price_work_orders') == 'true'
+            || $this->session->get('sales_price_work_orders') == '1';
     }
 
     public function set_print_after_sale(bool $print_after_sale): void
@@ -410,8 +409,8 @@ class Sale_lib
         } elseif ($this->config['print_receipt_check_behaviour'] == 'never') {
             return false;
         } else { // Remember last setting, session based though
-            return ($this->session->get('sales_print_after_sale') == 'true'
-                || $this->session->get('sales_print_after_sale') == '1');
+            return $this->session->get('sales_print_after_sale') == 'true'
+                || $this->session->get('sales_print_after_sale') == '1';
         }
     }
 
@@ -432,8 +431,8 @@ class Sale_lib
         } elseif ($this->config['email_receipt_check_behaviour'] == 'never') {
             return false;
         } else { // Remember last setting, session based though
-            return ($this->session->get('sales_email_receipt') == 'true'
-                || $this->session->get('sales_email_receipt') == '1');
+            return $this->session->get('sales_email_receipt') == 'true'
+                || $this->session->get('sales_email_receipt') == '1';
         }
     }
 
@@ -476,7 +475,7 @@ class Sale_lib
                     'cash_refund'     => 0,
                     'cash_adjustment' => $cashAdjustment,
                     'reference_code'  => $referenceCode,
-                ]
+                ],
             ];
 
             $payments += $payment;
@@ -957,8 +956,8 @@ class Sale_lib
                     'stock_type'            => $stock_type,
                     'item_type'             => $item_type,
                     'hsn_code'              => $item_info->hsn_code,
-                    'tax_category_id'       => $item_info->tax_category_id
-                ]
+                    'tax_category_id'       => $item_info->tax_category_id,
+                ],
             ];
 
             // Add to existing array

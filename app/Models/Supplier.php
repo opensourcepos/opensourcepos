@@ -19,7 +19,7 @@ class Supplier extends Person
         'tax_id',
         'deleted',
         'agency_name',
-        'category'
+        'category',
     ];
 
     /**
@@ -31,7 +31,7 @@ class Supplier extends Person
         $builder->join('people', 'people.person_id = suppliers.person_id');
         $builder->where('suppliers.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -81,7 +81,7 @@ class Supplier extends Person
             // Get all the fields from supplier table
             // Append those fields to base parent object, we have a complete empty object
             foreach ($this->db->getFieldNames('suppliers') as $field) {
-                $person_obj->$field = '';
+                $person_obj->{$field} = '';
             }
 
             return $person_obj;
@@ -292,7 +292,7 @@ class Supplier extends Person
     {
         return [
             GOODS_SUPPLIER => lang('Suppliers.goods'),
-            COST_SUPPLIER => lang('Suppliers.cost')
+            COST_SUPPLIER => lang('Suppliers.cost'),
         ];
     }
 

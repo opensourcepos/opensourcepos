@@ -31,7 +31,7 @@ class Detailed_receivings extends Report
                 ['total'          => lang('Reports.total'), 'sorter' => 'number_sorter'],
                 ['payment_type'   => lang('Reports.payment_type')],
                 ['comment'        => lang('Reports.comments')],
-                ['reference'      => lang('Receivings.reference')]
+                ['reference'      => lang('Receivings.reference')],
             ],
             'details' => [
                 lang('Reports.item_number'),
@@ -39,8 +39,8 @@ class Detailed_receivings extends Report
                 lang('Reports.category'),
                 lang('Reports.quantity'),
                 lang('Reports.total'),
-                lang('Reports.discount')
-            ]
+                lang('Reports.discount'),
+            ],
         ];
     }
 

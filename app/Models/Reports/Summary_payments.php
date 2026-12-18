@@ -18,7 +18,7 @@ class Summary_payments extends Summary_report
             ['trans_amount'   => lang('Reports.trans_amount')],
             ['trans_payments' => lang('Reports.trans_payments')],
             ['trans_refunded' => lang('Reports.trans_refunded')],
-            ['trans_due'      => lang('Reports.trans_due')]
+            ['trans_due'      => lang('Reports.trans_due')],
         ];
     }
 
@@ -34,7 +34,7 @@ class Summary_payments extends Summary_report
             'trans_amount'   => '',
             'trans_payments' => '',
             'trans_refunded' => '',
-            'trans_due'      => ''
+            'trans_due'      => '',
         ];
 
         $where = '';
@@ -116,7 +116,7 @@ class Summary_payments extends Summary_report
                 'trans_amount'   => $giftCardAmount,
                 'trans_payments' => $giftCardAmount,
                 'trans_refunded' => 0,
-                'trans_due'      => 0
+                'trans_due'      => 0,
             ];
         }
 

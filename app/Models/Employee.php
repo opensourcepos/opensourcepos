@@ -25,7 +25,7 @@ class Employee extends Person
         'deleted',
         'hashversion',
         'language',
-        'language_code'
+        'language_code',
     ];
 
     public function __construct()
@@ -43,7 +43,7 @@ class Employee extends Person
         $builder->join('people', 'people.person_id = employees.person_id');
         $builder->where('employees.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     public function username_exists(int $employee_id, string $username): bool
@@ -52,7 +52,7 @@ class Employee extends Person
         $builder->where('employees.username', $username);
         $builder->where('employees.person_id <>', $employee_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -101,7 +101,7 @@ class Employee extends Person
         // Get all the fields from employee table
         // Append those fields to base parent object, we have a complete empty object
         foreach ($this->db->getFieldNames('employees') as $field) {
-            $person_obj->$field = null;
+            $person_obj->{$field} = null;
         }
 
         return $person_obj;
@@ -166,7 +166,7 @@ class Employee extends Person
                 $data = [
                     'permission_id' => $grant['permission_id'],
                     'person_id'     => $employee_id,
-                    'menu_group'    => $grant['menu_group']
+                    'menu_group'    => $grant['menu_group'],
                 ];
 
                 $success = $success && $this->db->table('grants')->insert($data);
@@ -418,7 +418,7 @@ class Employee extends Person
      */
     public function is_logged_in(): bool
     {
-        return ($this->session->get('person_id') != false);
+        return $this->session->get('person_id') != false;
     }
 
     /**
@@ -444,7 +444,7 @@ class Employee extends Person
         $result_count = $builder->get()->getNumRows();
 
         if ($result_count != 1) {
-            return ($result_count != 0);
+            return $result_count != 0;
         }
 
         return $this->has_subpermissions($permission_id);
@@ -458,7 +458,7 @@ class Employee extends Person
         $builder = $this->db->table('permissions');
         $builder->like('permission_id', $permission_id . '_', 'after');
 
-        return ($builder->get()->getNumRows() == 0);
+        return $builder->get()->getNumRows() == 0;
     }
 
     /**
@@ -477,7 +477,7 @@ class Employee extends Person
         $builder = $this->db->table('grants');
         $query = $builder->getWhere(['person_id' => $person_id, 'permission_id' => $permission_id], 1);
 
-        return ($query->getNumRows() == 1);
+        return $query->getNumRows() == 1;
     }
 
     /**
