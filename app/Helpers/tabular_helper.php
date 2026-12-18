@@ -40,9 +40,8 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
     }
 
     foreach ($headers as $element) {
-        reset($element);
         $result[] = [
-            'field'      => key($element),
+            'field'      => array_key_first($element),
             'title'      => current($element),
             'switchable' => $element['switchable'] ?? !preg_match('(^$|&nbsp)', current($element)),
             'escape'     => !preg_match('/(edit|email|messages|item_pic)/', key($element)) && !(isset($element['escape']) && !$element['escape']),

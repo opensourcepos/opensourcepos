@@ -135,7 +135,7 @@ class Items extends Secure_Controller
         if ($requestedLocation === null || $requestedLocation === '') {
             $defaultLocationId = $this->stock_location->getDefaultLocationId();
 
-            return $defaultLocationId === null ? null : (string) (int) $defaultLocationId;
+            return $defaultLocationId === null ? null : (string) $defaultLocationId;
         }
 
         if (!is_scalar($requestedLocation) || !$this->stock_location->is_allowed_location((int) $requestedLocation, 'items')) {
@@ -174,7 +174,7 @@ class Items extends Secure_Controller
         $requestFilters = $this->request->getGet('filters', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? [];
         if (is_array($requestFilters)) {
             foreach ($requestFilters as $key => $value) {
-                $filterName = is_numeric($key) ? (string) $value : (string) $key;
+                $filterName = is_numeric($key) ? (string) $value : $key;
                 if (in_array($filterName, $allowedFilters, true)) {
                     $filters[$filterName] = true;
                 }

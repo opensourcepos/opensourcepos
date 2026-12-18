@@ -887,12 +887,10 @@ class Config extends Secure_Controller
                 }
             }
 
-            if (!empty($array_save)) {
-                foreach ($array_save as $key => $value) {
-                    // Save or update
-                    $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
-                    $this->customer_rewards->save_value($package_data, $key);
-                }
+            foreach ($array_save as $key => $value) {
+                // Save or update
+                $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
+                $this->customer_rewards->save_value($package_data, $key);
             }
 
             // All packages not available in post will be deleted now

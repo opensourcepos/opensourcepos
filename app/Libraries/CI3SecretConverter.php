@@ -58,7 +58,7 @@ class CI3SecretConverter
 
         $result = [];
         foreach (self::LEGACY_KEYS as $col) {
-            $value = (string) $appConfig->get_value($col);
+            $value = $appConfig->get_value($col);
             $result[$col] = $value === '' ? '' : $encrypter->decrypt($value);
         }
 

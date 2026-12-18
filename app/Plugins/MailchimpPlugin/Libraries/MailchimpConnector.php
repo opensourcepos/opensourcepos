@@ -13,7 +13,7 @@ namespace App\Plugins\MailchimpPlugin\Libraries;
  */
 class MailchimpConnector
 {
-    private string $apiKey = '';
+    private string $apiKey;
     private string $apiEndpoint = 'https://<dc>.api.mailchimp.com/3.0/';
 
     public function __construct(string $apiKey)

@@ -417,7 +417,7 @@ class Item extends Model
         $idBuilder->where('items.deleted', $filters['is_deleted']);
 
         if ($filters['empty_upc']) {
-            $idBuilder->where('item_number', null);
+            $idBuilder->where('item_number');
         }
         if ($filters['low_inventory'] && $filters['stock_location_id'] > -1) {
             $idBuilder->where('item_quantities.quantity <=', new RawSql('items.reorder_level'));

@@ -110,7 +110,6 @@ class Tax_lib
                     foreach ($taxInfo as $tax) {
                         // This computes tax for each line item and adds it to the tax type total
                         $taxBasis = $this->sale_lib->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], true);
-                        $taxAmount = '0.0';
 
                         if ($this->config['tax_included']) {
                             $taxType = Tax_lib::TAX_TYPE_INCLUDED;

@@ -47,7 +47,7 @@ class Migration_TaxAmount extends Migration
                 $this->db->query('CREATE TABLE ' . $this->db->prefixTable('sales_taxes') . ' LIKE ' . $this->db->prefixTable('sales_taxes_backup'));
 
                 foreach ($unmigrated_invoices as $unmigrated_invoice) {
-                    $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id'], $tax_decimals, true);
+                    $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id'], $tax_decimals);
                 }
                 $this->db->query('DROP TABLE ' . $this->db->prefixTable('sales_taxes_backup'));
             }
@@ -61,7 +61,7 @@ class Migration_TaxAmount extends Migration
      */
     public function down(): void {}
 
-    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals, bool $tax_included): void
+    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals): void
     {
         $customer_sales_tax_support = false;
         $tax_type = Migration_TaxAmount::VAT_TAX;
