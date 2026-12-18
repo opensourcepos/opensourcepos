@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
 use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\Config\RectorConfig;
@@ -24,6 +25,7 @@ return RectorConfig::configure()
     ->withRules([
         RemoveNullArgOnNullDefaultParamRector::class,
         SafeDeclareStrictTypesRector::class,
+        UseIdenticalOverEqualWithSameTypeRector::class,
         InlineIfToExplicitIfRector::class,
         SimplifyQuoteEscapeRector::class,
         RemoveAlwaysElseRector::class,
