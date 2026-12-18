@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Libraries\Plugins;
 
 use App\Libraries\Plugins\PluginManager;
