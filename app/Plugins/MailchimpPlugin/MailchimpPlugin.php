@@ -55,10 +55,10 @@ class MailchimpPlugin extends BasePlugin
 
     public function registerEvents(): void
     {
-        Events::on('customer_saved', [$this, 'onCustomerSaved']);
-        Events::on('customer_deleted', [$this, 'onCustomerDeleted']);
-        Events::on('view:customer_tab_nav', [$this, 'injectMailchimpTabNav']);
-        Events::on('view:customer_tab_panels', [$this, 'injectMailchimpTabPanel']);
+        Events::on('customer_saved', $this->onCustomerSaved(...));
+        Events::on('customer_deleted', $this->onCustomerDeleted(...));
+        Events::on('view:customer_tab_nav', $this->injectMailchimpTabNav(...));
+        Events::on('view:customer_tab_panels', $this->injectMailchimpTabPanel(...));
     }
 
     public function install(): bool

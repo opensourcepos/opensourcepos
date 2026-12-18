@@ -496,7 +496,7 @@ class Items extends Secure_Controller
             } else {
                 $images = glob("./uploads/item_pics/{$item_info->pic_filename}");
             }
-            $data['image_path']    = sizeof($images) > 0 ? base_url(implode('/', array_map('rawurlencode', explode('/', ltrim($images[0], './'))))) : '';
+            $data['image_path']    = sizeof($images) > 0 ? base_url(implode('/', array_map(rawurlencode(...), explode('/', ltrim($images[0], './'))))) : '';
         } else {
             $data['image_path']    = '';
         }
@@ -611,7 +611,7 @@ class Items extends Secure_Controller
             return ['inventory_data' => [], 'employee_names' => []];
         }
 
-        $allowedLocationIds = array_map('intval', $allowedLocationIds);
+        $allowedLocationIds = array_map(intval(...), $allowedLocationIds);
 
         $inventoryData = array_values(array_filter(
             $this->inventory->get_inventory_data_for_item($itemId)->getResultArray(),

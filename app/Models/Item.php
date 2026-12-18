@@ -341,7 +341,7 @@ class Item extends Model
             $builder->groupEnd();
         };
 
-        $definitionIds = array_map('intval', $filters['definition_ids']);
+        $definitionIds = array_map(intval(...), $filters['definition_ids']);
         $attributesEnabled = count($filters['definition_ids']) > 0;
         $customAttributeSearch = $attributesEnabled && $filters['search_custom'] && !empty($search);
 

@@ -66,10 +66,10 @@ Events::on('post_controller_constructor', static function (): void {
 }, 10);
 
 $config = new Load_config();
-Events::on('post_controller_constructor', [$config, 'load_config'], 1);
+Events::on('post_controller_constructor', $config->load_config(...), 1);
 
 $db_log = new Db_log();
-Events::on('DBQuery', [$db_log, 'db_log_queries']);
+Events::on('DBQuery', $db_log->db_log_queries(...));
 
 $method = new Method();
-Events::on('pre_controller', [$method, 'validate_method']);
+Events::on('pre_controller', $method->validate_method(...));

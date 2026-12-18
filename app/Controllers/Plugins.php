@@ -56,7 +56,7 @@ class Plugins extends Secure_Controller
 
         $pluginData = $limit > 0 ? array_slice($pluginData, $offset, $limit) : array_slice($pluginData, $offset);
 
-        return $this->response->setJSON(['total' => $total, 'rows' => array_map('getPluginDataRow', $pluginData)]);
+        return $this->response->setJSON(['total' => $total, 'rows' => array_map(getPluginDataRow(...), $pluginData)]);
     }
 
     public function getRow(string $pluginId): ResponseInterface

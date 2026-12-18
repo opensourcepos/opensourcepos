@@ -691,7 +691,7 @@ class Config extends Secure_Controller
     {
         $submittedLocations = array_filter(
             $submittedLocations,
-            fn ($locationId): bool => is_numeric($locationId),
+            is_numeric(...),
             ARRAY_FILTER_USE_KEY
         );
 
@@ -773,7 +773,7 @@ class Config extends Secure_Controller
         }
 
         $defaultLocationId = $this->request->getPost('stock_location_default', FILTER_SANITIZE_NUMBER_INT);
-        if ($defaultLocationId && in_array((int) $defaultLocationId, array_map('intval', $notToDelete), true)) {
+        if ($defaultLocationId && in_array((int) $defaultLocationId, array_map(intval(...), $notToDelete), true)) {
             $this->stock_location->setDefaultLocation((int) $defaultLocationId);
         }
     }
