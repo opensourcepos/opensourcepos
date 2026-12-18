@@ -16,7 +16,7 @@ use Tests\Support\ItemFixtureTrait;
  * Item_quantity::changeQuantity(), using the same atomic upsert as the
  * sale-checkout and sale-cancel paths.
  */
-class ReceivingTest extends CIUnitTestCase
+final class ReceivingTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use EmployeeFixtureTrait;

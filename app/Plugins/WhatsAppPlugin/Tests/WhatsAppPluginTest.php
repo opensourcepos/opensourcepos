@@ -16,7 +16,7 @@ use Config\Encryption;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class WhatsAppPluginTest extends PluginTestCase
+final class WhatsAppPluginTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

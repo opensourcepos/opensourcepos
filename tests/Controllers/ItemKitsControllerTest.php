@@ -13,7 +13,7 @@ use Exception;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class ItemKitsControllerTest extends CIUnitTestCase
+final class ItemKitsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

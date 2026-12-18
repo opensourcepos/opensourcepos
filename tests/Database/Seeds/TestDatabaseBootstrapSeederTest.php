@@ -8,7 +8,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class TestDatabaseBootstrapSeederTest extends CIUnitTestCase
+final class TestDatabaseBootstrapSeederTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

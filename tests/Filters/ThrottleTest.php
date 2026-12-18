@@ -9,7 +9,7 @@ use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
 
-class ThrottleTest extends CIUnitTestCase
+final class ThrottleTest extends CIUnitTestCase
 {
     private Throttle $filter;
     private array $usedKeys = [];

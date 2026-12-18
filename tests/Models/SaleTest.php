@@ -22,7 +22,7 @@ use Tests\Support\ItemFixtureTrait;
  * (and roll back) a payment that would overdraw a gift card or a customer's
  * reward points, instead of silently applying a stale/negative balance.
  */
-class SaleTest extends CIUnitTestCase
+final class SaleTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

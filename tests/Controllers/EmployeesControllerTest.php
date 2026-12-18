@@ -11,7 +11,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class EmployeesControllerTest extends CIUnitTestCase
+final class EmployeesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

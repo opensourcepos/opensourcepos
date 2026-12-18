@@ -15,7 +15,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Config\Session as SessionConfig;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class OfficeControllerTest extends CIUnitTestCase
+final class OfficeControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

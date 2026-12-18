@@ -8,7 +8,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use ParseError;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class LanguageFilesTest extends CIUnitTestCase
+final class LanguageFilesTest extends CIUnitTestCase
 {
     /**
      * @var array<string, list<string>>

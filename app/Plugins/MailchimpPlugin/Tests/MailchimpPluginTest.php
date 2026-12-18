@@ -14,7 +14,7 @@ use Config\Services;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class MailchimpPluginTest extends PluginTestCase
+final class MailchimpPluginTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

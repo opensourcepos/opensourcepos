@@ -13,7 +13,7 @@ use ReflectionProperty;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\TestModulePlugin;
 
-class PluginModuleRegistrationTest extends CIUnitTestCase
+final class PluginModuleRegistrationTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

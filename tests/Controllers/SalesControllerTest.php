@@ -29,7 +29,7 @@ use Tests\Support\SaleFixtureTrait;
  * supplies every row of the Sales Takings list) was the one sibling that
  * returned the full ledger and was missing the reports_sales check.
  */
-class SalesControllerTest extends CIUnitTestCase
+final class SalesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

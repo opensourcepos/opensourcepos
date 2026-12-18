@@ -15,7 +15,7 @@ use Config\Filters;
 use ReflectionClass;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class FiltersTest extends CIUnitTestCase
+final class FiltersTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

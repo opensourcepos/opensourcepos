@@ -8,7 +8,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use Config\OSPOS;
 use ReflectionMethod;
 
-class OSPOSTest extends CIUnitTestCase
+final class OSPOSTest extends CIUnitTestCase
 {
     public function testGetDefaultSettings_ProvidesSaleTypeOptionKeys(): void
     {

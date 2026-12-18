@@ -20,7 +20,7 @@ use RuntimeException;
  * config('Encryption')->key and throttle.key mutations are captured and
  * restored here too — do not remove those safeguards.
  */
-class security_helperTest extends CIUnitTestCase
+final class security_helperTest extends CIUnitTestCase
 {
     private string $sandbox;
     private string $envPath;

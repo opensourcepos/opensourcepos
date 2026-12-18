@@ -10,7 +10,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemSearchFixtureTrait;
 
-class ItemTaxesMultipleTest extends CIUnitTestCase
+final class ItemTaxesMultipleTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

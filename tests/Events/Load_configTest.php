@@ -8,7 +8,7 @@ use App\Events\Load_config;
 use CodeIgniter\Test\CIUnitTestCase;
 use ReflectionMethod;
 
-class Load_configTest extends CIUnitTestCase
+final class Load_configTest extends CIUnitTestCase
 {
     private function languageExists(string $languageCode): bool
     {

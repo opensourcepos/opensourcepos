@@ -7,7 +7,7 @@ namespace App\Plugins\MailchimpPlugin\Tests;
 use App\Plugins\MailchimpPlugin\Enums\SubscriptionStatus;
 use CodeIgniter\Test\CIUnitTestCase;
 
-class SubscriptionStatusTest extends CIUnitTestCase
+final class SubscriptionStatusTest extends CIUnitTestCase
 {
     public function testFromApiString_MatchesCaseInsensitively(): void
     {

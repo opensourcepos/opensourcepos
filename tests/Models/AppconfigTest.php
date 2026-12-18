@@ -10,7 +10,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class AppconfigTest extends CIUnitTestCase
+final class AppconfigTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

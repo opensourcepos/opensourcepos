@@ -28,7 +28,7 @@ use Tests\Support\EmployeeFixtureTrait;
  * Issue: Code was checking hashed password length (always 60 chars) instead of actual password
  * Fix: Validate raw password length BEFORE hashing
  */
-class HomeTest extends CIUnitTestCase
+final class HomeTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

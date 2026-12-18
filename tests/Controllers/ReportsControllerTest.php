@@ -22,7 +22,7 @@ use Tests\Support\DatabaseBootstrapTrait;
  * dispatched to the real (double-decoded) method — letting any authenticated
  * employee read reports they had no grant for.
  */
-class ReportsControllerTest extends CIUnitTestCase
+final class ReportsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

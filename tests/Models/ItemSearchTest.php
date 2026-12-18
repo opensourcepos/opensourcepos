@@ -11,7 +11,7 @@ use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemSearchFixtureTrait;
 
-class ItemSearchTest extends CIUnitTestCase
+final class ItemSearchTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

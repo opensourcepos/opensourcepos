@@ -11,7 +11,7 @@ use RuntimeException;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class WhatsAppConnectorTest extends PluginTestCase
+final class WhatsAppConnectorTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

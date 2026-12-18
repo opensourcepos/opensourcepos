@@ -15,7 +15,7 @@ use Tests\Support\OsposConfigFixtureTrait;
  * Test suite for the Login controller, including the CI Throttler
  * mitigation for brute-force/credential-stuffing.
  */
-class LoginTest extends CIUnitTestCase
+final class LoginTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use FeatureTestTrait;

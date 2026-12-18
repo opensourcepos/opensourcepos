@@ -18,7 +18,7 @@ use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\CIUnitTestCase;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class Sale_libPaymentTest extends CIUnitTestCase
+final class Sale_libPaymentTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 

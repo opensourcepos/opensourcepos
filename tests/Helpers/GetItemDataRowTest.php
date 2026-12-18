@@ -8,7 +8,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use stdClass;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class GetItemDataRowTest extends CIUnitTestCase
+final class GetItemDataRowTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 

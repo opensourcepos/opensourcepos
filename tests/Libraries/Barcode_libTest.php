@@ -7,7 +7,7 @@ namespace Tests\Libraries;
 use App\Libraries\Barcode_lib;
 use CodeIgniter\Test\CIUnitTestCase;
 
-class Barcode_libTest extends CIUnitTestCase
+final class Barcode_libTest extends CIUnitTestCase
 {
     private Barcode_lib $barcodeLib;
 

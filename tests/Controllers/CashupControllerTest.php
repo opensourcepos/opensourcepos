@@ -15,7 +15,7 @@ use Tests\Support\ExpenseFixtureTrait;
 use Tests\Support\OsposConfigFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
 
-class CashupControllerTest extends CIUnitTestCase
+final class CashupControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

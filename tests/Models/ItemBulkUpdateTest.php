@@ -15,7 +15,7 @@ use Tests\Support\DatabaseBootstrapTrait;
  * Item::update_multiple() writes through the Query Builder, which bypasses the
  * model's $allowedFields, so these assertions go straight to the items table.
  */
-class ItemBulkUpdateTest extends CIUnitTestCase
+final class ItemBulkUpdateTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

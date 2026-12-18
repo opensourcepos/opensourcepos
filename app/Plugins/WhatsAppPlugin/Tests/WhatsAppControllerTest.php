@@ -25,7 +25,7 @@ use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\PluginTestCase;
 use Tests\Support\SaleFixtureTrait;
 
-class WhatsAppControllerTest extends PluginTestCase
+final class WhatsAppControllerTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

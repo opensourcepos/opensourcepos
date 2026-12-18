@@ -20,7 +20,7 @@ use Tests\Support\OsposConfigFixtureTrait;
  * Guards the fix from commit 5dea748b0: gcaptcha must be validated before
  * Employee::login() is attempted, and the error contract must be preserved.
  */
-class OSPOSRulesTest extends CIUnitTestCase
+final class OSPOSRulesTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 

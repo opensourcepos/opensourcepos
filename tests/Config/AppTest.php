@@ -7,7 +7,7 @@ namespace Tests\Config;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\App;
 
-class AppTest extends CIUnitTestCase
+final class AppTest extends CIUnitTestCase
 {
     protected function setUp(): void
     {
