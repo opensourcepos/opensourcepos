@@ -596,7 +596,7 @@ class Items extends Secure_Controller
         return view('items/form_count_details', $data);
     }
 
-    private function resolveInitialQuantity($stockLocation, array $itemQuantities)
+    private function resolveInitialQuantity(int|string|null $stockLocation, array $itemQuantities)
     {
         if ($stockLocation !== null && isset($itemQuantities[$stockLocation])) {
             return $itemQuantities[$stockLocation];
@@ -615,7 +615,7 @@ class Items extends Secure_Controller
 
         $inventoryData = array_values(array_filter(
             $this->inventory->get_inventory_data_for_item($itemId)->getResultArray(),
-            fn ($row) => in_array((int) $row['trans_location'], $allowedLocationIds, true)
+            fn (array $row): bool => in_array((int) $row['trans_location'], $allowedLocationIds, true)
         ));
 
         $employeeNames = [];
@@ -1315,7 +1315,7 @@ class Items extends Secure_Controller
                         }
 
                         // Remove false, null, '' and empty strings but keep 0
-                        $itemData = array_filter($itemData, function ($value) {
+                        $itemData = array_filter($itemData, function ($value): bool {
                             return $value !== null && strlen($value);
                         });
 

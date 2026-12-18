@@ -982,7 +982,7 @@ function restoreTableFilters(IncomingRequest $request): array
         'start_date' => $startDate ?: null,
         'end_date' => $endDate ?: null,
         'selected_filters' => $urlFilters ?? [],
-    ], function ($value) {
+    ], function ($value): bool {
         return $value !== null && $value !== [];
     });
 }

@@ -691,12 +691,12 @@ class Config extends Secure_Controller
     {
         $submittedLocations = array_filter(
             $submittedLocations,
-            fn ($locationId) => is_numeric($locationId),
+            fn ($locationId): bool => is_numeric($locationId),
             ARRAY_FILTER_USE_KEY
         );
 
         return array_map(
-            fn ($locationName) => is_string($locationName) ? trim($locationName) : '',
+            fn ($locationName): string => is_string($locationName) ? trim($locationName) : '',
             $submittedLocations
         );
     }

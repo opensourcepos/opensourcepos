@@ -330,7 +330,7 @@ class Item extends Model
         $hasTransDateRange = !empty($filters['start_date']) && !empty($filters['end_date']);
         $rangeStart = $hasTransDateRange ? ($dateFormatEnabled ? $filters['start_date'] : rawurldecode($filters['start_date'])) : null;
         $rangeEnd = $hasTransDateRange ? ($dateFormatEnabled ? $filters['end_date'] : rawurldecode($filters['end_date'])) : null;
-        $applyTransDateRange = function ($builder) use ($hasTransDateRange, $dateFormatEnabled, $rangeStart, $rangeEnd) {
+        $applyTransDateRange = function ($builder) use ($hasTransDateRange, $dateFormatEnabled, $rangeStart, $rangeEnd): void {
             if (!$hasTransDateRange) {
                 return;
             }
@@ -1107,7 +1107,7 @@ class Item extends Model
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
 
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
+                if (!array_walk($suggestions, function ($value, $label) use ($entry): bool {
                     return $entry['label'] != $label;
                 })) {
                     $suggestions[] = $entry;
@@ -1208,7 +1208,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
+                if (!array_walk($suggestions, function ($value, $label) use ($entry): bool {
                     return $entry['label'] != $label;
                 })) {
                     $suggestions[] = $entry;
@@ -1303,7 +1303,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $row->name];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
+                if (!array_walk($suggestions, function ($value, $label) use ($entry): bool {
                     return $entry['label'] != $label;
                 })) {
                     $suggestions[] = $entry;

@@ -1186,7 +1186,7 @@ class Sales extends Secure_Controller
         return $customer_info;
     }
 
-    private function _load_sale_data($saleId): array
+    private function _load_sale_data(int $saleId): array
     {
         $this->sale_lib->clear_all();
         $cash_rounding = $this->sale_lib->reset_cash_rounding();

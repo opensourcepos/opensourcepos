@@ -99,7 +99,7 @@ abstract class Summary_report extends Report
         $builder->join('sales_report_payments_temp AS payments', 'sales.sale_id = payments.sale_id', 'LEFT OUTER');
     }
 
-    private function __common_where(array $inputs, &$builder): void
+    private function __common_where(array $inputs, BaseBuilder &$builder): void
     {
         $config = config(OSPOS::class)->settings;
 
