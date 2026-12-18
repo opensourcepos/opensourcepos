@@ -134,8 +134,8 @@ class CashupControllerTest extends CIUnitTestCase
 
         $cashup = model(Cashup::class)->get_info($result['id']);
         $this->assertSame(155.0, (float) $cashup->closed_amount_total);
-        $this->assertEquals($cashierId, (int) $cashup->open_employee_id);
-        $this->assertEquals($cashierId, (int) $cashup->close_employee_id);
+        $this->assertSame($cashierId, (int) $cashup->open_employee_id);
+        $this->assertSame($cashierId, (int) $cashup->close_employee_id);
     }
 
     public function testPostAjaxCashupTotal_ReturnsCalculatedTotal(): void

@@ -1549,7 +1549,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertEquals((int) $cashierId, (int) $saleAfter['employee_id']);
+        $this->assertSame((int) $cashierId, (int) $saleAfter['employee_id']);
 
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
         $this->assertSame('10.00', $paymentAfter['payment_amount']);
@@ -1605,7 +1605,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertEquals((int) $managerId, (int) $saleAfter['employee_id']);
+        $this->assertSame((int) $managerId, (int) $saleAfter['employee_id']);
     }
 
     public function testPostSave_AcceptsNonCashRefundTypeAndKeepsStoredPaymentAndCashRefund(): void
