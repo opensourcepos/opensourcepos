@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Employee;
 use App\Models\Module;
-use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
 
 /**

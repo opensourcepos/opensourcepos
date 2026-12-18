@@ -2,8 +2,8 @@
 
 namespace App\Database\Migrations;
 
-use CodeIgniter\Database\Migration;
 use App\Models\Attribute;
+use CodeIgniter\Database\Migration;
 
 class Migration_remove_duplicate_links extends Migration
 {

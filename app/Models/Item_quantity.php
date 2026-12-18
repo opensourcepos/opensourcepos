@@ -16,7 +16,7 @@ class Item_quantity extends Model
     protected $useAutoIncrement = false;
     protected $useSoftDeletes = false;
     protected $allowedFields = [
-        'quantity'
+        'quantity',
     ];
 
     protected $item_id;
@@ -29,7 +29,7 @@ class Item_quantity extends Model
         $builder->where('item_id', $item_id);
         $builder->where('location_id', $location_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     public function save_value(array $location_detail, int $item_id, int $location_id): bool
@@ -59,13 +59,34 @@ class Item_quantity extends Model
 
             // Get all the fields from items table
             foreach ($this->db->getFieldNames('item_quantities') as $field) {
-                $result->$field = '';
+                $result->{$field} = '';
             }
 
             $result->quantity = 0;
         }
 
         return $result;
+    }
+
+    /**
+     * Get all the quantities of the given items. Used by plugins. Do not remove from code.
+     */
+    public function getBulkItemQuantities(array $itemIds, bool $getDeleted = false): array
+    {
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $builder = $this->db->table('item_quantities');
+        $builder->whereIn('item_quantities.item_id', $itemIds);
+
+        if (!$getDeleted) {
+            $builder->join('stock_locations', 'stock_locations.location_id = item_quantities.location_id');
+            $builder->where('stock_locations.deleted', 0);
+            $builder->select('item_quantities.*');
+        }
+
+        return $builder->get()->getResultArray();
     }
 
     /**

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Helpers;
 
 use App\Libraries\CI3SecretConverter;
@@ -163,7 +165,6 @@ class security_helperTest extends CIUnitTestCase
      * after the key has already been rotated.
      *
      * @param array<string,string> $values column => CI3 ciphertext
-     * @return Appconfig
      */
     private function failingFakeAppconfig(array $values): Appconfig
     {
@@ -308,7 +309,7 @@ class security_helperTest extends CIUnitTestCase
     {
         $this->skipIfRoot();
         file_put_contents($this->envPath, "# tmp\n");
-        file_put_contents($this->lockPath, "");
+        file_put_contents($this->lockPath, '');
         chmod($this->lockPath, 0444);
 
         try {
@@ -337,7 +338,7 @@ class security_helperTest extends CIUnitTestCase
     {
         $validKey = bin2hex(random_bytes(32));
         config('Encryption')->key = $validKey;
-        file_put_contents($this->envPath, "encryption.key='$validKey'\n");
+        file_put_contents($this->envPath, "encryption.key='{$validKey}'\n");
 
         $result = checkEncryption();
 
@@ -355,7 +356,7 @@ class security_helperTest extends CIUnitTestCase
         $this->assertTrue($result);
         $newKey = (string) config('Encryption')->key;
         $this->assertGreaterThanOrEqual(64, strlen($newKey), 'checkEncryption should provision a valid key');
-        $this->assertStringContainsString("encryption.key='$newKey'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
     }
 
     public function testCheckEncryptionThrowsWhenKeyEmptyAndEnvNotWritable(): void
@@ -363,7 +364,7 @@ class security_helperTest extends CIUnitTestCase
         $this->skipIfRoot();
         config('Encryption')->key = '';
         file_put_contents($this->envPath, "encryption.key=''\n");
-        file_put_contents($this->lockPath, "");
+        file_put_contents($this->lockPath, '');
         chmod($this->lockPath, 0444);
 
         try {
@@ -388,7 +389,7 @@ class security_helperTest extends CIUnitTestCase
         $conv = new CI3SecretConverter($fake);
 
         config('Encryption')->key = $oldKey;
-        file_put_contents($this->envPath, "encryption.key='$oldKey'\n");
+        file_put_contents($this->envPath, "encryption.key='{$oldKey}'\n");
 
         $result = checkEncryption($conv);
 
@@ -425,7 +426,7 @@ class security_helperTest extends CIUnitTestCase
         $conv        = new CI3SecretConverter($failingFake);
 
         config('Encryption')->key = $oldKey;
-        $originalContents = "encryption.key='$oldKey'\n";
+        $originalContents = "encryption.key='{$oldKey}'\n";
         file_put_contents($this->envPath, $originalContents);
 
         $threw = false;
@@ -449,7 +450,7 @@ class security_helperTest extends CIUnitTestCase
     public function testCheckThrottleEncryptionReturnsWhenKeyPresent(): void
     {
         $key = bin2hex(random_bytes(32));
-        putenv("throttle.key=$key");
+        putenv("throttle.key={$key}");
         $_ENV['throttle.key']   = $key;
         $_SERVER['throttle.key'] = $key;
 
@@ -467,7 +468,7 @@ class security_helperTest extends CIUnitTestCase
         $result = checkThrottleEncryption();
 
         $this->assertNotSame('', $result);
-        $this->assertStringContainsString("throttle.key='$result'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='{$result}'", file_get_contents($this->envPath));
         $this->assertSame($result, $_ENV['throttle.key']);
     }
 
@@ -477,7 +478,7 @@ class security_helperTest extends CIUnitTestCase
         putenv('throttle.key');
         unset($_ENV['throttle.key'], $_SERVER['throttle.key']);
         file_put_contents($this->envPath, "encryption.key='abc'\n");
-        file_put_contents($this->lockPath, "");
+        file_put_contents($this->lockPath, '');
         chmod($this->lockPath, 0444);
 
         try {
@@ -501,7 +502,7 @@ class security_helperTest extends CIUnitTestCase
         file_put_contents($this->envPath, "# tmp\n");
 
         $previous = getenv('THROTTLE_KEY');
-        putenv("THROTTLE_KEY=$throttleKey");
+        putenv("THROTTLE_KEY={$throttleKey}");
 
         try {
             $result = checkThrottleEncryption();
@@ -512,7 +513,7 @@ class security_helperTest extends CIUnitTestCase
             if ($previous === false) {
                 putenv('THROTTLE_KEY');
             } else {
-                putenv("THROTTLE_KEY=$previous");
+                putenv("THROTTLE_KEY={$previous}");
             }
         }
     }
@@ -522,12 +523,12 @@ class security_helperTest extends CIUnitTestCase
         $explicit = bin2hex(random_bytes(32));
         $fallback = bin2hex(random_bytes(32));
 
-        putenv("throttle.key=$explicit");
+        putenv("throttle.key={$explicit}");
         $_ENV['throttle.key']    = $explicit;
         $_SERVER['throttle.key'] = $explicit;
 
         $previous = getenv('THROTTLE_KEY');
-        putenv("THROTTLE_KEY=$fallback");
+        putenv("THROTTLE_KEY={$fallback}");
 
         try {
             $result = checkThrottleEncryption();
@@ -537,7 +538,7 @@ class security_helperTest extends CIUnitTestCase
             if ($previous === false) {
                 putenv('THROTTLE_KEY');
             } else {
-                putenv("THROTTLE_KEY=$previous");
+                putenv("THROTTLE_KEY={$previous}");
             }
         }
     }
@@ -554,7 +555,7 @@ class security_helperTest extends CIUnitTestCase
         $this->assertNotSame('tooshort', $newKey);
         $this->assertGreaterThanOrEqual(64, strlen($newKey));
         $this->assertSame($newKey, config('Encryption')->key);
-        $this->assertStringContainsString("encryption.key='$newKey'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
     }
 
     public function testRotateEncryptionKeyLeavesOldKeyAsCommentedBackup(): void
@@ -575,7 +576,7 @@ class security_helperTest extends CIUnitTestCase
         $newKey = rotateEncryptionKey(null);
 
         $this->assertGreaterThanOrEqual(64, strlen($newKey));
-        $this->assertStringContainsString("encryption.key='$newKey'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
         $this->assertStringNotContainsString("# encryption.key=''", file_get_contents($this->envPath));
     }
 
@@ -603,7 +604,7 @@ class security_helperTest extends CIUnitTestCase
         $key = provisionThrottleKey();
 
         $this->assertNotSame('', $key);
-        $this->assertStringContainsString("throttle.key='$key'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='{$key}'", file_get_contents($this->envPath));
         $this->assertSame($key, $_ENV['throttle.key'] ?? '');
     }
 
@@ -612,15 +613,15 @@ class security_helperTest extends CIUnitTestCase
         $existing = bin2hex(random_bytes(32));
         file_put_contents($this->envPath, "encryption.key='abc'\n");
         // Simulate .env already has the key; ensure the function prefers the file value.
-        file_put_contents($this->envPath, "encryption.key='abc'\nthrottle.key='$existing'\n");
+        file_put_contents($this->envPath, "encryption.key='abc'\nthrottle.key='{$existing}'\n");
 
         $key = provisionThrottleKey();
 
         $this->assertSame($existing, $key);
         $contents = file_get_contents($this->envPath);
-        $this->assertStringContainsString("throttle.key='$existing'", $contents);
+        $this->assertStringContainsString("throttle.key='{$existing}'", $contents);
         // Should still be a single line
-        $this->assertSame(substr_count($contents, "throttle.key="), 1);
+        $this->assertSame(1, substr_count($contents, 'throttle.key='));
     }
 
     // -- abortEncryptionConversion() / removeBackup() --

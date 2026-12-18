@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
+use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use App\Models\Employee;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
@@ -242,7 +244,7 @@ class EmployeeTest extends CIUnitTestCase
             first_name: 'Grant',
             last_name:  'Tester',
             grants: [
-                ['permission_id' => 'customers', 'menu_group' => 'home']
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
             ],
         );
 
@@ -277,7 +279,7 @@ class EmployeeTest extends CIUnitTestCase
                 first_name: 'Rejected',
                 last_name:  'Tester',
                 grants: [
-                    ['permission_id' => 'customers', 'menu_group' => 'home']
+                    ['permission_id' => 'customers', 'menu_group' => 'home'],
                 ],
             );
 
@@ -295,7 +297,7 @@ class EmployeeTest extends CIUnitTestCase
             first_name: 'Grant',
             last_name:  'Tester',
             grants: [
-                ['permission_id' => 'customers', 'menu_group' => 'home']
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
             ],
         );
 
@@ -316,7 +318,7 @@ class EmployeeTest extends CIUnitTestCase
             first_name: 'Granted',
             last_name:  'Tester',
             grants: [
-                ['permission_id' => 'customers', 'menu_group' => 'home']
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
             ],
         );
 

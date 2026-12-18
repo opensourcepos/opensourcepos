@@ -2,16 +2,14 @@
 
 namespace app\Libraries;
 
-use CodeIgniter\Model;
-use CodeIgniter\Session\Session;
 use App\Models\Stock_location;
+use CodeIgniter\Session\Session;
 
 /**
  * Item library
  *
  * Library with utilities to manage items
  */
-
 class Item_lib
 {
     private Session $session;

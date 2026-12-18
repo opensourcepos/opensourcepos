@@ -23,7 +23,7 @@ class Receiving extends Model
         'comment',
         'receiving_id',
         'payment_type',
-        'reference'
+        'reference',
     ];
 
     public function get_info(int $receivingId): ResultInterface
@@ -65,7 +65,7 @@ class Receiving extends Model
         $builder = $this->db->table('receivings');
         $builder->where('receiving_id', $receivingId);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     public function update($receivingId = null, $receiving_data = null): bool
@@ -97,7 +97,7 @@ class Receiving extends Model
             'employee_id'    => $employeeId,
             'payment_type'   => $payment_type,
             'comment'        => $comment,
-            'reference'      => $reference
+            'reference'      => $reference,
         ];
 
         // Run these queries as a transaction, we want to make sure we do all or nothing
@@ -109,7 +109,7 @@ class Receiving extends Model
 
         $builder = $this->db->table('receivings_items');
 
-        foreach ($items as $line => $item_data) {
+        foreach ($items as $item_data) {
             $config = config(OSPOS::class)->settings;
             $cur_item_info = $item->getInfo($item_data['item_id']);
 
@@ -125,7 +125,7 @@ class Receiving extends Model
                 'discount_type'      => $item_data['discount_type'],
                 'item_cost_price'    => $cur_item_info->cost_price,
                 'item_unit_price'    => $item_data['price'],
-                'item_location'      => $item_data['item_location']
+                'item_location'      => $item_data['item_location'],
             ];
 
             $builder->insert($receivings_items_data);
@@ -143,7 +143,7 @@ class Receiving extends Model
                 [
                     'quantity'    => $item_quantity_value->quantity + $items_received,
                     'item_id'     => $item_data['item_id'],
-                    'location_id' => $item_data['item_location']
+                    'location_id' => $item_data['item_location'],
                 ],
                 $item_data['item_id'],
                 $item_data['item_location']
@@ -156,7 +156,7 @@ class Receiving extends Model
                 'trans_user'      => $employeeId,
                 'trans_location'  => $item_data['item_location'],
                 'trans_comment'   => $recv_remarks,
-                'trans_inventory' => $items_received
+                'trans_inventory' => $items_received,
             ];
 
             $inventory->insert($invData, false);
@@ -213,7 +213,7 @@ class Receiving extends Model
                     'trans_user'      => $employeeId,
                     'trans_comment'   => 'Deleting receiving ' . $receivingId,
                     'trans_location'  => $item['item_location'],
-                    'trans_inventory' => $item['quantity_purchased'] * (-$item['receiving_quantity'])
+                    'trans_inventory' => $item['quantity_purchased'] * (-$item['receiving_quantity']),
                 ];
                 // Update inventory
                 $inventory->insert($invData, false);
@@ -263,7 +263,7 @@ class Receiving extends Model
             lang('Sales.credit') => lang('Sales.credit'),
             lang('Sales.due') => lang('Sales.due'),
             lang('Sales.bank_transfer') => lang('Sales.bank_transfer'),
-            lang('Sales.wallet') => lang('Sales.wallet')
+            lang('Sales.wallet') => lang('Sales.wallet'),
         ];
     }
 
@@ -307,7 +307,7 @@ class Receiving extends Model
             'MAX(CASE WHEN `' . $dbPrefix . 'receivings_items`.`discount_type` = ' . PERCENT . ' THEN `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` - `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` * `discount` / 100 ELSE `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` - `discount` END) AS subtotal',
             'MAX(CASE WHEN `' . $dbPrefix . 'receivings_items`.`discount_type` = ' . PERCENT . ' THEN `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` - `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` * `discount` / 100 ELSE `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` - `discount` END) AS total',
             'MAX((CASE WHEN `' . $dbPrefix . 'receivings_items`.`discount_type` = ' . PERCENT . ' THEN `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` - `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` * `discount` / 100 ELSE `item_unit_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` - discount END) - (`item_cost_price` * `quantity_purchased`)) AS profit',
-            'MAX(`item_cost_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` ) AS cost'
+            'MAX(`item_cost_price` * `quantity_purchased` * `' . $dbPrefix . 'receivings_items`.`receiving_quantity` ) AS cost',
         ]);
         $builder->join('receivings', 'receivings_items.receiving_id = receivings.receiving_id', 'inner');
         $builder->join('items', 'receivings_items.item_id = items.item_id', 'inner');

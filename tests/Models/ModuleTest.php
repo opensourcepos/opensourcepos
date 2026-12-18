@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
 use App\Models\Module;
@@ -108,5 +110,33 @@ class ModuleTest extends CIUnitTestCase
         $modules = model(Module::class)->getNavigationModules($personId, 'office', true);
 
         $this->assertSame([], $modules);
+    }
+
+    public function testRegisterModule_IsIdempotent(): void
+    {
+        $module = model(Module::class);
+
+        $this->assertTrue($module->registerModule('zzplug', 500));
+        $this->assertTrue($module->registerModule('zzplug', 500));
+
+        $this->assertSame(1, $this->db->table('modules')->where('module_id', 'zzplug')->countAllResults());
+
+        $module->unregisterModule('zzplug');
+    }
+
+    public function testUnregisterForPlugin_RemovesOnlyPluginPrefixedModules(): void
+    {
+        $module = model(Module::class);
+        $module->registerModule('zzplug', 500);
+        $module->registerModule('zzplug_extra', 500);
+        $module->registerModule('zzplugin', 500);
+
+        $this->assertTrue($module->unregisterForPlugin('zzplug'));
+
+        $this->assertSame(0, $this->db->table('modules')->where('module_id', 'zzplug')->countAllResults());
+        $this->assertSame(0, $this->db->table('modules')->where('module_id', 'zzplug_extra')->countAllResults());
+        $this->assertSame(1, $this->db->table('modules')->where('module_id', 'zzplugin')->countAllResults());
+
+        $module->unregisterModule('zzplugin');
     }
 }

@@ -23,7 +23,7 @@ abstract class Token extends Model
         return [
             new Token_barcode_price(),
             new Token_barcode_weight(),
-            new Token_barcode_ean()
+            new Token_barcode_ean(),
         ];
     }
 
@@ -38,7 +38,7 @@ abstract class Token extends Model
             new Token_quote_sequence(),
             new Token_work_order_sequence(),
             new Token_year_invoice_count(),
-            new Token_year_quote_count()
+            new Token_year_quote_count(),
         ];
     }
 

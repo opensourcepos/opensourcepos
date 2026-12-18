@@ -33,7 +33,6 @@ return [
     'customer_discount'                 => 'Reducere',
     'customer_email'                    => 'E-mail',
     'customer_location'                 => 'Locație',
-    'customer_mailchimp_status'         => 'Stare MailChimp',
     'customer_optional'                 => '(Necesar pentru plăți cu termen)',
     'customer_required'                 => '(Obligatoriu)',
     'customer_total'                    => 'Total',

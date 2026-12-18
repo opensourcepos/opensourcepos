@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Database\Migrations;
 
 use App\Database\Migrations\AlignDatabaseCollation;
@@ -123,7 +125,7 @@ class AlignDatabaseCollationTest extends CIUnitTestCase
     private function countForeignKeys(): int
     {
         return (int) $this->db->query(
-            "SELECT COUNT(*) AS total FROM information_schema.TABLE_CONSTRAINTS "
+            'SELECT COUNT(*) AS total FROM information_schema.TABLE_CONSTRAINTS '
             . "WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_TYPE = 'FOREIGN KEY'"
         )->getRowArray()['total'];
     }

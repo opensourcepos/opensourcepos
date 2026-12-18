@@ -21,7 +21,7 @@ class Tax_code extends Model
         'tax_code_name',
         'city',
         'state',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -32,7 +32,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
         $builder->where('tax_code', $tax_code);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -67,7 +67,7 @@ class Tax_code extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_codes') as $field) {
-                $tax_code_obj->$field = null;
+                $tax_code_obj->{$field} = null;
             }
             return $tax_code_obj;
         }
@@ -132,14 +132,14 @@ class Tax_code extends Model
 
         $not_to_delete = [];
 
-        foreach ($array_save as $key => $value) {
+        foreach ($array_save as $value) {
             // Save or update
             $tax_code_data = [
                 'tax_code'      => $value['tax_code'],
                 'tax_code_name' => $value['tax_code_name'],
                 'city'          => $value['city'],
                 'state'         => $value['state'],
-                'deleted'       => '0'
+                'deleted'       => '0',
             ];
             $this->save($tax_code_data);
             $not_to_delete[] = $tax_code_data['tax_code'];
@@ -148,7 +148,7 @@ class Tax_code extends Model
         // All entries not available in post will be deleted now
         $deleted_tax_codes = $this->get_all()->getResultArray();
 
-        foreach ($deleted_tax_codes as $key => $tax_code_data) {
+        foreach ($deleted_tax_codes as $tax_code_data) {
             if (!in_array($tax_code_data['tax_code'], $not_to_delete)) {
                 $this->delete($tax_code_data['tax_code']);
             }
@@ -300,8 +300,8 @@ class Tax_code extends Model
                 'tax_code_name' => '',
                 'city'          => '',
                 'state'         => '',
-                'deleted'       => 0
-            ]
+                'deleted'       => 0,
+            ],
         ];
     }
 }
