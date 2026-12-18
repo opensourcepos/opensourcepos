@@ -545,7 +545,7 @@ final class ItemsControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(\stdClass::class, $row);
         $this->assertIsInt((int) $row->item_id);
         $this->assertGreaterThan(0, (int) $row->item_id);
 

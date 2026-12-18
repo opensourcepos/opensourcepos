@@ -359,7 +359,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $createdEmployee = $this->db->table('employees')->where('username', 'brandnew2')->get()->getRow();
-        $this->assertNotNull($createdEmployee);
+        $this->assertInstanceOf(\stdClass::class, $createdEmployee);
 
         $employeeModel = model(Employee::class);
         $this->assertTrue($employeeModel->has_grant('customers', (int) $createdEmployee->person_id));
@@ -593,7 +593,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         $employeeRow = $this->db->table('employees')->where('person_id', $targetId)->get()->getRow();
-        $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertInstanceOf(\stdClass::class, $employeeRow, 'More-privileged employee must not be deleted');
         $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
 
         $this->assertNotEmpty($grantsBefore, 'Fixture target must have grants before the request');

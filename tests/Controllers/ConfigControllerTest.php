@@ -535,7 +535,7 @@ final class ConfigControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(\stdClass::class, $row);
 
         $permissionCount = $this->db->table('permissions')
             ->where('location_id', $row->location_id)
@@ -621,7 +621,7 @@ final class ConfigControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertNotNull($newRow);
+        $this->assertInstanceOf(\stdClass::class, $newRow);
         $this->assertLessThan(
             (int) $this->db->table('stock_locations')->where('location_id', $existingId)->get()->getRow()->sort_order,
             (int) $newRow->sort_order
