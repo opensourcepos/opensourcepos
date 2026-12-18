@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Models\Giftcard;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 
 class Giftcards extends Secure_Controller
 {
@@ -107,7 +106,7 @@ class Giftcards extends Secure_Controller
             'record_time'     => date('Y-m-d H:i:s'),
             'giftcard_number' => $giftcard_number,
             'value'           => parse_decimals($this->request->getPost('giftcard_amount')),
-            'person_id'       => empty($this->request->getPost('person_id')) ? null : $this->request->getPost('person_id', FILTER_SANITIZE_NUMBER_INT)
+            'person_id'       => empty($this->request->getPost('person_id')) ? null : $this->request->getPost('person_id', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->giftcard->save_value($giftcard_data, $giftcard_id)) {
@@ -116,20 +115,20 @@ class Giftcards extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Giftcards.successful_adding') . ' ' . $giftcard_data['giftcard_number'],
-                    'id'      => $giftcard_data['giftcard_id']
+                    'id'      => $giftcard_data['giftcard_id'],
                 ]);
             } else { // Existing giftcard
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Giftcards.successful_updating') . ' ' . $giftcard_data['giftcard_number'],
-                    'id'      => $giftcard_id
+                    'id'      => $giftcard_id,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Giftcards.error_adding_updating') . ' ' . $giftcard_data['giftcard_number'],
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -156,7 +155,7 @@ class Giftcards extends Secure_Controller
         if ($this->giftcard->delete_list($giftcards_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Giftcards.successful_deleted') . ' ' . count($giftcards_to_delete) . ' ' . lang('Giftcards.one_or_multiple')
+                'message' => lang('Giftcards.successful_deleted') . ' ' . count($giftcards_to_delete) . ' ' . lang('Giftcards.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Giftcards.cannot_be_deleted')]);

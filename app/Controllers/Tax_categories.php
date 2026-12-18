@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Tax_category;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
  * @property tax_category tax_category
@@ -69,7 +68,7 @@ class Tax_categories extends Secure_Controller
         $tax_category_data = [
             'tax_category'       => $this->request->getPost('tax_category', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'tax_category_code'  => $this->request->getPost('tax_category_code', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'tax_group_sequence' => $this->request->getPost('tax_group_sequence', FILTER_SANITIZE_NUMBER_INT)
+            'tax_group_sequence' => $this->request->getPost('tax_group_sequence', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->tax_category->save_value($tax_category_data, $tax_category_id)) {
@@ -78,20 +77,20 @@ class Tax_categories extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_categories.successful_adding'),
-                    'id'      => $tax_category_data['tax_category_id']
+                    'id'      => $tax_category_data['tax_category_id'],
                 ]);
             } else {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_categories.successful_updating'),
-                    'id'      => $tax_category_id
+                    'id'      => $tax_category_id,
                 ]);
             }
         } else {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Tax_categories.error_adding_updating') . ' ' . $tax_category_data['tax_category'],
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -103,7 +102,7 @@ class Tax_categories extends Secure_Controller
         if ($this->tax_category->delete_list($tax_categories_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Tax_categories.successful_deleted') . ' ' . count($tax_categories_to_delete) . ' ' . lang('Tax_categories.one_or_multiple')
+                'message' => lang('Tax_categories.successful_deleted') . ' ' . count($tax_categories_to_delete) . ' ' . lang('Tax_categories.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Tax_categories.cannot_be_deleted')]);

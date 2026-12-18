@@ -16,7 +16,7 @@ class Item_quantity extends Model
     protected $useAutoIncrement = false;
     protected $useSoftDeletes = false;
     protected $allowedFields = [
-        'quantity'
+        'quantity',
     ];
 
     protected $item_id;
@@ -29,7 +29,7 @@ class Item_quantity extends Model
         $builder->where('item_id', $item_id);
         $builder->where('location_id', $location_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     public function save_value(array $location_detail, int $item_id, int $location_id): bool
@@ -59,7 +59,7 @@ class Item_quantity extends Model
 
             // Get all the fields from items table
             foreach ($this->db->getFieldNames('item_quantities') as $field) {
-                $result->$field = '';
+                $result->{$field} = '';
             }
 
             $result->quantity = 0;

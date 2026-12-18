@@ -3,8 +3,6 @@
 namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
-use App\Models\Attribute;
-use CodeIgniter\Database\ResultInterface;
 
 class Migration_Attributes_fix_cascading_delete extends Migration
 {

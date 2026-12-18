@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Models;
 
+use App\Models\Item;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use App\Models\Item;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemFixtureTrait;
 
@@ -38,7 +38,7 @@ class ItemTest extends CIUnitTestCase
             'name; DROP TABLE items',
             "name' OR '1'='1",
             'name UNION SELECT * FROM users',
-            'name--comment'
+            'name--comment',
         ];
 
         foreach ($malicious_columns as $malicious) {

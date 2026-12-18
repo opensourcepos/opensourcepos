@@ -17,7 +17,7 @@ class Summary_customers extends Summary_report
             ['tax'           => lang('Reports.tax'), 'sorter' => 'number_sorter'],
             ['total'         => lang('Reports.total'), 'sorter' => 'number_sorter'],
             ['cost'          => lang('Reports.cost'), 'sorter' => 'number_sorter'],
-            ['profit'        => lang('Reports.profit'), 'sorter' => 'number_sorter']
+            ['profit'        => lang('Reports.profit'), 'sorter' => 'number_sorter'],
         ];
     }
 

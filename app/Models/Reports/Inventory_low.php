@@ -22,7 +22,7 @@ class Inventory_low extends Report
             ['item_number'   => lang('Reports.item_number')],
             ['quantity'      => lang('Reports.quantity')],
             ['reorder_level' => lang('Reports.reorder_level')],
-            ['location_name' => lang('Reports.stock_location')]
+            ['location_name' => lang('Reports.stock_location')],
         ];
     }
 

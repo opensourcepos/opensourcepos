@@ -93,7 +93,7 @@ class Sale_libPaymentTest extends CIUnitTestCase
                 'cash_refund'     => 0,
                 'cash_adjustment' => CASH_ADJUSTMENT_FALSE,
                 'reference_code'  => null,
-            ]
+            ],
         ];
         $this->saleLib->setPayments($data);
         $this->assertSame($data, $this->saleLib->getPayments());

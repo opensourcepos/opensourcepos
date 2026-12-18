@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Models\Reports;
 
 use CodeIgniter\Test\CIUnitTestCase;
-use App\Models\Reports\Summary_discounts;
 
 class Summary_discounts_test extends CIUnitTestCase
 {
@@ -18,7 +17,7 @@ class Summary_discounts_test extends CIUnitTestCase
             '", SLEEP(5), "',
             "' + (SELECT * FROM (SELECT(SLEEP(5)))a) + '",
             '"; DROP TABLE ospos_sales_items; --',
-            '" OR 1=1 --'
+            '" OR 1=1 --',
         ];
 
         foreach ($malicious_symbols as $symbol) {

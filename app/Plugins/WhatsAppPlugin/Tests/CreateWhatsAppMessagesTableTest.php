@@ -6,7 +6,6 @@ namespace App\Plugins\WhatsAppPlugin\Tests;
 
 use App\Plugins\WhatsAppPlugin\Migrations\CreateWhatsAppMessagesTable;
 use App\Plugins\WhatsAppPlugin\Tests\Support\WhatsAppFixtureTrait;
-use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Config\Database;
 use Tests\Support\DatabaseBootstrapTrait;

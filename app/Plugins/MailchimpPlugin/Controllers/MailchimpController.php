@@ -26,7 +26,7 @@ class MailchimpController extends Secure_Controller
         return $this->response->setJSON([
             'success' => $success,
             'message' => lang('MailchimpPlugin.' . ($lists['error'] ?? 'key_successfully')),
-            'lists'   => $lists['lists']
+            'lists'   => $lists['lists'],
         ]);
     }
 

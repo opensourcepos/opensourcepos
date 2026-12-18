@@ -23,7 +23,7 @@ class MigrationOptimizationIndices extends Migration
                 'receiving_id',
                 'sale_id',
                 'definition_id',
-                'attribute_id'
+                'attribute_id',
             ];
             $forge->addKey($columns, false, true, 'attribute_links_uq2');
             $forge->processIndexes('attribute_links');

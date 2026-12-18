@@ -23,7 +23,7 @@ class Tax_jurisdiction extends Model
         'reporting_authority',
         'tax_group_sequence',
         'cascade_sequence',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -34,7 +34,7 @@ class Tax_jurisdiction extends Model
         $builder = $this->db->table('tax_jurisdictions');
         $builder->where('jurisdiction_id', $jurisdiction_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -66,7 +66,7 @@ class Tax_jurisdiction extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_jurisdictions') as $field) {
-                $tax_jurisdiction_obj->$field = '';
+                $tax_jurisdiction_obj->{$field} = '';
             }
             return $tax_jurisdiction_obj;
         }
@@ -142,7 +142,7 @@ class Tax_jurisdiction extends Model
                 'reporting_authority' => $value['reporting_authority'],
                 'tax_group_sequence'  => $value['tax_group_sequence'],
                 'cascade_sequence'    => $value['cascade_sequence'],
-                'deleted'             => '0'
+                'deleted'             => '0',
             ];
 
             $this->save_value($tax_jurisdiction_data, $value['jurisdiction_id']);
@@ -250,8 +250,8 @@ class Tax_jurisdiction extends Model
                 'reporting_authority' => '',
                 'tax_group_sequence'  => '',
                 'cascade_sequence'    => '',
-                'deleted'             => ''
-            ]
+                'deleted'             => '',
+            ],
         ];
     }
 }
