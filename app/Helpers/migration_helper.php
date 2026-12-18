@@ -68,7 +68,6 @@ function executeScript(string $path, bool $withTransaction = false, ?BaseConnect
  */
 function dropForeignKeyConstraints(array $foreignKeys, string $table): void
 {
-    $db = Database::connect();
     $forge = Database::forge();
 
     foreach ($foreignKeys as $fk) {

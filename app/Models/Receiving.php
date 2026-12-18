@@ -109,7 +109,7 @@ class Receiving extends Model
 
         $builder = $this->db->table('receivings_items');
 
-        foreach ($items as $line => $item_data) {
+        foreach ($items as $item_data) {
             $config = config(OSPOS::class)->settings;
             $cur_item_info = $item->getInfo($item_data['item_id']);
 

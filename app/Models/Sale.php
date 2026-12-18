@@ -569,7 +569,7 @@ class Sale extends Model
         $totalAmount = 0;
         $totalAmountUsed = 0;
 
-        foreach ($payments as $paymentId => $payment) {
+        foreach ($payments as $payment) {
             $splitPayment = explode(':', $payment['payment_type'], 2);
             $paymentPrefix = $splitPayment[0];
 
@@ -614,7 +614,7 @@ class Sale extends Model
 
         $customer = $customer->getInfo($customerId);
 
-        foreach ($items as $line => $itemData) {
+        foreach ($items as $itemData) {
             $curItemInfo = $item->getInfo($itemData['item_id']);
 
             if ($itemData['price'] == 0.00) {
@@ -739,7 +739,7 @@ class Sale extends Model
     {
         $builder = $this->db->table('sales_taxes');
 
-        foreach ($sales_taxes as $line => $sales_tax) {
+        foreach ($sales_taxes as $sales_tax) {
             $sales_tax['sale_id'] = $saleId;
             $builder->insert($sales_tax);
         }
@@ -756,7 +756,7 @@ class Sale extends Model
     {
         $builder = $this->db->table('sales_items_taxes');
 
-        foreach ($sales_item_taxes as $line => $tax_item) {
+        foreach ($sales_item_taxes as $tax_item) {
             $sales_items_taxes = [
                 'sale_id'           => $saleId,
                 'item_id'           => $tax_item['item_id'],
@@ -949,9 +949,6 @@ class Sale extends Model
         return $builder->get();
     }
 
-    /**
-     * Gets sale payments
-     */
     public function getSalePayments(int $saleId): ResultInterface
     {
         $builder = $this->db->table('sales_payments');

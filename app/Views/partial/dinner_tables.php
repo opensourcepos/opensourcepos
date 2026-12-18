@@ -7,7 +7,7 @@
 <?php
 $i = 0;
 
-foreach ($dinner_tables as $table_key => $table) {
+foreach ($dinner_tables as $table) {
     $dinner_table_id = $table['dinner_table_id'];
     $dinner_table_name = $table['name'];
     ++$i;

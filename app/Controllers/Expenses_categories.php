@@ -25,7 +25,7 @@ class Expenses_categories extends Secure_Controller
 
     /**
      * Returns expense_category_manage table data rows. This will be called with AJAX.
-     **/
+     */
     public function getSearch(): ResponseInterface
     {
         $search = $this->request->getGet('search');

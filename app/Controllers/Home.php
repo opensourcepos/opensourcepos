@@ -22,7 +22,6 @@ class Home extends Secure_Controller
 
     public function getIndex(): string
     {
-        $logged_in = $this->employee->is_logged_in();
         return view('home/home');
     }
 

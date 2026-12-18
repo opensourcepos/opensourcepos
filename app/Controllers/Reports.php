@@ -518,7 +518,7 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Discounts report
-     **/
+     */
     public function summary_discounts(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', int $discount_type = 0): string
     {
         $this->clearCache();
@@ -1251,12 +1251,13 @@ class Reports extends Secure_Controller
         }
 
         $customer_info = $this->customer->getInfo($customer_id);
-        $customer_name = !empty($customer_info->company_name)
-            ? "[ {$customer_info->company_name} ]"
-            : $customer_info->company_name;
+        $customer_name = $customer_info->first_name . ' ' . $customer_info->last_name;
+        if (trim($customer_info->company_name ?? '') !== '') {
+            $customer_name .= " [ {$customer_info->company_name} ]";
+        }
 
         $data = [
-            'title'                => $customer_info->first_name . ' ' . $customer_info->last_name . ' ' . lang('Reports.report'),
+            'title'                => $customer_name . ' ' . lang('Reports.report'),
             'subtitle'             => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
             'headers'              => $headers,
             'editable'             => 'sales',

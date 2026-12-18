@@ -13,7 +13,6 @@ use stdClass;
  *
  * Inspired by the work of ThinkShout: https://github.com/thinkshout/mailchimp-api-php
  */
-
 class MailchimpLibrary
 {
     private MailchimpConnector $connector;

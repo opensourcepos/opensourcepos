@@ -24,7 +24,6 @@ class Summary_payments extends Summary_report
 
     public function getData(array $inputs): array
     {
-        $cashPayment = lang('Sales.cash');
         $config = config(OSPOS::class)->settings;
 
         $separator[] = [

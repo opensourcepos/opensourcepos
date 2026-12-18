@@ -8,7 +8,7 @@ use App\Models\Customer;
 
 /**
  * Token_customer class
- **/
+ */
 class Token_customer extends Token
 {
     private array $customer_info;

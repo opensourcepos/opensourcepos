@@ -8,7 +8,6 @@ use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Session\Session;
 use Config\OSPOS;
-use Config\Services;
 
 /**
  * Controllers that are considered secure extend Secure_Controller, optionally a $module_id can
@@ -18,7 +17,6 @@ use Config\Services;
  * @property module module
  * @property array global_view_data
  * @property session session
- *
  */
 class Secure_Controller extends BaseController
 {
@@ -32,8 +30,6 @@ class Secure_Controller extends BaseController
         $this->employee = model(Employee::class);
         $this->module = model(Module::class);
         $config = config(OSPOS::class)->settings;
-        $validation = Services::validation();
-
         $loggedInEmployeeInfo = $this->employee->get_logged_in_employee_info();
         if (
             !$this->employee->has_module_grant($module_id, $loggedInEmployeeInfo->person_id)
