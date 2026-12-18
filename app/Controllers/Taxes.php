@@ -125,8 +125,6 @@ class Taxes extends Secure_Controller
         $tax_code_info = $this->tax->get_info($tax_code);
 
         $default_tax_category_id = 1; // Tax category id is always the default tax category
-        $default_tax_category = $this->tax->get_tax_category($default_tax_category_id);
-
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         if ($this->config['tax_included']) {
@@ -215,8 +213,6 @@ class Taxes extends Secure_Controller
         $tax_code_info = $this->tax->get_info($tax_code);
 
         $default_tax_category_id = 1; // Tax category id is always the default tax category
-        $default_tax_category = $this->tax->get_tax_category($default_tax_category_id);
-
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
@@ -275,8 +271,6 @@ class Taxes extends Secure_Controller
         $tax_code_info = $this->tax->get_info($tax_code);
 
         $default_tax_category_id = 1; // Tax category id is always the default tax category
-        $default_tax_category = $this->tax->get_tax_category($default_tax_category_id);
-
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
