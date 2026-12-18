@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Translates the attribute type to the corresponding database column name.
  *
