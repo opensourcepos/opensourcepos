@@ -30,7 +30,7 @@ class Tax_category extends Model
         $builder = $this->db->table('tax_categories');
         $builder->where('tax_category_id', $tax_category_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -62,7 +62,7 @@ class Tax_category extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_category_obj->$field = '';
+                $tax_category_obj->{$field} = '';
             }
             return $tax_category_obj;
         }

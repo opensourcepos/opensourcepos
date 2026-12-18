@@ -40,7 +40,7 @@ class Customer extends Person
         $builder = $this->db->table('customers');
         $builder->join('people', 'people.person_id = customers.person_id');
         $builder->where('customers.person_id', $person_id);
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -55,7 +55,7 @@ class Customer extends Person
             $builder->where('person_id !=', $person_id);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -114,9 +114,9 @@ class Customer extends Person
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -202,7 +202,7 @@ class Customer extends Person
             $builder->where('customers.person_id !=', $customer_id);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**

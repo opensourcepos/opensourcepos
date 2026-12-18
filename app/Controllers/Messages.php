@@ -29,7 +29,7 @@ class Messages extends Secure_Controller
         $info = $person->getInfo($personId);
 
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
         $data['person_info'] = $info;
 

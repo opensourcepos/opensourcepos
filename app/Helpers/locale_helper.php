@@ -599,7 +599,7 @@ function isValidDate(string $candidate): bool
 
 function valid_decimal(string $decimal): bool
 {
-    return (preg_match('/^(\d*\.)?\d+$/', $decimal) === 1);
+    return preg_match('/^(\d*\.)?\d+$/', $decimal) === 1;
 }
 
 function encode_array(array $data): array

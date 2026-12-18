@@ -333,7 +333,7 @@ class Config extends Secure_Controller
         ];
 
         if (!$this->validate($validationRule)) {
-            return (['error' => $this->validator->getError('company_logo')]);
+            return ['error' => $this->validator->getError('company_logo')];
         }
 
 
@@ -349,7 +349,7 @@ class Config extends Secure_Controller
 
         $file->move(FCPATH . 'uploads/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
 
-        return ($fileInfo);
+        return $fileInfo;
     }
 
     /**

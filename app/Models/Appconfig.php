@@ -34,7 +34,7 @@ class Appconfig extends Model
         $builder = $this->db->table('app_config');
         $builder->where('key', $key);
 
-        return ($builder->get()->getNumRows() === 1);
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**

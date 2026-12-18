@@ -393,7 +393,7 @@ class Sale extends Model
         $builder->where("$field IS NOT NULL");
         $result = $builder->get()->getRowArray();
 
-        return ($start_from + $result['number_year']);
+        return $start_from + $result['number_year'];
     }
 
     /**
@@ -431,7 +431,7 @@ class Sale extends Model
         $builder = $this->db->table('sales');
         $builder->where('sale_id', $saleId);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -1021,7 +1021,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -1036,7 +1036,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -1050,7 +1050,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**

@@ -86,7 +86,7 @@ class Suppliers extends Persons
     {
         $info = $this->supplier->getInfo($supplier_id);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
         $data['person_info'] = $info;
         $data['categories'] = $this->supplier->get_categories();

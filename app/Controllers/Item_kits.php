@@ -39,7 +39,7 @@ class Item_kits extends Secure_Controller
         foreach ($this->item_kit_items->get_info($item_kit->item_kit_id) as $item_kit_item) {
             $item_info = $this->item->getInfo($item_kit_item['item_id']);
             foreach (get_object_vars($item_info) as $property => $value) {
-                $item_info->$property = $value;
+                $item_info->{$property} = $value;
             }
 
             $item_kit->total_cost_price += $item_info->cost_price * $item_kit_item['quantity'];
@@ -119,7 +119,7 @@ class Item_kits extends Secure_Controller
         }
 
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
 
         $data['item_kit_info']  = $info;

@@ -533,7 +533,7 @@ class Items extends Secure_Controller
         $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
-            $item_info->$property = $value;
+            $item_info->{$property} = $value;
         }
 
         $data['item_info'] = $item_info;
@@ -560,7 +560,7 @@ class Items extends Secure_Controller
         $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
-            $item_info->$property = $value;
+            $item_info->{$property} = $value;
         }
 
         $data['item_info'] = $item_info;
@@ -1045,7 +1045,7 @@ class Items extends Secure_Controller
         ];
 
         if (!$this->validate($validationRule)) {
-            return (['error' => $this->validator->getError('items_image')]);
+            return ['error' => $this->validator->getError('items_image')];
         }
 
         $filename = $file->getClientName();
@@ -1061,7 +1061,7 @@ class Items extends Secure_Controller
         ];
 
         $file->move(FCPATH . 'uploads/item_pics/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
-        return ($fileInfo);
+        return $fileInfo;
     }
 
 

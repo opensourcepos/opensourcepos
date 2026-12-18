@@ -1496,7 +1496,7 @@ class Sales extends Secure_Controller
 
         foreach ($this->sale->getSalePayments($saleId)->getResult() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
-                $payment->$property = $value;
+                $payment->{$property} = $value;
             }
             $data['payments'][] = $payment;
         }

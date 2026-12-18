@@ -92,7 +92,7 @@ class Cashups extends Secure_Controller
         $employees = [];
         foreach ($this->employee->get_all()->getResult() as $employee) {
             foreach (get_object_vars($employee) as $property => $value) {
-                $employee->$property = $value;
+                $employee->{$property} = $value;
             }
 
             $employees[$employee->person_id] = $employee->first_name . ' ' . $employee->last_name;
@@ -106,7 +106,7 @@ class Cashups extends Secure_Controller
         $cashUpsInfo = $this->cashup->get_info($cashupId);
 
         foreach (get_object_vars($cashUpsInfo) as $property => $value) {
-            $cashUpsInfo->$property = $value;
+            $cashUpsInfo->{$property} = $value;
         }
 
         return $cashUpsInfo;
@@ -311,7 +311,7 @@ class Cashups extends Secure_Controller
      */
     private function calculateTotal(CashupAmounts $amounts): float
     {
-        return ($amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck);
+        return $amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck;
     }
 
     private function getCashupAmountsFromPost(): CashupAmounts
