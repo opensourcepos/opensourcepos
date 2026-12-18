@@ -9,7 +9,7 @@ class PassingMigration
 {
     public function __construct(
         private BaseConnection $db,
-        private Forge $forge,
+        private readonly Forge $forge,
     ) {
     }
 

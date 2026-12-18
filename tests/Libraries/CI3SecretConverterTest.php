@@ -81,8 +81,8 @@ final class CI3SecretConverterTest extends CIUnitTestCase
     {
         return new class($values, $saveSucceeds) extends Appconfig {
             public function __construct(
-                private array $vals,
-                private bool $ok
+                private readonly array $vals,
+                private readonly bool $ok
             ) {
                 parent::__construct();
             }

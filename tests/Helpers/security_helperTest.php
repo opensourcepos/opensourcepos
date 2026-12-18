@@ -137,7 +137,7 @@ class security_helperTest extends CIUnitTestCase
             public ?array $saved = null;
 
             public function __construct(
-                private array $vals
+                private readonly array $vals
             ) {
                 parent::__construct();
             }
@@ -170,7 +170,7 @@ class security_helperTest extends CIUnitTestCase
     {
         return new class($values) extends Appconfig {
             public function __construct(
-                private array $vals
+                private readonly array $vals
             ) {
                 parent::__construct();
             }

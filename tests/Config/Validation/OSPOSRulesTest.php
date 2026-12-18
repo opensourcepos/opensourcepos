@@ -181,9 +181,8 @@ class OSPOSRulesTest extends CIUnitTestCase
     {
         return new class ($captcha_result) extends OSPOSRules {
             public function __construct(
-                        private bool $captcha_result,
-            )
-            {
+                private readonly bool $captcha_result,
+            ) {
             }
 
             protected function gcaptcha_check($response): bool
