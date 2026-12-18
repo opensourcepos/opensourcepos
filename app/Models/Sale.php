@@ -718,18 +718,25 @@ class Sale extends Model
      */
     public function cancelSuspendedSale(int $saleId): bool
     {
-        $this->db->transStart();
+        if (!$this->db->transBegin()) {
+            return false;
+        }
 
         if (!$this->lockSuspendedSale($saleId)) {
-            $this->db->transComplete();
+            $this->db->transRollback();
 
             return false;
         }
 
         $this->update_sale_status($saleId, CANCELED);
-        $this->db->transComplete();
 
-        return $this->db->transStatus();
+        if ($this->db->transStatus() && $this->db->transCommit()) {
+            return true;
+        }
+
+        $this->db->transRollback();
+
+        return false;
     }
 
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
