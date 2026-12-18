@@ -204,7 +204,7 @@ final class SalesControllerTest extends CIUnitTestCase
         $response = $this->get('/sales/edit/' . $saleId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testCashierWithoutReportsSalesCannotGetReceipt(): void
@@ -216,7 +216,7 @@ final class SalesControllerTest extends CIUnitTestCase
         $response = $this->get('/sales/receipt/' . $saleId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testCashierWithoutReportsSalesCannotGetInvoice(): void
@@ -228,7 +228,7 @@ final class SalesControllerTest extends CIUnitTestCase
         $response = $this->get('/sales/invoice/' . $saleId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testCashierWithoutReportsSalesCannotSendPdf(): void

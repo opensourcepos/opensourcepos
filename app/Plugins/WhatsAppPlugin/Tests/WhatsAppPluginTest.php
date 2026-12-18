@@ -128,8 +128,8 @@ final class WhatsAppPluginTest extends PluginTestCase
         $this->plugin->injectModuleIcon();
         $html = ob_get_clean();
 
-        $this->assertStringContainsString('<img', $html);
-        $this->assertStringContainsString('plugins/whatsapp/icon', $html);
+        $this->assertStringContainsString('<img', (string) $html);
+        $this->assertStringContainsString('plugins/whatsapp/icon', (string) $html);
     }
 
     public function testInstall_StoresDefaultSettings(): void

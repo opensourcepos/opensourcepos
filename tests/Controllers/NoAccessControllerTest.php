@@ -73,8 +73,8 @@ final class NoAccessControllerTest extends CIUnitTestCase
             'permission_id' => '',
         ]);
 
-        $this->assertStringContainsString('&lt;b&gt;Sales&lt;/b&gt;', $rendered);
-        $this->assertStringNotContainsString('<b>Sales</b>', $rendered);
-        $this->assertStringNotContainsString('()', $rendered);
+        $this->assertStringContainsString('&lt;b&gt;Sales&lt;/b&gt;', (string) $rendered);
+        $this->assertStringNotContainsString('<b>Sales</b>', (string) $rendered);
+        $this->assertStringNotContainsString('()', (string) $rendered);
     }
 }

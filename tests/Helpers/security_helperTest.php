@@ -269,7 +269,7 @@ final class security_helperTest extends CIUnitTestCase
         $result = writeEnvKey('encryption.key', 'newvalue');
 
         $this->assertTrue($result);
-        $this->assertStringContainsString("encryption.key='newvalue'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='newvalue'", (string) file_get_contents($this->envPath));
     }
 
     public function testWriteEnvKeyInsertsNewKeyOnDisk(): void
@@ -279,7 +279,7 @@ final class security_helperTest extends CIUnitTestCase
         $result = writeEnvKey('throttle.key', 'newvalue');
 
         $this->assertTrue($result);
-        $this->assertStringContainsString("throttle.key='newvalue'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='newvalue'", (string) file_get_contents($this->envPath));
     }
 
     public function testAtomicWriteFileWritesContentsAndLeavesNoTempFile(): void
@@ -352,7 +352,7 @@ final class security_helperTest extends CIUnitTestCase
         $this->assertTrue($result);
         $newKey = (string) config('Encryption')->key;
         $this->assertGreaterThanOrEqual(64, strlen($newKey), 'checkEncryption should provision a valid key');
-        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", (string) file_get_contents($this->envPath));
     }
 
     public function testCheckEncryptionThrowsWhenKeyEmptyAndEnvNotWritable(): void
@@ -464,7 +464,7 @@ final class security_helperTest extends CIUnitTestCase
         $result = checkThrottleEncryption();
 
         $this->assertNotSame('', $result);
-        $this->assertStringContainsString("throttle.key='{$result}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='{$result}'", (string) file_get_contents($this->envPath));
         $this->assertArrayHasKey('throttle.key', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame($result, $_ENV['throttle.key']);
     }
@@ -505,7 +505,7 @@ final class security_helperTest extends CIUnitTestCase
             $result = checkThrottleEncryption();
 
             $this->assertSame($throttleKey, $result);
-            $this->assertStringNotContainsString('throttle.key=', file_get_contents($this->envPath), 'the THROTTLE_KEY fallback must not trigger provisioning/write');
+            $this->assertStringNotContainsString('throttle.key=', (string) file_get_contents($this->envPath), 'the THROTTLE_KEY fallback must not trigger provisioning/write');
         } finally {
             if ($previous === false) {
                 putenv('THROTTLE_KEY');
@@ -552,7 +552,7 @@ final class security_helperTest extends CIUnitTestCase
         $this->assertNotSame('tooshort', $newKey);
         $this->assertGreaterThanOrEqual(64, strlen($newKey));
         $this->assertSame($newKey, config('Encryption')->key);
-        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", (string) file_get_contents($this->envPath));
     }
 
     public function testRotateEncryptionKeyLeavesOldKeyAsCommentedBackup(): void
@@ -562,7 +562,7 @@ final class security_helperTest extends CIUnitTestCase
 
         rotateEncryptionKey('tooshort');
 
-        $this->assertStringContainsString("# encryption.key='tooshort'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("# encryption.key='tooshort'", (string) file_get_contents($this->envPath));
     }
 
     public function testRotateEncryptionKeyNoBackupWhenOldKeyEmpty(): void
@@ -573,8 +573,8 @@ final class security_helperTest extends CIUnitTestCase
         $newKey = rotateEncryptionKey(null);
 
         $this->assertGreaterThanOrEqual(64, strlen($newKey));
-        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
-        $this->assertStringNotContainsString("# encryption.key=''", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", (string) file_get_contents($this->envPath));
+        $this->assertStringNotContainsString("# encryption.key=''", (string) file_get_contents($this->envPath));
     }
 
     public function testRotateEncryptionKeyThrowsWhenEnvPathIsDirectory(): void
@@ -601,7 +601,7 @@ final class security_helperTest extends CIUnitTestCase
         $key = provisionThrottleKey();
 
         $this->assertNotSame('', $key);
-        $this->assertStringContainsString("throttle.key='{$key}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='{$key}'", (string) file_get_contents($this->envPath));
         $this->assertSame($key, $_ENV['throttle.key'] ?? '');
     }
 
@@ -616,7 +616,7 @@ final class security_helperTest extends CIUnitTestCase
 
         $this->assertSame($existing, $key);
         $contents = file_get_contents($this->envPath);
-        $this->assertStringContainsString("throttle.key='{$existing}'", $contents);
+        $this->assertStringContainsString("throttle.key='{$existing}'", (string) $contents);
         // Should still be a single line
         $this->assertSame(1, substr_count($contents, 'throttle.key='));
     }

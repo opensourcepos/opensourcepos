@@ -186,8 +186,8 @@ final class LoginTest extends CIUnitTestCase
             'validation'      => $validation,
         ]);
 
-        $this->assertStringContainsString('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', $rendered);
-        $this->assertStringNotContainsString('<script>alert("xss")</script>', $rendered);
+        $this->assertStringContainsString('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', (string) $rendered);
+        $this->assertStringNotContainsString('<script>alert("xss")</script>', (string) $rendered);
     }
 
     public function testIndex_RendersUniqueInputIdsAndMatchingAriaDescribedbyInInputGroupsMode(): void

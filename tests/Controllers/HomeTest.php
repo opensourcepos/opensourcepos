@@ -771,6 +771,6 @@ final class HomeTest extends CIUnitTestCase
         $response = $this->get('/home/changePassword/' . $nonAdminId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 }

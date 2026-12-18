@@ -86,7 +86,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $response = $this->get('/employees/view/1');
         
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testNonAdminCannotModifyAdminAccount(): void
@@ -565,7 +565,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $response = $this->get('/employees/view/' . $targetId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testPostDelete_RejectsMorePrivilegedAccountAndRetainsItsGrants(): void

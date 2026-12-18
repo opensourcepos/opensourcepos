@@ -132,8 +132,8 @@ final class CustomersCsvImportTest extends CIUnitTestCase
         
         $resultBody = json_decode($result->getJSON(), true);
         $this->assertFalse($resultBody['success'], 'Import should fail for invalid email');
-        $this->assertStringContainsString('Row 1', $resultBody['message'], 'Error message should reference failing row');
-        $this->assertStringContainsString('Invalid email format', $resultBody['message'], 'Error message should mention email validation');
+        $this->assertStringContainsString('Row 1', (string) $resultBody['message'], 'Error message should reference failing row');
+        $this->assertStringContainsString('Invalid email format', (string) $resultBody['message'], 'Error message should mention email validation');
 
         $importedCustomer = $this->findCustomerByEmail('not-an-email');
         $this->assertNull($importedCustomer, 'Customer with invalid email should not be imported');
@@ -169,8 +169,8 @@ final class CustomersCsvImportTest extends CIUnitTestCase
         $importedCustomer = $this->findCustomersByEmailLike('example.com');
         
         $this->assertNotNull($importedCustomer, 'Customer should be imported after sanitization');
-        $this->assertStringNotContainsString('<script>', $importedCustomer['email'], 'Script tags should be removed');
-        $this->assertStringNotContainsString('</script>', $importedCustomer['email'], 'Script tags should be removed');
+        $this->assertStringNotContainsString('<script>', (string) $importedCustomer['email'], 'Script tags should be removed');
+        $this->assertStringNotContainsString('</script>', (string) $importedCustomer['email'], 'Script tags should be removed');
 
         unlink($tempFile);
     }
@@ -239,7 +239,7 @@ final class CustomersCsvImportTest extends CIUnitTestCase
         $importedCustomer = $this->findCustomersByEmailLike('example.com');
         
         $this->assertNotNull($importedCustomer, 'Sanitized email should be imported');
-        $this->assertStringNotContainsString('"', $importedCustomer['email'], 'Quote characters should be sanitized');
+        $this->assertStringNotContainsString('"', (string) $importedCustomer['email'], 'Quote characters should be sanitized');
 
         unlink($tempFile);
     }
