@@ -4,8 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Attribute;
 use App\Models\Customer;
-use App\Models\Stock_location;
-use App\Models\Supplier;
 use App\Models\Reports\Detailed_item_sales;
 use App\Models\Reports\Detailed_receivings;
 use App\Models\Reports\Detailed_sales;
@@ -26,6 +24,8 @@ use App\Models\Reports\Summary_sales;
 use App\Models\Reports\Summary_sales_taxes;
 use App\Models\Reports\Summary_suppliers;
 use App\Models\Reports\Summary_taxes;
+use App\Models\Stock_location;
+use App\Models\Supplier;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;

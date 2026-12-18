@@ -10,7 +10,6 @@ use App\Models\Tax_code;
 use App\Models\Tax_jurisdiction;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 
 class Taxes extends Secure_Controller
 {

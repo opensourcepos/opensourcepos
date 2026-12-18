@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Item;
+use App\Models\Item_kit;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use App\Models\Item;
-use App\Models\Item_kit;
 use Exception;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\OsposConfigFixtureTrait;

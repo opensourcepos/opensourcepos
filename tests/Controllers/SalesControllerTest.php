@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Employee;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use CodeIgniter\Config\Services;
-use App\Models\Employee;
 use Config\Database;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
-use Tests\Support\ItemFixtureTrait;
 use Tests\Support\EmployeeFixtureTrait;
+use Tests\Support\ItemFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
 
 /**

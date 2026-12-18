@@ -2,8 +2,8 @@
 
 namespace App\Database\Migrations;
 
-use CodeIgniter\Database\Migration;
 use App\Models\Attribute;
+use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\ResultInterface;
 
 class fix_duplicate_attributes extends Migration

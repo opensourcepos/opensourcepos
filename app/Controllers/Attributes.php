@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Attribute;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 use JsonException;
 
 require_once('Secure_Controller.php');

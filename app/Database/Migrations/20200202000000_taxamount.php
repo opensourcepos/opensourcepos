@@ -2,9 +2,9 @@
 
 namespace App\Database\Migrations;
 
-use CodeIgniter\Database\Migration;
 use App\Libraries\Tax_lib;
 use App\Models\Appconfig;
+use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\ResultInterface;
 
 /**

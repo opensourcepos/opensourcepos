@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Models\Giftcard;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 
 class Giftcards extends Secure_Controller
 {

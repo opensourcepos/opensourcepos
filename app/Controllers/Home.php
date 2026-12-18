@@ -2,7 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Libraries\MY_Migration;
 use App\Models\Employee;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;

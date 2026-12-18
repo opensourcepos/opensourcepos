@@ -4,9 +4,7 @@ use App\Models\Attribute;
 use App\Models\Employee;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\HTTP\IncomingRequest;
-use CodeIgniter\Session\Session;
 use Config\OSPOS;
-use Config\Services;
 
 /**
  * Tabular views helper
