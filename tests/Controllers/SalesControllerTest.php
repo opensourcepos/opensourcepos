@@ -1724,7 +1724,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testPostDeletePayment_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         // Create a payment first
@@ -1742,7 +1742,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testPostDeleteItem_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         // Seed a complete cart line in the session (mirrors Sale_lib::add_item shape)
@@ -1760,7 +1760,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testPostRemoveCustomer_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         $response = $this->post('/sales/removeCustomer');
@@ -1801,7 +1801,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetDeletePayment_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         $paymentId = base64url_encode('test_payment_123');
@@ -1817,7 +1817,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetDeleteItem_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         try {
@@ -1831,7 +1831,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetRemoveCustomer_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         try {
@@ -1845,7 +1845,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetDiscardSuspendedSale_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         try {
