@@ -657,6 +657,10 @@ class Sales extends Secure_Controller
             $effectiveDiscountType = $discount_type !== null && $discount_type !== ''
                 ? (int) $discount_type
                 : (int) ($this->sale_lib->get_cart()[$line]['discount_type'] ?? PERCENT);
+            if (!in_array($effectiveDiscountType, [PERCENT, FIXED], true)) {
+                $data['error'] = lang('Sales.error_editing_item');
+                return $this->reload($data);
+            }
 
             // Return mode legitimately uses negative quantities for refunds
             if ($this->sale_lib->get_mode() != 'return' && $quantity < 0) {
