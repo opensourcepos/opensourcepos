@@ -652,6 +652,17 @@ class Sales extends Secure_Controller
                 : parse_decimals($this->request->getPost('discount'));
             $discount = $discount ?: 0;
 
+            // The register only posts discount_type when the toggle changes, so fall back to the cart line's type
+            $effectiveDiscountType = $discount_type !== null && $discount_type !== ''
+                ? (int) $discount_type
+                : (int) ($this->sale_lib->get_cart()[$line]['discount_type'] ?? PERCENT);
+            // Check the posted value itself, since (int) turns any non-numeric string into PERCENT
+            $postedTypeIsValid = $discount_type === null || $discount_type === '' || in_array($discount_type, [(string) PERCENT, (string) FIXED], true);
+            if (!$postedTypeIsValid || !in_array($effectiveDiscountType, [PERCENT, FIXED], true)) {
+                $data['error'] = lang('Sales.error_editing_item');
+                return $this->reload($data);
+            }
+
             // Return mode legitimately uses negative quantities for refunds
             if ($this->sale_lib->get_mode() != 'return' && $quantity < 0) {
                 $data['error'] = lang('Sales.negative_quantity_invalid');
@@ -659,13 +670,17 @@ class Sales extends Secure_Controller
             }
 
             // Business logic: discount bounds depend on discount_type and item values
-            if ($discount_type == PERCENT && $discount > 100) {
+            if ($effectiveDiscountType === PERCENT && $discount > 100) {
                 $data['error'] = lang('Sales.discount_percent_exceeds_100');
                 return $this->reload($data);
             }
 
             $precision = totals_decimals();
-            if ($discount_type == FIXED && bccomp((string)$discount, bcmul((string)abs($quantity), (string)$price, $precision), $precision) > 0) {
+            // Compare at the discount's own scale (PHP_FLOAT_DIG significant digits) so digits beyond the currency decimals still count;
+            // number_format() because a string cast can give exponent notation (1.0E+14), which bcmath rejects
+            $discountScale  = max($precision, PHP_FLOAT_DIG - strlen((string) (int) $discount));
+            $discountString = number_format((float) $discount, $discountScale, '.', '');
+            if ($effectiveDiscountType === FIXED && bccomp($discountString, (string) $price, $discountScale) > 0) {
                 $data['error'] = lang('Sales.discount_exceeds_item_total');
                 return $this->reload($data);
             }
