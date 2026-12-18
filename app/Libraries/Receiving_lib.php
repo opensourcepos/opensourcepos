@@ -231,9 +231,7 @@ class Receiving_lib
             ];
         }
 
-        if (is_null($receivingQuantity)) {
-            $receivingQuantity = $itemInfo->receiving_quantity;
-        }
+        $receivingQuantity ??= $itemInfo->receiving_quantity;
 
         $attributeLinks = $this->attribute->get_link_values((int) $itemId, 'receiving_id', $receivingId, Attribute::SHOW_IN_RECEIVINGS)->getRowObject();
 

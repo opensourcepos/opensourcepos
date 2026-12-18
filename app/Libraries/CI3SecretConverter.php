@@ -155,9 +155,7 @@ class CI3SecretConverter
 
     private function resolveModel(): Appconfig
     {
-        if ($this->model === null) {
-            $this->model = model(Appconfig::class);
-        }
+        $this->model ??= model(Appconfig::class);
 
         return $this->model;
     }

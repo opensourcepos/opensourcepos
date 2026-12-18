@@ -293,7 +293,7 @@ function checkEncryption(?CI3SecretConverter $converter = null): bool
     }
 
     if ($key !== '') {
-        $converter = $converter ?? new CI3SecretConverter();
+        $converter ??= new CI3SecretConverter();
 
         // Legacy plaintext is a DB read; safe outside the .env lock (the lock
         // only guards the .env file write, which the rotation performs).

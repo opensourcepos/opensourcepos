@@ -163,7 +163,7 @@ class Item_kits extends Secure_Controller
                 $new_item = true;
             }
 
-            $item_kit_items_array = $this->request->getPost('item_kit_qty') === null ? null : $this->request->getPost('item_kit_qty');
+            $item_kit_items_array = $this->request->getPost('item_kit_qty');
 
             if ($item_kit_items_array != null) {
                 $item_kit_items = [];

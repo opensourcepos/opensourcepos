@@ -23,12 +23,10 @@ class MailchimpPlugin extends BasePlugin
 
     private function getMailchimpLibrary(): MailchimpLibrary
     {
-        if ($this->mailchimpLibrary === null) {
-            $this->mailchimpLibrary = new MailchimpLibrary([
-                'api_key' => $this->decryptApiKey($this->getSetting('api_key', '')),
-                'list_id' => $this->getSetting('list_id', ''),
-            ]);
-        }
+        $this->mailchimpLibrary ??= new MailchimpLibrary([
+            'api_key' => $this->decryptApiKey($this->getSetting('api_key', '')),
+            'list_id' => $this->getSetting('list_id', ''),
+        ]);
 
         return $this->mailchimpLibrary;
     }

@@ -176,8 +176,7 @@ class Token_lib
             foreach ($barcodeFormats as $barcodeFormat) {
                 $parsedResults = $this->parse($itemIdOrNumberOrItemKitOrReceipt, $barcodeFormat, $barcodeTokens);
                 $quantity = (isset($parsedResults['W'])) ? (int) $parsedResults['W'] / 1000 : 1;
-                $itemIdOrNumberOrItemKitOrReceipt = (isset($parsedResults['I'])) ?
-                    $parsedResults['I'] : $itemIdOrNumberOrItemKitOrReceipt;
+                $itemIdOrNumberOrItemKitOrReceipt = $parsedResults['I'] ?? $itemIdOrNumberOrItemKitOrReceipt;
                 $price = (isset($parsedResults['P'])) ? (float) $parsedResults['P'] : null;
             }
         } else {
