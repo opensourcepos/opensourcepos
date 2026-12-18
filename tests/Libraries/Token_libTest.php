@@ -57,7 +57,7 @@ final class Token_libTest extends CIUnitTestCase
     {
         $input = str_repeat('a', 10000);
         $result = $this->tokenLib->render($input, [], false);
-        $this->assertEquals(str_repeat('a', 10000), $result);
+        $this->assertSame(str_repeat('a', 10000), $result);
     }
 
     public function testRenderHandlesStringWithMultiplePercentSymbols(): void

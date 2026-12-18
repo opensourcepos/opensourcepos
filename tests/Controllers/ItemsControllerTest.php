@@ -346,7 +346,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $headers = generateStockLocationHeaders($locations);
 
-        $this->assertEquals(',"location_Warehouse","location_Store"', $headers);
+        $this->assertSame(',"location_Warehouse","location_Store"', $headers);
     }
 
     public function testGenerateAttributeHeaders(): void
@@ -355,7 +355,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $headers = generateAttributeHeaders($attributes);
 
-        $this->assertEquals(',"attribute_Color","attribute_Size"', $headers);
+        $this->assertSame(',"attribute_Color","attribute_Size"', $headers);
     }
 
     public function testGenerateAttributeHeadersRemovesNegativeOneIndex(): void
