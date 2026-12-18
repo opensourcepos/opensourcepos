@@ -49,11 +49,6 @@ final class CashupControllerTest extends CIUnitTestCase
         ]);
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     protected function createCashupEmployee(): int
     {
         return $this->createEmployee(

@@ -53,11 +53,6 @@ final class SalesControllerTest extends CIUnitTestCase
         config(OSPOS::class)->update_settings();
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     /**
      * Cashier with bare "sales" + "sales_stock" grants. "sales_stock" is
      * required alongside "sales": Employee::has_module_grant('sales', ...)

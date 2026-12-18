@@ -41,11 +41,6 @@ final class ItemSearchTest extends CIUnitTestCase
         config(OSPOS::class)->settings['currency_decimals'] = 2;
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     public function testSearchReturnsMatchingItemByName(): void
     {
         $uniqueName = 'Findable Widget ' . uniqid();

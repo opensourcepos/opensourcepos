@@ -57,11 +57,6 @@ final class ItemKitsControllerTest extends CIUnitTestCase
         $this->itemKit = model(Item_kit::class);
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     protected function loginAsAdmin(): void
     {
         $this->withSession([

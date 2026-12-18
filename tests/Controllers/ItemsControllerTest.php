@@ -63,12 +63,6 @@ final class ItemsControllerTest extends CIUnitTestCase
         $this->item_taxes = model(Item_taxes::class);
         $this->attribute = model(Attribute::class);
         $this->stock_location = model(Stock_location::class);
-        $this->supplier = model(Supplier::class);
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function createItemsEmployee(): int

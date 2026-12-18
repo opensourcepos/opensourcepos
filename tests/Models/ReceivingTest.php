@@ -29,11 +29,6 @@ final class ReceivingTest extends CIUnitTestCase
 
     private const LOCATION_ID = 1;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-    }
-
     protected function createSupplier(): int
     {
         $db = \Config\Database::connect();

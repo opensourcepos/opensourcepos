@@ -33,11 +33,6 @@ final class Stock_locationTest extends CIUnitTestCase
         $this->stockLocation = model(Stock_location::class);
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     private function nextSortOrder(): int
     {
         return $this->db->table('stock_locations')->where('deleted', 0)->countAllResults();

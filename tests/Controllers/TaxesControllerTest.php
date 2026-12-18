@@ -30,11 +30,6 @@ final class TaxesControllerTest extends CIUnitTestCase
         parent::setUp();
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     protected function createTaxesEmployee(): int
     {
         return $this->createEmployee(

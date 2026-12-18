@@ -43,11 +43,6 @@ final class CustomersCsvImportTest extends CIUnitTestCase
         helper('test');
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     protected function loginAsEmployee(): void
     {
         $this->withSession(['person_id' => 1, 'menu_group' => 'office']);

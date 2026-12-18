@@ -47,11 +47,6 @@ final class SaleTest extends CIUnitTestCase
         config(OSPOS::class)->update_settings();
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     protected function createGiftcard(float $value): int
     {
         $giftcardNumber = random_int(1000000, 9999999);
