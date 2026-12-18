@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
  */
 class Tax_codes extends Secure_Controller
 {
-    private Tax_code $tax_code;
+    private readonly Tax_code $tax_code;
 
     public function __construct()
     {

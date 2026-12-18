@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
  */
 class Tax_categories extends Secure_Controller
 {
-    private Tax_category $tax_category;
+    private readonly Tax_category $tax_category;
 
     public function __construct()
     {

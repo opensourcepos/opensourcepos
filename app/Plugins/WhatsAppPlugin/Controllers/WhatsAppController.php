@@ -23,9 +23,9 @@ use CodeIgniter\HTTP\ResponseInterface;
  */
 class WhatsAppController extends Secure_Controller
 {
-    private WhatsAppPlugin $plugin;
-    private WhatsAppConnector $connector;
-    private WhatsAppMessage $messageModel;
+    private readonly WhatsAppPlugin $plugin;
+    private readonly WhatsAppConnector $connector;
+    private readonly WhatsAppMessage $messageModel;
 
     public function __construct()
     {

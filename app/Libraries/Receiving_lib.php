@@ -19,13 +19,13 @@ use Config\OSPOS;
  */
 class Receiving_lib
 {
-    private Attribute $attribute;
-    private Item $item;
-    private Item_kit_items $item_kit_items;
-    private Item_quantity $item_quantity;
-    private Receiving $receiving;
-    private Stock_location $stock_location;
-    private Session $session;
+    private readonly Attribute $attribute;
+    private readonly Item $item;
+    private readonly Item_kit_items $item_kit_items;
+    private readonly Item_quantity $item_quantity;
+    private readonly Receiving $receiving;
+    private readonly Stock_location $stock_location;
+    private readonly Session $session;
 
     public function __construct()
     {
@@ -231,9 +231,7 @@ class Receiving_lib
             ];
         }
 
-        if (is_null($receivingQuantity)) {
-            $receivingQuantity = $itemInfo->receiving_quantity;
-        }
+        $receivingQuantity ??= $itemInfo->receiving_quantity;
 
         $attributeLinks = $this->attribute->get_link_values((int) $itemId, 'receiving_id', $receivingId, Attribute::SHOW_IN_RECEIVINGS)->getRowObject();
 

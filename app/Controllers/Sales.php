@@ -29,19 +29,19 @@ use stdClass;
 class Sales extends Secure_Controller
 {
     protected $helpers = ['file'];
-    private Barcode_lib $barcode_lib;
-    private Email_lib $email_lib;
-    private Sale_lib $sale_lib;
-    private Tax_lib $tax_lib;
-    private Token_lib $token_lib;
-    private Customer $customer;
-    private Customer_rewards $customer_rewards;
-    private Dinner_table $dinner_table;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Email_lib $email_lib;
+    private readonly Sale_lib $sale_lib;
+    private readonly Tax_lib $tax_lib;
+    private readonly Token_lib $token_lib;
+    private readonly Customer $customer;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Dinner_table $dinner_table;
     protected Employee $employee;
-    private Item $item;
-    private Item_kit $item_kit;
-    private Sale $sale;
-    private Stock_location $stock_location;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Sale $sale;
+    private readonly Stock_location $stock_location;
     private array $config;
 
     public function __construct()
@@ -348,7 +348,6 @@ class Sales extends Secure_Controller
     /**
      * Sets PrintAfterSale flag. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postSetPrintAfterSale(): ResponseInterface
@@ -1074,7 +1073,7 @@ class Sales extends Secure_Controller
             $tokens = [
                 new Token_invoice_sequence($number),
                 new Token_invoice_count('POS ' . $saleData['sale_id']),
-                new Token_customer((array)$saleData),
+                new Token_customer($saleData),
             ];
             $text = $this->token_lib->render($text, $tokens);
             $saleData['mimetype'] = $this->email_lib->getLogoMimeType();
@@ -1139,7 +1138,7 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
-    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
+    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): string|stdClass
     {
         $customer_info = '';
 
@@ -1672,7 +1671,7 @@ class Sales extends Secure_Controller
             }
 
             // Non-cash positive refund amounts
-            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
+            if (empty(strstr($refundType, (string) lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
                 $paymentAmount = $paymentAmount - $cashRefund;

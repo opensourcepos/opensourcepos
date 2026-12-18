@@ -9,13 +9,9 @@ use CodeIgniter\Model;
  */
 abstract class Token extends Model
 {
-    protected string $value = '';
-
-    public function __construct(string $value = '')
+    public function __construct(protected string $value = '')
     {
         parent::__construct();
-
-        $this->value = $value;
     }
 
     public static function get_barcode_tokens(): array

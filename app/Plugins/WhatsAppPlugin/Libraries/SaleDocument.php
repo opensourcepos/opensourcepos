@@ -62,7 +62,7 @@ class SaleDocument
         'suspended_id',
     ];
 
-    private array $config;
+    private readonly array $config;
 
     public function __construct()
     {

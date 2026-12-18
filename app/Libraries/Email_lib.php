@@ -14,8 +14,8 @@ use Config\Services;
  */
 class Email_lib
 {
-    private Email $email;
-    private array $config;
+    private readonly Email $email;
+    private readonly array $config;
 
     public function __construct()
     {

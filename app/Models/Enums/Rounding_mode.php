@@ -21,7 +21,7 @@ class Rounding_mode
 
     public static function get_rounding_options(): array
     {
-        $class = new ReflectionClass(__CLASS__);
+        $class = new ReflectionClass(self::class);
         $result = [];
 
         foreach ($class->getConstants() as $key => $value) {
@@ -54,10 +54,10 @@ class Rounding_mode
     public static function round_number(int $rounding_mode, float $amount, int $decimals): string
     {
         if ($rounding_mode == Rounding_mode::ROUND_UP) {
-            $fig = pow(10, $decimals);
+            $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
         } elseif ($rounding_mode == Rounding_mode::ROUND_DOWN) {
-            $fig = pow(10, $decimals);
+            $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
         } elseif ($rounding_mode == Rounding_mode::HALF_FIVE) {
             $rounded_total = round($amount / 5, $decimals, Rounding_mode::HALF_EVEN) * 5;

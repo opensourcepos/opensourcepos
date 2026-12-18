@@ -174,9 +174,7 @@ class Employee extends Person
 
         $this->db->transComplete();
 
-        $success = $success && $this->db->transStatus();
-
-        return $success;
+        return $success && $this->db->transStatus();
     }
 
     /**

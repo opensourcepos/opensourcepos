@@ -145,7 +145,7 @@ class MailchimpLibraryTest extends CIUnitTestCase
         $library = new class (['api_key' => 'key-us1', 'list_id' => 'list42']) extends MailchimpLibrary {
             public array $captured = [];
 
-            public function addOrUpdateMember(string $listId, string $email, string $firstName, string $lastName, string $status, array $parameters = []): bool|array
+            public function addOrUpdateMember(string $listId, string $email, string $firstName, string $lastName, string $status, array $parameters = []): bool
             {
                 $this->captured = [$listId, $email, $status];
 

@@ -13,7 +13,7 @@ require_once('Secure_Controller.php');
  */
 class Attributes extends Secure_Controller
 {
-    private Attribute $attribute;
+    private readonly Attribute $attribute;
 
     public function __construct()
     {

@@ -17,16 +17,16 @@ use ReflectionException;
 
 class Receivings extends Secure_Controller
 {
-    private Receiving_lib $receiving_lib;
-    private Token_lib $token_lib;
-    private Barcode_lib $barcode_lib;
-    private Inventory $inventory;
-    private Item $item;
-    private Item_kit $item_kit;
-    private Receiving $receiving;
-    private Stock_location $stock_location;
-    private Supplier $supplier;
-    private array $config;
+    private readonly Receiving_lib $receiving_lib;
+    private readonly Token_lib $token_lib;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Inventory $inventory;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Receiving $receiving;
+    private readonly Stock_location $stock_location;
+    private readonly Supplier $supplier;
+    private readonly array $config;
 
     public function __construct()
     {
