@@ -138,7 +138,7 @@ class PluginManager
             return;
         }
 
-        $parts = explode('\\', get_class($plugin));
+        $parts = explode('\\', $plugin::class);
         if (count($parts) < 4) {
             return;
         }
@@ -188,7 +188,7 @@ class PluginManager
             return [];
         }
 
-        $parts = explode('\\', get_class($plugin));
+        $parts = explode('\\', $plugin::class);
         if (count($parts) < 4) {
             return [];
         }
@@ -393,7 +393,7 @@ class PluginManager
 
         // Derive the directory name from the class: App\Plugins\MailchimpPlugin\MailchimpPlugin → MailchimpPlugin
         // Single-file plugins have only 3 segments (App\Plugins\ClassName) and have no subdirectory.
-        $parts = explode('\\', get_class($plugin));
+        $parts = explode('\\', $plugin::class);
         if (count($parts) < 4) {
             return;
         }

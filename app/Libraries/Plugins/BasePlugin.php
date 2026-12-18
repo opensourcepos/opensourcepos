@@ -81,7 +81,7 @@ abstract class BasePlugin implements PluginInterface
 
     protected function renderView(string $viewName, array $data = []): string
     {
-        $namespace = substr(get_class($this), 0, strrpos(get_class($this), '\\'));
+        $namespace = substr(static::class, 0, strrpos(static::class, '\\'));
         return view($namespace . '\\Views\\' . $viewName, $data);
     }
 

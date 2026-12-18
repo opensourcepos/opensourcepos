@@ -57,7 +57,7 @@ class Attribute extends Model
 
     public static function getDefinitionFlags(): array
     {
-        $class = new ReflectionClass(__CLASS__);
+        $class = new ReflectionClass(self::class);
 
         return array_flip($class->getConstants());
     }

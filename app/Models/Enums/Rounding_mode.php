@@ -21,7 +21,7 @@ class Rounding_mode
 
     public static function get_rounding_options(): array
     {
-        $class = new ReflectionClass(__CLASS__);
+        $class = new ReflectionClass(self::class);
         $result = [];
 
         foreach ($class->getConstants() as $key => $value) {
