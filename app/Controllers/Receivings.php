@@ -367,7 +367,7 @@ class Receivings extends Secure_Controller
 
         $data['print_after_sale'] = $this->receiving_lib->is_print_after_sale();
 
-        $view = view("receivings/receipt", $data);
+        $view = view('receivings/receipt', $data);
 
         $this->receiving_lib->clear_all();
 
@@ -442,7 +442,7 @@ class Receivings extends Secure_Controller
 
         $data['print_after_sale'] = false;
 
-        $view = view("receivings/receipt", $data);
+        $view = view('receivings/receipt', $data);
 
         $this->receiving_lib->clear_all();
 
@@ -486,7 +486,7 @@ class Receivings extends Secure_Controller
 
         $data['print_after_sale'] = $this->receiving_lib->is_print_after_sale();
 
-        return view("receivings/receiving", $data);
+        return view('receivings/receiving', $data);
     }
 
     /**

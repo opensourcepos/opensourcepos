@@ -9,7 +9,6 @@ use stdClass;
 /**
  * Tax Category class
  */
-
 class Tax_category extends Model
 {
     protected $table = 'tax_categories';

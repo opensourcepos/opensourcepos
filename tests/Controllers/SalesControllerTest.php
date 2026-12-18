@@ -1181,7 +1181,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $reportId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $paymentId,
@@ -1237,7 +1237,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $managerId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $paymentId,
@@ -1281,7 +1281,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $managerId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $paymentId,
@@ -1330,7 +1330,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $managerId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $storedPaymentId,

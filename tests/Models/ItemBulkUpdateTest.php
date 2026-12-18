@@ -165,7 +165,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $first  = $this->createItem();
         $second = $this->createItem();
 
-        $this->item->updateMultiple(['category' => 'Regrouped'], "$first:$second");
+        $this->item->updateMultiple(['category' => 'Regrouped'], "{$first}:{$second}");
 
         $this->assertEquals('Regrouped', $this->fetchItem($first)['category']);
         $this->assertEquals('Regrouped', $this->fetchItem($second)['category']);
@@ -194,7 +194,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             $this->assertNotContains(
                 $column,
                 Item::ALLOWED_BULK_EDIT_FIELDS,
-                "Sensitive column should not be bulk editable: $column"
+                "Sensitive column should not be bulk editable: {$column}"
             );
         }
     }
@@ -205,7 +205,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             $this->assertContains(
                 $field,
                 $this->db->getFieldNames('items'),
-                "Whitelisted bulk edit field must exist on the items table: $field"
+                "Whitelisted bulk edit field must exist on the items table: {$field}"
             );
         }
     }
