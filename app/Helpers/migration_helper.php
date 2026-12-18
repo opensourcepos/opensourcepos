@@ -179,7 +179,7 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
             if (is_array($error) && !empty($error['message'])) {
                 $detail = (string) $error['message'];
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A disconnected or mocked connection may not support error(); keep the default.
         }
 
@@ -195,18 +195,16 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
     foreach ($result->getResultArray() as $constraint) {
         $key = $constraint['TABLE_NAME'] . '.' . $constraint['CONSTRAINT_NAME'];
 
-        if (!isset($deletedConstraints[$key])) {
-            $deletedConstraints[$key] = [
-                'constraintName' => $constraint['CONSTRAINT_NAME'],
-                'tableName' => str_replace($db->DBPrefix, '', $constraint['TABLE_NAME']),
-                'columnName' => [],
-                'referencedTable' => str_replace($db->DBPrefix, '', $constraint['REFERENCED_TABLE_NAME']),
-                'referencedColumn' => [],
-                'onDelete' => $constraint['DELETE_RULE'],
-                'onUpdate' => $constraint['UPDATE_RULE'],
-                'seenPositions' => [],
-            ];
-        }
+        $deletedConstraints[$key] ??= [
+            'constraintName' => $constraint['CONSTRAINT_NAME'],
+            'tableName' => str_replace($db->DBPrefix, '', $constraint['TABLE_NAME']),
+            'columnName' => [],
+            'referencedTable' => str_replace($db->DBPrefix, '', $constraint['REFERENCED_TABLE_NAME']),
+            'referencedColumn' => [],
+            'onDelete' => $constraint['DELETE_RULE'],
+            'onUpdate' => $constraint['UPDATE_RULE'],
+            'seenPositions' => [],
+        ];
 
         $position = $constraint['ORDINAL_POSITION'];
         if (!isset($deletedConstraints[$key]['seenPositions'][$position])) {
@@ -261,7 +259,7 @@ function indexExists(string $table, string $index, ?BaseConnection $db = null): 
             if (is_array($error) && !empty($error['message'])) {
                 $detail = (string) $error['message'];
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A disconnected or mocked connection may not support error(); keep the default.
         }
 
@@ -294,7 +292,7 @@ function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
             if (is_array($error) && !empty($error['message'])) {
                 $detail = (string) $error['message'];
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A disconnected or mocked connection may not support error(); keep the default.
         }
 

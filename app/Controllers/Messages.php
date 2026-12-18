@@ -9,7 +9,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Messages extends Secure_Controller
 {
-    private Sms_lib $sms_lib;
+    private readonly Sms_lib $sms_lib;
 
     public function __construct()
     {

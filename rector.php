@@ -3,32 +3,45 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
-use Rector\DeadCode\Rector\Foreach_\RemoveUnusedForeachKeyRector;
-use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
-use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
-use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
-use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
-use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
-use Rector\TypeDeclaration\Rector\FuncCall\AddArrowFunctionParamArrayWhereDimFetchRector;
-use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
+use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
+use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
+use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictConstantReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
 
 return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/app',
     ])
+    ->withPhpSets()
+    ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true)
     ->withRules([
-        RemoveUselessParamTagRector::class,
-        RemoveUselessReturnTagRector::class,
-        RemoveUselessVarTagRector::class,
-        AddArrowFunctionReturnTypeRector::class,
-        ClosureReturnTypeRector::class,
-        AddClosureVoidReturnTypeWhereNoReturnRector::class,
-        AddArrowFunctionParamArrayWhereDimFetchRector::class,
-        AddMethodCallBasedStrictParamTypeRector::class,
-        TypedPropertyFromAssignsRector::class,
-        RemoveUnusedVariableAssignRector::class,
-        RemoveUnusedForeachKeyRector::class,
+        RemoveNullArgOnNullDefaultParamRector::class,
+    ])
+    ->withSkip([
+        // route handlers need the leading backslash, ::class drops it
+        StringClassNameToClassConstantRector::class => [
+            __DIR__ . '/app/Plugins/*/Config/Routes.php',
+        ],
+        // PluginManager passes the same arguments to every migration
+        RemoveUnusedPromotedPropertyRector::class => [
+            __DIR__ . '/app/Plugins/*/Migrations/*',
+        ],
+        // $line is a cart key, reused as a reference to the cart item
+        StrictArrayParamDimFetchRector::class => [
+            __DIR__ . '/app/Libraries/Receiving_lib.php',
+        ],
+        // CI_DEBUG value depends on the environment
+        RemoveAlwaysTrueIfConditionRector::class => [
+            __DIR__ . '/app/Config/Events.php',
+        ],
+        // child controllers return string or response
+        BoolReturnTypeFromBooleanConstReturnsRector::class => [
+            __DIR__ . '/app/Controllers/Secure_Controller.php',
+        ],
+        ReturnTypeFromStrictConstantReturnRector::class => [
+            __DIR__ . '/app/Controllers/Secure_Controller.php',
+        ],
     ]);

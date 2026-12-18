@@ -19,7 +19,7 @@ class Migration_TaxAmount extends Migration
     public const YES = '1';
     public const VAT_TAX = '0';
     public const SALES_TAX = '1';
-    private Appconfig $appconfig;
+    private readonly Appconfig $appconfig;
 
     public function __construct()
     {
@@ -47,7 +47,7 @@ class Migration_TaxAmount extends Migration
                 $this->db->query('CREATE TABLE ' . $this->db->prefixTable('sales_taxes') . ' LIKE ' . $this->db->prefixTable('sales_taxes_backup'));
 
                 foreach ($unmigrated_invoices as $unmigrated_invoice) {
-                    $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id'], $tax_decimals, true);
+                    $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id'], $tax_decimals);
                 }
                 $this->db->query('DROP TABLE ' . $this->db->prefixTable('sales_taxes_backup'));
             }
@@ -61,7 +61,7 @@ class Migration_TaxAmount extends Migration
      */
     public function down(): void {}
 
-    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals, bool $tax_included): void
+    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals): void
     {
         $customer_sales_tax_support = false;
         $tax_type = Migration_TaxAmount::VAT_TAX;
@@ -187,10 +187,10 @@ class Migration_TaxAmount extends Migration
         $amount = (float)$amount;
 
         if ($rounding_mode == Migration_TaxAmount::ROUND_UP) {
-            $fig = pow(10, $decimals);
+            $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
         } elseif ($rounding_mode == Migration_TaxAmount::ROUND_DOWN) {
-            $fig = pow(10, $decimals);
+            $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
         } elseif ($rounding_mode == Migration_TaxAmount::HALF_FIVE) {
             $rounded_total = round($amount / 5) * 5;

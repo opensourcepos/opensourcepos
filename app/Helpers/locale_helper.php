@@ -452,7 +452,7 @@ function parse_decimals(string $number, ?int $decimals = null): mixed
         }
 
         return (float) $localeSafeNumber;
-    } catch (Exception $e) {
+    } catch (Exception) {
         return false;
     }
 }

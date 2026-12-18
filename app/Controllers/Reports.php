@@ -34,26 +34,26 @@ use Config\Services;
 
 class Reports extends Secure_Controller
 {
-    private Attribute $attribute;
-    private array $config;
-    private Customer $customer;
-    private Stock_location $stock_location;
-    private Summary_sales $summary_sales;
-    private Summary_sales_taxes $summary_sales_taxes;
-    private Summary_categories $summary_categories;
-    private Summary_expenses_categories $summary_expenses_categories;
-    private Summary_customers $summary_customers;
-    private Summary_items $summary_items;
-    private Summary_suppliers $summary_suppliers;
-    private Summary_employees $summary_employees;
-    private Summary_taxes $summary_taxes;
-    private Summary_discounts $summary_discounts;
-    private Summary_payments $summary_payments;
-    private Detailed_item_sales $detailed_item_sales;
-    private Detailed_sales $detailed_sales;
-    private Supplier $supplier;
-    private Detailed_receivings $detailed_receivings;
-    private Inventory_summary $inventory_summary;
+    private readonly Attribute $attribute;
+    private readonly array $config;
+    private readonly Customer $customer;
+    private readonly Stock_location $stock_location;
+    private readonly Summary_sales $summary_sales;
+    private readonly Summary_sales_taxes $summary_sales_taxes;
+    private readonly Summary_categories $summary_categories;
+    private readonly Summary_expenses_categories $summary_expenses_categories;
+    private readonly Summary_customers $summary_customers;
+    private readonly Summary_items $summary_items;
+    private readonly Summary_suppliers $summary_suppliers;
+    private readonly Summary_employees $summary_employees;
+    private readonly Summary_taxes $summary_taxes;
+    private readonly Summary_discounts $summary_discounts;
+    private readonly Summary_payments $summary_payments;
+    private readonly Detailed_item_sales $detailed_item_sales;
+    private readonly Detailed_sales $detailed_sales;
+    private readonly Supplier $supplier;
+    private readonly Detailed_receivings $detailed_receivings;
+    private readonly Inventory_summary $inventory_summary;
 
     public function __construct()
     {

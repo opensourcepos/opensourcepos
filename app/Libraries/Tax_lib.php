@@ -22,15 +22,15 @@ class Tax_lib
 {
     public const TAX_TYPE_EXCLUDED = '1';
     public const TAX_TYPE_INCLUDED = '0';
-    private Sale_lib $sale_lib;
-    private Customer $customer;
-    private Item_taxes $itemTaxes;
-    private Sale $sale;
-    private Tax $tax;
-    private Tax_category $tax_category;
-    private Tax_code $tax_code;
-    private Tax_jurisdiction $tax_jurisdiction;
-    private array $config;
+    private readonly Sale_lib $sale_lib;
+    private readonly Customer $customer;
+    private readonly Item_taxes $itemTaxes;
+    private readonly Sale $sale;
+    private readonly Tax $tax;
+    private readonly Tax_category $tax_category;
+    private readonly Tax_code $tax_code;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
+    private readonly array $config;
 
     public function __construct()
     {
@@ -110,7 +110,6 @@ class Tax_lib
                     foreach ($taxInfo as $tax) {
                         // This computes tax for each line item and adds it to the tax type total
                         $taxBasis = $this->sale_lib->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], true);
-                        $taxAmount = '0.0';
 
                         if ($this->config['tax_included']) {
                             $taxType = Tax_lib::TAX_TYPE_INCLUDED;

@@ -13,12 +13,12 @@ use Config\OSPOS;
 
 class Taxes extends Secure_Controller
 {
-    private array $config;
-    private Tax_lib $tax_lib;
-    private Tax $tax;
-    private Tax_category $tax_category;
-    private Tax_code $tax_code;
-    private Tax_jurisdiction $tax_jurisdiction;
+    private readonly array $config;
+    private readonly Tax_lib $tax_lib;
+    private readonly Tax $tax;
+    private readonly Tax_category $tax_category;
+    private readonly Tax_code $tax_code;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
 
     public function __construct()
     {
@@ -134,7 +134,7 @@ class Taxes extends Secure_Controller
         }
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($tax_code == NEW_ENTRY) {
             $data['tax_code'] = '';
@@ -216,7 +216,7 @@ class Taxes extends Secure_Controller
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($this->config['tax_included']) {
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_INCLUDED;
@@ -274,7 +274,7 @@ class Taxes extends Secure_Controller
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($this->config['tax_included']) {
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_INCLUDED;

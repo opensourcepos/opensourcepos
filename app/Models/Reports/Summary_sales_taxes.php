@@ -6,7 +6,7 @@ use Config\OSPOS;
 
 class Summary_sales_taxes extends Summary_report
 {
-    private array $config;
+    private readonly array $config;
 
     public function __construct()
     {

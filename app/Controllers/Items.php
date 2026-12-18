@@ -28,19 +28,19 @@ require_once('Secure_Controller.php');
 
 class Items extends Secure_Controller
 {
-    private BaseConnection $db;
-    private BaseHandler $image;
-    private Barcode_lib $barcode_lib;
-    private Item_lib $item_lib;
-    private Attribute $attribute;
-    private Inventory $inventory;
-    private Item $item;
-    private Item_kit $item_kit;
-    private Item_quantity $item_quantity;
-    private Item_taxes $item_taxes;
-    private Stock_location $stock_location;
-    private Supplier $supplier;
-    private Tax_category $tax_category;
+    private readonly BaseConnection $db;
+    private readonly BaseHandler $image;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Item_lib $item_lib;
+    private readonly Attribute $attribute;
+    private readonly Inventory $inventory;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Item_quantity $item_quantity;
+    private readonly Item_taxes $item_taxes;
+    private readonly Stock_location $stock_location;
+    private readonly Supplier $supplier;
+    private readonly Tax_category $tax_category;
     private array $config;
 
 
@@ -77,9 +77,7 @@ class Items extends Secure_Controller
 
         // Restore stock_location from URL or session
         $stockLocation = $this->request->getGet('stock_location', FILTER_SANITIZE_NUMBER_INT);
-        $data['stock_location'] = $stockLocation
-            ? $stockLocation
-            : $this->item_lib->get_item_location();
+        $data['stock_location'] = $stockLocation ?: $this->item_lib->get_item_location();
         $data['stock_locations'] = $this->stock_location->get_allowed_locations();
 
         // Filters that will be loaded in the multiselect dropdown
@@ -137,7 +135,7 @@ class Items extends Secure_Controller
         if ($requestedLocation === null || $requestedLocation === '') {
             $defaultLocationId = $this->stock_location->getDefaultLocationId();
 
-            return $defaultLocationId === null ? null : (string) (int) $defaultLocationId;
+            return $defaultLocationId === null ? null : (string) $defaultLocationId;
         }
 
         if (!is_scalar($requestedLocation) || !$this->stock_location->is_allowed_location((int) $requestedLocation, 'items')) {
@@ -176,7 +174,7 @@ class Items extends Secure_Controller
         $requestFilters = $this->request->getGet('filters', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? [];
         if (is_array($requestFilters)) {
             foreach ($requestFilters as $key => $value) {
-                $filterName = is_numeric($key) ? (string) $value : (string) $key;
+                $filterName = is_numeric($key) ? (string) $value : $key;
                 if (in_array($filterName, $allowedFilters, true)) {
                     $filters[$filterName] = true;
                 }
@@ -269,7 +267,7 @@ class Items extends Secure_Controller
         // Handle both legacy pipe-separated and current comma-separated formats
         // Fallback to types that GD library can process for thumbnail generation
         $allowedTypes = $this->config['image_allowed_types'] ?? 'jpg,jpeg,gif,png,webp,bmp,tif,tiff';
-        $allowedExtensions = strpos($allowedTypes, '|') !== false
+        $allowedExtensions = str_contains($allowedTypes, '|')
             ? explode('|', $allowedTypes)
             : explode(',', $allowedTypes);
 
@@ -496,7 +494,7 @@ class Items extends Secure_Controller
             } else {
                 $images = glob("./uploads/item_pics/{$item_info->pic_filename}");
             }
-            $data['image_path']    = sizeof($images) > 0 ? base_url(implode('/', array_map('rawurlencode', explode('/', ltrim($images[0], './'))))) : '';
+            $data['image_path']    = sizeof($images) > 0 ? base_url(implode('/', array_map(rawurlencode(...), explode('/', ltrim($images[0], './'))))) : '';
         } else {
             $data['image_path']    = '';
         }
@@ -611,7 +609,7 @@ class Items extends Secure_Controller
             return ['inventory_data' => [], 'employee_names' => []];
         }
 
-        $allowedLocationIds = array_map('intval', $allowedLocationIds);
+        $allowedLocationIds = array_map(intval(...), $allowedLocationIds);
 
         $inventoryData = array_values(array_filter(
             $this->inventory->get_inventory_data_for_item($itemId)->getResultArray(),
@@ -875,7 +873,7 @@ class Items extends Secure_Controller
             'pack_name'             => $this->request->getPost('pack_name') == null ? $defaultPackName : $this->request->getPost('pack_name'),
             'low_sell_item_id'      => $this->request->getPost('low_sell_item_id') === null ? $itemId : intval($this->request->getPost('low_sell_item_id')),
             'deleted'               => $this->request->getPost('is_deleted') != null,
-            'hsn_code'              => $this->request->getPost('hsn_code') === null ? '' : $this->request->getPost('hsn_code'),
+            'hsn_code'              => $this->request->getPost('hsn_code') ?? '',
         ];
 
         if ($itemData['item_type'] == ITEM_TEMP) {
@@ -1315,9 +1313,7 @@ class Items extends Secure_Controller
                         }
 
                         // Remove false, null, '' and empty strings but keep 0
-                        $itemData = array_filter($itemData, function ($value): bool {
-                            return $value !== null && strlen($value);
-                        });
+                        $itemData = array_filter($itemData, fn ($value): bool => $value !== null && strlen($value));
 
                         if (!$isFailedRow && $this->item->save_value($itemData, $itemId)) {
                             if (!$this->save_tax_data($row, $itemData)) {

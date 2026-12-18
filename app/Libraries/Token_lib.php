@@ -93,7 +93,7 @@ class Token_lib
 
         return preg_replace_callback(
             '/%([a-zA-Z%])/',
-            function ($match) use ($formatter, $dateTime): string {
+            function (array $match) use ($formatter, $dateTime): string {
                 $formatChar = $match[1];
 
                 if ($formatChar === '%') {
@@ -176,8 +176,7 @@ class Token_lib
             foreach ($barcodeFormats as $barcodeFormat) {
                 $parsedResults = $this->parse($itemIdOrNumberOrItemKitOrReceipt, $barcodeFormat, $barcodeTokens);
                 $quantity = (isset($parsedResults['W'])) ? (int) $parsedResults['W'] / 1000 : 1;
-                $itemIdOrNumberOrItemKitOrReceipt = (isset($parsedResults['I'])) ?
-                    $parsedResults['I'] : $itemIdOrNumberOrItemKitOrReceipt;
+                $itemIdOrNumberOrItemKitOrReceipt = $parsedResults['I'] ?? $itemIdOrNumberOrItemKitOrReceipt;
                 $price = (isset($parsedResults['P'])) ? (float) $parsedResults['P'] : null;
             }
         } else {

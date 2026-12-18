@@ -117,7 +117,7 @@ class WhatsAppMessage extends Model
             $overtakes = array_keys(array_filter($rank, static fn (int $r): bool => $r < $rank[$status]));
 
             $builder->groupStart()
-                ->where('status', null)
+                ->where('status')
                 ->orWhereNotIn('status', array_keys($rank));
 
             if ($overtakes !== []) {
