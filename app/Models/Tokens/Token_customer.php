@@ -11,7 +11,6 @@ use App\Models\Customer;
  */
 class Token_customer extends Token
 {
-    private readonly array $customer_info;
     private readonly Sale_lib $sale_lib;
 
     /**
@@ -20,7 +19,6 @@ class Token_customer extends Token
     public function __construct(private readonly array $customer_info = [])
     {
         parent::__construct();
-        $this->customer_info = $customer_info;
         $this->sale_lib = new Sale_lib();
     }
 

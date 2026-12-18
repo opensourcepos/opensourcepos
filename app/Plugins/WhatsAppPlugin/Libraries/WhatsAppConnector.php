@@ -23,7 +23,6 @@ class WhatsAppConnector
 
     public const MAX_MESSAGE_LENGTH = 4096;
 
-    private readonly array $settings;
     private readonly WhatsAppMessage $messageModel;
 
     /**
@@ -32,7 +31,6 @@ class WhatsAppConnector
      */
     public function __construct(private readonly array $settings = [])
     {
-        $this->settings     = $settings;
         $this->messageModel = model(WhatsAppMessage::class);
     }
 
