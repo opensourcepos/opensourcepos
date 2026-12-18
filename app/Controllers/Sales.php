@@ -1123,7 +1123,7 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
-    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
+    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): string|stdClass
     {
         $customer_info = '';
 

@@ -201,12 +201,12 @@ class PluginManager
         }
 
         $files = glob($migrationsPath . '*.php') ?: [];
-        $migrationFiles = array_filter($files, static fn($f): int|false => preg_match('/\/\d{14}_/', $f));
+        $migrationFiles = array_filter($files, static fn (string $f): int|false => preg_match('/\/\d{14}_/', $f));
         sort($migrationFiles);
 
         return array_filter(
             $migrationFiles,
-            static fn($file): bool => (int) substr(basename($file, '.php'), 0, 14) > $currentVersion
+            static fn (string $file): bool => (int) substr(basename($file, '.php'), 0, 14) > $currentVersion
         );
     }
 

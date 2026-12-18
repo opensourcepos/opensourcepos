@@ -759,7 +759,7 @@ class Config extends Secure_Controller
 
         // 'new-<n>' tokens resolve to real inserted ids in submission order.
         $submittedOrderIds = array_map(
-            function ($token) use (&$newlyInsertedIds) {
+            function (string $token) use (&$newlyInsertedIds) {
                 return str_starts_with($token, 'new-') ? array_shift($newlyInsertedIds) : (int) $token;
             },
             $submittedOrderTokens
