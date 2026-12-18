@@ -125,7 +125,7 @@ class Attribute extends Model
 
         $builder = $this->db->table('attribute_values');
         $builder->select('attribute_id');
-        $builder->where("attribute_$dataType", $attributeValue);
+        $builder->where("attribute_{$dataType}", $attributeValue);
         $query = $builder->get();
 
         return $query->getNumRows() > 0
@@ -253,7 +253,7 @@ class Attribute extends Model
     public function getDefinitionsByFlags(int $definitionFlags, bool $include_types = false): array
     {
         $builder = $this->db->table('attribute_definitions');
-        $builder->where(new RawSql("definition_flags & $definitionFlags"));
+        $builder->where(new RawSql("definition_flags & {$definitionFlags}"));
         $builder->where('deleted', 0);
         $builder->where('definition_type <>', GROUP);
         $builder->orderBy('definition_id');
@@ -367,7 +367,7 @@ class Attribute extends Model
                     $affected_items = $this->get_items_by_value($attribute->attribute_value, $definitionId);
                     $affected_item_ids = array_column($affected_items, 'item_id');
 
-                    log_message('error', "Attribute_value: '$attribute->attribute_value' cannot be converted to $to. Affected Items: " . implode(',', $affected_item_ids));
+                    log_message('error', "Attribute_value: '{$attribute->attribute_value}' cannot be converted to {$to}. Affected Items: " . implode(',', $affected_item_ids));
                     unset($affected_items, $affected_item_ids);
                 }
             }
@@ -416,7 +416,7 @@ class Attribute extends Model
                 $query = 'UPDATE ' . $this->db->prefixTable('attribute_links') . ' links ';
                 $query .= 'JOIN ' . $this->db->prefixTable('attribute_values') . ' vals ';
                 $query .= 'ON vals.attribute_id = links.attribute_id ';
-                $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), $checkboxAttributeValues[0], $checkboxAttributeValues[1]) ";
+                $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), {$checkboxAttributeValues[0]}, {$checkboxAttributeValues[1]}) ";
                 $query .= 'WHERE definition_id = ' . $this->db->escape($definitionId);
                 $success = $this->db->query($query);
 
@@ -440,7 +440,7 @@ class Attribute extends Model
                     $query = 'UPDATE ' . $this->db->prefixTable('attribute_links') . ' links ';
                     $query .= 'JOIN ' . $this->db->prefixTable('attribute_values') . ' vals ';
                     $query .= 'ON vals.attribute_id = links.attribute_id ';
-                    $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), $checkboxAttributeValues[0], $checkboxAttributeValues[1]) ";
+                    $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), {$checkboxAttributeValues[0]}, {$checkboxAttributeValues[1]}) ";
                     $query .= 'WHERE definition_id = ' . $this->db->escape($definitionId);
                     $success = $this->db->query($query);
 
@@ -653,7 +653,7 @@ class Attribute extends Model
 
         $builder = $this->db->table('attribute_links');
         $builder->select("GROUP_CONCAT(attribute_value SEPARATOR ', ') AS attribute_values");
-        $builder->select("GROUP_CONCAT(DATE_FORMAT(attribute_date, $format) SEPARATOR ', ') AS attribute_dtvalues");
+        $builder->select("GROUP_CONCAT(DATE_FORMAT(attribute_date, {$format}) SEPARATOR ', ') AS attribute_dtvalues");
         $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
         $builder->join('attribute_definitions', 'attribute_definitions.definition_id = attribute_links.definition_id');
         $builder->where('definition_type <>', GROUP);
@@ -668,7 +668,7 @@ class Attribute extends Model
         }
 
         if (!empty($id)) {
-            $builder->where(new RawSql("definition_flags & $definitionFlags"));
+            $builder->where(new RawSql("definition_flags & {$definitionFlags}"));
         }
         return $builder->get();
     }
@@ -736,7 +736,6 @@ class Attribute extends Model
 
         return $empty_obj;
     }
-
 
     public function getAttributeValues(int $itemId): array
     {
@@ -999,9 +998,6 @@ class Attribute extends Model
         return $builder->update(['deleted' => DELETED]);
     }
 
-    /**
-     * Deletes attribute links by definition ID
-     */
     public function deleteAttributeLinksByDefinitionId(int|array $definitionId): void
     {
         if (!is_array($definitionId)) {
@@ -1076,7 +1072,6 @@ class Attribute extends Model
     }
 
     /**
-     *
      * @param array $attributes attributes that need to be fixed
      * @param string $definitionType This dictates what column should be populated in any new attribute_values that are created
      */

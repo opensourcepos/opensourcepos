@@ -123,7 +123,7 @@ class Expenses extends Secure_Controller
         // Don't allow gift card to be a payment option in a sale transaction edit because it's a complex change
         $data['payment_options'] = $this->expense->get_payment_options();
 
-        return view("expenses/form", $data);
+        return view('expenses/form', $data);
     }
 
     public function getRow(int $row_id): ResponseInterface

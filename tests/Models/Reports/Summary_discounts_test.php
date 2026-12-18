@@ -23,9 +23,9 @@ class Summary_discounts_test extends CIUnitTestCase
         foreach ($malicious_symbols as $symbol) {
             $escaped = $this->escapeCurrencySymbol($symbol);
             
-            $this->assertStringNotContainsString('SLEEP', $escaped, "SQL injection attempt should be escaped: $symbol");
-            $this->assertStringNotContainsString('DROP', $escaped, "SQL injection attempt should be escaped: $symbol");
-            $this->assertStringNotContainsString(';', $escaped, "Query termination should be escaped: $symbol");
+            $this->assertStringNotContainsString('SLEEP', $escaped, "SQL injection attempt should be escaped: {$symbol}");
+            $this->assertStringNotContainsString('DROP', $escaped, "SQL injection attempt should be escaped: {$symbol}");
+            $this->assertStringNotContainsString(';', $escaped, "Query termination should be escaped: {$symbol}");
         }
     }
 
@@ -35,7 +35,7 @@ class Summary_discounts_test extends CIUnitTestCase
         
         foreach ($normal_symbols as $symbol) {
             $escaped = $this->escapeCurrencySymbol($symbol);
-            $this->assertNotEmpty($escaped, "Normal currency symbol should be preserved: $symbol");
+            $this->assertNotEmpty($escaped, "Normal currency symbol should be preserved: {$symbol}");
         }
     }
 

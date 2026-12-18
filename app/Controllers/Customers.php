@@ -168,7 +168,7 @@ class Customers extends Persons
 
         Events::trigger('customer_loaded', $customerId, []);
 
-        return view("customers/form", $data);
+        return view('customers/form', $data);
     }
 
     /**
@@ -223,20 +223,20 @@ class Customers extends Persons
             if ($customerId == NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => lang('Customers.successful_adding') . " $firstName $lastName",
+                    'message' => lang('Customers.successful_adding') . " {$firstName} {$lastName}",
                     'id'      => $customerData['person_id'],
                 ]);
             } else { // Existing customer
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => lang('Customers.successful_updating') . " $firstName $lastName",
+                    'message' => lang('Customers.successful_updating') . " {$firstName} {$lastName}",
                     'id'      => $customerId,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
-                'message' => lang('Customers.error_adding_updating') . " $firstName $lastName",
+                'message' => lang('Customers.error_adding_updating') . " {$firstName} {$lastName}",
                 'id'      => NEW_ENTRY,
             ]);
         }
@@ -305,7 +305,7 @@ class Customers extends Persons
     public function getCsv(): DownloadResponse
     {
         $name = 'importCustomers.csv';
-        $data = file_get_contents(WRITEPATH . "uploads/$name");
+        $data = file_get_contents(WRITEPATH . "uploads/{$name}");
         return $this->response->download($name, $data);
     }
 
@@ -389,7 +389,7 @@ class Customers extends Persons
 
                     if ($invalidated) {
                         $failCodes[] = $rowNumber;
-                        log_message('error', "Row $rowNumber was not imported: Either email or account number already exist or data was invalid.");
+                        log_message('error', "Row {$rowNumber} was not imported: Either email or account number already exist or data was invalid.");
                     } elseif ($this->customer->saveCustomer($personData, $customerData)) {
                         $customerIds[] = $customerData['person_id'];
                     } else {

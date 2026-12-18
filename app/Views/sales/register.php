@@ -381,7 +381,7 @@ helper('url');
                 <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.sub_total') ?></th>
                 <th style="width: 45%; text-align: right;"><?= to_currency($subtotal) ?></th>
             </tr>
-            <?php foreach ($taxes as $tax_group_index => $tax) { ?>
+            <?php foreach ($taxes as $tax) { ?>
                 <tr>
                     <th style="width: 55%;"><?= (float)$tax['tax_rate'] . '% ' . esc($tax['tax_group']) ?></th>
                     <th style="width: 45%; text-align: right;"><?= to_currency_tax($tax['sale_tax_amount']) ?></th>
@@ -455,7 +455,7 @@ helper('url');
                         $due_payment = false;
 
                         if (count($payments) > 0) {
-                            foreach ($payments as $payment_id => $payment) {
+                            foreach ($payments as $payment) {
                                 if ($payment['payment_type'] == lang(ucfirst($controller_name) . '.due')) {
                                     $due_payment = true;
                                 }

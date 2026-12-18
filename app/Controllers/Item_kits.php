@@ -139,7 +139,7 @@ class Item_kits extends Secure_Controller
         $data['selected_kit_item_id'] = $info->kit_item_id;
         $data['selected_kit_item'] = ($item_kit_id > 0 && isset($info->kit_item_id)) ? $info->item_name : '';
 
-        return view("item_kits/form", $data);
+        return view('item_kits/form', $data);
     }
 
     public function postSave(int $item_kit_id = NEW_ENTRY): ResponseInterface
@@ -171,7 +171,7 @@ class Item_kits extends Secure_Controller
                     $item_kit_items[] = [
                         'item_id'      => $item_id,
                         'quantity'     => $item_kit_qty === null ? 0 : parse_quantity($item_kit_qty),
-                        'kit_sequence' => $this->request->getPost("item_kit_seq[$item_id]") === null ? 0 : intval($this->request->getPost("item_kit_seq[$item_id]")),
+                        'kit_sequence' => $this->request->getPost("item_kit_seq[{$item_id}]") === null ? 0 : intval($this->request->getPost("item_kit_seq[{$item_id}]")),
                     ];
                 }
             }
@@ -266,6 +266,6 @@ class Item_kits extends Secure_Controller
         $data['barcode_config'] = $barcodeConfig;
 
         // Display barcodes
-        return view("barcodes/barcode_sheet", $data);
+        return view('barcodes/barcode_sheet', $data);
     }
 }

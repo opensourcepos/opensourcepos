@@ -119,7 +119,7 @@
 
         <?php
         $i = 0;
-        foreach ($tax_jurisdictions as $tax_jurisdiction => $tax_jurisdiction_data) {
+        foreach ($tax_jurisdictions as $tax_jurisdiction_data) {
         ?>
             $('<?= '#jurisdiction_name_' . ++$i ?>').rules("add", {
                 requireTaxJurisdiction: true,

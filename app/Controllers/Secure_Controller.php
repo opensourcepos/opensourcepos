@@ -18,7 +18,6 @@ use Config\Services;
  * @property module module
  * @property array global_view_data
  * @property session session
- *
  */
 class Secure_Controller extends BaseController
 {
@@ -39,7 +38,7 @@ class Secure_Controller extends BaseController
             !$this->employee->has_module_grant($module_id, $loggedInEmployeeInfo->person_id)
             || (isset($submodule_id) && !$this->employee->has_module_grant($submodule_id, $loggedInEmployeeInfo->person_id))
         ) {
-            throw new RedirectException("no_access/$module_id/$submodule_id");
+            throw new RedirectException("no_access/{$module_id}/{$submodule_id}");
         }
 
         // Load up global global_view_data visible to all the loaded views

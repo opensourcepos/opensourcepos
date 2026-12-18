@@ -143,7 +143,7 @@ class Sale_lib
         $keyboardShortcuts = [];
 
         foreach (self::KEY_SHORTCUT_DEFAULTS as $name => $default) {
-            $value = $this->config["key_$name"] ?? $default['value'];
+            $value = $this->config["key_{$name}"] ?? $default['value'];
             $parts = array_map('trim', explode('|', $value, 2));
             $keyboardShortcuts[$name] = [
                 'value' => $value,
@@ -250,7 +250,7 @@ class Sale_lib
     {
         // Loop through the cart items and delete temporary items specific to this sale
         $cart = $this->get_cart();
-        foreach ($cart as $line => $item) {
+        foreach ($cart as $item) {
             if ($item['item_type'] == ITEM_TEMP) {
                 $this->item->delete($item['item_id']);
             }

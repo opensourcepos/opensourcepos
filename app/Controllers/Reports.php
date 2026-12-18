@@ -518,7 +518,7 @@ class Reports extends Secure_Controller
 
     /**
      * Summary Discounts report
-     **/
+     */
     public function summary_discounts(string $start_date, string $end_date, string $sale_type, string $location_id = 'all', int $discount_type = 0): string
     {
         $this->clearCache();
@@ -1252,7 +1252,7 @@ class Reports extends Secure_Controller
 
         $customer_info = $this->customer->getInfo($customer_id);
         $customer_name = !empty($customer_info->company_name)
-            ? "[ $customer_info->company_name ]"
+            ? "[ {$customer_info->company_name} ]"
             : $customer_info->company_name;
 
         $data = [

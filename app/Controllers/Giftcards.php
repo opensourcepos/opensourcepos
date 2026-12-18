@@ -91,7 +91,7 @@ class Giftcards extends Secure_Controller
         $data['giftcard_id'] = $giftcard_id;
         $data['giftcard_value'] = $giftcard_info->value;
 
-        return view("giftcards/form", $data);
+        return view('giftcards/form', $data);
     }
 
     public function postSave(int $giftcard_id = NEW_ENTRY): ResponseInterface

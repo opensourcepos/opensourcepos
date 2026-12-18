@@ -11,9 +11,6 @@ use RuntimeException;
 
 class ConvertToCI4 extends Migration
 {
-    /**
-     * Constructor.
-     */
     public function __construct(?Forge $forge = null)
     {
         parent::__construct($forge);
