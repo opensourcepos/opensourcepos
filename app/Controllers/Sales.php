@@ -1046,7 +1046,7 @@ class Sales extends Secure_Controller
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 
-        if (!in_array($type, ['invoice', 'quote', 'receipt', 'work_order'], true)) {
+        if (!in_array($type, SALE_DOCUMENT_TYPES, true)) {
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => lang('Sales.invoice_unsent'), 'id' => $saleId]);
         }
 
