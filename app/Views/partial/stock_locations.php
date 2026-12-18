@@ -7,7 +7,7 @@
 <?php
 $i = 0;
 
-foreach ($stock_locations as $location => $locationData) {
+foreach ($stock_locations as $locationData) {
     $locationId = $locationData['location_id'];
     $locationName = $locationData['location_name'];
     ++$i;

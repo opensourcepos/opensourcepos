@@ -810,7 +810,7 @@ class Config extends Secure_Controller
             // All tables not available in post will be deleted now
             $deleted_tables = $this->dinner_table->get_all()->getResultArray();
 
-            foreach ($deleted_tables as $dinner_tables => $table) {
+            foreach ($deleted_tables as $table) {
                 if (!in_array($table['dinner_table_id'], $not_to_delete)) {
                     $this->dinner_table->delete($table['dinner_table_id']);
                 }
@@ -898,7 +898,7 @@ class Config extends Secure_Controller
             // All packages not available in post will be deleted now
             $deleted_packages = $this->customer_rewards->get_all()->getResultArray();
 
-            foreach ($deleted_packages as $customer_rewards => $reward_category) {
+            foreach ($deleted_packages as $reward_category) {
                 if (!in_array($reward_category['package_id'], $not_to_delete)) {
                     $this->customer_rewards->delete($reward_category['package_id']);
                 }

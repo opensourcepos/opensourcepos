@@ -130,7 +130,7 @@ class Tax_category extends Model
 
         $not_to_delete = [];
 
-        foreach ($array_save as $key => $value) {
+        foreach ($array_save as $value) {
             // Save or update
             $tax_category_data = [
                 'tax_category'       => $value['tax_category'],
@@ -150,7 +150,7 @@ class Tax_category extends Model
         // All entries not available in post will be deleted now
         $deleted_tax_categories = $this->get_all()->getResultArray();
 
-        foreach ($deleted_tax_categories as $key => $tax_category_data) {
+        foreach ($deleted_tax_categories as $tax_category_data) {
             if (!in_array($tax_category_data['tax_category_id'], $not_to_delete)) {
                 $this->delete($tax_category_data['tax_category_id']);
             }
