@@ -134,7 +134,7 @@ class Taxes extends Secure_Controller
         }
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($tax_code == NEW_ENTRY) {
             $data['tax_code'] = '';
@@ -216,7 +216,7 @@ class Taxes extends Secure_Controller
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($this->config['tax_included']) {
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_INCLUDED;
@@ -274,7 +274,7 @@ class Taxes extends Secure_Controller
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($this->config['tax_included']) {
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_INCLUDED;

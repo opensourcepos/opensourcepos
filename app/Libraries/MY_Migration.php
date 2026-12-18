@@ -12,7 +12,7 @@ class MY_Migration extends MigrationRunner
     public function isLatest(): bool
     {
         $latestVersion = $this->getLatestMigration();
-        $currentVersion = $this->getCurrentVersion();
+        $currentVersion = static::getCurrentVersion();
 
         return $latestVersion === $currentVersion;
     }
