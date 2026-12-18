@@ -1172,9 +1172,7 @@ final class ItemsControllerTest extends CIUnitTestCase
             $taxesData[] = ['name' => $csvRow['Tax 2 Name'], 'percent' => $csvRow['Tax 2 Percent']];
         }
 
-        if (!empty($taxesData)) {
-            $this->item_taxes->save_value($taxesData, $itemData['item_id']);
-        }
+        $this->item_taxes->save_value($taxesData, $itemData['item_id']);
 
         $locationId = 1;
         $quantity = 75;

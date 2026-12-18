@@ -570,7 +570,7 @@ final class security_helperTest extends CIUnitTestCase
         file_put_contents($this->envPath, "# blank\n");
         config('Encryption')->key = '';
 
-        $newKey = rotateEncryptionKey(null);
+        $newKey = rotateEncryptionKey();
 
         $this->assertGreaterThanOrEqual(64, strlen($newKey));
         $this->assertStringContainsString("encryption.key='{$newKey}'", (string) file_get_contents($this->envPath));
@@ -584,7 +584,7 @@ final class security_helperTest extends CIUnitTestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            rotateEncryptionKey(null);
+            rotateEncryptionKey();
         } finally {
             @rmdir($this->envPath);
         }

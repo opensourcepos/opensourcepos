@@ -269,6 +269,6 @@ final class EmployeeTest extends CIUnitTestCase
             ],
         );
 
-        $this->assertTrue((bool) $result);
+        $this->assertTrue($result);
     }
 }

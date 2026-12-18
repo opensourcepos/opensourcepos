@@ -38,7 +38,7 @@ trait DatabaseBootstrapTrait
 
     protected function resetDatabaseOnce(): void
     {
-        if (self::$doneBootstrap === true) {
+        if (self::$doneBootstrap) {
             return;
         }
 

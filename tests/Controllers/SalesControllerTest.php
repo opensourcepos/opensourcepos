@@ -1550,7 +1550,7 @@ final class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertSame((int) $cashierId, (int) $saleAfter['employee_id']);
+        $this->assertSame($cashierId, (int) $saleAfter['employee_id']);
 
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
         $this->assertArrayHasKey('payment_amount', $paymentAfter, 'Existing keys are: ' . implode(', ', array_keys($paymentAfter)));
@@ -1607,7 +1607,7 @@ final class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertSame((int) $managerId, (int) $saleAfter['employee_id']);
+        $this->assertSame($managerId, (int) $saleAfter['employee_id']);
     }
 
     public function testPostSave_AcceptsNonCashRefundTypeAndKeepsStoredPaymentAndCashRefund(): void
