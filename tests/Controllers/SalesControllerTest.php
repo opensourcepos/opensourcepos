@@ -1411,17 +1411,23 @@ class SalesControllerTest extends CIUnitTestCase
     {
         $cashierId = $this->createCashierEmployee();
         $suspendedSaleId = $this->createSuspendedSale($cashierId);
+        $saleModel = model(\App\Models\Sale::class);
+    
+        $this->assertSame(SUSPENDED, $saleModel->getSaleStatus($suspendedSaleId));
+    
         $this->loginAs($cashierId);
-
-        // Set the suspended_id in the session
-        $this->withSession(array_merge($this->session, ['suspended_id' => $suspendedSaleId]));
-
+        $this->withSession(array_merge($this->session, [
+            'suspended_id' => $suspendedSaleId,
+        ]));
+    
         $response = $this->post('/sales/discardSuspendedSale');
-
+    
         $this->assertTrue(
             in_array($response->response()->getStatusCode(), [200, 302], true),
-            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got '
+                . $response->response()->getStatusCode()
         );
+        $this->assertSame(CANCELED, $saleModel->getSaleStatus($suspendedSaleId));
     }
 
     /**
