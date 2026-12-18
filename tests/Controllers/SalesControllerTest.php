@@ -1724,8 +1724,9 @@ class SalesControllerTest extends CIUnitTestCase
         
         $response = $this->post('/sales/deletePayment/' . $paymentId);
 
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
             'POST /sales/deletePayment should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
     }
@@ -1741,8 +1742,9 @@ class SalesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/sales/deleteItem/1');
 
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
             'POST /sales/deleteItem should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
     }
@@ -1755,8 +1757,9 @@ class SalesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/sales/removeCustomer');
 
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
             'POST /sales/removeCustomer should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
     }
@@ -1776,10 +1779,10 @@ class SalesControllerTest extends CIUnitTestCase
     
         $response = $this->post('/sales/discardSuspendedSale');
     
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
-            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got '
-                . $response->response()->getStatusCode()
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
+            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
         $this->assertSame(CANCELED, $saleModel->getSaleStatus($suspendedSaleId));
     }
