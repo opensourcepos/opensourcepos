@@ -9,7 +9,7 @@ use RuntimeException;
 class FailingMigration
 {
     public function __construct(
-        private BaseConnection $db,
+        private readonly BaseConnection $db,
         private readonly Forge $forge,
     ) {
     }

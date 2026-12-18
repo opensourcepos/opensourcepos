@@ -31,7 +31,7 @@ trait FailedQueryConnectionTrait
      *
      * @return T
      */
-    protected function modelWithFailingQuery(string $class)
+    protected function modelWithFailingQuery(string $class): object
     {
         $model = new $class();
 

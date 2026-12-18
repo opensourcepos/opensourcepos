@@ -115,7 +115,7 @@ final class LanguageFilesTest extends CIUnitTestCase
 
     public function testSupportedLocales_MatchesLanguageDirectories(): void
     {
-        $appConfig = config('Config\App');
+        $appConfig = config(\Config\App::class);
         $languageRoot = realpath(__DIR__ . '/../app/Language');
         $dirs = array_map(basename(...), glob($languageRoot . '/*', GLOB_ONLYDIR));
 
