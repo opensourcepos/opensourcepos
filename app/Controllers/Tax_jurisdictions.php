@@ -62,7 +62,7 @@ class Tax_jurisdictions extends Secure_Controller
     {
         $data['tax_jurisdiction_info'] = $this->tax_jurisdiction->get_info($tax_jurisdiction_id);
 
-        return view("taxes/tax_jurisdiction_form", $data);
+        return view('taxes/tax_jurisdiction_form', $data);
     }
 
 

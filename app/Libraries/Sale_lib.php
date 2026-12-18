@@ -143,7 +143,7 @@ class Sale_lib
         $keyboardShortcuts = [];
 
         foreach (self::KEY_SHORTCUT_DEFAULTS as $name => $default) {
-            $value = $this->config["key_$name"] ?? $default['value'];
+            $value = $this->config["key_{$name}"] ?? $default['value'];
             $parts = array_map('trim', explode('|', $value, 2));
             $keyboardShortcuts[$name] = [
                 'value' => $value,

@@ -43,7 +43,7 @@ class ItemTest extends CIUnitTestCase
 
         foreach ($malicious_columns as $malicious) {
             $this->assertNotContains($malicious, Item::ALLOWED_SUGGESTIONS_COLUMNS,
-                "Malicious input should not be in allowed columns: $malicious");
+                "Malicious input should not be in allowed columns: {$malicious}");
         }
     }
 
@@ -54,7 +54,7 @@ class ItemTest extends CIUnitTestCase
 
         foreach ($valid_columns as $column) {
             $this->assertContains($column, Item::ALLOWED_SUGGESTIONS_COLUMNS,
-                "Valid column should be in allowed list: $column");
+                "Valid column should be in allowed list: {$column}");
         }
     }
 

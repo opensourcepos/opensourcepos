@@ -296,7 +296,7 @@ class Item extends Model
             }
         }
 
-        $builder->orderBy("MAX($sortColumn)", $order);
+        $builder->orderBy("MAX({$sortColumn})", $order);
     }
 
     /**
@@ -336,8 +336,8 @@ class Item extends Model
             }
             $column = $dateFormatEnabled ? 'DATE_FORMAT(trans_date, "%Y-%m-%d")' : 'trans_date';
             $builder->groupStart();
-            $builder->where("$column >=", $rangeStart);
-            $builder->where("$column <=", $rangeEnd);
+            $builder->where("{$column} >=", $rangeStart);
+            $builder->where("{$column} <=", $rangeEnd);
             $builder->groupEnd();
         };
 
@@ -400,7 +400,7 @@ class Item extends Model
                 $attributeValuesTable = $this->db->prefixTable('attribute_values');
                 $idBuilder->groupStart();
                 $idBuilder->like('attribute_values.attribute_value', $freeTextSearch);
-                $idBuilder->orLike(new RawSql("DATE_FORMAT($attributeValuesTable.attribute_date, $format)"), $freeTextSearch);
+                $idBuilder->orLike(new RawSql("DATE_FORMAT({$attributeValuesTable}.attribute_date, {$format})"), $freeTextSearch);
                 $idBuilder->orLike('attribute_values.attribute_decimal', $freeTextSearch);
                 $idBuilder->groupEnd();
             } else {
@@ -448,7 +448,7 @@ class Item extends Model
         if ($sort === 'quantity' && $filters['stock_location_id'] <= -1) {
             $itemQuantitiesTable = $this->db->prefixTable('item_quantities');
             $idBuilder->join(
-                "(SELECT item_id, SUM(quantity) AS total_quantity FROM $itemQuantitiesTable GROUP BY item_id) AS item_quantity_totals",
+                "(SELECT item_id, SUM(quantity) AS total_quantity FROM {$itemQuantitiesTable} GROUP BY item_id) AS item_quantity_totals",
                 'item_quantity_totals.item_id = items.item_id',
                 'left'
             );
@@ -521,7 +521,7 @@ class Item extends Model
         } elseif ($sortByQuantityAllLocations) {
             $itemQuantitiesTable = $this->db->prefixTable('item_quantities');
             $builder->join(
-                "(SELECT item_id, SUM(quantity) AS total_quantity FROM $itemQuantitiesTable GROUP BY item_id) AS item_quantity_totals",
+                "(SELECT item_id, SUM(quantity) AS total_quantity FROM {$itemQuantitiesTable} GROUP BY item_id) AS item_quantity_totals",
                 'item_quantity_totals.item_id = items.item_id',
                 'left'
             );
@@ -533,9 +533,9 @@ class Item extends Model
             $format = $this->db->escape(dateformat_mysql());
             $attributeLinksTable = $this->db->prefixTable('attribute_links');
             $attributeValuesTable = $this->db->prefixTable('attribute_values');
-            $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', $attributeLinksTable.definition_id, $attributeValuesTable.attribute_value) ORDER BY $attributeLinksTable.definition_id SEPARATOR '|') AS attribute_values");
-            $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', $attributeLinksTable.definition_id, DATE_FORMAT($attributeValuesTable.attribute_date, $format)) SEPARATOR '|') AS attribute_dtvalues");
-            $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', $attributeLinksTable.definition_id, $attributeValuesTable.attribute_decimal) SEPARATOR '|') AS attribute_dvalues");
+            $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', {$attributeLinksTable}.definition_id, {$attributeValuesTable}.attribute_value) ORDER BY {$attributeLinksTable}.definition_id SEPARATOR '|') AS attribute_values");
+            $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', {$attributeLinksTable}.definition_id, DATE_FORMAT({$attributeValuesTable}.attribute_date, {$format})) SEPARATOR '|') AS attribute_dtvalues");
+            $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', {$attributeLinksTable}.definition_id, {$attributeValuesTable}.attribute_decimal) SEPARATOR '|') AS attribute_dvalues");
             $builder->join('attribute_links', 'attribute_links.item_id = items.item_id AND attribute_links.receiving_id IS NULL AND attribute_links.sale_id IS NULL AND attribute_links.definition_id IN (' . implode(',', $definitionIds) . ')', 'left');
             $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id', 'left');
         }
@@ -756,7 +756,7 @@ class Item extends Model
         $builder->select('items.*');
         $builder->select('MAX(company_name) AS company_name');
         $builder->select('GROUP_CONCAT(DISTINCT CONCAT_WS(\'_\', definition_id, attribute_value) ORDER BY definition_id SEPARATOR \'|\') AS attribute_values');
-        $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, DATE_FORMAT(attribute_date, $format)) ORDER BY definition_id SEPARATOR '|') AS attribute_dtvalues");
+        $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, DATE_FORMAT(attribute_date, {$format})) ORDER BY definition_id SEPARATOR '|') AS attribute_dtvalues");
         $builder->select('GROUP_CONCAT(DISTINCT CONCAT_WS(\'_\', definition_id, attribute_decimal) ORDER BY definition_id SEPARATOR \'|\') AS attribute_dvalues');
         $builder->select('MAX(quantity) as quantity');
 

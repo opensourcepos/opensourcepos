@@ -83,7 +83,7 @@ class Cashups extends Secure_Controller
 
         $data['cash_ups_info'] = $cashUpsInfo;
 
-        return view("cashups/form", $data);
+        return view('cashups/form', $data);
     }
 
     private function buildEmployeeLookup(): array

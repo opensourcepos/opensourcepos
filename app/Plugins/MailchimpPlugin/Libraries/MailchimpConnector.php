@@ -83,7 +83,7 @@ class MailchimpConnector
 
         curl_setopt($ch, CURLOPT_URL, $this->buildRequestUrl($method, $httpVerb, $args));
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-        curl_setopt($ch, CURLOPT_USERPWD, "user:" . $this->apiKey);
+        curl_setopt($ch, CURLOPT_USERPWD, 'user:' . $this->apiKey);
         curl_setopt($ch, CURLOPT_USERAGENT, 'PHP-MCAPI/3.0');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 10);

@@ -43,7 +43,7 @@ class Giftcard extends Model
         $builder = $this->db->table('giftcards');
         $builder->select('CAST(giftcard_number AS UNSIGNED) AS giftcard_number');
         $builder->where('giftcard_number REGEXP \'^[0-9]+$\'');
-        $builder->orderBy("giftcard_number", "desc");
+        $builder->orderBy('giftcard_number', 'desc');
         $builder->limit(1);
 
         return $builder->get()->getRow();
@@ -359,7 +359,7 @@ class Giftcard extends Model
     {
         $value = str_replace('.', 'DE', $value);
         $random = bin2hex(openssl_random_pseudo_bytes(3));
-        $giftcardName = "$random-$value";
+        $giftcardName = "{$random}-{$value}";
 
         if ($this->exists_giftcard_name($giftcardName)) {
             $this->generate_unique_giftcard_name($value);
