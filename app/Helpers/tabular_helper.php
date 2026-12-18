@@ -147,7 +147,7 @@ function getSaleDataLastRow(ResultInterface $sales): array
     $sum_amount_tendered = 0;
     $sum_change_due = 0;
 
-    foreach ($sales->getResult() as $key => $sale) {
+    foreach ($sales->getResult() as $sale) {
         $sum_amount_due += $sale->amount_due;
         $sum_amount_tendered += $sale->amount_tendered;
         $sum_change_due += $sale->change_due;
@@ -170,7 +170,7 @@ function getSalesManagePaymentsSummary(array $payments): string
     $table = '<div id="report_summary">';
     $total = 0;
 
-    foreach ($payments as $key => $payment) {
+    foreach ($payments as $payment) {
         $amount = $payment['payment_amount'];
         $total = bcadd($total, $amount);
         $table .= '<div class="summary_row">' . $payment['payment_type'] . ': ' . to_currency($amount) . '</div>';
@@ -813,7 +813,7 @@ function get_expenses_data_last_row(object $expense): array
     $sum_amount_expense = 0;
     $sum_tax_amount_expense = 0;
 
-    foreach ($expense->getResult() as $key => $expense) {
+    foreach ($expense->getResult() as $expense) {
         $sum_amount_expense += $expense->amount;
         $sum_tax_amount_expense += $expense->tax_amount;
     }
@@ -833,7 +833,7 @@ function get_expenses_manage_payments_summary(array $payments, ResultInterface $
 {
     $table = '<div id="report_summary">';
 
-    foreach ($payments as $key => $payment) {
+    foreach ($payments as $payment) {
         $amount = $payment['amount'];
         $table .= '<div class="summary_row">' . $payment['payment_type'] . ': ' . to_currency($amount) . '</div>';
     }

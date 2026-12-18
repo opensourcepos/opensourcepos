@@ -46,7 +46,7 @@ class Migration_TaxAmount extends Migration
                 $this->db->query('RENAME TABLE ' . $this->db->prefixTable('sales_taxes') . ' TO ' . $this->db->prefixTable('sales_taxes_backup'));
                 $this->db->query('CREATE TABLE ' . $this->db->prefixTable('sales_taxes') . ' LIKE ' . $this->db->prefixTable('sales_taxes_backup'));
 
-                foreach ($unmigrated_invoices as $key => $unmigrated_invoice) {
+                foreach ($unmigrated_invoices as $unmigrated_invoice) {
                     $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id'], $tax_decimals, true);
                 }
                 $this->db->query('DROP TABLE ' . $this->db->prefixTable('sales_taxes_backup'));
@@ -149,7 +149,7 @@ class Migration_TaxAmount extends Migration
     {
         $builder = $this->db->table('sales_taxes');
 
-        foreach ($sales_taxes as $line => $sales_tax) {
+        foreach ($sales_taxes as $sales_tax) {
             $builder->insert($sales_tax);
         }
     }

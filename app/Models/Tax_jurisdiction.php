@@ -132,7 +132,7 @@ class Tax_jurisdiction extends Model
 
         $not_to_delete = [];
 
-        foreach ($array_save as $key => $value) {
+        foreach ($array_save as $value) {
             // Save or update
             $tax_jurisdiction_data = [
                 'jurisdiction_name'   => $value['jurisdiction_name'],
@@ -156,7 +156,7 @@ class Tax_jurisdiction extends Model
         // All entries not available in post will be deleted now
         $deleted_tax_jurisdictions = $this->get_all()->getResultArray();
 
-        foreach ($deleted_tax_jurisdictions as $key => $tax_jurisdiction_data) {
+        foreach ($deleted_tax_jurisdictions as $tax_jurisdiction_data) {
             if (!in_array($tax_jurisdiction_data['jurisdiction_id'], $not_to_delete)) {
                 $this->delete($tax_jurisdiction_data['jurisdiction_id']);
             }
