@@ -1809,7 +1809,7 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/deletePayment/' . $paymentId);
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }
@@ -1823,7 +1823,7 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/deleteItem/1');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }
@@ -1837,7 +1837,7 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/removeCustomer');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }
@@ -1851,7 +1851,7 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/discardSuspendedSale');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }

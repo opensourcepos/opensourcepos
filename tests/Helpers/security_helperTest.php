@@ -431,7 +431,7 @@ class security_helperTest extends CIUnitTestCase
 
         try {
             checkEncryption($conv);
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $threw = true;
         }
 
@@ -657,7 +657,7 @@ class security_helperTest extends CIUnitTestCase
 
         try {
             abortEncryptionConversion();
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $threw = true;
         } finally {
             @rmdir($this->backupPath);
