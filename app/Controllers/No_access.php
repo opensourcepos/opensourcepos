@@ -14,8 +14,8 @@ use Config\OSPOS;
  */
 class No_access extends BaseController
 {
-    private Employee $employee;
-    private Module $module;
+    private readonly Employee $employee;
+    private readonly Module $module;
 
     public function __construct()
     {

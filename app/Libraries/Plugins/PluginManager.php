@@ -15,9 +15,9 @@ class PluginManager
 {
     private array $plugins = [];
     private array $enabledPlugins = [];
-    private PluginConfig $configModel;
+    private readonly PluginConfig $configModel;
     private ?array $configCache = null;
-    private string $pluginsPath;
+    private readonly string $pluginsPath;
     private bool $eventsRegistered = false;
     private static bool $discovered = false;
     private static array $registeredNamespaces = [];

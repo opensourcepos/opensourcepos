@@ -11,9 +11,9 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Item_kits extends Secure_Controller
 {
-    private Item $item;
-    private Item_kit $item_kit;
-    private Item_kit_items $item_kit_items;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Item_kit_items $item_kit_items;
 
     public function __construct()
     {

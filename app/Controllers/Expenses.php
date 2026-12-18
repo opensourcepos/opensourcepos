@@ -9,8 +9,8 @@ use Config\OSPOS;
 
 class Expenses extends Secure_Controller
 {
-    private Expense $expense;
-    private Expense_category $expense_category;
+    private readonly Expense $expense;
+    private readonly Expense_category $expense_category;
 
     public function __construct()
     {

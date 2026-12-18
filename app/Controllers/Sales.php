@@ -29,19 +29,19 @@ use stdClass;
 class Sales extends Secure_Controller
 {
     protected $helpers = ['file'];
-    private Barcode_lib $barcode_lib;
-    private Email_lib $email_lib;
-    private Sale_lib $sale_lib;
-    private Tax_lib $tax_lib;
-    private Token_lib $token_lib;
-    private Customer $customer;
-    private Customer_rewards $customer_rewards;
-    private Dinner_table $dinner_table;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Email_lib $email_lib;
+    private readonly Sale_lib $sale_lib;
+    private readonly Tax_lib $tax_lib;
+    private readonly Token_lib $token_lib;
+    private readonly Customer $customer;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Dinner_table $dinner_table;
     protected Employee $employee;
-    private Item $item;
-    private Item_kit $item_kit;
-    private Sale $sale;
-    private Stock_location $stock_location;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Sale $sale;
+    private readonly Stock_location $stock_location;
     private array $config;
 
     public function __construct()

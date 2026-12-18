@@ -28,19 +28,19 @@ require_once('Secure_Controller.php');
 
 class Items extends Secure_Controller
 {
-    private BaseConnection $db;
-    private BaseHandler $image;
-    private Barcode_lib $barcode_lib;
-    private Item_lib $item_lib;
-    private Attribute $attribute;
-    private Inventory $inventory;
-    private Item $item;
-    private Item_kit $item_kit;
-    private Item_quantity $item_quantity;
-    private Item_taxes $item_taxes;
-    private Stock_location $stock_location;
-    private Supplier $supplier;
-    private Tax_category $tax_category;
+    private readonly BaseConnection $db;
+    private readonly BaseHandler $image;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Item_lib $item_lib;
+    private readonly Attribute $attribute;
+    private readonly Inventory $inventory;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Item_quantity $item_quantity;
+    private readonly Item_taxes $item_taxes;
+    private readonly Stock_location $stock_location;
+    private readonly Supplier $supplier;
+    private readonly Tax_category $tax_category;
     private array $config;
 
 

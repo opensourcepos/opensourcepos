@@ -19,7 +19,7 @@ class Migration_TaxAmount extends Migration
     public const YES = '1';
     public const VAT_TAX = '0';
     public const SALES_TAX = '1';
-    private Appconfig $appconfig;
+    private readonly Appconfig $appconfig;
 
     public function __construct()
     {

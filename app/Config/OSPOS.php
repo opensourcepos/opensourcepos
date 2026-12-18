@@ -16,7 +16,7 @@ class OSPOS extends BaseConfig
 {
     public array $settings = [];
     public string $commit_sha1 = 'dev';
-    private CacheInterface $cache;
+    private readonly CacheInterface $cache;
 
     public function __construct()
     {

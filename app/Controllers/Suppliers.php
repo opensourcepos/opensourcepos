@@ -7,7 +7,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Suppliers extends Persons
 {
-    private Supplier $supplier;
+    private readonly Supplier $supplier;
 
     public function __construct()
     {

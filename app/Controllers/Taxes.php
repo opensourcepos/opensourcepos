@@ -13,12 +13,12 @@ use Config\OSPOS;
 
 class Taxes extends Secure_Controller
 {
-    private array $config;
-    private Tax_lib $tax_lib;
-    private Tax $tax;
-    private Tax_category $tax_category;
-    private Tax_code $tax_code;
-    private Tax_jurisdiction $tax_jurisdiction;
+    private readonly array $config;
+    private readonly Tax_lib $tax_lib;
+    private readonly Tax $tax;
+    private readonly Tax_category $tax_category;
+    private readonly Tax_code $tax_code;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
 
     public function __construct()
     {

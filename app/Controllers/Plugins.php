@@ -10,7 +10,7 @@ use Throwable;
 
 class Plugins extends Secure_Controller
 {
-    private PluginManager $pluginManager;
+    private readonly PluginManager $pluginManager;
 
     public function __construct()
     {

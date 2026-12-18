@@ -28,20 +28,20 @@ use ReflectionException;
 class Config extends Secure_Controller
 {
     protected $helpers = ['security'];
-    private BaseConnection $db;
+    private readonly BaseConnection $db;
     private EncrypterInterface $encrypter;
-    private Barcode_lib $barcode_lib;
-    private Sale_lib $sale_lib;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Sale_lib $sale_lib;
     private Receiving_lib $receiving_lib;
-    private Tax_lib $tax_lib;
-    private Appconfig $appconfig;
-    private Attribute $attribute;
-    private Customer_rewards $customer_rewards;
-    private Dinner_table $dinner_table;
+    private readonly Tax_lib $tax_lib;
+    private readonly Appconfig $appconfig;
+    private readonly Attribute $attribute;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Dinner_table $dinner_table;
     protected Module $module;
-    private Stock_location $stock_location;
-    private Tax $tax;
-    private array $config;
+    private readonly Stock_location $stock_location;
+    private readonly Tax $tax;
+    private readonly array $config;
 
 
     public function __construct()

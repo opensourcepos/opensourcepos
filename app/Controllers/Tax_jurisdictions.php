@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
  */
 class Tax_jurisdictions extends Secure_Controller
 {
-    private Tax_jurisdiction $tax_jurisdiction;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
 
     public function __construct()
     {
