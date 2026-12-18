@@ -110,7 +110,7 @@ class Supplier extends Person
 
         if (parent::save_value($person_data, $supplier_id)) {
             $builder = $this->db->table('suppliers');
-            if ($supplier_id == NEW_ENTRY || !$this->exists($supplier_id)) {
+            if ($supplier_id === NEW_ENTRY || !$this->exists($supplier_id)) {
                 $supplier_data['person_id'] = $person_data['person_id'];
                 $success = $builder->insert($supplier_data);
             } else {

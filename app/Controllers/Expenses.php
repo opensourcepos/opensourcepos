@@ -145,7 +145,7 @@ class Expenses extends Secure_Controller
         $submitted_employee_id = $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT);
 
         if (!$this->employee->has_grant('employees', $current_employee_id)) {
-            if ($expense_id == NEW_ENTRY) {
+            if ($expense_id === NEW_ENTRY) {
                 $employee_id = $current_employee_id;
             } else {
                 $existing_expense = $this->expense->get_info($expense_id);
@@ -170,7 +170,7 @@ class Expenses extends Secure_Controller
 
         if ($this->expense->save_value($expense_data, $expense_id)) {
             // New Expense
-            if ($expense_id == NEW_ENTRY) {
+            if ($expense_id === NEW_ENTRY) {
                 return $this->response->setJSON(['success' => true, 'message' => lang('Expenses.successful_adding'), 'id' => $expense_data['expense_id']]);
             }
 

@@ -131,7 +131,7 @@ class Suppliers extends Persons
 
         if ($this->supplier->save_supplier($person_data, $supplier_data, $supplier_id)) {
             // New supplier
-            if ($supplier_id == NEW_ENTRY) {
+            if ($supplier_id === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Suppliers.successful_adding') . ' ' . $supplier_data['company_name'],

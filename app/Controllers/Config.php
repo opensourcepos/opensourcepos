@@ -94,7 +94,7 @@ class Config extends Secure_Controller
         foreach ($dir as $fileinfo) {
             // License files must be in couples: .version (name & version) & .license (license text)
             if ($fileinfo->isFile()) {
-                if ($fileinfo->getExtension() == 'version') {
+                if ($fileinfo->getExtension() === 'version') {
                     ++$i;
 
                     $basename = 'license/' . $fileinfo->getBasename('.version');
@@ -108,13 +108,13 @@ class Config extends Secure_Controller
                     } else {
                         $license[$i]['text'] = $license_text_file . ' file is missing';
                     }
-                } elseif ($fileinfo->getBasename() == 'composer.LICENSES') {
+                } elseif ($fileinfo->getBasename() === 'composer.LICENSES') {
                     // Set a flag to indicate that the composer.LICENSES file is available and needs to be attached at the end
                     $composer = true;
-                } elseif ($fileinfo->getBasename() == 'npm-prod.LICENSES') {
+                } elseif ($fileinfo->getBasename() === 'npm-prod.LICENSES') {
                     // Set a flag to indicate that the npm-prod.LICENSES file is available and needs to be attached at the end
                     $npmProd = true;
-                } elseif ($fileinfo->getBasename() == 'npm-dev.LICENSES') {
+                } elseif ($fileinfo->getBasename() === 'npm-dev.LICENSES') {
                     // Set a flag to indicate that the npm-dev.LICENSES file is available and needs to be attached at the end
                     $npmDev = true;
                 }
@@ -215,7 +215,7 @@ class Config extends Secure_Controller
         $dir = new DirectoryIterator('resources/bootswatch');
 
         foreach ($dir as $dirinfo) {
-            if ($dirinfo->isDir() && !$dirinfo->isDot() && $dirinfo->getFileName() != 'fonts') {
+            if ($dirinfo->isDir() && !$dirinfo->isDot() && $dirinfo->getFileName() !== 'fonts') {
                 $file = $dirinfo->getFileName();
                 $themes[$file] = ucfirst($file);
             }

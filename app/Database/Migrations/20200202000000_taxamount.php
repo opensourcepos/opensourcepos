@@ -33,7 +33,7 @@ class Migration_TaxAmount extends Migration
      */
     public function up(): void
     {
-        $tax_included = ($this->appconfig->get_value('tax_included', Migration_TaxAmount::YES) == Migration_TaxAmount::YES);
+        $tax_included = ($this->appconfig->get_value('tax_included', Migration_TaxAmount::YES) === Migration_TaxAmount::YES);
 
         if ($tax_included) {
             $tax_decimals = $this->appconfig->get_value('tax_decimals', 2);

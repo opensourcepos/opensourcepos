@@ -1025,7 +1025,7 @@ class Item extends Model
     private function append_label(string &$label, string $item_field_name, object $itemInfo): void
     {
         if ($item_field_name !== '') {
-            if ($label == '') {
+            if ($label === '') {
                 if ($item_field_name === 'name') {
                     $label .= implode(NAME_SEPARATOR, [$itemInfo->name, $itemInfo->pack_name]);
                 } else {

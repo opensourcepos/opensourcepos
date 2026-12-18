@@ -274,7 +274,7 @@ class Cashups extends Secure_Controller
         }
 
         // New cashup_id
-        if ($cashupId == NEW_ENTRY) {
+        if ($cashupId === NEW_ENTRY) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Cashups.successful_adding'), 'id' => $cashUpData['cashup_id']]);
         }
 

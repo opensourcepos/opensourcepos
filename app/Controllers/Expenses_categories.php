@@ -68,7 +68,7 @@ class Expenses_categories extends Secure_Controller
 
         if ($this->expense_category->save_value($expenseCategoryData, $expenseCategoryId)) {
             // New expense_category
-            if ($expenseCategoryId == NEW_ENTRY) {
+            if ($expenseCategoryId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Expenses_categories.successful_adding'),

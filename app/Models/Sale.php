@@ -385,7 +385,7 @@ class Sale extends Model
      */
     private function get_number_for_year(string $field, string $year = '', int $start_from = 0): int
     {
-        $year = $year == '' ? date('Y') : $year;
+        $year = $year === '' ? date('Y') : $year;
 
         $builder = $this->db->table('sales');
         $builder->select('COUNT( 1 ) AS number_year');
@@ -547,7 +547,7 @@ class Sale extends Model
         // Run these queries as a transaction, we want to make sure we do all or nothing
         $this->db->transStart();
 
-        if ($saleId != NEW_ENTRY) {
+        if ($saleId !== NEW_ENTRY) {
             if (!$this->lockSuspendedSale($saleId)) {
                 $this->db->transComplete();
 
@@ -558,7 +558,7 @@ class Sale extends Model
         }
 
         $builder = $this->db->table('sales');
-        if ($saleId == NEW_ENTRY) {
+        if ($saleId === NEW_ENTRY) {
             $builder->insert($salesData);
             $saleId = $this->db->insertID();
         } else {
@@ -673,7 +673,7 @@ class Sale extends Model
             $attribute->copy_attribute_links($itemData['item_id'], 'sale_id', $saleId);
         }
 
-        if ($customerId == NEW_ENTRY || $customer->taxable) {
+        if ($customerId === NEW_ENTRY || $customer->taxable) {
             $this->save_sales_tax($saleId, $salesTaxes[0]);
             $this->save_sales_items_taxes($saleId, $salesTaxes[1]);
         }
@@ -1000,7 +1000,7 @@ class Sale extends Model
             $payments[lang('Sales.rewards')] = lang('Sales.rewards');
         }
         $sale_lib = new Sale_lib();
-        if ($sale_lib->get_mode() == 'sale_work_order') {
+        if ($sale_lib->get_mode() === 'sale_work_order') {
             $payments[lang('Sales.cash_deposit')] = lang('Sales.cash_deposit');
             $payments[lang('Sales.credit_deposit')] = lang('Sales.credit_deposit');
         }
@@ -1263,7 +1263,7 @@ class Sale extends Model
      */
     public function get_dinner_table(int $saleId)
     {
-        if ($saleId == NEW_ENTRY) {
+        if ($saleId === NEW_ENTRY) {
             return null;
         }
 

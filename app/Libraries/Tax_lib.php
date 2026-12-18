@@ -90,14 +90,14 @@ class Tax_lib
         $itemTaxes = [];
 
         // Charge sales tax if customer is not selected (walk-in) or customer is flagged as taxable
-        if ($customerId == -1 || $customerInfo->taxable) {
+        if ($customerId === -1 || $customerInfo->taxable) {
             foreach ($cart as $line => $item) {
                 $taxed = false;
 
                 if (!$this->config['use_destination_based_tax']) {
                     // Start of current Base System tax calculations
 
-                    if ($saleId == -1) {
+                    if ($saleId === -1) {
                         $taxInfo = $this->itemTaxes->get_info($item['item_id']);
                     } else {
                         $taxInfo = $this->sale->get_sales_item_taxes($saleId, $item['item_id']);
@@ -290,7 +290,7 @@ class Tax_lib
         $taxCodeId = $this->get_applicable_tax_code($registerMode, $city, $state, $salesTaxCodeId);
 
         // If tax code cannot be determined or the price is zero then skip this item
-        if ($taxCodeId != -1 && $item['price'] != 0) {
+        if ($taxCodeId !== -1 && $item['price'] != 0) {
             $taxDecimals = tax_decimals();
 
             $taxDefinition = $this->tax->get_taxes($taxCodeId, $item['tax_category_id']);
@@ -354,7 +354,7 @@ class Tax_lib
         if ($registerMode === 'sale') {
             $salesTaxCodeId = $this->config['default_tax_code']; // Overrides customer assigned code
         } else {
-            if ($salesTaxCodeId == null || $salesTaxCodeId == 0) {
+            if ($salesTaxCodeId == null || $salesTaxCodeId === 0) {
                 $salesTaxCodeId = $this->tax_code->get_sales_tax_code($city, $state);
 
                 if ($salesTaxCodeId == null || $salesTaxCodeId == 0) {

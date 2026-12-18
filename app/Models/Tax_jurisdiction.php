@@ -108,7 +108,7 @@ class Tax_jurisdiction extends Model
     public function save_value(array &$jurisdiction_data, int $jurisdiction_id = NEW_ENTRY): bool
     {
         $builder = $this->db->table('tax_jurisdictions');
-        if ($jurisdiction_id == NEW_ENTRY || !$this->exists($jurisdiction_id)) {
+        if ($jurisdiction_id === NEW_ENTRY || !$this->exists($jurisdiction_id)) {
             if ($builder->insert($jurisdiction_data)) {
                 $jurisdiction_data['jurisdiction_id'] = $this->db->insertID();
                 return true;

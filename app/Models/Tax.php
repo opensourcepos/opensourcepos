@@ -165,7 +165,7 @@ class Tax extends Model
     public function save_value(array &$tax_rate_data, int $tax_rate_id = NEW_ENTRY): bool
     {
         $builder = $this->db->table('tax_rates');
-        if ($tax_rate_id == NEW_ENTRY || !$this->exists($tax_rate_id)) {
+        if ($tax_rate_id === NEW_ENTRY || !$this->exists($tax_rate_id)) {
             if ($builder->insert($tax_rate_data)) {
                 $tax_rate_data['tax_rate_id'] = $this->db->insertID();
 
@@ -266,7 +266,7 @@ class Tax extends Model
 
     public function get_tax_code_type_name(string $tax_code_type): string
     {
-        if ($tax_code_type == '0') {
+        if ($tax_code_type === '0') {
             return lang('Taxes.tax_included');
         }
         return lang('Taxes.tax_excluded');

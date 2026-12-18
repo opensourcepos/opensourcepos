@@ -96,7 +96,7 @@ class Sales extends Secure_Controller
             'only_invoices'     => lang('Sales.invoice_filter'),
             'selected_customer' => lang('Sales.selected_customer'),
         ];
-        if ($this->sale_lib->get_customer() != -1) {
+        if ($this->sale_lib->get_customer() !== -1) {
             $selectedFilters = ['selected_customer'];
             $data['customer_selected'] = true;
         } else {
@@ -196,7 +196,7 @@ class Sales extends Secure_Controller
             ? $this->request->getGet('term')
             : null;
 
-        if ($this->sale_lib->get_mode() == 'return') {
+        if ($this->sale_lib->get_mode() === 'return') {
             if (ctype_digit(trim($receipt))) {
                 $receipt = 'POS ' . trim($receipt);
             }
@@ -555,7 +555,7 @@ class Sales extends Secure_Controller
 
         // Check if any discount is assigned to the selected customer
         $customer_id = $this->sale_lib->get_customer();
-        if ($customer_id != NEW_ENTRY) {
+        if ($customer_id !== NEW_ENTRY) {
             // Load the customer discount if any
             $customer_discount = $this->customer->getInfo($customer_id)->discount;
             $customer_discount_type = $this->customer->getInfo($customer_id)->discount_type;
@@ -568,14 +568,14 @@ class Sales extends Secure_Controller
         $item_id_or_number_or_item_kit_or_receipt = $this->request->getPost('item', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $this->token_lib->parse_barcode($quantity, $price, $item_id_or_number_or_item_kit_or_receipt);
         $mode = $this->sale_lib->get_mode();
-        $quantity = ($mode == 'return') ? -$quantity : $quantity;
+        $quantity = ($mode === 'return') ? -$quantity : $quantity;
         $item_location = $this->sale_lib->get_sale_location();
 
-        if ($mode == 'return' && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
+        if ($mode === 'return' && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
             $item_id_or_number_or_item_kit_or_receipt = 'POS ' . trim($item_id_or_number_or_item_kit_or_receipt);
         }
 
-        if ($mode == 'return' && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
+        if ($mode === 'return' && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
             // Add kit item to order if one is assigned
@@ -672,7 +672,7 @@ class Sales extends Secure_Controller
             }
 
             // Return mode legitimately uses negative quantities for refunds
-            if ($this->sale_lib->get_mode() != 'return' && $quantity < 0) {
+            if ($this->sale_lib->get_mode() !== 'return' && $quantity < 0) {
                 $data['error'] = lang('Sales.negative_quantity_invalid');
                 return $this->reload($data);
             }
@@ -696,7 +696,7 @@ class Sales extends Secure_Controller
             // sales_change_price grant is enforced server-side here; the UI-only "change_price" flag must not be trusted
             $current_price = $this->sale_lib->get_cart()[$line]['price'] ?? null;
             $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
-            if ($current_price !== null && bccomp((string)$price, (string)$current_price, $precision) != 0 && !$this->employee->has_grant('sales_change_price', $employeeId)) {
+            if ($current_price !== null && bccomp((string)$price, (string)$current_price, $precision) !== 0 && !$this->employee->has_grant('sales_change_price', $employeeId)) {
                 $data['error'] = lang('Sales.not_authorized');
                 return $this->reload($data);
             }
@@ -826,7 +826,7 @@ class Sales extends Secure_Controller
         $data['non_cash_amount_due'] = $totals['amount_due'];
 
         // Prevent negative total sales (fraud/theft vector) - returns can have negative totals for legitimate refunds
-        if ($this->sale_lib->get_mode() != 'return' && bccomp($totals['total'], '0') < 0) {
+        if ($this->sale_lib->get_mode() !== 'return' && bccomp($totals['total'], '0') < 0) {
             $data['error'] = lang('Sales.negative_total_invalid');
             return $this->reload($data);
         }
@@ -878,7 +878,7 @@ class Sales extends Secure_Controller
                 // The user can retain the default encoded format or can manually override it.  It still passes through the rendering step.
                 $invoiceNumber = $this->token_lib->render($invoiceFormat);
             }
-            if ($saleId == NEW_ENTRY && $this->sale->check_invoice_number_exists($invoiceNumber)) {
+            if ($saleId === NEW_ENTRY && $this->sale->check_invoice_number_exists($invoiceNumber)) {
                 $data['error'] = lang('Sales.invoice_number_duplicate', [$invoiceNumber]);
                 return $this->reload($data);
             }
@@ -924,7 +924,7 @@ class Sales extends Secure_Controller
                 $workOrderFormat = $this->config['work_order_format'];
                 $workOrderNumber = $this->token_lib->render($workOrderFormat);
             }
-            if ($saleId == NEW_ENTRY && $this->sale->check_work_order_number_exists($workOrderNumber)) {
+            if ($saleId === NEW_ENTRY && $this->sale->check_work_order_number_exists($workOrderNumber)) {
                 $data['error'] = lang('Sales.work_order_number_duplicate');
                 return $this->reload($data);
             }
@@ -959,7 +959,7 @@ class Sales extends Secure_Controller
                 $quoteFormat = $this->config['sales_quote_format'];
                 $quoteNumber = $this->token_lib->render($quoteFormat);
             }
-            if ($saleId == NEW_ENTRY && $this->sale->check_quote_number_exists($quoteNumber)) {
+            if ($saleId === NEW_ENTRY && $this->sale->check_quote_number_exists($quoteNumber)) {
                 $data['error'] = lang('Sales.quote_number_duplicate');
                 return $this->reload($data);
             }
@@ -1127,7 +1127,7 @@ class Sales extends Secure_Controller
     {
         $customer_info = '';
 
-        if ($customer_id != NEW_ENTRY) {
+        if ($customer_id !== NEW_ENTRY) {
             $customer_info = $this->customer->getInfo($customer_id);
             $data['customer_id'] = $customer_id;
 
@@ -1254,16 +1254,16 @@ class Sales extends Secure_Controller
         $data['print_after_sale'] = false;
         $data['price_work_orders'] = false;
 
-        if ($this->sale_lib->get_mode() == 'sale_invoice') {
+        if ($this->sale_lib->get_mode() === 'sale_invoice') {
             $data['mode_label'] = lang('Sales.invoice');
             $data['customer_required'] = lang('Sales.customer_required');
-        } elseif ($this->sale_lib->get_mode() == 'sale_quote') {
+        } elseif ($this->sale_lib->get_mode() === 'sale_quote') {
             $data['mode_label'] = lang('Sales.quote');
             $data['customer_required'] = lang('Sales.customer_required');
-        } elseif ($this->sale_lib->get_mode() == 'sale_work_order') {
+        } elseif ($this->sale_lib->get_mode() === 'sale_work_order') {
             $data['mode_label'] = lang('Sales.work_order');
             $data['customer_required'] = lang('Sales.customer_required');
-        } elseif ($this->sale_lib->get_mode() == 'return') {
+        } elseif ($this->sale_lib->get_mode() === 'return') {
             $data['mode_label'] = lang('Sales.return');
             $data['customer_required'] = lang('Sales.customer_optional');
         } else {
@@ -1386,7 +1386,7 @@ class Sales extends Secure_Controller
         $temp_invoice_number = $this->sale_lib->get_invoice_number();
         $invoice_format = $this->config['sales_invoice_format'];
 
-        if ($temp_invoice_number == null || $temp_invoice_number == '') {
+        if ($temp_invoice_number == null || $temp_invoice_number === '') {
             $temp_invoice_number = $this->token_lib->render($invoice_format, [], false);
         }
 
@@ -1402,16 +1402,16 @@ class Sales extends Secure_Controller
         $data['keyboardShortcuts'] = $this->sale_lib->getKeyShortcuts();
 
     
-        if ($this->sale_lib->get_mode() == 'sale_invoice') {
+        if ($this->sale_lib->get_mode() === 'sale_invoice') {
             $data['mode_label'] = lang('Sales.invoice');
             $data['customer_required'] = lang('Sales.customer_required');
-        } elseif ($this->sale_lib->get_mode() == 'sale_quote') {
+        } elseif ($this->sale_lib->get_mode() === 'sale_quote') {
             $data['mode_label'] = lang('Sales.quote');
             $data['customer_required'] = lang('Sales.customer_required');
-        } elseif ($this->sale_lib->get_mode() == 'sale_work_order') {
+        } elseif ($this->sale_lib->get_mode() === 'sale_work_order') {
             $data['mode_label'] = lang('Sales.work_order');
             $data['customer_required'] = lang('Sales.customer_required');
-        } elseif ($this->sale_lib->get_mode() == 'return') {
+        } elseif ($this->sale_lib->get_mode() === 'return') {
             $data['mode_label'] = lang('Sales.return');
             $data['customer_required'] = lang('Sales.customer_optional');
         } else {
@@ -1534,7 +1534,7 @@ class Sales extends Secure_Controller
         if (!$hasGrant) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
-        $saleIds = $saleId == NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$saleId];
+        $saleIds = $saleId === NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$saleId];
         if ($this->sale->delete_list($saleIds, $employeeId, $updateInventory)) {
             return $this->response->setJSON([
                 'success' => true,
@@ -1553,7 +1553,7 @@ class Sales extends Secure_Controller
         if (!$hasGrant) {
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
-        $saleIds = $saleId == NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$saleId];
+        $saleIds = $saleId === NEW_ENTRY ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$saleId];
         if ($this->sale->restore_list($saleIds, $employeeId, $updateInventory)) {
             return $this->response->setJSON([
                 'success' => true,
@@ -1721,7 +1721,7 @@ class Sales extends Secure_Controller
     {
         $saleId = $this->sale_lib->get_sale_id();
 
-        if ($saleId == NEW_ENTRY || $saleId == '') {
+        if ($saleId === NEW_ENTRY || $saleId == '') {
             $this->sale_lib->remove_temp_items();
         } elseif ($this->sale->cancelSuspendedSale($saleId)) {
             $sale_type = $this->sale_lib->getSaleType();

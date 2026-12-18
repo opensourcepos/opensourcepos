@@ -125,7 +125,7 @@ class Employee extends Person
     public function save_employee(array &$person_data, array &$employee_data, array &$grants_data, int $employee_id = NEW_ENTRY): bool
     {
         $success = true;
-        $isNewEmployee = ($employee_id == NEW_ENTRY || !$this->exists($employee_id));
+        $isNewEmployee = ($employee_id === NEW_ENTRY || !$this->exists($employee_id));
         $grantChangeDisallowed = filter_var(getenv('DISALLOW_GRANT_CHANGE'), FILTER_VALIDATE_BOOLEAN);
 
         // Run these queries as a transaction, we want to make sure we do all or nothing

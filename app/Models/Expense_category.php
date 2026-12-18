@@ -106,7 +106,7 @@ class Expense_category extends Model
     {
         $builder = $this->db->table('expense_categories');
 
-        if ($expense_category_id == NEW_ENTRY || !$this->exists($expense_category_id)) {
+        if ($expense_category_id === NEW_ENTRY || !$this->exists($expense_category_id)) {
             if ($builder->insert($expense_category_data)) {
                 $expense_category_data['expense_category_id'] = $this->db->insertID();
 
