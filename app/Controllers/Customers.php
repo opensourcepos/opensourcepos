@@ -197,7 +197,7 @@ class Customers extends Persons
             'state'        => $this->request->getPost('state'),
             'zip'          => $this->request->getPost('zip'),
             'country'      => $this->request->getPost('country'),
-            'comments'     => $this->request->getPost('comments')
+            'comments'     => $this->request->getPost('comments'),
         ];
 
         $dateFormatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $this->request->getPost('date'));
@@ -213,7 +213,7 @@ class Customers extends Persons
             'taxable'           => $this->request->getPost('taxable') != null,
             'date'              => $dateFormatter->format('Y-m-d H:i:s'),
             'employee_id'       => $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT),
-            'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT)
+            'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->customer->saveCustomer($personData, $customerData, $customerId)) {
@@ -225,20 +225,20 @@ class Customers extends Persons
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Customers.successful_adding') . " $firstName $lastName",
-                    'id'      => $customerData['person_id']
+                    'id'      => $customerData['person_id'],
                 ]);
             } else { // Existing customer
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Customers.successful_updating') . " $firstName $lastName",
-                    'id'      => $customerId
+                    'id'      => $customerId,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Customers.error_adding_updating') . " $firstName $lastName",
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -290,7 +290,7 @@ class Customers extends Persons
         if ($count === count($customersToDelete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Customers.successful_deleted') . ' ' . $count . ' ' . lang('Customers.one_or_multiple')
+                'message' => lang('Customers.successful_deleted') . ' ' . $count . ' ' . lang('Customers.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Customers.cannot_be_deleted')]);
@@ -363,7 +363,7 @@ class Customers extends Persons
                             'state'        => $data[9],
                             'zip'          => $data[10],
                             'country'      => $data[11],
-                            'comments'     => $data[12]
+                            'comments'     => $data[12],
                         ];
 
                         $customerData = [
@@ -373,7 +373,7 @@ class Customers extends Persons
                             'discount_type' => $data[16],
                             'taxable'       => $data[17] == '' ? 0 : 1,
                             'date'          => date('Y-m-d H:i:s'),
-                            'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id
+                            'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id,
                         ];
                         $accountNumber = $data[14];
 

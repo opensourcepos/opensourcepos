@@ -23,7 +23,7 @@ class Tax_jurisdiction extends Model
         'reporting_authority',
         'tax_group_sequence',
         'cascade_sequence',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -142,7 +142,7 @@ class Tax_jurisdiction extends Model
                 'reporting_authority' => $value['reporting_authority'],
                 'tax_group_sequence'  => $value['tax_group_sequence'],
                 'cascade_sequence'    => $value['cascade_sequence'],
-                'deleted'             => '0'
+                'deleted'             => '0',
             ];
 
             $this->save_value($tax_jurisdiction_data, $value['jurisdiction_id']);
@@ -250,8 +250,8 @@ class Tax_jurisdiction extends Model
                 'reporting_authority' => '',
                 'tax_group_sequence'  => '',
                 'cascade_sequence'    => '',
-                'deleted'             => ''
-            ]
+                'deleted'             => '',
+            ],
         ];
     }
 }

@@ -20,7 +20,7 @@ class Tax extends Model
         'rate_tax_category_id',
         'rate_jurisdiction_id',
         'tax_rate',
-        'tax_rounding_code'
+        'tax_rounding_code',
     ];
 
     /**

@@ -19,7 +19,7 @@ class Supplier extends Person
         'tax_id',
         'deleted',
         'agency_name',
-        'category'
+        'category',
     ];
 
     /**
@@ -292,7 +292,7 @@ class Supplier extends Person
     {
         return [
             GOODS_SUPPLIER => lang('Suppliers.goods'),
-            COST_SUPPLIER => lang('Suppliers.cost')
+            COST_SUPPLIER => lang('Suppliers.cost'),
         ];
     }
 

@@ -25,7 +25,7 @@ class Employee extends Person
         'deleted',
         'hashversion',
         'language',
-        'language_code'
+        'language_code',
     ];
 
     public function __construct()
@@ -166,7 +166,7 @@ class Employee extends Person
                 $data = [
                     'permission_id' => $grant['permission_id'],
                     'person_id'     => $employee_id,
-                    'menu_group'    => $grant['menu_group']
+                    'menu_group'    => $grant['menu_group'],
                 ];
 
                 $success = $success && $this->db->table('grants')->insert($data);

@@ -22,7 +22,7 @@ class Summary_taxes extends Summary_report
             ['report_count' => lang('Reports.sales'), 'sorter' => 'number_sorter'],
             ['subtotal'     => lang('Reports.subtotal'), 'sorter' => 'number_sorter'],
             ['tax'          => lang('Reports.tax'), 'sorter' => 'number_sorter'],
-            ['total'        => lang('Reports.total'), 'sorter' => 'number_sorter']
+            ['total'        => lang('Reports.total'), 'sorter' => 'number_sorter'],
         ];
     }
 
@@ -120,7 +120,7 @@ class Summary_taxes extends Summary_report
             'subtotal' => round($subtotal, $decimals),
             'tax'      => round($tax, $decimals),
             'total'    => round($total, $decimals),
-            'count'    => $count
+            'count'    => $count,
         ];
     }
 }

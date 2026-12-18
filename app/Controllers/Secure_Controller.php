@@ -58,13 +58,13 @@ class Secure_Controller extends BaseController
         );
 
         $this->global_view_data = [
-            'allowed_modules' => $allowedModules
+            'allowed_modules' => $allowedModules,
         ];
 
         $this->global_view_data += [
             'user_info'       => $loggedInEmployeeInfo,
             'controller_name' => $module_id,
-            'config'          => $config
+            'config'          => $config,
         ];
         view('viewData', $this->global_view_data);
     }

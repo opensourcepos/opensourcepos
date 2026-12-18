@@ -28,7 +28,7 @@ class Customer extends Person
         'points',
         'date',
         'employee_id',
-        'consent'
+        'consent',
     ];
 
 
@@ -153,7 +153,7 @@ class Customer extends Person
             'MAX(sales_payments.payment_amount - sales_payments.cash_refund) AS max',
             'AVG(sales_payments.payment_amount - sales_payments.cash_refund) AS average',
             "ROUND(AVG(sales_items_temp.avg_discount), $totals_decimals) AS avg_discount",
-            "ROUND(SUM(sales_items_temp.quantity), $quantity_decimals) AS quantity"
+            "ROUND(SUM(sales_items_temp.quantity), $quantity_decimals) AS quantity",
         ]);
         $builder->join('sales_payments AS sales_payments', 'sales.sale_id = sales_payments.sale_id');
         $builder->join('sales_items_temp AS sales_items_temp', 'sales.sale_id = sales_items_temp.sale_id');
@@ -280,7 +280,7 @@ class Customer extends Person
                 'state'        => '',
                 'zip'          => '',
                 'country'      => '',
-                'comments'     => ''
+                'comments'     => '',
             ]);
 
             $builder = $this->db->table('customers');
@@ -296,7 +296,7 @@ class Customer extends Person
                 'package_id'        => null,
                 'points'            => null,
                 'sales_tax_code_id' => null,
-                'deleted'           => 1
+                'deleted'           => 1,
             ]);
         } else {
             $builder = $this->db->table('customers');
@@ -345,7 +345,7 @@ class Customer extends Person
         foreach ($builder->get()->getResult() as $row) {
             $suggestions[] = [
                 'value' => $row->person_id,
-                'label' => $row->first_name . ' ' . $row->last_name . (!empty($row->company_name) ? ' [' . $row->company_name . ']' : '') . (!empty($row->phone_number) ? ' [' . $row->phone_number . ']' : '')
+                'label' => $row->first_name . ' ' . $row->last_name . (!empty($row->company_name) ? ' [' . $row->company_name . ']' : '') . (!empty($row->phone_number) ? ' [' . $row->phone_number . ']' : ''),
             ];
         }
 

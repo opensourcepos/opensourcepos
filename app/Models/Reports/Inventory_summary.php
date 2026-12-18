@@ -27,7 +27,7 @@ class Inventory_summary extends Report
             ['location_name'     => lang('Reports.stock_location')],
             ['cost_price'        => lang('Reports.cost_price'), 'sorter' => 'number_sorter'],
             ['unit_price'        => lang('Reports.unit_price'), 'sorter' => 'number_sorter'],
-            ['subtotal'          => lang('Reports.sub_total_value'), 'sorter' => 'number_sorter']
+            ['subtotal'          => lang('Reports.sub_total_value'), 'sorter' => 'number_sorter'],
         ];
     }
 
@@ -82,7 +82,7 @@ class Inventory_summary extends Report
             'total_inventory_value'   => 0,
             'total_quantity'          => 0,
             'total_low_sell_quantity' => 0,
-            'total_retail'            => 0
+            'total_retail'            => 0,
         ];
 
         foreach ($inputs as $input) {
@@ -103,7 +103,7 @@ class Inventory_summary extends Report
         return [
             'all'            => lang('Reports.all'),
             'zero_and_less'  => lang('Reports.zero_and_less'),
-            'more_than_zero' => lang('Reports.more_than_zero')
+            'more_than_zero' => lang('Reports.more_than_zero'),
         ];
     }
 }

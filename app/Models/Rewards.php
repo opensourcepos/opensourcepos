@@ -17,7 +17,7 @@ class Rewards extends Model
     protected $allowedFields = [
         'sale_id',
         'earned',
-        'used'
+        'used',
     ];
 
     /**
