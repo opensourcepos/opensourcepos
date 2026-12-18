@@ -115,6 +115,7 @@ class ThrottleTest extends CIUnitTestCase
         $body = json_decode($result->getJSON(), true);
 
         $this->assertFalse($body['success']);
+        $this->assertArrayHasKey('message', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(lang('Login.too_many_attempts'), $body['message']);
     }
 

@@ -543,6 +543,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $db = \Config\Database::connect();
         $deleted = $db->table('employees')->where('person_id', $targetId)->get()->getRowArray();
         $this->assertNotNull($deleted, 'Target should still exist in DB');
+        $this->assertArrayHasKey('deleted', $deleted, 'Existing keys are: ' . implode(', ', array_keys($deleted)));
         $this->assertSame('1', $deleted['deleted'], 'Target should be soft-deleted');
     }
 

@@ -155,6 +155,7 @@ class CashupControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
+        $this->assertArrayHasKey('total', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('155.00', $result['total']);
     }
 

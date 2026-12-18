@@ -467,6 +467,7 @@ class security_helperTest extends CIUnitTestCase
 
         $this->assertNotSame('', $result);
         $this->assertStringContainsString("throttle.key='{$result}'", file_get_contents($this->envPath));
+        $this->assertArrayHasKey('throttle.key', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame($result, $_ENV['throttle.key']);
     }
 

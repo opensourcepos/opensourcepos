@@ -196,6 +196,7 @@ class SalesControllerTest extends CIUnitTestCase
         $response->assertStatus(403);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('message', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(lang('Sales.not_authorized'), $result['message']);
     }
 
@@ -281,6 +282,7 @@ class SalesControllerTest extends CIUnitTestCase
         $response->assertStatus(403);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('message', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(lang('Sales.not_authorized'), $result['message']);
     }
 
@@ -1400,6 +1402,7 @@ class SalesControllerTest extends CIUnitTestCase
 
         // Verify master name was not changed
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('name', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('TestItemChc7', $itemAfter['name']);
     }
 
@@ -1433,6 +1436,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('name', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('RENAMED BY AUTHORIZED USER', $itemAfter['name']);
     }
 
@@ -1465,6 +1469,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('item_number', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('STAND-CHC7C', $itemAfter['item_number']);
     }
 
@@ -1497,6 +1502,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('description', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('Orig desc', $itemAfter['description']);
     }
 
@@ -1552,6 +1558,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertSame((int) $cashierId, (int) $saleAfter['employee_id']);
 
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
+        $this->assertArrayHasKey('payment_amount', $paymentAfter, 'Existing keys are: ' . implode(', ', array_keys($paymentAfter)));
         $this->assertSame('10.00', $paymentAfter['payment_amount']);
     }
 
@@ -1652,6 +1659,7 @@ class SalesControllerTest extends CIUnitTestCase
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
         $this->assertEqualsWithDelta(100.00, (float) $paymentAfter['payment_amount'], 0.001);
         $this->assertEqualsWithDelta(20.00, (float) $paymentAfter['cash_refund'], 0.001);
+        $this->assertArrayHasKey('payment_type', $paymentAfter, 'Existing keys are: ' . implode(', ', array_keys($paymentAfter)));
         $this->assertSame(lang('Sales.cash'), $paymentAfter['payment_type']);
     }
 

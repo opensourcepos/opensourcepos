@@ -129,6 +129,7 @@ class LoginTest extends CIUnitTestCase
         $response->assertStatus(429);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('message', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(lang('Login.too_many_attempts'), $result['message']);
     }
 

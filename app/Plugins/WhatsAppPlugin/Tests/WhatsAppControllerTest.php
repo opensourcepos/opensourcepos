@@ -214,6 +214,7 @@ class WhatsAppControllerTest extends PluginTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertFalse($body['success']);
+        $this->assertArrayHasKey('message', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(lang('WhatsAppPlugin.no_phone'), $body['message']);
     }
 
@@ -247,6 +248,7 @@ class WhatsAppControllerTest extends PluginTestCase
 
         $this->assertSame(404, $response->getStatusCode());
         $this->assertFalse($body['success']);
+        $this->assertArrayHasKey('person_id', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(NEW_ENTRY, $body['person_id']);
         $this->assertCount(0, $calls);
     }
@@ -262,6 +264,7 @@ class WhatsAppControllerTest extends PluginTestCase
         $body     = $this->decode($response);
 
         $this->assertTrue($body['success']);
+        $this->assertArrayHasKey('person_id', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame($customerId, $body['person_id']);
         $this->assertCount(1, $calls);
         $this->assertSame('15552223333', json_decode($calls[0]['options']['body'], true)['to']);
@@ -281,11 +284,13 @@ class WhatsAppControllerTest extends PluginTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertTrue($body['success']);
+        $this->assertArrayHasKey('id', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame($saleId, $body['id']);
         $this->assertCount(2, $calls);
         $this->assertFileDoesNotExist($this->uploadedPath($calls));
         $payload = json_decode($calls[1]['options']['body'], true);
         $this->assertSame('media-1', $payload['document']['id']);
+        $this->assertArrayHasKey('to', $payload, 'Existing keys are: ' . implode(', ', array_keys($payload)));
         $this->assertSame('15554445555', $payload['to']);
     }
 

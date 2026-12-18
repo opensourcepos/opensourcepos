@@ -338,19 +338,24 @@ class WhatsAppPluginTest extends PluginTestCase
         $this->plugin->saveSettings(['token' => 'tok', 'phone_id' => '55']);
 
         $settings = $this->plugin->getSettings();
+        $this->assertArrayHasKey('token', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
 
         $this->assertSame('', $settings['token']);
+        $this->assertArrayHasKey('app_secret', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('', $settings['app_secret']);
         $this->assertTrue($settings['token_configured']);
         $this->assertFalse($settings['app_secret_configured']);
+        $this->assertArrayHasKey('phone_id', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('55', $settings['phone_id']);
     }
 
     public function testGetSettings_ReportsDefaultsBeforeAnythingIsSaved(): void
     {
         $settings = $this->plugin->getSettings();
+        $this->assertArrayHasKey('api_url', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
 
         $this->assertSame('https://graph.facebook.com', $settings['api_url']);
+        $this->assertArrayHasKey('api_version', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('v21.0', $settings['api_version']);
         $this->assertFalse($settings['token_configured']);
     }
