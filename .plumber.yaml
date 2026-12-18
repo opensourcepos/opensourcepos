@@ -1,0 +1,21 @@
+# Plumber configuration: the default controls, with the changes below.
+# Reference: https://getplumber.io/docs/cli
+extends: plumber:default
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      # Third-party actions the workflows here already use
+      trustedGithubActions:
+        - shivammathur/setup-php
+        - softprops/action-gh-release
+        - docker/setup-qemu-action
+        - docker/setup-buildx-action
+        - docker/login-action
+        - docker/build-push-action
+    tagMustBeProtected:
+      # Release tags have no ruleset yet, which only an admin can add
+      # (https://getplumber.io/docs/cli/issues/ISSUE-510).
+      # Delete these two lines once a tag ruleset exists.
+      enabled: false
