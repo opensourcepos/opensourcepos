@@ -207,13 +207,13 @@ class Migration_Sales_Tax_Data extends Migration
     {
         $amount = (float)$amount;
 
-        if ($rounding_mode == Migration_Sales_Tax_Data::ROUND_UP) {
+        if ($rounding_mode === Migration_Sales_Tax_Data::ROUND_UP) {
             $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_Sales_Tax_Data::ROUND_DOWN) {
+        } elseif ($rounding_mode === Migration_Sales_Tax_Data::ROUND_DOWN) {
             $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_Sales_Tax_Data::HALF_FIVE) {
+        } elseif ($rounding_mode === Migration_Sales_Tax_Data::HALF_FIVE) {
             $rounded_total = round($amount / 5) * 5;
         } else {
             $rounded_total = round($amount, $decimals, $rounding_mode);

@@ -46,7 +46,7 @@ class Item_kit extends Model
             // KIT #
             $pieces = explode(' ', $item_kit_id);
 
-            if ((count($pieces) == 2) && preg_match('/(KIT)/i', $pieces[0])) {
+            if ((count($pieces) === 2) && preg_match('/(KIT)/i', $pieces[0])) {
                 return $this->exists($pieces[1]);
             }
             return $this->item_number_exists($item_kit_id);

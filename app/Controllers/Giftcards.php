@@ -98,7 +98,7 @@ class Giftcards extends Secure_Controller
     {
         $giftcard_number = $this->request->getPost('giftcard_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-        if ($giftcard_id == NEW_ENTRY && trim($giftcard_number) == '') {
+        if ($giftcard_id == NEW_ENTRY && trim($giftcard_number) === '') {
             $giftcard_number = $this->giftcard->generate_unique_giftcard_name($giftcard_number);
         }
 

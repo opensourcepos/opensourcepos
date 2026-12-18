@@ -186,13 +186,13 @@ class Migration_TaxAmount extends Migration
     {
         $amount = (float)$amount;
 
-        if ($rounding_mode == Migration_TaxAmount::ROUND_UP) {
+        if ($rounding_mode === Migration_TaxAmount::ROUND_UP) {
             $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_TaxAmount::ROUND_DOWN) {
+        } elseif ($rounding_mode === Migration_TaxAmount::ROUND_DOWN) {
             $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_TaxAmount::HALF_FIVE) {
+        } elseif ($rounding_mode === Migration_TaxAmount::HALF_FIVE) {
             $rounded_total = round($amount / 5) * 5;
         } else {
             $rounded_total = round($amount, $decimals, $rounding_mode);

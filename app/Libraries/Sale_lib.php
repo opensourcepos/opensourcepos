@@ -643,7 +643,7 @@ class Sale_lib
         // 0 decimal -> 1 / 2 = 0.5, 1 decimals -> 0.1 / 2 = 0.05, 2 decimals -> 0.01 / 2 = 0.005
         $threshold = bcpow('10', (string)-totals_decimals()) / 2;
 
-        if ($this->get_mode() == 'return') {
+        if ($this->get_mode() === 'return') {
             $totals['payments_cover_total'] = $current_due > -$threshold;
         } else {
             $totals['payments_cover_total'] = $current_due < $threshold;

@@ -407,7 +407,7 @@ class Sale extends Model
             // POS #
             $pieces = explode(' ', trim($receiptSaleId));
 
-            if (count($pieces) == 2 && strtoupper($pieces[0]) === 'POS' && ctype_digit($pieces[1])) {
+            if (count($pieces) === 2 && strtoupper($pieces[0]) === 'POS' && ctype_digit($pieces[1])) {
                 return $this->exists((int)$pieces[1]);
             }
             if ($config['invoice_enable']) {
@@ -527,7 +527,7 @@ class Sale extends Model
 
         $itemQuantity = model(Item_quantity::class);
 
-        if (count($items) == 0) {
+        if (count($items) === 0) {
             return -1;
         }
 

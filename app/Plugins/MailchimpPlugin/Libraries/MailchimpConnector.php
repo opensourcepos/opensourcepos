@@ -57,7 +57,7 @@ class MailchimpConnector
      */
     private function buildRequestUrl(string $method, string $httpVerb = 'POST', array $args = []): string
     {
-        return $httpVerb == 'GET'
+        return $httpVerb === 'GET'
             ? $this->apiEndpoint . $method . '?' . http_build_query($args)
             : $this->apiEndpoint . $method;
     }

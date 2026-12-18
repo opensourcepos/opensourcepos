@@ -351,7 +351,7 @@ class Tax_lib
 
     public function get_applicable_tax_code(string $registerMode, string $city, string $state, int $salesTaxCodeId): int
     {
-        if ($registerMode == 'sale') {
+        if ($registerMode === 'sale') {
             $salesTaxCodeId = $this->config['default_tax_code']; // Overrides customer assigned code
         } else {
             if ($salesTaxCodeId == null || $salesTaxCodeId == 0) {

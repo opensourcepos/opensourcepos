@@ -53,13 +53,13 @@ class Rounding_mode
 
     public static function round_number(int $rounding_mode, float $amount, int $decimals): string
     {
-        if ($rounding_mode == Rounding_mode::ROUND_UP) {
+        if ($rounding_mode === Rounding_mode::ROUND_UP) {
             $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Rounding_mode::ROUND_DOWN) {
+        } elseif ($rounding_mode === Rounding_mode::ROUND_DOWN) {
             $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Rounding_mode::HALF_FIVE) {
+        } elseif ($rounding_mode === Rounding_mode::HALF_FIVE) {
             $rounded_total = round($amount / 5, $decimals, Rounding_mode::HALF_EVEN) * 5;
         } else {
             $rounded_total = round($amount, $decimals, $rounding_mode);

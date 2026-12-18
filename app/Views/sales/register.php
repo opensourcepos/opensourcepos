@@ -157,7 +157,7 @@ helper('url');
         </thead>
 
         <tbody id="cart_contents">
-            <?php if (count($cart) == 0) { ?>
+            <?php if (count($cart) === 0) { ?>
                 <tr>
                     <td colspan="8">
                         <div class="alert alert-dismissible alert-info"><?= lang(ucfirst($controller_name) . '.no_items_in_cart') ?></div>

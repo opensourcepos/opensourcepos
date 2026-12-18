@@ -1026,13 +1026,13 @@ class Item extends Model
     {
         if ($item_field_name !== '') {
             if ($label == '') {
-                if ($item_field_name == 'name') {
+                if ($item_field_name === 'name') {
                     $label .= implode(NAME_SEPARATOR, [$itemInfo->name, $itemInfo->pack_name]);
                 } else {
                     $label .= $itemInfo->{$item_field_name};
                 }
             } else {
-                if ($item_field_name == 'name') {
+                if ($item_field_name === 'name') {
                     $label .= implode(NAME_SEPARATOR, ['', $itemInfo->name, $itemInfo->pack_name]);
                 } else {
                     $label .= NAME_SEPARATOR . $itemInfo->{$item_field_name};
