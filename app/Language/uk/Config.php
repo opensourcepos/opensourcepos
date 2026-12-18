@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Адреса організації',
     'address_required'                          => 'Адреса організації - обов\'язкове поле.',

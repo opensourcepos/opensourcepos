@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'மின்னஞ்சல் கிளிக்',
     'activity_last_open'                => 'கடைசியாக திறந்த மின்னஞ்சல்',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Количество',
     'amount_number'              => 'Количество должно быть цифрами',

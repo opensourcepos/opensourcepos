@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Ik ben geen robot.',
     'go'                            => 'Aanmelden',

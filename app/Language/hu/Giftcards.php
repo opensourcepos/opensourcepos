@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Hozzáadás/levonás',
     'allow_alt_description'              => 'Alternativ leirás eng.',

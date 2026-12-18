@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'        => 'ເລກບັນຊີ',
     'agency_name'           => 'ຊື່ Agency',

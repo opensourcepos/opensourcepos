@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'Кнопка електронної пошти',
     'activity_last_open'                => 'Останній відкритий лист',

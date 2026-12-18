@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => '屬性設定值中不可含有「_」或「|」',
     'confirm_delete'                   => '您確定要刪除此屬性?',

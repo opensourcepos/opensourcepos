@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_exception'                          => 'விதிவிலக்கு சேர்க்கவும்',
     'cascade'                                => '(பல்நிலை) தொடர்பெருக்கி',

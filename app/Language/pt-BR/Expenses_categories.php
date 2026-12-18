@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Adicionar categoria',
     'cannot_be_deleted'                 => 'Não foi possível excluir a (s) despesa (s) de categoria',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Ajouter une catégorie',
     'cannot_be_deleted'                 => 'Impossible de supprimer la ou les dépenses de catégorie',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Codice Fiscale',
     'account_number_duplicate'      => 'Il numero dell\'account è già presente nel database.',

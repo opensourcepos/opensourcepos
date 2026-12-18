@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => 'Administrador de retiro',
     'admin_cashups_desc'         => 'Administrador de retiro',

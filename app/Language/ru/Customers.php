@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => '№ клиента',
     'account_number_duplicate'      => 'Номер клиента уже присутствует в базе данных.',

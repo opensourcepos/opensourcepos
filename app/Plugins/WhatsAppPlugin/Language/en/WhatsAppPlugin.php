@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'api_url'                          => 'API Base URL',
     'api_url_invalid'                  => 'The API Base URL must be an https://graph.facebook.com address.',

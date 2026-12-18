@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'first_name'            => 'ชื่อ',
     'last_name'             => 'นามสกุล',

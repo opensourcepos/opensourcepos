@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'إضافة نوع',
     'cannot_be_deleted'                 => 'فشلت عملية مسح نوع المصاريف',

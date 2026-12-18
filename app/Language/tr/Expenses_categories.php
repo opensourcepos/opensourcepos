@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Kategori ekleyin',
     'cannot_be_deleted'                 => 'Gider kategorisi silinemez',

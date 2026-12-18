@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'ელ-ფოსტის კლიკი',
     'activity_last_open'                => 'ბოლო გახსნილი ელ-ფოსტა',

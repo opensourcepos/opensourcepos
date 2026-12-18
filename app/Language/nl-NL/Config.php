@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Bedrijfsadres',
     'address_required'                          => 'Bedrijfsadres is een vereist veld.',

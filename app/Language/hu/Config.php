@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Cég cím',
     'address_required'                          => 'Cég cím kötelező mező',

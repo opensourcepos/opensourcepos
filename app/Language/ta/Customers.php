@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'கணக்கு #',
     'account_number_duplicate'      => 'இன்த கணக்கு எண் முன்பே டேய்ட்டாபேய்ஸ்இல்  உள்ளது',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'Jumătate în jos',
     'half_even'  => 'Jumătate par',
