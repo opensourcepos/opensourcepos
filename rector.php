@@ -8,6 +8,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\ParentTestClassConstructorRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
@@ -27,6 +28,8 @@ return RectorConfig::configure()
         InlineIfToExplicitIfRector::class,
     ])
     ->withSkip([
+        // arrays are easier to read in data providers
+        YieldDataProviderRector::class,
         // the constant is the tested value here, not the expected one
         FlipAssertRector::class => [
             __DIR__ . '/tests/Libraries/CI3SecretConverterTest.php',
