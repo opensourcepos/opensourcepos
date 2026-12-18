@@ -102,7 +102,7 @@ class Items extends Secure_Controller
     /**
      * Returns Items table data rows. This will be called with AJAX.
      * @noinspection PhpUnused
-     **/
+     */
     public function getSearch(): ResponseInterface
     {
         $search = $this->request->getGet('search', FILTER_SANITIZE_FULL_SPECIAL_CHARS);

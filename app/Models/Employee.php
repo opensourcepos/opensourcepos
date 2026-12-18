@@ -10,7 +10,6 @@ use stdClass;
  * Employee class
  *
  * @property session session
- *
  */
 class Employee extends Person
 {

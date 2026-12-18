@@ -5,10 +5,7 @@ namespace App\Models\Reports;
 use App\Models\Sale;
 
 /**
- *
- *
  * @property sale sale
- *
  */
 class Specific_customer extends Report
 {

@@ -12,7 +12,6 @@ use CodeIgniter\Session\Session;
  * @property employee employee
  * @property item item
  * @property session session
- *
  */
 class Stock_location extends Model
 {

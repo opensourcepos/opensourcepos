@@ -9,7 +9,6 @@ use stdClass;
 /**
  * Tax Jurisdiction class
  */
-
 class Tax_jurisdiction extends Model
 {
     protected $table = 'tax_jurisdictions';
@@ -48,7 +47,7 @@ class Tax_jurisdiction extends Model
         return $builder->countAllResults();
     }
 
-    /***
+    /*
      * Gets information about the particular record
      */
     public function get_info(int $jurisdiction_id): object

@@ -8,7 +8,6 @@ use App\Models\Sale;
  * Token_year_quote_count class
  *
  * @property sale sale
- *
  */
 class Token_year_quote_count extends Token
 {

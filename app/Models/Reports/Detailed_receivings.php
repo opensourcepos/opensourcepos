@@ -5,10 +5,7 @@ namespace App\Models\Reports;
 use App\Models\Receiving;
 
 /**
- *
- *
  * @property receiving receiving
- *
  */
 class Detailed_receivings extends Report
 {

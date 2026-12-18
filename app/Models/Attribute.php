@@ -737,7 +737,6 @@ class Attribute extends Model
         return $empty_obj;
     }
 
-
     public function getAttributeValues(int $itemId): array
     {
         $builder = $this->db->table('attribute_links');
@@ -999,9 +998,6 @@ class Attribute extends Model
         return $builder->update(['deleted' => DELETED]);
     }
 
-    /**
-     * Deletes attribute links by definition ID
-     */
     public function deleteAttributeLinksByDefinitionId(int|array $definitionId): void
     {
         if (!is_array($definitionId)) {
@@ -1076,7 +1072,6 @@ class Attribute extends Model
     }
 
     /**
-     *
      * @param array $attributes attributes that need to be fixed
      * @param string $definitionType This dictates what column should be populated in any new attribute_values that are created
      */

@@ -949,9 +949,6 @@ class Sale extends Model
         return $builder->get();
     }
 
-    /**
-     * Gets sale payments
-     */
     public function getSalePayments(int $saleId): ResultInterface
     {
         $builder = $this->db->table('sales_payments');

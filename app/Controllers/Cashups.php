@@ -305,9 +305,6 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON(['total' => to_currency_no_money($total)]);
     }
 
-    /**
-     * Calculate total
-     */
     private function calculateTotal(CashupAmounts $amounts): float
     {
         return $amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck;
