@@ -17,7 +17,7 @@ class Customer_rewards extends Model
     protected $allowedFields = [
         'package_name',
         'points_percent',
-        'deleted'
+        'deleted',
     ];
 
     public function exists(int $package_id): bool
@@ -25,7 +25,7 @@ class Customer_rewards extends Model
         $builder = $this->db->table('customers_packages');
         $builder->where('package_id', $package_id);
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     public function save_value(array $package_data, int $package_id): bool
@@ -33,7 +33,7 @@ class Customer_rewards extends Model
         $package_data_to_save = [
             'package_name'   => $package_data['package_name'],
             'deleted'        => 0,
-            'points_percent' => $package_data['points_percent']
+            'points_percent' => $package_data['points_percent'],
         ];
 
         if (!$this->exists($package_id)) {

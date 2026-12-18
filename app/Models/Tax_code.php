@@ -21,7 +21,7 @@ class Tax_code extends Model
         'tax_code_name',
         'city',
         'state',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -32,7 +32,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
         $builder->where('tax_code', $tax_code);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -67,7 +67,7 @@ class Tax_code extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_codes') as $field) {
-                $tax_code_obj->$field = null;
+                $tax_code_obj->{$field} = null;
             }
             return $tax_code_obj;
         }
@@ -139,7 +139,7 @@ class Tax_code extends Model
                 'tax_code_name' => $value['tax_code_name'],
                 'city'          => $value['city'],
                 'state'         => $value['state'],
-                'deleted'       => '0'
+                'deleted'       => '0',
             ];
             $this->save($tax_code_data);
             $not_to_delete[] = $tax_code_data['tax_code'];
@@ -300,8 +300,8 @@ class Tax_code extends Model
                 'tax_code_name' => '',
                 'city'          => '',
                 'state'         => '',
-                'deleted'       => 0
-            ]
+                'deleted'       => 0,
+            ],
         ];
     }
 }

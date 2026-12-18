@@ -5,10 +5,7 @@ namespace App\Models\Reports;
 use App\Models\Sale;
 
 /**
- *
- *
  * @property sale sale
- *
  */
 class Specific_discount extends Report
 {
@@ -35,7 +32,7 @@ class Specific_discount extends Report
                 ['cost'          => lang('Reports.cost'), 'sorter' => 'number_sorter'],
                 ['profit'        => lang('Reports.profit'), 'sorter' => 'number_sorter'],
                 ['payment_type'  => lang('Reports.payment_type'), 'sortable' => false],
-                ['comment'       => lang('Reports.comments')]
+                ['comment'       => lang('Reports.comments')],
             ],
             'details' => [
                 lang('Reports.name'),
@@ -48,12 +45,12 @@ class Specific_discount extends Report
                 lang('Reports.total'),
                 lang('Reports.cost'),
                 lang('Reports.profit'),
-                lang('Reports.discount')
+                lang('Reports.discount'),
             ],
             'details_rewards' => [
                 lang('Reports.used'),
-                lang('Reports.earned')
-            ]
+                lang('Reports.earned'),
+            ],
         ];
     }
 

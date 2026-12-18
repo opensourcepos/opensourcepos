@@ -27,7 +27,7 @@ class Person extends Model
         'zip',
         'country',
         'comments',
-        'gender'
+        'gender',
     ];
 
     /**
@@ -42,7 +42,7 @@ class Person extends Model
         $builder = $this->db->table('people');
         $builder->where('people.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -107,9 +107,9 @@ class Person extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -120,7 +120,6 @@ class Person extends Model
      * Gets information about people as an array of rows
      *
      * @param array $person_ids array of people identifiers
-     *
      */
     public function get_multiple_info(array $person_ids): ResultInterface
     {

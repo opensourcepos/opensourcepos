@@ -2,8 +2,6 @@
 
 namespace app\Libraries;
 
-use CodeIgniter\Encryption\Encryption;
-use CodeIgniter\Encryption\EncrypterInterface;
 use Config\OSPOS;
 use Config\Services;
 
@@ -13,7 +11,6 @@ use Config\Services;
  *
  * Library with utilities to send texts via SMS Gateway (requires proxy implementation)
  */
-
 class Sms_lib
 {
     /**

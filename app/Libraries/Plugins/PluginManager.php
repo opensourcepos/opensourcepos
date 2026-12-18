@@ -6,7 +6,6 @@ use App\Models\Module;
 use App\Models\Permission;
 use App\Models\PluginConfig;
 use App\Models\PluginMigrationModel;
-use CodeIgniter\Events\Events;
 use Config\Database;
 use Config\Services;
 use RuntimeException;

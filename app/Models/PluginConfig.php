@@ -24,7 +24,7 @@ class PluginConfig extends Model
         $builder = $this->db->table('plugin_config');
         $builder->where('plugin_id', $pluginId)->where('key', $key);
 
-        return ($builder->get()->getNumRows() === 1);
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function getValue(string $pluginId, string $key): ?string

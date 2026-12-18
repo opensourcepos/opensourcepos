@@ -90,7 +90,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => '1234567' // 7 characters
+            'password' => '1234567', // 7 characters
         ]);
 
         // Assert failure response
@@ -118,7 +118,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => 'pa$$w0rd' // Exactly 8 characters including special chars
+            'password' => 'pa$$w0rd', // Exactly 8 characters including special chars
         ]);
 
         // Assert success response
@@ -137,7 +137,7 @@ class HomeTest extends CIUnitTestCase
         $employee->change_password([
             'username' => 'admin',
             'password' => password_hash('pointofsale', PASSWORD_DEFAULT),
-            'hash_version' => 2
+            'hash_version' => 2,
         ], 1);
     }
 
@@ -153,7 +153,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => '' // Empty string
+            'password' => '', // Empty string
         ]);
 
         $response->assertStatus(200);
@@ -176,7 +176,7 @@ class HomeTest extends CIUnitTestCase
                 'employee_id' => 1,
                 'username' => 'admin',
                 'current_password' => 'pointofsale',
-                'password' => '        ' // 8 spaces: exactly meets the byte-length minimum
+                'password' => '        ', // 8 spaces: exactly meets the byte-length minimum
             ]);
 
             $response->assertStatus(200);
@@ -188,7 +188,7 @@ class HomeTest extends CIUnitTestCase
             $employee->change_password([
                 'username' => 'admin',
                 'password' => password_hash('pointofsale', PASSWORD_DEFAULT),
-                'hash_version' => 2
+                'hash_version' => 2,
             ], 1);
         }
     }
@@ -207,7 +207,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => $specialPassword
+            'password' => $specialPassword,
         ]);
 
         $response->assertStatus(200);
@@ -224,7 +224,7 @@ class HomeTest extends CIUnitTestCase
         $employee->change_password([
             'username' => 'admin',
             'password' => password_hash('pointofsale', PASSWORD_DEFAULT),
-            'hash_version' => 2
+            'hash_version' => 2,
         ], 1);
     }
 
@@ -244,7 +244,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => 'a' // Previously allowed due to bug
+            'password' => 'a', // Previously allowed due to bug
         ]);
 
         // This should now fail
@@ -266,8 +266,8 @@ class HomeTest extends CIUnitTestCase
             'grants' => [
                 ['permission_id' => 'home', 'menu_group' => 'office'],
                 ['permission_id' => 'office', 'menu_group' => 'office'],
-                ['permission_id' => 'config', 'menu_group' => 'office']
-            ]
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+            ],
         ]);
 
         $this->loginAs($employeeId);
@@ -284,7 +284,7 @@ class HomeTest extends CIUnitTestCase
             'grants' => [
                 ['permission_id' => 'home', 'menu_group' => 'office'],
                 ['permission_id' => 'config', 'menu_group' => 'office'],
-            ]
+            ],
         ]);
 
         $this->loginAs($employeeId);
@@ -378,7 +378,7 @@ class HomeTest extends CIUnitTestCase
         $response = $this->post('/home/save/1', [
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => 'hacked123'
+            'password' => 'hacked123',
         ]);
 
         $response->assertStatus(403);
@@ -417,7 +417,7 @@ class HomeTest extends CIUnitTestCase
         $response = $this->post('/home/save/' . $nonAdminId, [
             'username' => 'nonadminchangeown',
             'current_password' => 'password123',
-            'password' => 'newpassword123'
+            'password' => 'newpassword123',
         ]);
 
         $response->assertStatus(200);
@@ -542,7 +542,7 @@ class HomeTest extends CIUnitTestCase
         $otherUserId = $this->createNonAdminEmployee([
             'username' => 'otheruser',
             'email' => 'other@test.com',
-            'password' => 'password456'
+            'password' => 'password456',
         ]);
 
         $response = $this->get('/home/changePassword/' . $otherUserId);
@@ -562,13 +562,13 @@ class HomeTest extends CIUnitTestCase
         $victimId = $this->createNonAdminEmployee([
             'username' => 'victimuser',
             'email' => 'victim@test.com',
-            'password' => 'victimpass123'
+            'password' => 'victimpass123',
         ]);
 
         $response = $this->post('/home/save/' . $victimId, [
             'username' => 'victimuser',
             'current_password' => 'victimpass123',
-            'password' => 'hacked123456'
+            'password' => 'hacked123456',
         ]);
 
         $response->assertStatus(403);
@@ -596,7 +596,7 @@ class HomeTest extends CIUnitTestCase
         $nonAdminId = $this->createNonAdminEmployee([
             'username' => 'logoutnograntuser',
             'email' => 'logoutnograntuser@test.com',
-            'grants' => []
+            'grants' => [],
         ]);
         $this->loginAs($nonAdminId);
 
@@ -764,7 +764,7 @@ class HomeTest extends CIUnitTestCase
         $nonAdminId = $this->createNonAdminEmployee([
             'username' => 'nogranthome',
             'email' => 'nogranthome@test.com',
-            'grants' => []
+            'grants' => [],
         ]);
         $this->loginAs($nonAdminId);
 

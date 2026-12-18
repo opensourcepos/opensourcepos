@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use App\Models\Employee;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 
@@ -56,7 +56,7 @@ class ReportsControllerTest extends CIUnitTestCase
             'first_name'   => $overrides['first_name'] ?? 'NonAdmin',
             'last_name'    => $overrides['last_name'] ?? 'User',
             'email'        => $overrides['email'] ?? "nonadmin{$uniqueSuffix}@test.com",
-            'phone_number' => $overrides['phone_number'] ?? '555-1234'
+            'phone_number' => $overrides['phone_number'] ?? '555-1234',
         ];
 
         $employeeData = [
@@ -64,12 +64,12 @@ class ReportsControllerTest extends CIUnitTestCase
             'password'      => password_hash($overrides['password'] ?? 'password123', PASSWORD_DEFAULT),
             'hash_version'  => 2,
             'language_code' => 'en',
-            'language'      => 'english'
+            'language'      => 'english',
         ];
 
         $grantsData = $overrides['grants'] ?? [
             ['permission_id' => 'customers', 'menu_group' => 'home'],
-            ['permission_id' => 'sales', 'menu_group' => 'home']
+            ['permission_id' => 'sales', 'menu_group' => 'home'],
         ];
 
         $employeeModel = model(Employee::class);
@@ -103,8 +103,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'summarycustomersdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($nonAdminId);
 
@@ -126,8 +126,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'summarybypassdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($nonAdminId);
 
@@ -148,8 +148,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'detailedbypassdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($nonAdminId);
 
@@ -170,8 +170,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'reportviewer@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -191,8 +191,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'reportsindexviewer@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -245,8 +245,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'salesrowdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -266,8 +266,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'receivingsrowdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -287,8 +287,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'itemsalesinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -308,8 +308,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'itemsalesinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -333,8 +333,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificreportviewer@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -358,8 +358,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificcustinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -380,8 +380,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificcustinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -401,8 +401,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificempinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -423,8 +423,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificempinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_employees', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_employees', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -444,8 +444,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificsupinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -466,8 +466,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificsupinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_suppliers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_suppliers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -485,8 +485,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'capsbypassdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_inventory', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_inventory', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -502,8 +502,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'capsbypassallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 

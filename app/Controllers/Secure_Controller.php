@@ -6,7 +6,6 @@ use App\Models\Employee;
 use App\Models\Module;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
-use CodeIgniter\Model;
 use CodeIgniter\Session\Session;
 use Config\OSPOS;
 use Config\Services;
@@ -19,7 +18,6 @@ use Config\Services;
  * @property module module
  * @property array global_view_data
  * @property session session
- *
  */
 class Secure_Controller extends BaseController
 {
@@ -40,7 +38,7 @@ class Secure_Controller extends BaseController
             !$this->employee->has_module_grant($module_id, $loggedInEmployeeInfo->person_id)
             || (isset($submodule_id) && !$this->employee->has_module_grant($submodule_id, $loggedInEmployeeInfo->person_id))
         ) {
-            throw new RedirectException("no_access/$module_id/$submodule_id");
+            throw new RedirectException("no_access/{$module_id}/{$submodule_id}");
         }
 
         // Load up global global_view_data visible to all the loaded views
@@ -58,13 +56,13 @@ class Secure_Controller extends BaseController
         );
 
         $this->global_view_data = [
-            'allowed_modules' => $allowedModules
+            'allowed_modules' => $allowedModules,
         ];
 
         $this->global_view_data += [
             'user_info'       => $loggedInEmployeeInfo,
             'controller_name' => $module_id,
-            'config'          => $config
+            'config'          => $config,
         ];
         view('viewData', $this->global_view_data);
     }

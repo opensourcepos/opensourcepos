@@ -61,3 +61,7 @@ To test the build workflow:
 1. Add the required secrets
 2. Push to master or create a PR
 3. Monitor the Actions tab in GitHub
+
+## Action lockfile
+
+The commit of every action the workflows use is recorded in `.github/workflows/actions.lock`, and the runner uses that commit. After adding a workflow or changing a `uses:` line, run `gh actions-lock` at the repository root and commit the updated lockfile with the change. It is a GitHub CLI extension: `gh extension install github/gh-actions-lock`. See [GitHub's how-to](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies).

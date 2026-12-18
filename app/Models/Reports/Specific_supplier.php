@@ -5,10 +5,7 @@ namespace App\Models\Reports;
 use App\Models\Sale;
 
 /**
- *
- *
  * @property sale sale
- *
  */
 class Specific_supplier extends Report
 {
@@ -37,7 +34,7 @@ class Specific_supplier extends Report
             ['total'       => lang('Reports.total'), 'sorter' => 'number_sorter'],
             ['cost'        => lang('Reports.cost'), 'sorter' => 'number_sorter'],
             ['profit'      => lang('Reports.profit'), 'sorter' => 'number_sorter'],
-            ['discount'    => lang('Reports.discount')]
+            ['discount'    => lang('Reports.discount')],
         ];
     }
 

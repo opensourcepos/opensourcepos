@@ -7,7 +7,6 @@ use CodeIgniter\Model;
 /**
  * Rewards class
  */
-
 class Rewards extends Model
 {
     protected $table = 'sales_reward_points';
@@ -17,7 +16,7 @@ class Rewards extends Model
     protected $allowedFields = [
         'sale_id',
         'earned',
-        'used'
+        'used',
     ];
 
     /**

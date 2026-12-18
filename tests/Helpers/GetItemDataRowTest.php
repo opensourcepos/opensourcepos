@@ -53,7 +53,7 @@ class GetItemDataRowTest extends CIUnitTestCase
         ];
 
         foreach (array_merge($defaults, $overrides) as $key => $value) {
-            $item->$key = $value;
+            $item->{$key} = $value;
         }
 
         return $item;
