@@ -269,7 +269,7 @@ class Items extends Secure_Controller
         // Handle both legacy pipe-separated and current comma-separated formats
         // Fallback to types that GD library can process for thumbnail generation
         $allowedTypes = $this->config['image_allowed_types'] ?? 'jpg,jpeg,gif,png,webp,bmp,tif,tiff';
-        $allowedExtensions = strpos($allowedTypes, '|') !== false
+        $allowedExtensions = str_contains($allowedTypes, '|')
             ? explode('|', $allowedTypes)
             : explode(',', $allowedTypes);
 
