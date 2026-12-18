@@ -227,7 +227,7 @@ class Receiving_lib
         } else {
             $receivingQuantityChoices = [
                 to_quantity_decimals($itemInfo->receiving_quantity) => 'x' . to_quantity_decimals($itemInfo->receiving_quantity),
-                1 => 'x1'
+                1 => 'x1',
             ];
         }
 
@@ -258,8 +258,8 @@ class Receiving_lib
                 'price'                      => $price,
                 'receiving_quantity'         => $receivingQuantity,
                 'receiving_quantity_choices' => $receivingQuantityChoices,
-                'total'                      => $this->get_item_total($quantity, $price, $discount, $discountType, $receivingQuantity)
-            ]
+                'total'                      => $this->get_item_total($quantity, $price, $discount, $discountType, $receivingQuantity),
+            ],
         ];
 
         if ($itemAlreadyInSale) {
@@ -312,7 +312,7 @@ class Receiving_lib
         // RECV #
         $pieces = explode(' ', $receiptReceivingId);
 
-        if (preg_match("/(RECV|KIT)/", $pieces[0])) {
+        if (preg_match('/(RECV|KIT)/', $pieces[0])) {
             $receivingId = $pieces[1];
         } else {
             $receivingId = $this->receiving->get_receiving_by_reference($receiptReceivingId)->getRow()->receiving_id;

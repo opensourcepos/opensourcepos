@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Employee;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use CodeIgniter\Config\Services;
-use App\Models\Employee;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
-use Tests\Support\ItemFixtureTrait;
 use Tests\Support\EmployeeFixtureTrait;
+use Tests\Support\ItemFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
 
 /**
@@ -274,7 +275,7 @@ class SalesControllerTest extends CIUnitTestCase
             'invoice_number'    => '',
             'number_of_payments'=> 0,
             'payment_type_new'  => '--',
-            'payment_amount_new'=> ''
+            'payment_amount_new'=> '',
         ]);
 
         $response->assertStatus(403);
@@ -1326,7 +1327,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $reportId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $paymentId,
@@ -1382,7 +1383,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $managerId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $paymentId,
@@ -1426,7 +1427,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $managerId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $paymentId,
@@ -1475,7 +1476,7 @@ class SalesControllerTest extends CIUnitTestCase
         $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
         $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
 
-        $response = $this->post("/sales/save/$saleId", [
+        $response = $this->post("/sales/save/{$saleId}", [
             'date' => $date, 'employee_id' => (string) $managerId,
             'number_of_payments' => '1',
             'payment_id_0' => (string) $storedPaymentId,
@@ -1499,5 +1500,140 @@ class SalesControllerTest extends CIUnitTestCase
 
         $this->assertEqualsWithDelta(50.00, (float) $payments[1]['payment_amount'], 0.001);
         $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
+    }
+
+    /**
+     * Test that POST endpoints work correctly after CSRF fix.
+     */
+    public function testPostDeletePayment_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        // Create a payment first
+        $paymentId = base64url_encode('test_payment_123');
+        
+        $response = $this->post('/sales/deletePayment/' . $paymentId);
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deletePayment should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
+    }
+
+    public function testPostDeleteItem_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        // Seed a complete cart line in the session (mirrors Sale_lib::add_item shape)
+        $this->seedCartLine(1, '10.0', 1);
+
+        $response = $this->post('/sales/deleteItem/1');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deleteItem should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
+    }
+
+    public function testPostRemoveCustomer_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->post('/sales/removeCustomer');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/removeCustomer should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
+    }
+
+    public function testPostDiscardSuspendedSale_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $suspendedSaleId = $this->createSuspendedSale($cashierId);
+        $saleModel = model(\App\Models\Sale::class);
+    
+        $this->assertSame(SUSPENDED, $saleModel->getSaleStatus($suspendedSaleId));
+    
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, [
+            'suspended_id' => $suspendedSaleId,
+        ]));
+    
+        $response = $this->post('/sales/discardSuspendedSale');
+    
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got '
+                . $response->response()->getStatusCode()
+        );
+        $this->assertSame(CANCELED, $saleModel->getSaleStatus($suspendedSaleId));
+    }
+
+    /**
+     * Test that GET endpoints are no longer accessible (CSRF protection).
+     */
+    public function testGetDeletePayment_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $paymentId = base64url_encode('test_payment_123');
+        
+        try {
+            $response = $this->get('/sales/deletePayment/' . $paymentId);
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function testGetDeleteItem_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        try {
+            $response = $this->get('/sales/deleteItem/1');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function testGetRemoveCustomer_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        try {
+            $response = $this->get('/sales/removeCustomer');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function testGetDiscardSuspendedSale_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        try {
+            $response = $this->get('/sales/discardSuspendedSale');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
     }
 }

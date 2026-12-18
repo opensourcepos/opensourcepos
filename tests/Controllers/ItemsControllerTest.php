@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Models\Attribute;
+use App\Models\Inventory;
+use App\Models\Item;
+use App\Models\Item_quantity;
+use App\Models\Item_taxes;
+use App\Models\Stock_location;
+use App\Models\Supplier;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Database\Config;
+use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 use Config\OSPOS;
-use App\Models\Item;
-use App\Models\Item_quantity;
-use App\Models\Inventory;
-use App\Models\Item_taxes;
-use App\Models\Attribute;
-use App\Models\Stock_location;
-use App\Models\Supplier;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
@@ -134,7 +136,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->loginAsItemsEmployee($employeeId);
 
         $postData = $this->baseItemPostData();
-        $postData['tax_names'] = ["Impôt, incl."];
+        $postData['tax_names'] = ['Impôt, incl.'];
 
         $response = $this->post('/items/save', $postData);
 
@@ -184,7 +186,7 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $response = $this->post('/items/bulkupdate', [
             'item_ids'     => '1',
-            'tax_names'    => ["Impôt, incl."],
+            'tax_names'    => ['Impôt, incl.'],
             'tax_percents' => ['5'],
         ]);
 
@@ -500,7 +502,7 @@ class ItemsControllerTest extends CIUnitTestCase
     public function testBomExists(): void
     {
         $bom = pack('CCC', 0xef, 0xbb, 0xbf);
-        $contentWithBom = $bom . "test content";
+        $contentWithBom = $bom . 'test content';
 
         $tempFile = tempnam(sys_get_temp_dir(), 'bom_test_');
         file_put_contents($tempFile, $contentWithBom);
@@ -515,7 +517,7 @@ class ItemsControllerTest extends CIUnitTestCase
 
     public function testBomNotExists(): void
     {
-        $contentWithoutBom = "test content without BOM";
+        $contentWithoutBom = 'test content without BOM';
 
         $tempFile = tempnam(sys_get_temp_dir(), 'no_bom_test_');
         file_put_contents($tempFile, $contentWithoutBom);
@@ -542,7 +544,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'item_number' => 'CSV-ITEM-001',
             'allow_alt_description' => 0,
             'is_serialized' => 0,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -573,7 +575,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'cost_price' => 5.00,
             'unit_price' => 10.00,
             'reorder_level' => 2,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -584,7 +586,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $itemQuantityData = [
             'item_id' => $itemData['item_id'],
             'location_id' => $locationId,
-            'quantity' => $quantity
+            'quantity' => $quantity,
         ];
 
         $result = $this->item_quantity->save_value($itemQuantityData, $itemData['item_id'], $locationId);
@@ -603,7 +605,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 5.00,
             'unit_price' => 10.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -613,7 +615,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'trans_items' => $itemData['item_id'],
             'trans_location' => 1,
             'trans_comment' => 'CSV Import',
-            'trans_user' => 1
+            'trans_user' => 1,
         ];
 
         $transId = $this->inventory->insert($inventoryData);
@@ -637,14 +639,14 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 100.00,
             'unit_price' => 150.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
 
         $taxesData = [
             ['name' => 'VAT', 'percent' => 20],
-            ['name' => 'GST', 'percent' => 10]
+            ['name' => 'GST', 'percent' => 10],
         ];
 
         $result = $this->item_taxes->save_value($taxesData, $itemData['item_id']);
@@ -678,7 +680,7 @@ class ItemsControllerTest extends CIUnitTestCase
                 'Item has Serial Number' => '0',
                 'Image' => '',
                 'HSN' => '',
-                'location_Warehouse' => '100'
+                'location_Warehouse' => '100',
             ],
             [
                 'Id' => '',
@@ -698,8 +700,8 @@ class ItemsControllerTest extends CIUnitTestCase
                 'Item has Serial Number' => '0',
                 'Image' => '',
                 'HSN' => '',
-                'location_Warehouse' => '50'
-            ]
+                'location_Warehouse' => '50',
+            ],
         ];
 
         foreach ($csvData as $row) {
@@ -714,7 +716,7 @@ class ItemsControllerTest extends CIUnitTestCase
                 'item_number' => $row['Barcode'] ?: null,
                 'allow_alt_description' => empty($row['Allow Alt Description']) ? '0' : '1',
                 'is_serialized' => empty($row['Item has Serial Number']) ? '0' : '1',
-                'deleted' => false
+                'deleted' => false,
             ];
 
             $this->assertTrue($this->item->save_value($itemData));
@@ -738,7 +740,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Original Category',
             'cost_price' => 10.00,
             'unit_price' => 20.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($originalData));
@@ -751,7 +753,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'unit_price' => 30.00,
             'description' => 'New description',
             'reorder_level' => 10,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($updatedData, $updatedData['item_id']));
@@ -772,7 +774,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Original Category',
             'cost_price' => '10.00',
             'unit_price' => '20.00',
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($originalData));
@@ -781,7 +783,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'definition_name' => 'Color',
             'definition_type' => TEXT,
             'definition_flags' => 0,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->attribute->saveDefinition($definitionData));
@@ -818,7 +820,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 10.00,
             'unit_price' => 20.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -827,7 +829,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'definition_name' => 'Color',
             'definition_type' => TEXT,
             'definition_flags' => 0,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->attribute->saveDefinition($definitionData));
@@ -861,7 +863,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 10.00,
             'unit_price' => 20.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -871,7 +873,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'definition_name' => 'Size',
             'definition_type' => DROPDOWN,
             'definition_flags' => 0,
-            'deleted' => 0
+            'deleted' => 0,
         ];
         $this->assertTrue($this->attribute->saveDefinition($definitionData));
         $definitionId = $definitionData['definition_id'];
@@ -912,7 +914,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 5.00,
             'unit_price' => 10.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -922,7 +924,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $itemQuantityData = [
             'item_id' => $itemData['item_id'],
             'location_id' => $locationId,
-            'quantity' => 0
+            'quantity' => 0,
         ];
 
         $result = $this->item_quantity->save_value($itemQuantityData, $itemData['item_id'], $locationId);
@@ -941,7 +943,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'cost_price' => 5.00,
             'unit_price' => 10.00,
             'reorder_level' => -1,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -980,7 +982,7 @@ class ItemsControllerTest extends CIUnitTestCase
                 'category' => 'Test',
                 'cost_price' => $case['cost_price'],
                 'unit_price' => $case['unit_price'],
-                'deleted' => 0
+                'deleted' => 0,
             ];
 
             $this->assertTrue($this->item->save_value($itemData));
@@ -1010,7 +1012,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'cost_price' => 10.00,
             'unit_price' => 20.00,
             'hsn_code' => '8471',
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -1027,7 +1029,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 10.00,
             'unit_price' => 20.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -1043,7 +1045,7 @@ class ItemsControllerTest extends CIUnitTestCase
         foreach ($locations as $locationName => $quantity) {
             $locationData = [
                 'location_name' => $locationName,
-                'deleted' => 0
+                'deleted' => 0,
             ];
 
             $this->assertTrue($this->stock_location->saveValue($locationData, NEW_ENTRY));
@@ -1055,7 +1057,7 @@ class ItemsControllerTest extends CIUnitTestCase
                 [
                     'item_id' => $itemData['item_id'],
                     'location_id' => $locationData['location_id'],
-                    'quantity' => $quantity
+                    'quantity' => $quantity,
                 ],
                 $itemData['item_id'],
                 $locationData['location_id']
@@ -1083,7 +1085,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'Category' => 'Test',
             'Cost Price' => '10.00',
             'Unit Price' => '20.00',
-            'location_Warehouse' => '100'
+            'location_Warehouse' => '100',
         ];
 
         $this->assertIsNumeric($csvData['location_Warehouse']);
@@ -1100,7 +1102,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'cost_price' => 10.00,
             'unit_price' => 20.00,
             'item_number' => null,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -1120,7 +1122,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 10.00,
             'unit_price' => 20.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -1151,7 +1153,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'Allow Alt Description' => '1',
             'Item has Serial Number' => '0',
             'Image' => '',
-            'HSN' => '84713020'
+            'HSN' => '84713020',
         ];
 
         $itemData = [
@@ -1166,7 +1168,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'allow_alt_description' => empty($csvRow['Allow Alt Description']) ? '0' : '1',
             'is_serialized' => empty($csvRow['Item has Serial Number']) ? '0' : '1',
             'hsn_code' => $csvRow['HSN'],
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -1189,7 +1191,7 @@ class ItemsControllerTest extends CIUnitTestCase
         $quantityData = [
             'item_id' => $itemData['item_id'],
             'location_id' => $locationId,
-            'quantity' => $quantity
+            'quantity' => $quantity,
         ];
         $this->item_quantity->save_value($quantityData, $itemData['item_id'], $locationId);
 
@@ -1198,7 +1200,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'trans_items' => $itemData['item_id'],
             'trans_location' => $locationId,
             'trans_comment' => 'CSV import quantity',
-            'trans_user' => 1
+            'trans_user' => 1,
         ];
         $this->inventory->insert($inventoryData);
 
@@ -1229,7 +1231,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'Category' => 'Test',
             'Cost Price' => '10.00',
             'Unit Price' => '20.00',
-            'location_NonExistentLocation' => '100'
+            'location_NonExistentLocation' => '100',
         ];
 
         $allowedLocations = [1 => 'Warehouse'];
@@ -1242,7 +1244,7 @@ class ItemsControllerTest extends CIUnitTestCase
         }
 
         $invalidLocations = [];
-        foreach ($locationColumnsInCsv as $column => $locationName) {
+        foreach ($locationColumnsInCsv as $locationName) {
             if (!in_array($locationName, $allowedLocations)) {
                 $invalidLocations[] = $locationName;
             }
@@ -1260,7 +1262,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'Category' => 'Test',
             'Cost Price' => '10.00',
             'Unit Price' => '20.00',
-            'location_Warehouse' => '100'
+            'location_Warehouse' => '100',
         ];
 
         $allowedLocations = [1 => 'Warehouse'];
@@ -1273,7 +1275,7 @@ class ItemsControllerTest extends CIUnitTestCase
         }
 
         $invalidLocations = [];
-        foreach ($locationColumnsInCsv as $column => $locationName) {
+        foreach ($locationColumnsInCsv as $locationName) {
             if (!in_array($locationName, $allowedLocations)) {
                 $invalidLocations[] = $locationName;
             }
@@ -1291,7 +1293,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'Cost Price' => '10.00',
             'Unit Price' => '20.00',
             'location_Warehouse' => '100',
-            'location_InvalidLocation' => '50'
+            'location_InvalidLocation' => '50',
         ];
 
         $allowedLocations = [1 => 'Warehouse', 2 => 'Store'];
@@ -1304,7 +1306,7 @@ class ItemsControllerTest extends CIUnitTestCase
         }
 
         $invalidLocations = [];
-        foreach ($locationColumnsInCsv as $column => $locationName) {
+        foreach ($locationColumnsInCsv as $locationName) {
             if (!in_array($locationName, $allowedLocations)) {
                 $invalidLocations[] = $locationName;
             }
@@ -1340,7 +1342,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 10.00,
             'unit_price' => 20.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
 
         $this->assertTrue($this->item->save_value($itemData));
@@ -1358,16 +1360,16 @@ class ItemsControllerTest extends CIUnitTestCase
         $csvRowSimulated = [
             'location_Warehouse' . $uniqueId => '100',
             'location_Store' . $uniqueId => '50',
-            'location_NonExistent' => '25'
+            'location_NonExistent' => '25',
         ];
 
         foreach ($allowedLocations as $locationId => $locationName) {
-            $columnName = "location_$locationName";
+            $columnName = "location_{$locationName}";
             if (isset($csvRowSimulated[$columnName]) || $csvRowSimulated[$columnName] === '0') {
                 $quantityData = [
                     'item_id' => $itemData['item_id'],
                     'location_id' => $locationId,
-                    'quantity' => (int)$csvRowSimulated[$columnName]
+                    'quantity' => (int)$csvRowSimulated[$columnName],
                 ];
                 $this->item_quantity->save_value($quantityData, $itemData['item_id'], $locationId);
             }
@@ -1392,7 +1394,7 @@ class ItemsControllerTest extends CIUnitTestCase
             'Item Name' => 'Test',
             'location_Warehouse' => '100',
             'location_Store' => '50',
-            'attribute_Color' => 'Red'
+            'attribute_Color' => 'Red',
         ];
 
         $locationColumns = [];
@@ -2194,5 +2196,136 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertSame($filename, $this->item->getInfo($itemId)->pic_filename);
 
         return $itemId;
+    }
+
+    public function testPostSave_ReportsAnItemCreatedByTheFormAsNewInTheItemSavedContext(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $captured = [];
+        $listener = static function (array $itemIds, array $pluginData = [], array $context = []) use (&$captured): void {
+            $captured[] = ['ids' => $itemIds, 'context' => $context];
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $result = json_decode($this->post('/items/save', $this->baseItemPostData())->getJSON(), true);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+        }
+
+        $this->assertTrue($result['success']);
+        $itemId = (int) $result['id'];
+        $this->assertCount(1, $captured);
+        $this->assertSame([$itemId], $captured[0]['ids']);
+        $this->assertSame(['source' => 'form', 'new_item_ids' => [$itemId]], $captured[0]['context']);
+    }
+
+    public function testPostSave_ReportsNoNewItemIdsWhenAnExistingItemIsUpdated(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $itemId = (int) json_decode($this->post('/items/save', $this->baseItemPostData())->getJSON(), true)['id'];
+        $captured = [];
+        $listener = static function (array $itemIds, array $pluginData = [], array $context = []) use (&$captured): void {
+            $captured[] = $context;
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $this->post("/items/save/{$itemId}", $this->baseItemPostData())->assertStatus(200);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+        }
+
+        $this->assertSame([['source' => 'form', 'new_item_ids' => []]], $captured);
+    }
+
+    public function testPostSave_StillWorksForListenersThatOnlyAcceptTheItemIds(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $seen = [];
+        $listener = static function (array $itemIds) use (&$seen): void {
+            $seen[] = $itemIds;
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $result = json_decode($this->post('/items/save', $this->baseItemPostData())->getJSON(), true);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+        }
+
+        $this->assertSame([[(int) $result['id']]], $seen);
+    }
+
+    public function testPostImportCsvFile_ReportsOnlyTheCreatedRowsAsNewItemIds(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        session()->set('person_id', $employeeId);
+        $existingId = $this->createTestItem();
+
+        $allowedLocations  = $this->stock_location->get_allowed_locations();
+        $attributeDefNames = $this->attribute->getDefinitionNames();
+        unset($attributeDefNames[NEW_ENTRY]);
+        $headerLine = trim(substr(generateImportItemsCsv($allowedLocations, $attributeDefNames), 3));
+        $headers    = str_getcsv($headerLine);
+        $buildRow   = static function (array $overrides) use ($headers): string {
+            $stream = fopen('php://temp', 'r+');
+            fputcsv($stream, array_map(static fn (string $header): string => $overrides[$header] ?? '', $headers));
+            rewind($stream);
+            $line = (string) stream_get_contents($stream);
+            fclose($stream);
+
+            return $line;
+        };
+        $newName = 'CsvNew_' . uniqid();
+        $csv     = $headerLine . "\n"
+            . $buildRow(['Id' => (string) $existingId, 'Barcode' => 'BC-UPD-' . uniqid(), 'Item Name' => 'CsvUpdated_' . uniqid(), 'Category' => 'Cat', 'Cost Price' => '5.00', 'Unit Price' => '10.00', 'Reorder Level' => '1'])
+            . $buildRow(['Barcode' => 'BC-NEW-' . uniqid(), 'Item Name' => $newName, 'Category' => 'Cat', 'Cost Price' => '5.00', 'Unit Price' => '10.00', 'Reorder Level' => '1']);
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
+        file_put_contents($tempFile, $csv);
+        $_FILES['file_path'] = ['name' => 'items.csv', 'type' => 'text/csv', 'tmp_name' => $tempFile, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tempFile)];
+
+        $captured = [];
+        $listener = static function (array $itemIds, array $pluginData = [], array $context = []) use (&$captured): void {
+            $captured[] = ['ids' => $itemIds, 'context' => $context];
+        };
+        Events::on('item_saved', $listener);
+
+        try {
+            $body = json_decode($this->post('/items/importCsvFile')->getJSON(), true);
+        } finally {
+            Events::removeListener('item_saved', $listener);
+            unset($_FILES['file_path']);
+            if (file_exists($tempFile)) {
+                unlink($tempFile);
+            }
+        }
+
+        $this->assertTrue($body['success'], $body['message'] ?? '');
+        $newId = (int) Database::connect()->table('items')->where('name', $newName)->get()->getRow()->item_id;
+        $this->assertCount(1, $captured);
+        $this->assertEqualsCanonicalizing([$existingId, $newId], array_map('intval', $captured[0]['ids']));
+        $this->assertSame('csv_import', $captured[0]['context']['source']);
+        $this->assertSame([$newId], array_map('intval', $captured[0]['context']['new_item_ids']));
+    }
+
+    public function testGetCsvImport_RendersContentOfTheCsvImportFormHook(): void
+    {
+        $this->loginAsItemsEmployee($this->createItemsEmployee());
+        $listener = static function (): void {
+            echo '<span id="csv-hook-marker">hooked</span>';
+        };
+        Events::on('view:item_csv_import_form_fields', $listener);
+
+        try {
+            $html = $this->get('/items/csvImport')->getBody();
+        } finally {
+            Events::removeListener('view:item_csv_import_form_fields', $listener);
+        }
+
+        $this->assertStringContainsString('id="csv-hook-marker"', $html);
+        $this->assertStringContainsString('id="csv_form"', $html);
     }
 }

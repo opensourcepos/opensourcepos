@@ -17,7 +17,7 @@ class Module extends Model
     protected $allowedFields = [
         'name_lang_key',
         'desc_lang_key',
-        'sort'
+        'sort',
     ];
 
     public function get_module_name(string $module_id): string
@@ -164,5 +164,30 @@ class Module extends Model
         $builder->where('module_id', 'office');
 
         return $builder->get()->getRow()->sort;
+    }
+
+    public function registerModule(string $moduleId, int $sort): bool
+    {
+        return (bool)$this->db->table('modules')->ignore(true)->insert([
+            'module_id'     => $moduleId,
+            'name_lang_key' => 'module_' . $moduleId,
+            'desc_lang_key' => 'module_' . $moduleId . '_desc',
+            'sort'          => $sort,
+        ]);
+    }
+
+    public function unregisterModule(string $moduleId): bool
+    {
+        return (bool)$this->db->table('modules')->where('module_id', $moduleId)->delete();
+    }
+
+    public function unregisterForPlugin(string $pluginId): bool
+    {
+        return (bool)$this->db->table('modules')
+            ->groupStart()
+                ->where('module_id', $pluginId)
+                ->orWhere('LEFT(module_id, ' . strlen($pluginId . '_') . ') =', $pluginId . '_')
+            ->groupEnd()
+            ->delete();
     }
 }

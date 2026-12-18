@@ -135,7 +135,7 @@
                 <?php
                 $i = 0;
 
-                foreach ($customer_rewards as $customer_reward => $table) {
+                foreach ($customer_rewards as $table) {
                 ?>
                     <?= 'customer_reward_' . ++$i ?>: {
                         required: true,
@@ -149,7 +149,7 @@
                 <?php
                 $i = 0;
 
-                foreach ($customer_rewards as $customer_reward => $table) {
+                foreach ($customer_rewards as $table) {
                 ?>
                     <?= 'customer_reward_' . ++$i ?>: "<?= lang('Config.customer_reward_required') ?>",
                 <?php } ?>

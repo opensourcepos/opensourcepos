@@ -49,7 +49,7 @@ trait ConcurrentDbRaceTrait
                         throw new RuntimeException('mysqli_reap_async_query failed: ' . mysqli_error($link));
                     }
 
-                    $pending = array_filter($pending, static fn ($pendingLink) => $pendingLink !== $link);
+                    $pending = array_filter($pending, static fn ($pendingLink): bool => $pendingLink !== $link);
                 }
             }
 
@@ -92,7 +92,7 @@ trait ConcurrentDbRaceTrait
         unlink($readyFile2);
         unlink($goFile);
 
-        $baseEnv = array_filter($_SERVER, static fn ($value) => is_scalar($value));
+        $baseEnv = array_filter($_SERVER, static fn ($value): bool => is_scalar($value));
         $env1    = array_merge($baseEnv, ['RACE_READY_FILE' => $readyFile1, 'RACE_GO_FILE' => $goFile]);
         $env2    = array_merge($baseEnv, ['RACE_READY_FILE' => $readyFile2, 'RACE_GO_FILE' => $goFile]);
 

@@ -4,8 +4,8 @@ namespace App\Libraries;
 
 use App\Models\Tokens\Token;
 use Config\OSPOS;
-use IntlDateFormatter;
 use DateTime;
+use IntlDateFormatter;
 
 /**
  * Token library
@@ -53,7 +53,7 @@ class Token_lib
     private array $validStrftimeFormats = [
         'a', 'A', 'b', 'B', 'c', 'd', 'D', 'e', 'F', 'g', 'G',
         'h', 'H', 'I', 'j', 'm', 'M', 'n', 'p', 'P', 'r', 'R',
-        'S', 't', 'T', 'u', 'U', 'V', 'w', 'W', 'x', 'X', 'y', 'Y', 'z', 'Z'
+        'S', 't', 'T', 'u', 'U', 'V', 'w', 'W', 'x', 'X', 'y', 'Y', 'z', 'Z',
     ];
 
     /**
@@ -93,7 +93,7 @@ class Token_lib
 
         return preg_replace_callback(
             '/%([a-zA-Z%])/',
-            function ($match) use ($formatter, $dateTime) {
+            function ($match) use ($formatter, $dateTime): string {
                 $formatChar = $match[1];
 
                 if ($formatChar === '%') {
@@ -196,14 +196,14 @@ class Token_lib
                     $found_tokens[] = $token;
                     $keys = array_keys($token_length);
                     $length = array_shift($keys);
-                    $pattern = str_replace(array_shift($token_length), "({$token->get_value()}{" . $length . "})", $pattern);
+                    $pattern = str_replace(array_shift($token_length), "({$token->get_value()}{" . $length . '})', $pattern);
                 }
             }
         }
 
         $results = [];
 
-        if (preg_match("/$pattern/", $string, $matches)) {
+        if (preg_match("/{$pattern}/", $string, $matches)) {
             foreach ($found_tokens as $token) {
                 $index = array_search($token, $found_tokens);
                 $match = $matches[$index + 1];
@@ -230,7 +230,7 @@ class Token_lib
         }
     }
 
-    private function resolve_token($token_code, array $tokens = [], bool $save = true): string
+    private function resolve_token(int|string $token_code, array $tokens = [], bool $save = true): string
     {
         foreach (array_merge($tokens, Token::get_tokens()) as $token) {
             if ($token->token_id() == $token_code) {

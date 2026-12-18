@@ -76,7 +76,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'deleted'               => 0,
             'item_type'             => 0,
             'stock_type'            => 0,
-            'hsn_code'              => ''
+            'hsn_code'              => '',
         ], $overrides);
 
         $this->item->save_value($itemData);
@@ -104,7 +104,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'state'        => 'TS',
             'zip'          => '00000',
             'country'      => 'US',
-            'comments'     => 'fixture'
+            'comments'     => 'fixture',
         ]);
 
         $personId = (int)$this->db->insertID();
@@ -113,7 +113,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'person_id'    => $personId,
             'company_name' => 'Bulk Edit Supplies',
             'agency_name'  => '',
-            'category'     => 0
+            'category'     => 0,
         ]);
 
         $this->createdSupplierPersonIds[] = $personId;
@@ -137,7 +137,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'unit_price' => 25.00,   // legitimate
             'deleted'    => 1,       // injected — would hide the item
             'item_type'  => 2,       // injected — would change item semantics
-            'stock_type' => 1        // injected
+            'stock_type' => 1,        // injected
         ], (string)$itemId);
 
         $this->assertTrue($result, 'The legitimate field should still be applied');
@@ -165,7 +165,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $first  = $this->createItem();
         $second = $this->createItem();
 
-        $this->item->updateMultiple(['category' => 'Regrouped'], "$first:$second");
+        $this->item->updateMultiple(['category' => 'Regrouped'], "{$first}:{$second}");
 
         $this->assertEquals('Regrouped', $this->fetchItem($first)['category']);
         $this->assertEquals('Regrouped', $this->fetchItem($second)['category']);
@@ -194,7 +194,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             $this->assertNotContains(
                 $column,
                 Item::ALLOWED_BULK_EDIT_FIELDS,
-                "Sensitive column should not be bulk editable: $column"
+                "Sensitive column should not be bulk editable: {$column}"
             );
         }
     }
@@ -205,7 +205,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             $this->assertContains(
                 $field,
                 $this->db->getFieldNames('items'),
-                "Whitelisted bulk edit field must exist on the items table: $field"
+                "Whitelisted bulk edit field must exist on the items table: {$field}"
             );
         }
     }
@@ -219,7 +219,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'unit_price' => '25.00',
             'deleted'    => '1',
             'item_type'  => '2',
-            'stock_type' => '1'
+            'stock_type' => '1',
         ]);
 
         $this->assertSame(['unit_price' => 25.0], $filtered);
@@ -276,7 +276,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'reorder_level'         => '3',
             'description'           => 'described',
             'allow_alt_description' => '1',
-            'is_serialized'         => '1'
+            'is_serialized'         => '1',
         ];
 
         $this->assertSame(
@@ -299,7 +299,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'cost_price'    => 'abc',
             'unit_price'    => 'DROP TABLE',
             'reorder_level' => 'lots',
-            'name'          => 'Renamed'
+            'name'          => 'Renamed',
         ]);
 
         $this->assertSame(['name' => 'Renamed'], $filtered, 'Unparseable numbers must be omitted');
@@ -309,7 +309,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
     {
         $filtered = Item::filterBulkEditFields([
             'allow_alt_description' => '2',
-            'is_serialized'         => 'yes'
+            'is_serialized'         => 'yes',
         ]);
 
         $this->assertSame([], $filtered, 'Booleans other than 0/1 must be omitted');
@@ -336,7 +336,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $filtered = Item::filterBulkEditFields([
             'item_ids' => (string)$itemId,
             'deleted'  => '1',
-            'name'     => 'Renamed'
+            'name'     => 'Renamed',
         ]);
 
         $this->item->updateMultiple($filtered, (string)$itemId);

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Models;
 
+use App\Models\Item;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use App\Models\Item;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemFixtureTrait;
 
@@ -38,12 +38,12 @@ class ItemTest extends CIUnitTestCase
             'name; DROP TABLE items',
             "name' OR '1'='1",
             'name UNION SELECT * FROM users',
-            'name--comment'
+            'name--comment',
         ];
 
         foreach ($malicious_columns as $malicious) {
             $this->assertNotContains($malicious, Item::ALLOWED_SUGGESTIONS_COLUMNS,
-                "Malicious input should not be in allowed columns: $malicious");
+                "Malicious input should not be in allowed columns: {$malicious}");
         }
     }
 
@@ -54,7 +54,7 @@ class ItemTest extends CIUnitTestCase
 
         foreach ($valid_columns as $column) {
             $this->assertContains($column, Item::ALLOWED_SUGGESTIONS_COLUMNS,
-                "Valid column should be in allowed list: $column");
+                "Valid column should be in allowed list: {$column}");
         }
     }
 

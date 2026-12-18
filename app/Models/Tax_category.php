@@ -9,7 +9,6 @@ use stdClass;
 /**
  * Tax Category class
  */
-
 class Tax_category extends Model
 {
     protected $table = 'tax_categories';
@@ -19,7 +18,7 @@ class Tax_category extends Model
     protected $allowedFields = [
         'tax_category',
         'tax_group_sequence',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -30,7 +29,7 @@ class Tax_category extends Model
         $builder = $this->db->table('tax_categories');
         $builder->where('tax_category_id', $tax_category_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -62,7 +61,7 @@ class Tax_category extends Model
 
             // Get all the fields from the table
             foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_category_obj->$field = '';
+                $tax_category_obj->{$field} = '';
             }
             return $tax_category_obj;
         }
@@ -131,12 +130,12 @@ class Tax_category extends Model
 
         $not_to_delete = [];
 
-        foreach ($array_save as $key => $value) {
+        foreach ($array_save as $value) {
             // Save or update
             $tax_category_data = [
                 'tax_category'       => $value['tax_category'],
                 'tax_group_sequence' => $value['tax_group_sequence'],
-                'deleted'            => '0'
+                'deleted'            => '0',
             ];
 
             $this->save_value($tax_category_data, $value['tax_category_id']);
@@ -151,7 +150,7 @@ class Tax_category extends Model
         // All entries not available in post will be deleted now
         $deleted_tax_categories = $this->get_all()->getResultArray();
 
-        foreach ($deleted_tax_categories as $key => $tax_category_data) {
+        foreach ($deleted_tax_categories as $tax_category_data) {
             if (!in_array($tax_category_data['tax_category_id'], $not_to_delete)) {
                 $this->delete($tax_category_data['tax_category_id']);
             }
@@ -257,8 +256,8 @@ class Tax_category extends Model
                 'tax_category_id'    => NEW_ENTRY,
                 'tax_category'       => '',
                 'tax_group_sequence' => '',
-                'deleted'            => ''
-            ]
+                'deleted'            => '',
+            ],
         ];
     }
 }

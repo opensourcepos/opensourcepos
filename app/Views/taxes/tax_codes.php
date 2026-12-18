@@ -115,7 +115,7 @@
 
         <?php
         $i = 0;
-        foreach ($tax_codes as $tax_code => $tax_code_data) {
+        foreach ($tax_codes as $tax_code_data) {
         ?>
             $('<?= '#tax_code_' . ++$i ?>').rules("add", {
                 requireTaxCode: true,

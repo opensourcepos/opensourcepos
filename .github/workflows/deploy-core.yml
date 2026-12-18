@@ -19,6 +19,13 @@ on:
         description: 'Pull request number (optional)'
         type: string
         required: false
+    secrets:
+      DEPLOY_WEBHOOK_URL:
+        required: false
+      DEPLOY_WEBHOOK_SECRET:
+        required: false
+      DOCKER_REPO_NAME:
+        required: false
     outputs:
       deployment_id:
         description: 'GitHub deployment ID'

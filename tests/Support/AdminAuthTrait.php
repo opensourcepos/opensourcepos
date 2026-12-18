@@ -25,7 +25,7 @@ trait AdminAuthTrait
         ];
 
         $grantsData = array_map(
-            static fn (string $permissionId) => ['permission_id' => $permissionId, 'menu_group' => $menuGroup],
+            static fn (string $permissionId): array => ['permission_id' => $permissionId, 'menu_group' => $menuGroup],
             $permissionIds
         );
 

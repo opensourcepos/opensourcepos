@@ -47,7 +47,7 @@ class Migration_Upgrade_To_3_1_1 extends Migration
         }
 
         $droppedTables = ['sales_suspended', 'sales_suspended_items', 'sales_suspended_items_taxes', 'sales_suspended_payments'];
-        $toRecreate = array_filter($constraints, fn($c) => !in_array($c['tableName'], $droppedTables, true));
+        $toRecreate = array_filter($constraints, fn(array $c): bool => !in_array($c['tableName'], $droppedTables, true));
         recreateForeignKeyConstraints(array_values($toRecreate));
     }
 

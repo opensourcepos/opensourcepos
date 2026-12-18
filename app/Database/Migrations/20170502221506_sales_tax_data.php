@@ -33,12 +33,12 @@ class Migration_Sales_Tax_Data extends Migration
     public function up(): void
     {
         $number_of_unmigrated = $this->get_count_of_unmigrated();
-        log_message('info', "Migrating sales tax history. The number of sales that will be migrated is $number_of_unmigrated");
+        log_message('info', "Migrating sales tax history. The number of sales that will be migrated is {$number_of_unmigrated}");
 
         if ($number_of_unmigrated > 0) {
             $unmigrated_invoices = $this->get_unmigrated($number_of_unmigrated)->getResultArray();
 
-            foreach ($unmigrated_invoices as $key => $unmigrated_invoice) {
+            foreach ($unmigrated_invoices as $unmigrated_invoice) {
                 $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id']);
             }
         }
@@ -151,7 +151,7 @@ class Migration_Sales_Tax_Data extends Migration
     {
         $builder = $this->db->Table('sales_taxes');
 
-        foreach ($sales_taxes as $line => $sales_tax) {
+        foreach ($sales_taxes as $sales_tax) {
             $builder->insert($sales_tax);
         }
     }
@@ -238,8 +238,8 @@ class Migration_Sales_Tax_Data extends Migration
                     'name'            => $name,
                     'tax_rate'        => $tax_rate,
                     'sales_tax_code'  => $tax_code,
-                    'rounding_code'   => $rounding_code
-                ]
+                    'rounding_code'   => $rounding_code,
+                ],
             ];
             // Add to existing array
             $sales_taxes += $sales_tax;

@@ -6,7 +6,6 @@ namespace Tests\Libraries;
 
 use App\Libraries\CI3SecretConverter;
 use App\Models\Appconfig;
-use CodeIgniter\Encryption\EncrypterInterface;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Encryption as EncryptionConfig;
 use Config\Services;
@@ -73,7 +72,7 @@ final class CI3SecretConverterTest extends CIUnitTestCase
     private function ci3Ciphertexts(): array
     {
         return array_map(
-            fn ($v) => $v === '' ? '' : $this->ci3Encrypt($v),
+            fn ($v): string => $v === '' ? '' : $this->ci3Encrypt($v),
             $this->plain
         );
     }

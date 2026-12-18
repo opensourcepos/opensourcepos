@@ -7,8 +7,7 @@ use ReflectionException;
 
 /**
  * Token_invoice_sequence class
- **/
-
+ */
 class Token_invoice_sequence extends Token
 {
     private Appconfig $appconfig;
