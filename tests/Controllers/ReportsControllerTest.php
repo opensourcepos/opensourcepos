@@ -348,6 +348,29 @@ class ReportsControllerTest extends CIUnitTestCase
     }
 
     /**
+     * The specific customer report title must include the customer's company name.
+     */
+    public function testSpecificCustomerReportTitleIncludesCompanyName(): void
+    {
+        $customerId = $this->createCustomerWithCompanyName('Acme');
+
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'specificreporttitle',
+            'email'    => 'specificreporttitle@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get("/reports/specific_customers/2000-01-01/2099-12-31/{$customerId}/complete/all");
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('Mallory Attacker [ Acme ] ' . lang('Reports.report'), (string) $response->getBody());
+    }
+
+    /**
      * The specific customer input helper (explicit route /specific_customers) lists all customers and
      * must require the reports_customers grant, not just the parent reports grant.
      */
