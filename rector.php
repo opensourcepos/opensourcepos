@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
@@ -21,8 +22,14 @@ return RectorConfig::configure()
     ->withRules([
         RemoveNullArgOnNullDefaultParamRector::class,
         InlineIfToExplicitIfRector::class,
+        SimplifyQuoteEscapeRector::class,
     ])
     ->withSkip([
+        // language files keep single quotes, see AGENTS.md
+        SimplifyQuoteEscapeRector::class => [
+            __DIR__ . '/app/Language/*',
+            __DIR__ . '/app/Plugins/*/Language/*',
+        ],
         // route handlers need the leading backslash, ::class drops it
         StringClassNameToClassConstantRector::class => [
             __DIR__ . '/app/Plugins/*/Config/Routes.php',
