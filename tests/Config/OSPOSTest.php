@@ -17,7 +17,6 @@ class OSPOSTest extends CIUnitTestCase
         };
 
         $method = new ReflectionMethod(OSPOS::class, 'getDefaultSettings');
-        $method->setAccessible(true);
         $settings = $method->invoke($config);
 
         $this->assertArrayHasKey('invoice_enable', $settings);

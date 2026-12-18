@@ -263,7 +263,6 @@ class ItemsControllerTest extends CIUnitTestCase
     {
         $controller = (new \ReflectionClass(\App\Controllers\Items::class))->newInstanceWithoutConstructor();
         $method = new \ReflectionMethod($controller, 'save_tax_data');
-        $method->setAccessible(true);
 
         $row = [
             'Tax 1 Name'    => 'VAT',

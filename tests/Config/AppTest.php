@@ -41,7 +41,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'example.com';
         $host = $method->invoke($app);
@@ -62,7 +61,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
         $host = $method->invoke($app);
@@ -86,7 +84,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
         $host = $method->invoke($app);
@@ -113,7 +110,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
         $method->invoke($app);
@@ -129,7 +125,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         unset($_SERVER['HTTP_HOST']);
         $host = $method->invoke($app);

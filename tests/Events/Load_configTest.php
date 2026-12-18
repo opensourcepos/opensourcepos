@@ -14,7 +14,6 @@ class Load_configTest extends CIUnitTestCase
     {
         $instance = new Load_config();
         $method   = new ReflectionMethod(Load_config::class, 'languageExists');
-        $method->setAccessible(true);
 
         return (bool) $method->invoke($instance, $languageCode);
     }

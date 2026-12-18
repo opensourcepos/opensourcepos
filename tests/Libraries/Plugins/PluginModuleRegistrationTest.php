@@ -55,7 +55,6 @@ class PluginModuleRegistrationTest extends CIUnitTestCase
     {
         $manager = new PluginManager();
         $property = new ReflectionProperty(PluginManager::class, 'plugins');
-        $property->setAccessible(true);
         $property->setValue($manager, ['testmodule' => $this->plugin]);
         return $manager;
     }

@@ -36,7 +36,6 @@ trait FailedQueryConnectionTrait
         $model = new $class();
 
         $prop = new \ReflectionProperty(BaseModel::class, 'db');
-        $prop->setAccessible(true);
         $prop->setValue($model, $this->failingConnection());
 
         return $model;
