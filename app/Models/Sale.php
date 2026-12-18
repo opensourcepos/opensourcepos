@@ -295,7 +295,7 @@ class Sale extends Model
         $gift_card_amount = 0;
 
         foreach ($payments as $key => $payment) {
-            if (strstr($payment['payment_type'], lang('Sales.giftcard'))) {
+            if (strstr($payment['payment_type'], (string) lang('Sales.giftcard'))) {
                 $gift_card_count  += $payment['count'];
                 $gift_card_amount += $payment['payment_amount'];
 
