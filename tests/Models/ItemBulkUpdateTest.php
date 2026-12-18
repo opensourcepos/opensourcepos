@@ -144,7 +144,7 @@ final class ItemBulkUpdateTest extends CIUnitTestCase
 
         $row = $this->fetchItem($itemId);
 
-        $this->assertSame(25.00, (float)$row['unit_price'], 'Whitelisted field should be updated');
+        $this->assertEqualsWithDelta(25.00, (float)$row['unit_price'], PHP_FLOAT_EPSILON, 'Whitelisted field should be updated');
         $this->assertSame(0, (int)$row['deleted'], 'Injected deleted must be ignored');
         $this->assertSame(0, (int)$row['item_type'], 'Injected item_type must be ignored');
         $this->assertSame(0, (int)$row['stock_type'], 'Injected stock_type must be ignored');

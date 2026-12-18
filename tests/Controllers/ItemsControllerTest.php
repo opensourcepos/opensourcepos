@@ -553,8 +553,8 @@ final class ItemsControllerTest extends CIUnitTestCase
         $this->assertEquals('CSV Imported Item', $savedItem->name);
         $this->assertEquals('Description from CSV', $savedItem->description);
         $this->assertEquals('Electronics', $savedItem->category);
-        $this->assertSame(10.50, (float) $savedItem->cost_price);
-        $this->assertSame(25.99, (float) $savedItem->unit_price);
+        $this->assertEqualsWithDelta(10.50, (float) $savedItem->cost_price, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(25.99, (float) $savedItem->unit_price, PHP_FLOAT_EPSILON);
     }
 
     public function testImportItemWithQuantity(): void
@@ -715,11 +715,11 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $item1 = $this->item->get_info_by_id_or_number('ITEM-A');
         $this->assertEquals('First Item', $item1->name);
-        $this->assertSame(10.00, (float) $item1->cost_price);
+        $this->assertEqualsWithDelta(10.00, (float) $item1->cost_price, PHP_FLOAT_EPSILON);
 
         $item2 = $this->item->get_info_by_id_or_number('ITEM-B');
         $this->assertEquals('Second Item', $item2->name);
-        $this->assertSame(15.00, (float) $item2->cost_price);
+        $this->assertEqualsWithDelta(15.00, (float) $item2->cost_price, PHP_FLOAT_EPSILON);
     }
 
     public function testImportUpdateExistingItem(): void
@@ -752,8 +752,8 @@ final class ItemsControllerTest extends CIUnitTestCase
         $updatedItem = $this->item->getInfo($updatedData['item_id']);
         $this->assertEquals('Updated Name', $updatedItem->name);
         $this->assertEquals('Updated Category', $updatedItem->category);
-        $this->assertSame(15.00, (float)$updatedItem->cost_price);
-        $this->assertSame(30.00, (float)$updatedItem->unit_price);
+        $this->assertEqualsWithDelta(15.00, (float)$updatedItem->cost_price, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(30.00, (float)$updatedItem->unit_price, PHP_FLOAT_EPSILON);
     }
 
     public function testImportDeleteAttributeFromExistingItem(): void
@@ -1198,8 +1198,8 @@ final class ItemsControllerTest extends CIUnitTestCase
         $savedItem = $this->item->getInfo($itemData['item_id']);
         $this->assertEquals('Complete Test Item', $savedItem->name);
         $this->assertEquals('Electronics', $savedItem->category);
-        $this->assertSame(50.00, (float)$savedItem->cost_price);
-        $this->assertSame(100.00, (float)$savedItem->unit_price);
+        $this->assertEqualsWithDelta(50.00, (float)$savedItem->cost_price, PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(100.00, (float)$savedItem->unit_price, PHP_FLOAT_EPSILON);
         $this->assertEquals('84713020', $savedItem->hsn_code);
 
         $savedQuantity = $this->item_quantity->get_item_quantity($itemData['item_id'], $locationId);

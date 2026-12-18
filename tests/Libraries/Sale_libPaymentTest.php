@@ -166,7 +166,7 @@ final class Sale_libPaymentTest extends CIUnitTestCase
 
         $this->assertTrue($result);
         $payments = $this->saleLib->getPayments();
-        $this->assertSame(99.99, $payments['credit']['payment_amount']);
+        $this->assertEqualsWithDelta(99.99, $payments['credit']['payment_amount'], PHP_FLOAT_EPSILON);
     }
 
     public function testEditPaymentReturnsFalseForMissingId(): void
