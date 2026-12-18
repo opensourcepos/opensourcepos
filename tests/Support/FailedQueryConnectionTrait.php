@@ -10,7 +10,7 @@ trait FailedQueryConnectionTrait
     protected function failingConnection(): BaseConnection
     {
         $realConnection = \Config\Database::connect($this->DBGroup);
-        $driverClass     = get_class($realConnection);
+        $driverClass     = $realConnection::class;
         $builderClass    = str_replace('Connection', 'Builder', $driverClass);
 
         $db = $this->getMockBuilder($driverClass)
