@@ -657,7 +657,9 @@ class Sales extends Secure_Controller
             $effectiveDiscountType = $discount_type !== null && $discount_type !== ''
                 ? (int) $discount_type
                 : (int) ($this->sale_lib->get_cart()[$line]['discount_type'] ?? PERCENT);
-            if (!in_array($effectiveDiscountType, [PERCENT, FIXED], true)) {
+            // Check the posted value itself, since (int) turns any non-numeric string into PERCENT
+            $postedTypeIsValid = $discount_type === null || $discount_type === '' || in_array($discount_type, [(string) PERCENT, (string) FIXED], true);
+            if (!$postedTypeIsValid || !in_array($effectiveDiscountType, [PERCENT, FIXED], true)) {
                 $data['error'] = lang('Sales.error_editing_item');
                 return $this->reload($data);
             }

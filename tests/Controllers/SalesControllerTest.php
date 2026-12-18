@@ -567,6 +567,32 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertSame(PERCENT, $cart[1]['discount_type']);
     }
 
+    public function testPostEditItem_RejectsNonNumericDiscountType(): void
+    {
+        $cashierId = $this->createCashierWithoutChangePriceGrant();
+        $this->loginAs($cashierId);
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $this->seedCartLine(1, '50.00', $itemId);
+
+        $response = $this->post('/sales/editItem/1', [
+            'description'   => 'Test Item',
+            'serialnumber'  => '',
+            'price'         => '50.00',
+            'quantity'      => '1',
+            'discount'      => '10',
+            'discount_type' => 'abc',
+            'location'      => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.error_editing_item'));
+
+        $session = Services::session();
+        $cart = $session->get('sales_cart');
+        $this->assertSame('0', $cart[1]['discount']);
+        $this->assertSame(PERCENT, $cart[1]['discount_type']);
+    }
+
     public function testPostEditItem_RejectsUnknownDiscountTypeFromCartLine(): void
     {
         $cashierId = $this->createCashierWithoutChangePriceGrant();
