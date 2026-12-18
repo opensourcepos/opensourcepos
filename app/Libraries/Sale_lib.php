@@ -69,7 +69,7 @@ class Sale_lib
         return [
             '0' => lang('Sales.entry'),
             '1' => lang('Sales.group_by_type'),
-            '2' => lang('Sales.group_by_category')
+            '2' => lang('Sales.group_by_category'),
         ];
     }
 
@@ -99,13 +99,13 @@ class Sale_lib
         'invoice',
         'tax_invoice',
         'custom_invoice',
-        'custom_tax_invoice'
+        'custom_tax_invoice',
     ];
 
     private const ALLOWED_RECEIPT_TEMPLATES = [
         'receipt_default',
         'receipt_short',
-        'receipt_58mm'
+        'receipt_58mm',
     ];
 
     public function get_invoice_type_options(): array
@@ -149,7 +149,7 @@ class Sale_lib
             $keyboardShortcuts[$name] = [
                 'value' => $value,
                 'code'  => (int)($parts[0] ?? $default['code']),
-                'label' => $parts[1] ?? $default['label']
+                'label' => $parts[1] ?? $default['label'],
             ];
         }
 
@@ -476,7 +476,7 @@ class Sale_lib
                     'cash_refund'     => 0,
                     'cash_adjustment' => $cashAdjustment,
                     'reference_code'  => $referenceCode,
-                ]
+                ],
             ];
 
             $payments += $payment;
@@ -957,8 +957,8 @@ class Sale_lib
                     'stock_type'            => $stock_type,
                     'item_type'             => $item_type,
                     'hsn_code'              => $item_info->hsn_code,
-                    'tax_category_id'       => $item_info->tax_category_id
-                ]
+                    'tax_category_id'       => $item_info->tax_category_id,
+                ],
             ];
 
             // Add to existing array

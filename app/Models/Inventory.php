@@ -23,7 +23,7 @@ class Inventory extends Model
         'trans_date',
         'trans_comment',
         'trans_inventory',
-        'trans_location'
+        'trans_location',
     ];
 
     public function update($comment = null, $inventory_data = null): bool
@@ -99,7 +99,7 @@ class Inventory extends Model
                     'trans_items'     => $itemId,
                     'trans_location'  => $inventorySum['location_id'],
                     'trans_comment'   => lang('Items.is_deleted'),
-                    'trans_user'      => $employee->get_logged_in_employee_info()->person_id
+                    'trans_user'      => $employee->get_logged_in_employee_info()->person_id,
                 ]);
             }
         }

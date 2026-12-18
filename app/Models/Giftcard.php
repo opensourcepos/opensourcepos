@@ -20,7 +20,7 @@ class Giftcard extends Model
         'value',
         'deleted',
         'person_id',
-        'record_time'
+        'record_time',
     ];
 
     /**

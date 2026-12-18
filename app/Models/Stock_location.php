@@ -24,7 +24,7 @@ class Stock_location extends Model
         'location_name',
         'deleted',
         'is_default',
-        'sort_order'
+        'sort_order',
     ];
 
     private Session $session;
@@ -246,7 +246,7 @@ class Stock_location extends Model
                 $quantityData = [
                     'item_id'     => $item['item_id'],
                     'location_id' => $locationId,
-                    'quantity'    => 0
+                    'quantity'    => 0,
                 ];
                 $builder->insert($quantityData);
             }

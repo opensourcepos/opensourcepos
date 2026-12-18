@@ -35,7 +35,7 @@ class Attribute extends Model
         'receiving_id',
         'attribute_value',
         'attribute_date',
-        'attribute_decimal'
+        'attribute_decimal',
     ];
 
     public const SHOW_IN_ITEMS = 1;
@@ -268,7 +268,7 @@ class Attribute extends Model
             foreach ($results as $result) {
                 $definitions[$result['definition_id']] = [
                     'name' => $result['definition_name'],
-                    'type' => $result['definition_type']
+                    'type' => $result['definition_type'],
                 ];
             }
             return $definitions;
@@ -585,7 +585,7 @@ class Attribute extends Model
                 $data = [
                     'attribute_id'  => $normalizedAttributeId,
                     'item_id'       => $normalizedItemId,
-                    'definition_id' => $definitionId
+                    'definition_id' => $definitionId,
                 ];
                 $builder->insert($data);
             }
@@ -601,7 +601,7 @@ class Attribute extends Model
                 $data = [
                     'attribute_id' => $normalizedAttributeId,
                     'item_id' => $normalizedItemId,
-                    'definition_id' => $definitionId
+                    'definition_id' => $definitionId,
                 ];
                 $builder->insert($data);
             }

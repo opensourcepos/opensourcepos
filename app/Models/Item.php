@@ -37,7 +37,7 @@ class Item extends Model
         'reorder_level',
         'description',
         'allow_alt_description',
-        'is_serialized'
+        'is_serialized',
     ];
 
     protected $table = 'items';
@@ -64,7 +64,7 @@ class Item extends Model
         'qty_per_pack',
         'pack_name',
         'low_sell_item_id',
-        'hsn_code'
+        'hsn_code',
     ];
 
     /**
@@ -147,7 +147,7 @@ class Item extends Model
     {
         $result = [
             'terms' => [],
-            'attributes' => []
+            'attributes' => [],
         ];
 
         if ($search === '') {

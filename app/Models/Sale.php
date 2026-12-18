@@ -28,7 +28,7 @@ class Sale extends Model
         'invoice_number',
         'dinner_table_id',
         'work_order_number',
-        'sale_type'
+        'sale_type',
     ];
 
     public function __construct()
@@ -172,7 +172,7 @@ class Sale extends Model
                 $sale_total . ' AS amount_due',
                 'MAX(`payments`.`sale_payment_amount`) AS amount_tendered',
                 '(MAX(`payments`.`sale_payment_amount`)) - (' . $sale_total . ') AS change_due',
-                'MAX(`payments`.`payment_type`) AS payment_type'
+                'MAX(`payments`.`payment_type`) AS payment_type',
             ], false);
         }
 
@@ -480,7 +480,7 @@ class Sale extends Model
                             'payment_type'    => $payment_type,
                             'payment_amount'  => $payment_amount,
                             'cash_refund'     => $cash_refund,
-                            'cash_adjustment' => $cash_adjustment
+                            'cash_adjustment' => $cash_adjustment,
                         ];
 
                         $builder->where('payment_id', $payment_id);
@@ -541,7 +541,7 @@ class Sale extends Model
             'quote_number'      => $quoteNumber,
             'work_order_number' => $workOrderNumber,
             'dinner_table_id'   => $dinnerTableId,
-            'sale_type'         => $saleType
+            'sale_type'         => $saleType,
         ];
 
         // Run these queries as a transaction, we want to make sure we do all or nothing
@@ -633,7 +633,7 @@ class Sale extends Model
                 'item_cost_price'    => $itemData['cost_price'],
                 'item_unit_price'    => $itemData['price'],
                 'item_location'      => $itemData['item_location'],
-                'print_option'       => $itemData['print_option']
+                'print_option'       => $itemData['print_option'],
             ];
 
             $builder = $this->db->table('sales_items');
@@ -664,7 +664,7 @@ class Sale extends Model
                     'trans_user'      => $employeeId,
                     'trans_location'  => $itemData['item_location'],
                     'trans_comment'   => $saleRemarks,
-                    'trans_inventory' => -$itemData['quantity']
+                    'trans_inventory' => -$itemData['quantity'],
                 ];
 
                 $inventory->insert($invData, false);
@@ -769,7 +769,7 @@ class Sale extends Model
                 'item_tax_amount'   => $tax_item['item_tax_amount'],
                 'sales_tax_code_id' => $tax_item['sales_tax_code_id'],
                 'tax_category_id'   => $tax_item['tax_category_id'],
-                'jurisdiction_id'   => $tax_item['jurisdiction_id']
+                'jurisdiction_id'   => $tax_item['jurisdiction_id'],
             ];
 
             $builder->insert($sales_items_taxes);
@@ -864,7 +864,7 @@ class Sale extends Model
                         'trans_user'      => $employee_id,
                         'trans_comment'   => 'Deleting sale ' . $saleId,
                         'trans_location'  => $item_data['item_location'],
-                        'trans_inventory' => $item_data['quantity_purchased']
+                        'trans_inventory' => $item_data['quantity_purchased'],
                     ];
                     // Update inventory
                     $inventory->insert($inv_data, false);
@@ -1448,7 +1448,7 @@ class Sale extends Model
             'SUM(CASE WHEN `payments`.`cash_adjustment` = 1 THEN `payments`.`payment_amount` ELSE 0 END) AS sale_cash_adjustment',
             'SUM(`payments`.`cash_refund`) AS sale_cash_refund',
             'GROUP_CONCAT(CONCAT(`payments`.`payment_type`, " ", (`payments`.`payment_amount` - `payments`.`cash_refund`)) SEPARATOR ", ") AS payment_type',
-            'GROUP_CONCAT(NULLIF(`payments`.`reference_code`, "") SEPARATOR ", ") AS reference_code'
+            'GROUP_CONCAT(NULLIF(`payments`.`reference_code`, "") SEPARATOR ", ") AS reference_code',
         ]);
         $builder->join('sales', 'sales.sale_id = payments.sale_id', 'inner');
         $builder->where($where);
@@ -1475,7 +1475,7 @@ class Sale extends Model
             'sales_items_taxes.line AS line',
             'SUM(sales_items_taxes.item_tax_amount) AS tax',
             'SUM(CASE WHEN sales_items_taxes.tax_type = 0 THEN sales_items_taxes.item_tax_amount ELSE 0 END) AS internal_tax',
-            'SUM(CASE WHEN sales_items_taxes.tax_type = 1 THEN sales_items_taxes.item_tax_amount ELSE 0 END) AS sales_tax'
+            'SUM(CASE WHEN sales_items_taxes.tax_type = 1 THEN sales_items_taxes.item_tax_amount ELSE 0 END) AS sales_tax',
         ]);
         $builder->join('sales', 'sales.sale_id = sales_items_taxes.sale_id', 'inner');
         $builder->join('sales_items', 'sales_items.sale_id = sales_items_taxes.sale_id AND sales_items.line = sales_items_taxes.line', 'inner');

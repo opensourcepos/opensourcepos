@@ -51,7 +51,7 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
             'sortable'   => $element['sortable'] ?? current($element) != '',
             'checkbox'   => $element['checkbox'] ?? false,
             'class'      => isset($element['checkbox']) || preg_match('(^$|&nbsp)', current($element)) ? 'print_hide' : '',
-            'sorter'     => $element['sorter'] ?? ''
+            'sorter'     => $element['sorter'] ?? '',
         ];
     }
 
@@ -68,7 +68,7 @@ function salesHeaders(): array
         ['amount_due'      => lang('Sales.amount_due')],
         ['amount_tendered' => lang('Sales.amount_tendered')],
         ['change_due'      => lang('Sales.change_due')],
-        ['payment_type'    => lang('Sales.payment_type')]
+        ['payment_type'    => lang('Sales.payment_type')],
     ];
 }
 
@@ -105,7 +105,7 @@ function getSaleDataRow(object $sale): array
         'amount_due'      => to_currency($sale->amount_due),
         'amount_tendered' => to_currency($sale->amount_tendered),
         'change_due'      => to_currency($sale->change_due),
-        'payment_type'    => $sale->payment_type
+        'payment_type'    => $sale->payment_type,
     ];
 
     $config = config(OSPOS::class)->settings;
@@ -133,7 +133,7 @@ function getSaleDataRow(object $sale): array
             'class'           => 'modal-dlg print_hide',
             'data-btn-delete' => lang('Common.delete'),
             'data-btn-submit' => lang('Common.submit'),
-            'title'           => lang(ucfirst($controller) . ".update")
+            'title'           => lang(ucfirst($controller) . ".update"),
         ]
     );
 
@@ -160,7 +160,7 @@ function getSaleDataLastRow(ResultInterface $sales): array
         'sale_time'       => lang('Sales.total'),
         'amount_due'      => to_currency($sum_amount_due),
         'amount_tendered' => to_currency($sum_amount_tendered),
-        'change_due'      => to_currency($sum_change_due)
+        'change_due'      => to_currency($sum_change_due),
     ];
 }
 
@@ -191,7 +191,7 @@ function person_headers(): array
         ['last_name'        => lang('Common.last_name')],
         ['first_name'       => lang('Common.first_name')],
         ['email'            => lang('Common.email')],
-        ['phone_number'     => lang('Common.phone_number')]
+        ['phone_number'     => lang('Common.phone_number')],
     ];
 }
 
@@ -234,7 +234,7 @@ function get_person_data_row(object $person): array
                 [
                     'class'           => 'modal-dlg',
                     'data-btn-submit' => lang('Common.submit'),
-                    'title'           => lang('Messages.sms_send')
+                    'title'           => lang('Messages.sms_send'),
                 ]
             ),
         'edit'             => anchor(
@@ -243,9 +243,9 @@ function get_person_data_row(object $person): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . '.update')
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
-        )
+        ),
     ];
 }
 
@@ -258,7 +258,7 @@ function customer_headers(): array
         ['first_name'       => lang('Common.first_name')],
         ['email'            => lang('Common.email')],
         ['phone_number'     => lang('Common.phone_number')],
-        ['total'            => lang('Common.total_spent'), 'sortable' => false]
+        ['total'            => lang('Common.total_spent'), 'sortable' => false],
     ];
 }
 
@@ -301,7 +301,7 @@ function get_customer_data_row(object $person, object $stats): array
                 [
                     'class'           => 'modal-dlg',
                     'data-btn-submit' => lang('Common.submit'),
-                    'title'           => lang('Messages.sms_send')
+                    'title'           => lang('Messages.sms_send'),
                 ]
             ),
         'edit'             => anchor(
@@ -310,9 +310,9 @@ function get_customer_data_row(object $person, object $stats): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -326,7 +326,7 @@ function supplier_headers(): array
         ['last_name'        => lang('Common.last_name')],
         ['first_name'       => lang('Common.first_name')],
         ['email'            => lang('Common.email')],
-        ['phone_number'     => lang('Common.phone_number')]
+        ['phone_number'     => lang('Common.phone_number')],
     ];
 }
 
@@ -371,7 +371,7 @@ function get_supplier_data_row(object $supplier): array
                 [
                     'class'           => "modal-dlg",
                     'data-btn-submit' => lang('Common.submit'),
-                    'title'           => lang('Messages.sms_send')
+                    'title'           => lang('Messages.sms_send'),
                 ]
             ),
         'edit'             => anchor(
@@ -380,9 +380,9 @@ function get_supplier_data_row(object $supplier): array
             [
                 'class'           => "modal-dlg",
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -396,7 +396,7 @@ function item_headers(): array
         ['company_name'  => lang('Suppliers.company_name')],
         ['cost_price'    => lang('Items.cost_price')],
         ['unit_price'    => lang('Items.unit_price')],
-        ['quantity'      => lang('Items.quantity')]
+        ['quantity'      => lang('Items.quantity')],
     ];
 }
 
@@ -494,7 +494,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
         'unit_price'    => to_currency($item->unit_price),
         'quantity'      => to_quantity_decimals($item->quantity),
         'tax_percents'  => !$taxPercents ? '-' : $taxPercents,
-        'item_pic'      => $image
+        'item_pic'      => $image,
     ];
 
     $icons = [
@@ -504,7 +504,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".count")
+                'title'           => lang(ucfirst($controller) . ".count"),
             ]
         ),
         'stock'     => anchor(
@@ -512,7 +512,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             '<span class="glyphicon glyphicon-list-alt"></span>',
             [
                 'class' => 'modal-dlg',
-                'title' => lang(ucfirst($controller) . ".details_count")
+                'title' => lang(ucfirst($controller) . ".details_count"),
             ]
         ),
         'edit'      => anchor(
@@ -521,9 +521,9 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 
     return $columns + expand_attribute_values($definitionNames, (array) $item) + $icons;
@@ -536,7 +536,7 @@ function giftcard_headers(): array
         ['last_name'       => lang('Common.last_name')],
         ['first_name'      => lang('Common.first_name')],
         ['giftcard_number' => lang('Giftcards.giftcard_number')],
-        ['value'           => lang('Giftcards.card_value')]
+        ['value'           => lang('Giftcards.card_value')],
     ];
 }
 
@@ -567,9 +567,9 @@ function get_giftcard_data_row(object $giftcard): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -581,7 +581,7 @@ function item_kit_headers(): array
         ['name'             => lang('Item_kits.name')],
         ['description'      => lang('Item_kits.description')],
         ['total_cost_price' => lang('Items.cost_price'), 'sortable' => false],
-        ['total_unit_price' => lang('Items.unit_price'), 'sortable' => false]
+        ['total_unit_price' => lang('Items.unit_price'), 'sortable' => false],
     ];
 }
 
@@ -613,9 +613,9 @@ function get_item_kit_data_row(object $item_kit): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -707,9 +707,9 @@ function get_attribute_definition_data_row(object $attributeRow): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -718,7 +718,7 @@ function expense_category_headers(): array
     return [
         ['expense_category_id'  => lang('Expenses_categories.category_id')],
         ['category_name'        => lang('Expenses_categories.name')],
-        ['category_description' => lang('Expenses_categories.description')]
+        ['category_description' => lang('Expenses_categories.description')],
     ];
 }
 
@@ -747,9 +747,9 @@ function get_expense_category_data_row(object $expense_category): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -765,7 +765,7 @@ function expense_headers(): array
         ['payment_type'      => lang('Expenses.payment')],
         ['category_name'     => lang('Expenses_categories.name')],
         ['description'       => lang('Expenses.description')],
-        ['created_by'        => lang('Expenses.employee')]
+        ['created_by'        => lang('Expenses.employee')],
     ];
 }
 
@@ -801,9 +801,9 @@ function get_expenses_data_row(object $expense): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -825,7 +825,7 @@ function get_expenses_data_last_row(object $expense): array
         'expense_id' => '-',
         'date'       => lang('Sales.total'),
         'amount'     => to_currency($sum_amount_expense),
-        'tax_amount' => to_currency($sum_tax_amount_expense)
+        'tax_amount' => to_currency($sum_tax_amount_expense),
     ];
 }
 
@@ -861,7 +861,7 @@ function cashup_headers(): array
         ['closed_amount_due'    => lang('Cashups.closed_amount_due')],
         ['closed_amount_card'   => lang('Cashups.closed_amount_card')],
         ['closed_amount_check'  => lang('Cashups.closed_amount_check')],
-        ['closed_amount_total'  => lang('Cashups.closed_amount_total')]
+        ['closed_amount_total'  => lang('Cashups.closed_amount_total')],
     ];
 }
 
@@ -903,9 +903,9 @@ function get_cash_up_data_row(object $cash_up): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update")
+                'title'           => lang(ucfirst($controller) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -984,7 +984,7 @@ function restoreTableFilters(IncomingRequest $request): array
     return array_filter([
         'start_date' => $startDate ?: null,
         'end_date' => $endDate ?: null,
-        'selected_filters' => $urlFilters ?? []
+        'selected_filters' => $urlFilters ?? [],
     ], function ($value) {
         return $value !== null && $value !== [];
     });

@@ -100,7 +100,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'first_name' => 'Hacked',
             'last_name' => 'Admin',
             'email' => 'hacked@evil.com',
-            'username' => 'admin'
+            'username' => 'admin',
         ]);
         
         $response->assertStatus(200);
@@ -115,7 +115,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->loginAsNonAdmin($nonAdminId);
         
         $response = $this->post('/employees/delete', [
-            'ids' => ['1']
+            'ids' => ['1'],
         ]);
         
         $response->assertStatus(200);
@@ -138,7 +138,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'username' => 'testuser',
             'language' => 'en:english',
             'grant_config' => 'config',
-            'grant_giftcards' => 'giftcards'
+            'grant_giftcards' => 'giftcards',
         ]);
 
         $employeeModel = model(Employee::class);
@@ -159,7 +159,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name' => 'User',
             'email' => 'modified@test.com',
             'username' => 'modified',
-            'language' => 'en:english'
+            'language' => 'en:english',
         ]);
 
         $response->assertStatus(200);
@@ -173,7 +173,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->loginAsAdmin();
         
         $response = $this->post('/employees/delete', [
-            'ids' => [(string)$nonAdminId]
+            'ids' => [(string)$nonAdminId],
         ]);
         
         $response->assertStatus(200);
@@ -191,7 +191,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name' => 'OwnAccount',
             'email' => 'own@test.com',
             'username' => 'owned',
-            'language' => 'en:english'
+            'language' => 'en:english',
         ]);
         
         $response->assertStatus(200);
@@ -229,7 +229,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name'  => 'User',
             'email'      => 'nonadmin@test.com',
             'username'   => 'grantany' . uniqid(),
-            'language'   => 'en:english'
+            'language'   => 'en:english',
         ];
         foreach ($permissionsRequested as $perm) {
             $postData['grant_' . $perm] = $perm;
@@ -271,7 +271,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'           => "disallow{$unique}@test.com",
             'username'        => "disallow{$unique}",
             'language'        => 'en:english',
-            'grant_employees' => 'employees'
+            'grant_employees' => 'employees',
         ]);
 
         $response->assertStatus(200);
@@ -296,7 +296,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'           => 'brandnew@test.com',
             'username'        => 'brandnew',
             'password'        => 'password123',
-            'grant_customers' => 'customers'
+            'grant_customers' => 'customers',
         ]);
 
         $response->assertStatus(200);
@@ -320,7 +320,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'           => 'nonadmin@test.com',
             'username'        => 'grantsucc',
             'language'        => 'en:english',
-            'grant_employees' => 'employees'
+            'grant_employees' => 'employees',
         ]);
 
         $response->assertStatus(200);
@@ -354,7 +354,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'username'        => 'brandnew2',
             'password'        => 'password123',
             'language'        => 'en:english',
-            'grant_customers' => 'customers'
+            'grant_customers' => 'customers',
         ]);
 
         $response->assertStatus(200);
@@ -395,7 +395,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'      => 'target5c7f@test.com',
             'username'   => 'target5c7f',
             'password'   => 'PwnedByCaller123!',
-            'language'   => 'en:english'
+            'language'   => 'en:english',
         ]);
 
         $response->assertStatus(200);
@@ -458,7 +458,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name'  => 'User',
             'email'      => 'targetsubset@test.com',
             'username'   => 'targetsubset',
-            'language'   => 'en:english'
+            'language'   => 'en:english',
         ]);
 
         $response->assertStatus(200);

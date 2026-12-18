@@ -5,6 +5,9 @@ on:
     branches:
     - master
 
+permissions:
+  contents: read
+
 jobs:
   delete_unstable_release:
     runs-on: ubuntu-latest

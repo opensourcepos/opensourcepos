@@ -27,7 +27,7 @@ class Person extends Model
         'zip',
         'country',
         'comments',
-        'gender'
+        'gender',
     ];
 
     /**

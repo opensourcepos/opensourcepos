@@ -20,7 +20,7 @@ class Appconfig extends Model
     protected $useSoftDeletes = false;
     protected $allowedFields = [
         'key',
-        'value'
+        'value',
     ];
 
     /**

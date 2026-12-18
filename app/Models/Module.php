@@ -17,7 +17,7 @@ class Module extends Model
     protected $allowedFields = [
         'name_lang_key',
         'desc_lang_key',
-        'sort'
+        'sort',
     ];
 
     public function get_module_name(string $module_id): string

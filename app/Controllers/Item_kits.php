@@ -153,7 +153,7 @@ class Item_kits extends Secure_Controller
             'kit_discount_type' => $this->request->getPost('kit_discount_type') === null ? PERCENT : intval($this->request->getPost('kit_discount_type')),
             'price_option'      => $this->request->getPost('price_option') === null ? PRICE_ALL : intval($this->request->getPost('price_option')),
             'print_option'      => $this->request->getPost('print_option') === null ? PRINT_ALL : intval($this->request->getPost('print_option')),
-            'description'       => $this->request->getPost('description')
+            'description'       => $this->request->getPost('description'),
         ];
 
         if ($this->item_kit->save_value($item_kit_data, $item_kit_id)) {
@@ -172,7 +172,7 @@ class Item_kits extends Secure_Controller
                     $item_kit_items[] = [
                         'item_id'      => $item_id,
                         'quantity'     => $item_kit_qty === null ? 0 : parse_quantity($item_kit_qty),
-                        'kit_sequence' => $this->request->getPost("item_kit_seq[$item_id]") === null ? 0 : intval($this->request->getPost("item_kit_seq[$item_id]"))
+                        'kit_sequence' => $this->request->getPost("item_kit_seq[$item_id]") === null ? 0 : intval($this->request->getPost("item_kit_seq[$item_id]")),
                     ];
                 }
             }
@@ -187,20 +187,20 @@ class Item_kits extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => $success,
                     'message' => lang('Item_kits.successful_adding') . ' ' . $item_kit_data['name'],
-                    'id'      => $item_kit_id
+                    'id'      => $item_kit_id,
                 ]);
             } else {
                 return $this->response->setJSON([
                     'success' => $success,
                     'message' => lang('Item_kits.successful_updating') . ' ' . $item_kit_data['name'],
-                    'id'      => $item_kit_id
+                    'id'      => $item_kit_id,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Item_kits.error_adding_updating') . ' ' . $item_kit_data['name'],
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -212,7 +212,7 @@ class Item_kits extends Secure_Controller
         if ($this->item_kit->delete_list($item_kits_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Item_kits.successful_deleted') . ' ' . count($item_kits_to_delete) . ' ' . lang('Item_kits.one_or_multiple')
+                'message' => lang('Item_kits.successful_deleted') . ' ' . count($item_kits_to_delete) . ' ' . lang('Item_kits.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Item_kits.cannot_be_deleted')]);
@@ -253,7 +253,7 @@ class Item_kits extends Secure_Controller
                 'item_id'     => $itemKitId,
                 'item_number' => $itemKitId,
                 'cost_price'  => $itemKit->total_cost_price,
-                'unit_price'  => $itemKit->total_unit_price
+                'unit_price'  => $itemKit->total_unit_price,
             ];
         }
 

@@ -23,7 +23,7 @@ class Item_kit extends Model
         'item_id',
         'kit_discount',
         'kit_discount_type',
-        'price_option'
+        'price_option',
     ];
 
     /**
