@@ -120,7 +120,7 @@ class Attributes extends Secure_Controller
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Attributes.definition_invalid_group'),
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
 
@@ -129,7 +129,7 @@ class Attributes extends Secure_Controller
             'definition_name'  => $this->request->getPost('definition_name'),
             'definition_unit'  => $this->request->getPost('definition_unit') != '' ? $this->request->getPost('definition_unit') : null,
             'definition_flags' => $definition_flags,
-            'definition_fk'    => $definition_fk
+            'definition_fk'    => $definition_fk,
         ];
 
         if ($this->request->getPost('definition_type') != null) {
@@ -149,7 +149,7 @@ class Attributes extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
-                    'id'      => NEW_ENTRY
+                    'id'      => NEW_ENTRY,
                 ]);
             }
         }
@@ -164,20 +164,20 @@ class Attributes extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Attributes.definition_successful_adding') . ' ' . $definition_name,
-                    'id'      => $definition_data['definition_id']
+                    'id'      => $definition_data['definition_id'],
                 ]);
             } else { // Existing definition
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Attributes.definition_successful_updating') . ' ' . $definition_name,
-                    'id'      => $definition_id
+                    'id'      => $definition_id,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -240,7 +240,7 @@ class Attributes extends Secure_Controller
     {
         $info = $this->attribute->getAttributeInfo($definitionId);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
 
         $data['definition_id'] = $definitionId;

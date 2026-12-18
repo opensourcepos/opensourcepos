@@ -48,7 +48,7 @@ class Email_lib
             'SMTPPass'    => $smtpPass,
             'SMTPPort'    => (int)(!empty($this->config['smtp_port']) ? $this->config['smtp_port'] : 465),
             'SMTPTimeout' => (int)(!empty($this->config['smtp_timeout']) ? $this->config['smtp_timeout'] : 5),
-            'SMTPCrypto'  => $this->config['smtp_crypto'] ?? 'ssl'
+            'SMTPCrypto'  => $this->config['smtp_crypto'] ?? 'ssl',
         ];
         $this->email->initialize($emailConfig);
     }

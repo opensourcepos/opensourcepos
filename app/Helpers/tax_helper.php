@@ -15,7 +15,7 @@ function get_tax_code_table_headers(): string
         ['tax_code'      => lang('Taxes.tax_code')],
         ['tax_code_name' => lang('Taxes.tax_code_name')],
         ['city'          => lang('Common.city')],
-        ['state'         => lang('Common.state')]
+        ['state'         => lang('Common.state')],
     ];
 
     return transform_headers($headers);
@@ -40,9 +40,9 @@ function get_tax_code_data_row($tax_code_row): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller_name) . ".update_tax_codes")
+                'title'           => lang(ucfirst($controller_name) . ".update_tax_codes"),
             ]
-        )
+        ),
     ];
 }
 
@@ -78,9 +78,9 @@ function get_tax_categories_data_row($tax_categories_row): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller_name) . ".update")
+                'title'           => lang(ucfirst($controller_name) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -92,7 +92,7 @@ function get_tax_jurisdictions_table_headers(): string
     $headers = [
         ['jurisdiction_id'     => lang('Taxes.jurisdiction_id')],
         ['jurisdiction_name'   => lang('Taxes.jurisdiction_name')],
-        ['reporting_authority' => lang('Taxes.reporting_authority')]
+        ['reporting_authority' => lang('Taxes.reporting_authority')],
     ];
 
     return transform_headers($headers);
@@ -115,9 +115,9 @@ function get_tax_jurisdictions_data_row($tax_jurisdiction_row): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller_name) . ".update")
+                'title'           => lang(ucfirst($controller_name) . ".update"),
             ]
-        )
+        ),
     ];
 }
 
@@ -132,7 +132,7 @@ function get_tax_rates_manage_table_headers(): string
         ['jurisdiction_name'  => lang('Taxes.jurisdiction_name')],
         ['tax_category'       => lang('Taxes.tax_category')],
         ['tax_rate'           => lang('Taxes.tax_rate')],
-        ['rounding_code_name' => lang('Taxes.rounding_code')]
+        ['rounding_code_name' => lang('Taxes.rounding_code')],
     ];
 
     return transform_headers($headers);
@@ -160,8 +160,8 @@ function get_tax_rates_data_row($tax_rates_row): array
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller_name) . ".update")
+                'title'           => lang(ucfirst($controller_name) . ".update"),
             ]
-        )
+        ),
     ];
 }

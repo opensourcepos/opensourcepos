@@ -95,7 +95,7 @@ class Sales extends Secure_Controller
                 'only_bank_transfer'=> lang('Sales.bank_transfer'),
                 'only_wallet'       => lang('Sales.wallet'),
                 'only_invoices'     => lang('Sales.invoice_filter'),
-                'selected_customer' => lang('Sales.selected_customer')
+                'selected_customer' => lang('Sales.selected_customer'),
             ];
 
             if ($this->sale_lib->get_customer() != -1) {
@@ -165,7 +165,7 @@ class Sales extends Secure_Controller
             'only_bank_transfer'=> false,
             'only_wallet'       => false,
             'only_invoices'     => $this->config['invoice_enable'] && $this->request->getGet('only_invoices', FILTER_SANITIZE_NUMBER_INT),
-            'is_valid_receipt'  => $this->sale->isValidReceipt($search)
+            'is_valid_receipt'  => $this->sale->isValidReceipt($search),
         ];
 
         // Check if any filter is set in the multiselect dropdown
@@ -840,8 +840,8 @@ class Sales extends Secure_Controller
                     lang('Sales.cash') => [
                         'payment_type'   => lang('Sales.cash'),
                         'payment_amount' => 0,
-                        'cash_refund'    => $data['amount_change']
-                    ]
+                        'cash_refund'    => $data['amount_change'],
+                    ],
                 ];
 
                 $data['payments'] += $payment;
@@ -1059,7 +1059,7 @@ class Sales extends Secure_Controller
             $tokens = [
                 new Token_invoice_sequence($number),
                 new Token_invoice_count('POS ' . $saleData['sale_id']),
-                new Token_customer((array)$saleData)
+                new Token_customer((array)$saleData),
             ];
             $text = $this->token_lib->render($text, $tokens);
             $saleData['mimetype'] = $this->email_lib->getLogoMimeType();
@@ -1170,7 +1170,7 @@ class Sales extends Secure_Controller
             $data['customer_info'] = implode("\n", [
                 $data['customer'],
                 $data['customer_address'],
-                $data['customer_location']
+                $data['customer_location'],
             ]);
 
             if ($data['customer_account_number']) {
@@ -1495,7 +1495,7 @@ class Sales extends Secure_Controller
 
         foreach ($this->sale->getSalePayments($saleId)->getResult() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
-                $payment->$property = $value;
+                $payment->{$property} = $value;
             }
             $data['payments'][] = $payment;
         }
@@ -1540,7 +1540,7 @@ class Sales extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Sales.successfully_deleted') . ' ' . count($saleIds) . ' ' . lang('Sales.one_or_multiple'),
-                    'ids'     => $saleIds
+                    'ids'     => $saleIds,
                 ]);
             } else {
                 return $this->response->setJSON(['success' => false, 'message' => lang('Sales.unsuccessfully_deleted')]);
@@ -1562,7 +1562,7 @@ class Sales extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Sales.successfully_restored') . ' ' . count($saleIds) . ' ' . lang('Sales.one_or_multiple'),
-                    'ids'     => $saleIds
+                    'ids'     => $saleIds,
                 ]);
             } else {
                 return $this->response->setJSON(['success' => false, 'message' => lang('Sales.unsuccessfully_restored')]);
@@ -1594,7 +1594,7 @@ class Sales extends Secure_Controller
             'sale_time'      => $saleTime,
             'customer_id'    => $this->request->getPost('customer_id') != '' ? $this->request->getPost('customer_id', FILTER_SANITIZE_NUMBER_INT) : null,
             'comment'        => $this->request->getPost('comment', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'invoice_number' => $this->request->getPost('invoice_number') != '' ? $this->request->getPost('invoice_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null
+            'invoice_number' => $this->request->getPost('invoice_number') != '' ? $this->request->getPost('invoice_number', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
         ];
 
         if ($this->employee->has_grant('employees', $employeeId)) {
@@ -1858,7 +1858,7 @@ class Sales extends Secure_Controller
     public function getSalesKeyboardHelp(): string
     {
         return view('sales/help', [
-            'keyboardShortcuts' => $this->sale_lib->getKeyShortcuts()
+            'keyboardShortcuts' => $this->sale_lib->getKeyShortcuts(),
         ]);
     }
 

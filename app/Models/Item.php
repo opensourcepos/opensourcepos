@@ -36,7 +36,7 @@ class Item extends Model
         'reorder_level',
         'description',
         'allow_alt_description',
-        'is_serialized'
+        'is_serialized',
     ];
 
     protected $table = 'items';
@@ -63,7 +63,7 @@ class Item extends Model
         'qty_per_pack',
         'pack_name',
         'low_sell_item_id',
-        'hsn_code'
+        'hsn_code',
     ];
 
     /**
@@ -81,7 +81,7 @@ class Item extends Model
             $builder->where('deleted', $deleted);
         }
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     /**
@@ -105,7 +105,7 @@ class Item extends Model
         if (ctype_digit($itemId) && !str_starts_with($itemId, '0')) {
             $builder->where('item_id !=', intval($itemId));
         }
-        return ($builder->get()->getNumRows()) >= 1;
+        return $builder->get()->getNumRows() >= 1;
     }
 
     /**
@@ -146,7 +146,7 @@ class Item extends Model
     {
         $result = [
             'terms' => [],
-            'attributes' => []
+            'attributes' => [],
         ];
 
         if ($search === '') {
@@ -674,9 +674,9 @@ class Item extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -988,14 +988,14 @@ class Item extends Model
             $this->append_label($label, $label2, $result_row);
             $this->append_label($label, $label3, $result_row);
         } else {
-            $label = $result_row->$label1;
+            $label = $result_row->{$label1};
 
             if ($label2 !== '') {
-                $label .= NAME_SEPARATOR . $result_row->$label2;
+                $label .= NAME_SEPARATOR . $result_row->{$label2};
             }
 
             if ($label3 !== '') {
-                $label .= NAME_SEPARATOR . $result_row->$label3;
+                $label .= NAME_SEPARATOR . $result_row->{$label3};
             }
         }
 
@@ -1030,13 +1030,13 @@ class Item extends Model
                 if ($item_field_name == 'name') {
                     $label .= implode(NAME_SEPARATOR, [$itemInfo->name, $itemInfo->pack_name]);
                 } else {
-                    $label .= $itemInfo->$item_field_name;
+                    $label .= $itemInfo->{$item_field_name};
                 }
             } else {
                 if ($item_field_name == 'name') {
                     $label .= implode(NAME_SEPARATOR, ['', $itemInfo->name, $itemInfo->pack_name]);
                 } else {
-                    $label .= NAME_SEPARATOR . $itemInfo->$item_field_name;
+                    $label .= NAME_SEPARATOR . $itemInfo->{$item_field_name};
                 }
             }
         }

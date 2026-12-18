@@ -32,7 +32,7 @@ class Attribute extends Model
         'receiving_id',
         'attribute_value',
         'attribute_date',
-        'attribute_decimal'
+        'attribute_decimal',
     ];
 
     public const SHOW_IN_ITEMS = 1;
@@ -71,7 +71,7 @@ class Attribute extends Model
         $builder->where('definition_id', $definitionId);
         $builder->where('deleted', $deleted);
 
-        return ($builder->get()->getNumRows() === 1);
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
@@ -153,7 +153,7 @@ class Attribute extends Model
 
             // Get all the fields from attribute_definitions table
             foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
-                $item_obj->$field = '';
+                $item_obj->{$field} = '';
             }
 
             return $item_obj;
@@ -265,7 +265,7 @@ class Attribute extends Model
             foreach ($results as $result) {
                 $definitions[$result['definition_id']] = [
                     'name' => $result['definition_name'],
-                    'type' => $result['definition_type']
+                    'type' => $result['definition_type'],
                 ];
             }
             return $definitions;
@@ -582,7 +582,7 @@ class Attribute extends Model
                 $data = [
                     'attribute_id'  => $normalizedAttributeId,
                     'item_id'       => $normalizedItemId,
-                    'definition_id' => $definitionId
+                    'definition_id' => $definitionId,
                 ];
                 $builder->insert($data);
             }
@@ -598,7 +598,7 @@ class Attribute extends Model
                 $data = [
                     'attribute_id' => $normalizedAttributeId,
                     'item_id' => $normalizedItemId,
-                    'definition_id' => $definitionId
+                    'definition_id' => $definitionId,
                 ];
                 $builder->insert($data);
             }
@@ -712,7 +712,7 @@ class Attribute extends Model
         $builder->limit(1);
         $row = $builder->get()->getRow();
 
-        return $row ? $row->$dataType : null;
+        return $row ? $row->{$dataType} : null;
     }
 
     /**
@@ -728,9 +728,9 @@ class Attribute extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 

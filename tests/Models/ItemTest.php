@@ -38,7 +38,7 @@ class ItemTest extends CIUnitTestCase
             'name; DROP TABLE items',
             "name' OR '1'='1",
             'name UNION SELECT * FROM users',
-            'name--comment'
+            'name--comment',
         ];
 
         foreach ($malicious_columns as $malicious) {

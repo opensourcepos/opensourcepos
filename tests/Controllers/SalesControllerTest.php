@@ -274,7 +274,7 @@ class SalesControllerTest extends CIUnitTestCase
             'invoice_number'    => '',
             'number_of_payments'=> 0,
             'payment_type_new'  => '--',
-            'payment_amount_new'=> ''
+            'payment_amount_new'=> '',
         ]);
 
         $response->assertStatus(403);

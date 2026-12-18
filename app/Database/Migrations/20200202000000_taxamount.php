@@ -220,8 +220,8 @@ class Migration_TaxAmount extends Migration
                     'name'              => $name,
                     'tax_rate'          => $tax_rate,
                     'sales_tax_code_id' => $tax_code,
-                    'rounding_code'     => $rounding_code
-                ]
+                    'rounding_code'     => $rounding_code,
+                ],
             ];
 
             // Add to existing array

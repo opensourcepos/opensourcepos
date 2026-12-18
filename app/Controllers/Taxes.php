@@ -353,7 +353,7 @@ class Taxes extends Secure_Controller
             'rate_tax_category_id' => $tax_category_id,
             'rate_jurisdiction_id' => $this->request->getPost('rate_jurisdiction_id', FILTER_SANITIZE_NUMBER_INT),
             'tax_rate'             => $tax_rate,
-            'tax_rounding_code'    => $this->request->getPost('tax_rounding_code', FILTER_SANITIZE_NUMBER_INT)
+            'tax_rounding_code'    => $this->request->getPost('tax_rounding_code', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->tax->save_value($tax_rate_data, $tax_rate_id)) {
@@ -428,7 +428,7 @@ class Taxes extends Secure_Controller
                 'tax_code'      => $tax_code[$key],
                 'tax_code_name' => $tax_code_name[$key],
                 'city'          => $city[$key],
-                'state'         => $state[$key]
+                'state'         => $state[$key],
             ];
         }
 
@@ -436,7 +436,7 @@ class Taxes extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Taxes.tax_codes_saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Taxes.tax_codes_saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
@@ -483,13 +483,13 @@ class Taxes extends Secure_Controller
                 'tax_type'            => $tax_type[$key],
                 'reporting_authority' => $reporting_authority[$key],
                 'tax_group_sequence'  => $tax_group_sequence[$key],
-                'cascade_sequence'    => $cascade_sequence[$key]
+                'cascade_sequence'    => $cascade_sequence[$key],
             ];
 
             if (in_array($tax_group[$key], $unique_tax_groups)) {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => lang('Taxes.tax_group_not_unique', [$tax_group[$key]])
+                    'message' => lang('Taxes.tax_group_not_unique', [$tax_group[$key]]),
                 ]);
             } else {
                 $unique_tax_groups[] = $tax_group[$key];
@@ -500,7 +500,7 @@ class Taxes extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Taxes.tax_jurisdictions_saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Taxes.tax_jurisdictions_saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
@@ -538,7 +538,7 @@ class Taxes extends Secure_Controller
             $array_save[] = [
                 'tax_category_id'    => $val,
                 'tax_category'       => $tax_category[$key],
-                'tax_group_sequence' => $tax_group_sequence[$key]
+                'tax_group_sequence' => $tax_group_sequence[$key],
             ];
         }
 
@@ -546,7 +546,7 @@ class Taxes extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Taxes.tax_categories_saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Taxes.tax_categories_saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
@@ -594,7 +594,7 @@ class Taxes extends Secure_Controller
         return view('partial/tax_jurisdictions', [
             'tax_jurisdictions' => $tax_jurisdictions,
             'tax_types'         => $tax_types,
-            'default_tax_type'  => $default_tax_type
+            'default_tax_type'  => $default_tax_type,
         ]);
     }
 }

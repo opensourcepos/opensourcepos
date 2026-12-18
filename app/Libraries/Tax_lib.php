@@ -50,7 +50,7 @@ class Tax_lib
     {
         return [
             Tax_lib::TAX_TYPE_EXCLUDED => lang('Taxes.tax_excluded'),
-            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included')
+            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included'),
         ];
     }
 
@@ -198,8 +198,8 @@ class Tax_lib
                     'sales_tax_code_id' => $taxCodeId,
                     'jurisdiction_id'   => $jurisdiction_id,
                     'tax_category_id'   => $tax_category_id,
-                    'rounding_code'     => $roundingCode
-                ]
+                    'rounding_code'     => $roundingCode,
+                ],
             ];
 
             // Add to existing array

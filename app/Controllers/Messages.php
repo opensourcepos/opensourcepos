@@ -29,7 +29,7 @@ class Messages extends Secure_Controller
         $info = $person->getInfo($personId);
 
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
         $data['person_info'] = $info;
 
@@ -66,13 +66,13 @@ class Messages extends Secure_Controller
             return $this->response->setJSON([
                 'success'   => true,
                 'message'   => lang('Messages.successfully_sent') . ' ' . esc($phone),
-                'person_id' => $personId
+                'person_id' => $personId,
             ]);
         } else {
             return $this->response->setJSON([
                 'success'   => false,
                 'message'   => lang('Messages.unsuccessfully_sent') . ' ' . esc($phone),
-                'person_id' => NEW_ENTRY
+                'person_id' => NEW_ENTRY,
             ]);
         }
     }

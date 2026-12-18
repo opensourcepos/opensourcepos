@@ -90,7 +90,7 @@ class Items extends Secure_Controller
             'no_description' => lang('Items.no_description_items'),
             'search_custom'  => lang('Items.search_attributes'),
             'is_deleted'     => lang('Items.is_deleted'),
-            'temporary'      => lang('Items.temp')
+            'temporary'      => lang('Items.temp'),
         ];
 
         // Restore filters from URL
@@ -306,7 +306,7 @@ class Items extends Secure_Controller
     {
         $options = [
             'search_custom' => $this->request->getPost('search_custom'),
-            'is_deleted'    => $this->request->getPost('is_deleted') !== null
+            'is_deleted'    => $this->request->getPost('is_deleted') !== null,
         ];
 
         $search = $this->request->getPost('term');
@@ -532,7 +532,7 @@ class Items extends Secure_Controller
         $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
-            $item_info->$property = $value;
+            $item_info->{$property} = $value;
         }
 
         $data['item_info'] = $item_info;
@@ -559,7 +559,7 @@ class Items extends Secure_Controller
         $item_info = $this->item->getInfo($item_id);
 
         foreach (get_object_vars($item_info) as $property => $value) {
-            $item_info->$property = $value;
+            $item_info->{$property} = $value;
         }
 
         $data['item_info'] = $item_info;
@@ -730,7 +730,7 @@ class Items extends Secure_Controller
     {
         $suppliers = [
             ''                          => lang('Items.do_nothing'),
-            Item::CLEAR_SUPPLIER_OPTION => lang('Items.none')
+            Item::CLEAR_SUPPLIER_OPTION => lang('Items.none'),
         ];
 
         foreach ($this->supplier->get_all()->getResultArray() as $row) {
@@ -741,13 +741,13 @@ class Items extends Secure_Controller
         $data['allow_alt_description_choices'] = [
             '' => lang('Items.do_nothing'),
             1  => lang('Items.change_all_to_allow_alt_desc'),
-            0  => lang('Items.change_all_to_not_allow_allow_desc')
+            0  => lang('Items.change_all_to_not_allow_allow_desc'),
         ];
 
         $data['serialization_choices'] = [
             '' => lang('Items.do_nothing'),
             1  => lang('Items.change_all_to_serialized'),
-            0  => lang('Items.change_all_to_unserialized')
+            0  => lang('Items.change_all_to_unserialized'),
         ];
 
         return view('items/form_bulk', $data);
@@ -875,7 +875,7 @@ class Items extends Secure_Controller
             'pack_name'             => $this->request->getPost('pack_name') == null ? $defaultPackName : $this->request->getPost('pack_name'),
             'low_sell_item_id'      => $this->request->getPost('low_sell_item_id') === null ? $itemId : intval($this->request->getPost('low_sell_item_id')),
             'deleted'               => $this->request->getPost('is_deleted') != null,
-            'hsn_code'              => $this->request->getPost('hsn_code') === null ? '' : $this->request->getPost('hsn_code')
+            'hsn_code'              => $this->request->getPost('hsn_code') === null ? '' : $this->request->getPost('hsn_code'),
         ];
 
         if ($itemData['item_type'] == ITEM_TEMP) {
@@ -967,7 +967,7 @@ class Items extends Secure_Controller
                 $locationDetail = [
                     'item_id'     => $itemId,
                     'location_id' => $location['location_id'],
-                    'quantity'    => $updatedQuantity
+                    'quantity'    => $updatedQuantity,
                 ];
 
                 $itemQuantity = $this->item_quantity->get_item_quantity($itemId, $location['location_id']);
@@ -981,7 +981,7 @@ class Items extends Secure_Controller
                         'trans_user'      => $employeeId,
                         'trans_location'  => $location['location_id'],
                         'trans_comment'   => lang('Items.manually_editing_of_quantity'),
-                        'trans_inventory' => $updatedQuantity - $itemQuantity->quantity
+                        'trans_inventory' => $updatedQuantity - $itemQuantity->quantity,
                     ];
 
                     $success = $success && $this->inventory->insert($invData, false);
@@ -1038,13 +1038,13 @@ class Items extends Secure_Controller
                     'max_size[items_image,' . $this->config['image_max_size'] . ']',
                     'mime_in[items_image,image/png,image/jpg,image/jpeg,image/gif]',
                     'ext_in[items_image,' . $this->config['image_allowed_types'] . ']',
-                    'max_dims[items_image,' . $this->config['image_max_width'] . ',' . $this->config['image_max_height'] . ']'
-                ]
-            ]
+                    'max_dims[items_image,' . $this->config['image_max_width'] . ',' . $this->config['image_max_height'] . ']',
+                ],
+            ],
         ];
 
         if (!$this->validate($validationRule)) {
-            return (['error' => $this->validator->getError('items_image')]);
+            return ['error' => $this->validator->getError('items_image')];
         }
 
         $filename = $file->getClientName();
@@ -1056,11 +1056,11 @@ class Items extends Secure_Controller
         $fileInfo = [
             'orig_name' => $filename,
             'raw_name'  => $sanitizedName,
-            'file_ext'  => $file->guessExtension()
+            'file_ext'  => $file->guessExtension(),
         ];
 
         $file->move(FCPATH . 'uploads/item_pics/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
-        return ($fileInfo);
+        return $fileInfo;
     }
 
 
@@ -1126,7 +1126,7 @@ class Items extends Secure_Controller
             'trans_user'      => $employee_id,
             'trans_location'  => $location_id,
             'trans_comment'   => $this->request->getPost('trans_comment'),
-            'trans_inventory' => parse_quantity($new_quantity)
+            'trans_inventory' => parse_quantity($new_quantity),
         ];
 
         $this->inventory->insert($inv_data, false);
@@ -1136,7 +1136,7 @@ class Items extends Secure_Controller
         $item_quantity_data = [
             'item_id'     => $item_id,
             'location_id' => $location_id,
-            'quantity'    => $item_quantity->quantity + parse_quantity($this->request->getPost('newquantity'))
+            'quantity'    => $item_quantity->quantity + parse_quantity($this->request->getPost('newquantity')),
         ];
 
         if ($this->item_quantity->save_value($item_quantity_data, $item_id, $location_id)) {
@@ -1285,7 +1285,7 @@ class Items extends Secure_Controller
                             'reorder_level' => $row['Reorder Level'],
                             'deleted'       => false,
                             'hsn_code'      => $row['HSN'],
-                            'pic_filename'  => $row['Image']
+                            'pic_filename'  => $row['Image'],
                         ];
 
                         if (!empty($row['Supplier ID'])) {
@@ -1434,7 +1434,7 @@ class Items extends Secure_Controller
         $valuesToCheckForEmpty = [
             'name'       => $itemData['name'],
             'category'   => $itemData['category'],
-            'unit_price' => $itemData['unit_price']
+            'unit_price' => $itemData['unit_price'],
         ];
 
         foreach ($valuesToCheckForEmpty as $key => $value) {
@@ -1460,7 +1460,7 @@ class Items extends Secure_Controller
             'reorder_level' => $itemData['reorder_level'],
             'supplier_id'   => $row['Supplier ID'],
             'Tax 1 Percent' => $row['Tax 1 Percent'],
-            'Tax 2 Percent' => $row['Tax 2 Percent']
+            'Tax 2 Percent' => $row['Tax 2 Percent'],
         ];
 
         foreach ($allowedStockLocations as $location_name) {
@@ -1552,7 +1552,7 @@ class Items extends Secure_Controller
                 'trans_items'    => $item_data['item_id'],
                 'trans_user'     => $employee_id,
                 'trans_comment'  => $comment,
-                'trans_location' => $location_id
+                'trans_location' => $location_id,
             ];
 
             if (!empty($row["location_$location_name"]) || $row["location_$location_name"] === '0') {

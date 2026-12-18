@@ -49,7 +49,7 @@ class Cashups extends Secure_Controller
         $filters = [
             'start_date' => $this->request->getGet('start_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'end_date'   => $this->request->getGet('end_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'is_deleted' => false
+            'is_deleted' => false,
         ];
 
         // Check if any filter is set in the multiselect dropdown
@@ -91,7 +91,7 @@ class Cashups extends Secure_Controller
         $employees = [];
         foreach ($this->employee->get_all()->getResult() as $employee) {
             foreach (get_object_vars($employee) as $property => $value) {
-                $employee->$property = $value;
+                $employee->{$property} = $value;
             }
 
             $employees[$employee->person_id] = $employee->first_name . ' ' . $employee->last_name;
@@ -105,7 +105,7 @@ class Cashups extends Secure_Controller
         $cashUpsInfo = $this->cashup->get_info($cashupId);
 
         foreach (get_object_vars($cashUpsInfo) as $property => $value) {
-            $cashUpsInfo->$property = $value;
+            $cashUpsInfo->{$property} = $value;
         }
 
         return $cashUpsInfo;
@@ -177,7 +177,7 @@ class Cashups extends Secure_Controller
             'start_date'  => $startDate,
             'end_date'    => $endDate,
             'sale_type'   => 'complete',
-            'location_id' => 'all'
+            'location_id' => 'all',
         ];
     }
 
@@ -210,7 +210,7 @@ class Cashups extends Secure_Controller
             'only_check'  => false,
             'only_credit' => false,
             'only_debit'  => false,
-            'is_deleted'  => false
+            'is_deleted'  => false,
         ];
 
         $payments = $this->expense->get_payments_summary('', array_merge($inputs, $filters));
@@ -263,7 +263,7 @@ class Cashups extends Secure_Controller
             'description'          => $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'open_employee_id'     => $loggedInEmployee->person_id,
             'close_employee_id'    => $loggedInEmployee->person_id,
-            'deleted'              => $this->request->getPost('deleted') != null
+            'deleted'              => $this->request->getPost('deleted') != null,
         ];
     }
 
@@ -310,7 +310,7 @@ class Cashups extends Secure_Controller
      */
     private function calculateTotal(CashupAmounts $amounts): float
     {
-        return ($amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck);
+        return $amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck;
     }
 
     private function getCashupAmountsFromPost(): CashupAmounts
