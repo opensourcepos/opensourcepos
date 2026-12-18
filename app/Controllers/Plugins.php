@@ -39,11 +39,9 @@ class Plugins extends Secure_Controller
         $pluginData = $this->buildPluginDataArray();
 
         if ($search !== '') {
-            $pluginData = array_values(array_filter($pluginData, static function (array $p) use ($search): bool {
-                return str_contains(strtolower($p['name']), $search)
-                    || str_contains(strtolower($p['description']), $search)
-                    || str_contains(strtolower($p['id']), $search);
-            }));
+            $pluginData = array_values(array_filter($pluginData, static fn (array $p): bool => str_contains(strtolower($p['name']), $search)
+                || str_contains(strtolower($p['description']), $search)
+                || str_contains(strtolower($p['id']), $search)));
         }
 
         $total = count($pluginData);

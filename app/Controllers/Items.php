@@ -1313,9 +1313,7 @@ class Items extends Secure_Controller
                         }
 
                         // Remove false, null, '' and empty strings but keep 0
-                        $itemData = array_filter($itemData, function ($value): bool {
-                            return $value !== null && strlen($value);
-                        });
+                        $itemData = array_filter($itemData, fn ($value): bool => $value !== null && strlen($value));
 
                         if (!$isFailedRow && $this->item->save_value($itemData, $itemId)) {
                             if (!$this->save_tax_data($row, $itemData)) {

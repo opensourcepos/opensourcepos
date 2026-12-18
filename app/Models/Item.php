@@ -1107,9 +1107,7 @@ class Item extends Model
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
 
-                if (!array_walk($suggestions, function ($value, $label) use ($entry): bool {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
@@ -1208,9 +1206,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry): bool {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
@@ -1303,9 +1299,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $row->name];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry): bool {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
