@@ -45,7 +45,7 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
             'field'      => key($element),
             'title'      => current($element),
             'switchable' => $element['switchable'] ?? !preg_match('(^$|&nbsp)', current($element)),
-            'escape'     => !preg_match("/(edit|email|messages|item_pic)/", key($element)) && !(isset($element['escape']) && !$element['escape']),
+            'escape'     => !preg_match('/(edit|email|messages|item_pic)/', key($element)) && !(isset($element['escape']) && !$element['escape']),
             'sortable'   => $element['sortable'] ?? current($element) != '',
             'checkbox'   => $element['checkbox'] ?? false,
             'class'      => isset($element['checkbox']) || preg_match('(^$|&nbsp)', current($element)) ? 'print_hide' : '',
@@ -113,25 +113,25 @@ function getSaleDataRow(object $sale): array
         $row['invoice'] = empty($sale->invoice_number)
             ? '-'
             : anchor(
-                "$controller/invoice/$sale->sale_id",
+                "{$controller}/invoice/{$sale->sale_id}",
                 '<span class="glyphicon glyphicon-list-alt"></span>',
                 ['title' => lang('Sales.show_invoice')]
             );
     }
 
     $row['receipt'] = anchor(
-        "$controller/receipt/$sale->sale_id",
+        "{$controller}/receipt/{$sale->sale_id}",
         '<span class="glyphicon glyphicon-usd"></span>',
         ['title' => lang('Sales.show_receipt')]
     );
     $row['edit'] = anchor(
-        "$controller/edit/$sale->sale_id",
+        "{$controller}/edit/{$sale->sale_id}",
         '<span class="glyphicon glyphicon-edit"></span>',
         [
             'class'           => 'modal-dlg print_hide',
             'data-btn-delete' => lang('Common.delete'),
             'data-btn-submit' => lang('Common.submit'),
-            'title'           => lang(ucfirst($controller) . ".update"),
+            'title'           => lang(ucfirst($controller) . '.update'),
         ]
     );
 
@@ -147,7 +147,7 @@ function getSaleDataLastRow(ResultInterface $sales): array
     $sum_amount_tendered = 0;
     $sum_change_due = 0;
 
-    foreach ($sales->getResult() as $key => $sale) {
+    foreach ($sales->getResult() as $sale) {
         $sum_amount_due += $sale->amount_due;
         $sum_amount_tendered += $sale->amount_tendered;
         $sum_change_due += $sale->change_due;
@@ -170,7 +170,7 @@ function getSalesManagePaymentsSummary(array $payments): string
     $table = '<div id="report_summary">';
     $total = 0;
 
-    foreach ($payments as $key => $payment) {
+    foreach ($payments as $payment) {
         $amount = $payment['payment_amount'];
         $total = bcadd($total, $amount);
         $table .= '<div class="summary_row">' . $payment['payment_type'] . ': ' . to_currency($amount) . '</div>';
@@ -227,7 +227,7 @@ function get_person_data_row(object $person): array
         'messages'         => empty($person->phone_number)
             ? ''
             : anchor(
-                "Messages/view/$person->person_id",
+                "Messages/view/{$person->person_id}",
                 '<span class="glyphicon glyphicon-phone"></span>',
                 [
                     'class'           => 'modal-dlg',
@@ -236,7 +236,7 @@ function get_person_data_row(object $person): array
                 ]
             ),
         'edit'             => anchor(
-            "$controller/view/$person->person_id",
+            "{$controller}/view/{$person->person_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
@@ -294,7 +294,7 @@ function get_customer_data_row(object $person, object $stats): array
         'messages'         => empty($person->phone_number)
             ? ''
             : anchor(
-                "Messages/view/$person->person_id",
+                "Messages/view/{$person->person_id}",
                 '<span class="glyphicon glyphicon-phone"></span>',
                 [
                     'class'           => 'modal-dlg',
@@ -303,12 +303,12 @@ function get_customer_data_row(object $person, object $stats): array
                 ]
             ),
         'edit'             => anchor(
-            "$controller/view/$person->person_id",
+            "{$controller}/view/{$person->person_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -364,21 +364,21 @@ function get_supplier_data_row(object $supplier): array
         'messages'         => empty($supplier->phone_number)
             ? ''
             : anchor(
-                "Messages/view/$supplier->person_id",
+                "Messages/view/{$supplier->person_id}",
                 '<span class="glyphicon glyphicon-phone"></span>',
                 [
-                    'class'           => "modal-dlg",
+                    'class'           => 'modal-dlg',
                     'data-btn-submit' => lang('Common.submit'),
                     'title'           => lang('Messages.sms_send'),
                 ]
             ),
         'edit'             => anchor(
-            "$controller/view/$supplier->person_id",
+            "{$controller}/view/{$supplier->person_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
-                'class'           => "modal-dlg",
+                'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -469,8 +469,8 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
         $ext = pathinfo($item->pic_filename, PATHINFO_EXTENSION);
 
         $images = $ext == ''
-            ? glob("./uploads/item_pics/$item->pic_filename.*")
-            : glob("./uploads/item_pics/$item->pic_filename");
+            ? glob("./uploads/item_pics/{$item->pic_filename}.*")
+            : glob("./uploads/item_pics/{$item->pic_filename}");
 
         if (sizeof($images) > 0) {
             $imagePath = ltrim($images[0], './');
@@ -497,29 +497,29 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
 
     $icons = [
         'inventory' => anchor(
-            "$controller/inventory/$item->item_id",
+            "{$controller}/inventory/{$item->item_id}",
             '<span class="glyphicon glyphicon-pushpin"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".count"),
+                'title'           => lang(ucfirst($controller) . '.count'),
             ]
         ),
         'stock'     => anchor(
-            "$controller/countDetails/$item->item_id",
+            "{$controller}/countDetails/{$item->item_id}",
             '<span class="glyphicon glyphicon-list-alt"></span>',
             [
                 'class' => 'modal-dlg',
-                'title' => lang(ucfirst($controller) . ".details_count"),
+                'title' => lang(ucfirst($controller) . '.details_count'),
             ]
         ),
         'edit'      => anchor(
-            "$controller/view/$item->item_id",
+            "{$controller}/view/{$item->item_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -560,12 +560,12 @@ function get_giftcard_data_row(object $giftcard): array
         'giftcard_number' => $giftcard->giftcard_number,
         'value'           => to_currency($giftcard->value),
         'edit'            => anchor(
-            "$controller/view/$giftcard->giftcard_id",
+            "{$controller}/view/{$giftcard->giftcard_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -606,12 +606,12 @@ function get_item_kit_data_row(object $item_kit): array
         'total_cost_price' => to_currency($item_kit->total_cost_price),
         'total_unit_price' => to_currency($item_kit->total_unit_price),
         'edit'             => anchor(
-            "$controller/view/$item_kit->item_kit_id",
+            "{$controller}/view/{$item_kit->item_kit_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -651,12 +651,12 @@ function expand_attribute_values(array $definitionNames, array $row): array
 
             // Format DECIMAL attributes according to locale
             if (is_array($definitionInfo) && isset($definitionInfo['type']) && $definitionInfo['type'] === DECIMAL) {
-                $attributeValues["$definitionId"] = to_decimals($rawValue);
+                $attributeValues["{$definitionId}"] = to_decimals($rawValue);
             } else {
-                $attributeValues["$definitionId"] = $rawValue;
+                $attributeValues["{$definitionId}"] = $rawValue;
             }
         } else {
-            $attributeValues["$definitionId"] = "";
+            $attributeValues["{$definitionId}"] = '';
         }
     }
 
@@ -688,7 +688,7 @@ function get_attribute_definition_data_row(object $attributeRow): array
     if (count($attribute->getDefinitionFlags()) == 0) {
         $definitionFlags = lang('Common.none_selected_text');
     } elseif ($attribute->definition_type == GROUP) {
-        $definitionFlags = "-";
+        $definitionFlags = '-';
     } else {
         $definitionFlags = implode(', ', $attributeRow->definition_flags);
     }
@@ -700,12 +700,12 @@ function get_attribute_definition_data_row(object $attributeRow): array
         'definition_group' => $attributeRow->definition_group,
         'definition_flags' => $definitionFlags,
         'edit'             => anchor(
-            "$controller/view/$attributeRow->definition_id",
+            "{$controller}/view/{$attributeRow->definition_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -740,12 +740,12 @@ function get_expense_category_data_row(object $expense_category): array
         'category_name'        => $expense_category->category_name,
         'category_description' => $expense_category->category_description,
         'edit'                 => anchor(
-            "$controller/view/$expense_category->expense_category_id",
+            "{$controller}/view/{$expense_category->expense_category_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -794,12 +794,12 @@ function get_expenses_data_row(object $expense): array
         'description'       => $expense->description,
         'created_by'        => $expense->first_name . ' ' . $expense->last_name,
         'edit'              => anchor(
-            "$controller/view/$expense->expense_id",
+            "{$controller}/view/{$expense->expense_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];
@@ -810,11 +810,10 @@ function get_expenses_data_row(object $expense): array
  */
 function get_expenses_data_last_row(object $expense): array
 {
-    $table_data_rows = '';
     $sum_amount_expense = 0;
     $sum_tax_amount_expense = 0;
 
-    foreach ($expense->getResult() as $key => $expense) {
+    foreach ($expense->getResult() as $expense) {
         $sum_amount_expense += $expense->amount;
         $sum_tax_amount_expense += $expense->tax_amount;
     }
@@ -834,7 +833,7 @@ function get_expenses_manage_payments_summary(array $payments, ResultInterface $
 {
     $table = '<div id="report_summary">';
 
-    foreach ($payments as $key => $payment) {
+    foreach ($payments as $payment) {
         $amount = $payment['amount'];
         $table .= '<div class="summary_row">' . $payment['payment_type'] . ': ' . to_currency($amount) . '</div>';
     }
@@ -896,12 +895,12 @@ function get_cash_up_data_row(object $cash_up): array
         'closed_amount_check'  => to_currency($cash_up->closed_amount_check),
         'closed_amount_total'  => to_currency($cash_up->closed_amount_total),
         'edit'                 => anchor(
-            "$controller/view/$cash_up->cashup_id",
+            "{$controller}/view/{$cash_up->cashup_id}",
             '<span class="glyphicon glyphicon-edit"></span>',
             [
                 'class'           => 'modal-dlg',
                 'data-btn-submit' => lang('Common.submit'),
-                'title'           => lang(ucfirst($controller) . ".update"),
+                'title'           => lang(ucfirst($controller) . '.update'),
             ]
         ),
     ];

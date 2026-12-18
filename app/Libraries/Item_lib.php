@@ -10,7 +10,6 @@ use CodeIgniter\Session\Session;
  *
  * Library with utilities to manage items
  */
-
 class Item_lib
 {
     private Session $session;

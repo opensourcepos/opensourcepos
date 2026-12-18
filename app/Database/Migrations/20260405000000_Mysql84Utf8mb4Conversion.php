@@ -84,16 +84,16 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
             $column = $uniqueColumn['COLUMN_NAME'];
 
             $collisions = $this->db->query("
-                SELECT CONVERT(`$column` USING utf8mb4) COLLATE utf8mb4_unicode_520_ci AS value,
+                SELECT CONVERT(`{$column}` USING utf8mb4) COLLATE utf8mb4_unicode_520_ci AS value,
                        COUNT(*) AS count
-                FROM `$table`
-                WHERE `$column` IS NOT NULL
-                GROUP BY CONVERT(`$column` USING utf8mb4) COLLATE utf8mb4_unicode_520_ci
+                FROM `{$table}`
+                WHERE `{$column}` IS NOT NULL
+                GROUP BY CONVERT(`{$column}` USING utf8mb4) COLLATE utf8mb4_unicode_520_ci
                 HAVING count > 1
             ")->getResultArray();
 
             if ($collisions) {
-                $problems[] = "$table.$column (" . count($collisions) . ' colliding value(s))';
+                $problems[] = "{$table}.{$column} (" . count($collisions) . ' colliding value(s))';
             }
         }
 

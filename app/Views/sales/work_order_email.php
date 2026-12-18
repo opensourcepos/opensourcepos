@@ -86,7 +86,7 @@
             </tr>
 
             <?php
-            foreach ($cart as $line => $item) {
+            foreach ($cart as $item) {
                 if ($item['print_option'] == PRINT_YES) {
             ?>
                     <tr class="item-row">

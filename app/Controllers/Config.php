@@ -132,13 +132,13 @@ class Config extends Secure_Controller
 
             if (isset($array['dependencies'])) {
                 foreach ($array['dependencies'] as $dependency => $details) {
-                    $license[$i]['text'] .= "library: $dependency\n";
+                    $license[$i]['text'] .= "library: {$dependency}\n";
 
                     foreach ($details as $key => $value) {
                         if (is_array($value)) {
-                            $license[$i]['text'] .= "$key: " . implode(' ', $value) . "\n";
+                            $license[$i]['text'] .= "{$key}: " . implode(' ', $value) . "\n";
                         } else {
-                            $license[$i]['text'] .= "$key: $value\n";
+                            $license[$i]['text'] .= "{$key}: {$value}\n";
                         }
                     }
 
@@ -484,7 +484,7 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid language']);
         }
 
-        $exploded = explode(":", $language);
+        $exploded = explode(':', $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
         $batchSaveData = [
             'currency_symbol'            => htmlspecialchars($currency_symbol ?? ''),
@@ -796,7 +796,7 @@ class Config extends Secure_Controller
             $not_to_delete = [];
             foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'dinner_table') && $key != 'dinner_table_enable') {
-                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $dinner_table_id;
 
                     // Save or update
@@ -810,7 +810,7 @@ class Config extends Secure_Controller
             // All tables not available in post will be deleted now
             $deleted_tables = $this->dinner_table->get_all()->getResultArray();
 
-            foreach ($deleted_tables as $dinner_tables => $table) {
+            foreach ($deleted_tables as $table) {
                 if (!in_array($table['dinner_table_id'], $not_to_delete)) {
                     $this->dinner_table->delete($table['dinner_table_id']);
                 }
@@ -878,11 +878,11 @@ class Config extends Secure_Controller
             $array_save = [];
             foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'customer_reward') && $key != 'customer_reward_enable') {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $customer_reward_id;
                     $array_save[$customer_reward_id]['package_name'] = $value;
                 } elseif (str_contains($key, 'reward_points')) {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $array_save[$customer_reward_id]['points_percent'] = $value;
                 }
             }
@@ -898,7 +898,7 @@ class Config extends Secure_Controller
             // All packages not available in post will be deleted now
             $deleted_packages = $this->customer_rewards->get_all()->getResultArray();
 
-            foreach ($deleted_packages as $customer_rewards => $reward_category) {
+            foreach ($deleted_packages as $reward_category) {
                 if (!in_array($reward_category['package_id'], $not_to_delete)) {
                     $this->customer_rewards->delete($reward_category['package_id']);
                 }

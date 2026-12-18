@@ -130,7 +130,7 @@
                 <?php
                 $i = 0;
 
-                foreach ($dinner_tables as $dinner_table => $table) {
+                foreach ($dinner_tables as $table) {
                 ?>
                     <?= 'dinner_table_' . ++$i ?>: {
                         required: true,
@@ -144,7 +144,7 @@
                 <?php
                 $i = 0;
 
-                foreach ($dinner_tables as $dinner_table => $table) {
+                foreach ($dinner_tables as $table) {
                 ?>
                     <?= 'dinner_table_' . ++$i ?>: "<?= lang('Config.dinner_table_required') ?>",
                 <?php } ?>

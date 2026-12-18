@@ -129,7 +129,7 @@ class EmployeesControllerTest extends CIUnitTestCase
 
         $targetEmployeeId = $this->createEmployee(email: 'test@test.com', username: 'testuser');
 
-        $response = $this->post('/employees/save/' . $targetEmployeeId, [
+        $this->post('/employees/save/' . $targetEmployeeId, [
             'first_name' => 'Test',
             'last_name' => 'Employee',
             'email' => 'test@test.com',

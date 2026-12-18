@@ -67,7 +67,7 @@ class Tax_codes extends Secure_Controller
     {
         $data['tax_code_info'] = $this->tax_code->get_info($taxCodeId);
 
-        return view("taxes/tax_code_form", $data);
+        return view('taxes/tax_code_form', $data);
     }
 
 

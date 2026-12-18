@@ -143,7 +143,7 @@ class Sale_lib
         $keyboardShortcuts = [];
 
         foreach (self::KEY_SHORTCUT_DEFAULTS as $name => $default) {
-            $value = $this->config["key_$name"] ?? $default['value'];
+            $value = $this->config["key_{$name}"] ?? $default['value'];
             $parts = array_map('trim', explode('|', $value, 2));
             $keyboardShortcuts[$name] = [
                 'value' => $value,
@@ -250,7 +250,7 @@ class Sale_lib
     {
         // Loop through the cart items and delete temporary items specific to this sale
         $cart = $this->get_cart();
-        foreach ($cart as $line => $item) {
+        foreach ($cart as $item) {
             if ($item['item_type'] == ITEM_TEMP) {
                 $this->item->delete($item['item_id']);
             }
@@ -654,8 +654,6 @@ class Sale_lib
         if ($totals['payments_cover_total']) {
             $totals['cash_adjustment_amount'] = round($cash_total - $totals['total'], totals_decimals(), PHP_ROUND_HALF_UP);
         }
-
-        $cash_mode = $this->session->get('cash_mode');
 
         return $totals;
     }
@@ -1098,7 +1096,6 @@ class Sale_lib
         $pieces = explode(' ', $externalItemKitId);
         $itemKitId = (count($pieces) > 1) ? $pieces[1] : $externalItemKitId;
         $result = true;
-        $applied_discount = $discount;
 
         foreach ($this->item_kit_items->get_info($itemKitId) as $itemKitItem) {
             $result &= $this->add_item($itemKitItem['item_id'], $itemLocation, $itemKitItem['quantity'], $discount, $discountType, PRICE_MODE_KIT, $kitPriceOption, $kitPrintOption);
