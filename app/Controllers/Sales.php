@@ -1050,8 +1050,11 @@ class Sales extends Secure_Controller
             return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => lang('Sales.invoice_unsent'), 'id' => $saleId]);
         }
 
-        $saleData = $this->_load_sale_data($saleId);
-        $this->sale_lib->clear_all();
+        try {
+            $saleData = $this->_load_sale_data($saleId);
+        } finally {
+            $this->sale_lib->clear_all();
+        }
 
         $result = false;
         $message = lang('Sales.invoice_no_email');
@@ -1731,7 +1734,10 @@ class Sales extends Secure_Controller
     public function postCancel(): ResponseInterface|string
     {
         $saleId = $this->sale_lib->get_sale_id();
-        if ($saleId != NEW_ENTRY && $saleId != '' && $this->sale->getSaleStatus($saleId) === SUSPENDED) {
+
+        if ($saleId == NEW_ENTRY || $saleId == '') {
+            $this->sale_lib->remove_temp_items();
+        } elseif ($this->sale->cancelSuspendedSale($saleId)) {
             $sale_type = $this->sale_lib->getSaleType();
 
             if ($this->config['dinner_table_enable']) {
@@ -1739,14 +1745,9 @@ class Sales extends Secure_Controller
                 $this->dinner_table->release($dinner_table);
             }
 
-            if ($sale_type == SALE_TYPE_WORK_ORDER) {
-                $this->sale->update_sale_status($saleId, CANCELED);
-            } else {
-                $this->sale->delete($saleId);
+            if ($sale_type != SALE_TYPE_WORK_ORDER) {
                 $this->session->set('sale_id', NEW_ENTRY);
             }
-        } else {
-            $this->sale_lib->remove_temp_items();
         }
 
         $this->sale_lib->clear_all();

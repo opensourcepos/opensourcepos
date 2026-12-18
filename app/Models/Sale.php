@@ -711,6 +711,27 @@ class Sale extends Model
         return $sale !== null && (int) $sale->sale_status === SUSPENDED;
     }
 
+    /**
+     * Atomically cancel a sale only if it is still SUSPENDED.
+     * Uses a row lock to prevent a TOCTOU race where another process
+     * completes the sale between the status check and the cancellation.
+     */
+    public function cancelSuspendedSale(int $saleId): bool
+    {
+        $this->db->transStart();
+
+        if (!$this->lockSuspendedSale($saleId)) {
+            $this->db->transComplete();
+
+            return false;
+        }
+
+        $this->update_sale_status($saleId, CANCELED);
+        $this->db->transComplete();
+
+        return $this->db->transStatus();
+    }
+
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
     {
         $isReturnCredit = $saleType === SALE_TYPE_RETURN && $amount < 0;
