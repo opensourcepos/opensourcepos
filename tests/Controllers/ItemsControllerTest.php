@@ -2305,9 +2305,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertTrue($body['success'], $body['message'] ?? '');
         $newId = (int) Database::connect()->table('items')->where('name', $newName)->get()->getRow()->item_id;
         $this->assertCount(1, $captured);
-        $this->assertEqualsCanonicalizing([$existingId, $newId], array_map('intval', $captured[0]['ids']));
+        $this->assertEqualsCanonicalizing([$existingId, $newId], array_map(intval(...), $captured[0]['ids']));
         $this->assertSame('csv_import', $captured[0]['context']['source']);
-        $this->assertSame([$newId], array_map('intval', $captured[0]['context']['new_item_ids']));
+        $this->assertSame([$newId], array_map(intval(...), $captured[0]['context']['new_item_ids']));
     }
 
     public function testGetCsvImport_RendersContentOfTheCsvImportFormHook(): void

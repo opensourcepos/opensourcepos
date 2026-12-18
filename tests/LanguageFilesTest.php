@@ -117,7 +117,7 @@ class LanguageFilesTest extends CIUnitTestCase
     {
         $appConfig = config('Config\App');
         $languageRoot = realpath(__DIR__ . '/../app/Language');
-        $dirs = array_map('basename', glob($languageRoot . '/*', GLOB_ONLYDIR));
+        $dirs = array_map(basename(...), glob($languageRoot . '/*', GLOB_ONLYDIR));
 
         $missing = array_diff($dirs, $appConfig->supportedLocales);
         $this->assertEmpty($missing, 'Config\App::$supportedLocales missing directories: ' . implode(', ', $missing));
@@ -133,7 +133,7 @@ class LanguageFilesTest extends CIUnitTestCase
         $registeredLocales = array_map(static fn ($key) => explode(':', $key)[0], array_keys($languages));
 
         $languageRoot = realpath(__DIR__ . '/../app/Language');
-        $dirs = array_map('basename', glob($languageRoot . '/*', GLOB_ONLYDIR));
+        $dirs = array_map(basename(...), glob($languageRoot . '/*', GLOB_ONLYDIR));
 
         $missing = array_diff($dirs, $registeredLocales);
         $this->assertEmpty($missing, 'locale_helper::get_languages() missing directories: ' . implode(', ', $missing));

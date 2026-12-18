@@ -82,8 +82,8 @@ trait ConcurrentDbRaceTrait
             2 => ['pipe', 'w'],
         ];
 
-        $command1 = array_merge([$php, $workerScript, $method], array_map('strval', $args1));
-        $command2 = array_merge([$php, $workerScript, $method], array_map('strval', $args2));
+        $command1 = array_merge([$php, $workerScript, $method], array_map(strval(...), $args1));
+        $command2 = array_merge([$php, $workerScript, $method], array_map(strval(...), $args2));
 
         $readyFile1 = tempnam(sys_get_temp_dir(), 'race_ready_');
         $readyFile2 = tempnam(sys_get_temp_dir(), 'race_ready_');
