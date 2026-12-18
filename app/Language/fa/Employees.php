@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'شما نمی توانید کاربر مدیر نسخه ی نمایشی را حذف کنید.',
     'error_grant_change_disallowed'         => 'تغییرات اعطا در این نسخه نمایشی غیرفعال است.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'تغییرات رمز عبور در این نسخه نمایشی غیرفعال است.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'شما نمی توانید کاربر مدیر نسخه ی نمایشی را تغییر دهید.',

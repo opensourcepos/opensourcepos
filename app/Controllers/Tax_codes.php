@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Tax_code;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
  * @property tax_code tax_code
@@ -22,17 +21,11 @@ class Tax_codes extends Secure_Controller
     }
 
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return view('taxes/tax_codes', $this->get_data());
     }
 
-    /**
-     * @return array
-     */
     public function get_data(): array
     {
 
@@ -42,8 +35,6 @@ class Tax_codes extends Secure_Controller
 
     /**
      * Returns tax_category table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -65,10 +56,6 @@ class Tax_codes extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_tax_code_data_row($this->tax_code->get_info($row_id));
@@ -76,29 +63,21 @@ class Tax_codes extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $taxCodeId
-     * @return string
-     */
     public function getView(int $taxCodeId = NEW_ENTRY): string
     {
         $data['tax_code_info'] = $this->tax_code->get_info($taxCodeId);
 
-        return view("taxes/tax_code_form", $data);
+        return view('taxes/tax_code_form', $data);
     }
 
 
-    /**
-     * @param int $taxCodeId
-     * @return ResponseInterface
-     */
     public function postSave(int $taxCodeId = NEW_ENTRY): ResponseInterface
     {
         $taxCodeData = [
             'tax_code'      => $this->request->getPost('tax_code', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'tax_code_name' => $this->request->getPost('tax_code_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'city'          => $this->request->getPost('city', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'state'         => $this->request->getPost('state', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'state'         => $this->request->getPost('state', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         if ($this->tax_code->save($taxCodeData)) {
@@ -106,27 +85,24 @@ class Tax_codes extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_codes.successful_adding'),
-                    'id'      => $taxCodeData['tax_code_id']
+                    'id'      => $taxCodeData['tax_code_id'],
                 ]);
             } else {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_codes.successful_updating'),
-                    'id'      => $taxCodeId
+                    'id'      => $taxCodeId,
                 ]);
             }
         } else {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Tax_codes.error_adding_updating') . ' ' . $taxCodeData['tax_code_id'],
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $tax_codes_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT);
@@ -134,7 +110,7 @@ class Tax_codes extends Secure_Controller
         if ($this->tax_code->delete_list($tax_codes_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Tax_codes.successful_deleted') . ' ' . count($tax_codes_to_delete) . ' ' . lang('Tax_codes.one_or_multiple')
+                'message' => lang('Tax_codes.successful_deleted') . ' ' . count($tax_codes_to_delete) . ' ' . lang('Tax_codes.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Tax_codes.cannot_be_deleted')]);

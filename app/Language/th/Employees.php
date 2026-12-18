@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => 'คุณไม่สามารถลบบัญชีแอดมินได้',
     'error_deleting_demo_admin'             => 'คุณไม่สามารถลบผู้ใช้งานสำหรับการเดโม้ได้',
     'error_grant_change_disallowed'         => 'การเปลี่ยนแปลงการอนุญาตถูกปิดใช้งานในการสาธิตนี้',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'การเปลี่ยนแปลงรหัสผ่านถูกปิดใช้งานในการสาธิตนี้',
     'error_updating_admin'                  => 'คุณไม่สามารถแก้ไขบัญชีแอดมินได้',
     'error_updating_demo_admin'             => 'คุณไม่สามารถทำการเปลี่ยนข้อมูลผู้ใช้งานเดโม้ได้',

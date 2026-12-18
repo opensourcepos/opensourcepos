@@ -18,17 +18,12 @@ class Summary_payments extends Summary_report
             ['trans_amount'   => lang('Reports.trans_amount')],
             ['trans_payments' => lang('Reports.trans_payments')],
             ['trans_refunded' => lang('Reports.trans_refunded')],
-            ['trans_due'      => lang('Reports.trans_due')]
+            ['trans_due'      => lang('Reports.trans_due')],
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
-        $cashPayment = lang('Sales.cash');
         $config = config(OSPOS::class)->settings;
 
         $separator[] = [
@@ -38,7 +33,7 @@ class Summary_payments extends Summary_report
             'trans_amount'   => '',
             'trans_payments' => '',
             'trans_refunded' => '',
-            'trans_due'      => ''
+            'trans_due'      => '',
         ];
 
         $where = '';
@@ -120,23 +115,19 @@ class Summary_payments extends Summary_report
                 'trans_amount'   => $giftCardAmount,
                 'trans_payments' => $giftCardAmount,
                 'trans_refunded' => 0,
-                'trans_due'      => 0
+                'trans_due'      => 0,
             ];
         }
 
         return array_merge($sales, $separator, $payments);
     }
 
-    /**
-     * @param string $where
-     * @return void
-     */
     protected function create_summary_payments_temp_tables(string $where): void
     {
         $decimals = totals_decimals();
 
         $trans_amount = 'SUM(CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
+            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
             . ' ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END) AS trans_amount';
 
         $this->db->query(

@@ -1,17 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
+use App\Models\Employee;
+use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use CodeIgniter\Config\Services;
-use App\Models\Employee;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
-use Tests\Support\ItemFixtureTrait;
 use Tests\Support\EmployeeFixtureTrait;
+use Tests\Support\ItemFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
 
 /**
@@ -272,7 +275,7 @@ class SalesControllerTest extends CIUnitTestCase
             'invoice_number'    => '',
             'number_of_payments'=> 0,
             'payment_type_new'  => '--',
-            'payment_amount_new'=> ''
+            'payment_amount_new'=> '',
         ]);
 
         $response->assertStatus(403);
@@ -1145,8 +1148,6 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertNotSame($itemId, array_values($cart)[0]['item_id']);
     }
 
-    // ---- Missing authorization in Sales postChangeItem* ----
-
     public function testPostChangeItemNameRejectsCashierWithoutItemsGrant(): void
     {
         $salesId = $this->createEmployee(
@@ -1275,5 +1276,350 @@ class SalesControllerTest extends CIUnitTestCase
 
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
         $this->assertSame('Orig desc', $itemAfter['description']);
+    }
+
+    public function testPostSave_RejectsEmployeeIdChangeWithoutEmployeesGrant(): void
+    {
+        $cashierId = $this->createEmployee(
+            first_name: 'CashierXjg7', last_name: 'User',
+            email: 'cashierxjg7.' . uniqid() . '@test.com',
+            username: 'cashierxjg7_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
+        );
+        $saleId = $this->createSale($cashierId);
+        $db = Database::connect();
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 10.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $cashierId,
+        ]);
+        $paymentId = (int) $db->insertID();
+
+        $reportId = $this->createEmployee(
+            first_name: 'Reporter', last_name: 'User',
+            email: 'reporterxjg7.' . uniqid() . '@test.com',
+            username: 'reporterxjg7_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAs($reportId);
+
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/{$saleId}", [
+            'date' => $date, 'employee_id' => (string) $reportId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $paymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '1.00',
+            'refund_amount_0' => '0.00',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $this->assertEquals((int) $cashierId, (int) $saleAfter['employee_id']);
+
+        $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
+        $this->assertSame('10.00', $paymentAfter['payment_amount']);
+    }
+
+    public function testPostSave_AcceptsEmployeeIdChangeWithEmployeesGrant(): void
+    {
+        $cashierId = $this->createEmployee(
+            first_name: 'CashierXjg7b', last_name: 'User',
+            email: 'cashierxjg7b.' . uniqid() . '@test.com',
+            username: 'cashierxjg7b_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ],
+        );
+        $saleId = $this->createSale($cashierId);
+        $db = Database::connect();
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 10.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $cashierId,
+        ]);
+        $paymentId = (int) $db->insertID();
+
+        $managerId = $this->createEmployee(
+            first_name: 'Manager', last_name: 'User',
+            email: 'managerxjg7.' . uniqid() . '@test.com',
+            username: 'managerxjg7_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAs($managerId);
+
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/{$saleId}", [
+            'date' => $date, 'employee_id' => (string) $managerId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $paymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '10.00',
+            'refund_amount_0' => '0.00',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $this->assertEquals((int) $managerId, (int) $saleAfter['employee_id']);
+    }
+
+    public function testPostSave_AcceptsNonCashRefundTypeAndKeepsStoredPaymentAndCashRefund(): void
+    {
+        $managerId = $this->createEmployee(
+            first_name: 'ManagerRefund', last_name: 'User',
+            email: 'managerrefund.' . uniqid() . '@test.com',
+            username: 'managerrefund_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+            ],
+        );
+        $saleId = $this->createSale($managerId);
+        $db = Database::connect();
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 100.00, 'cash_refund' => 20.00, 'cash_adjustment' => 0,
+            'employee_id' => $managerId,
+        ]);
+        $paymentId = (int) $db->insertID();
+
+        $this->loginAs($managerId);
+
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/{$saleId}", [
+            'date' => $date, 'employee_id' => (string) $managerId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $paymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '100.00',
+            'refund_type_0' => lang('Sales.check'),
+            'refund_amount_0' => '20.00',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
+        $this->assertEqualsWithDelta(100.00, (float) $paymentAfter['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(20.00, (float) $paymentAfter['cash_refund'], 0.001);
+        $this->assertSame(lang('Sales.cash'), $paymentAfter['payment_type']);
+    }
+
+    public function testPostSave_AcceptsNewPaymentAndRecordsRefundForOverpaymentIncludingStoredPayment(): void
+    {
+        $managerId = $this->createEmployee(
+            first_name: 'ManagerOverpay', last_name: 'User',
+            email: 'manageroverpay.' . uniqid() . '@test.com',
+            username: 'manageroverpay_' . uniqid(),
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+            ],
+        );
+        $saleId = $this->createSale($managerId);
+        $db = Database::connect();
+        // createSale() yields one item at unit price 1; quantity 100 makes the sale total 100.00.
+        $db->table('sales_items')->where('sale_id', $saleId)->update(['quantity_purchased' => 100]);
+        $db->table('sales_payments')->insert([
+            'sale_id' => $saleId, 'payment_type' => lang('Sales.cash'),
+            'payment_amount' => 60.00, 'cash_refund' => 0, 'cash_adjustment' => 0,
+            'employee_id' => $managerId,
+        ]);
+        $storedPaymentId = (int) $db->insertID();
+
+        $this->loginAs($managerId);
+
+        $sale = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
+        $date = date('m/d/Y H:i:s', strtotime($sale['sale_time']));
+
+        $response = $this->post("/sales/save/{$saleId}", [
+            'date' => $date, 'employee_id' => (string) $managerId,
+            'number_of_payments' => '1',
+            'payment_id_0' => (string) $storedPaymentId,
+            'payment_type_0' => lang('Sales.cash'),
+            'payment_amount_0' => '60.00',
+            'refund_amount_0' => '0.00',
+            'payment_type_new' => lang('Sales.cash'),
+            'payment_amount_new' => '50.00',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+
+        $payments = $db->table('sales_payments')->where('sale_id', $saleId)
+            ->orderBy('payment_id', 'ASC')->get()->getResultArray();
+        $this->assertCount(2, $payments);
+
+        $this->assertEqualsWithDelta(60.00, (float) $payments[0]['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(0.00, (float) $payments[0]['cash_refund'], 0.001);
+
+        $this->assertEqualsWithDelta(50.00, (float) $payments[1]['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
+    }
+
+    /**
+     * Test that POST endpoints work correctly after CSRF fix.
+     */
+    public function testPostDeletePayment_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        // Create a payment first
+        $paymentId = base64url_encode('test_payment_123');
+        
+        $response = $this->post('/sales/deletePayment/' . $paymentId);
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deletePayment should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
+    }
+
+    public function testPostDeleteItem_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        // Seed a complete cart line in the session (mirrors Sale_lib::add_item shape)
+        $this->seedCartLine(1, '10.0', 1);
+
+        $response = $this->post('/sales/deleteItem/1');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/deleteItem should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
+    }
+
+    public function testPostRemoveCustomer_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $response = $this->post('/sales/removeCustomer');
+
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/removeCustomer should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
+        );
+    }
+
+    public function testPostDiscardSuspendedSale_AcceptsPostRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $suspendedSaleId = $this->createSuspendedSale($cashierId);
+        $saleModel = model(\App\Models\Sale::class);
+    
+        $this->assertSame(SUSPENDED, $saleModel->getSaleStatus($suspendedSaleId));
+    
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, [
+            'suspended_id' => $suspendedSaleId,
+        ]));
+    
+        $response = $this->post('/sales/discardSuspendedSale');
+    
+        $this->assertTrue(
+            in_array($response->response()->getStatusCode(), [200, 302], true),
+            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got '
+                . $response->response()->getStatusCode()
+        );
+        $this->assertSame(CANCELED, $saleModel->getSaleStatus($suspendedSaleId));
+    }
+
+    /**
+     * Test that GET endpoints are no longer accessible (CSRF protection).
+     */
+    public function testGetDeletePayment_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        $paymentId = base64url_encode('test_payment_123');
+        
+        try {
+            $response = $this->get('/sales/deletePayment/' . $paymentId);
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function testGetDeleteItem_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        try {
+            $response = $this->get('/sales/deleteItem/1');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function testGetRemoveCustomer_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        try {
+            $response = $this->get('/sales/removeCustomer');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function testGetDiscardSuspendedSale_RejectsGetRequest(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId = $this->createSale($cashierId);
+        $this->loginAs($cashierId);
+
+        try {
+            $response = $this->get('/sales/discardSuspendedSale');
+            $this->fail('GET request should be blocked but succeeded');
+        } catch (PageNotFoundException $e) {
+            $this->assertTrue(true);
+        }
     }
 }

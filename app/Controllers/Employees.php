@@ -5,13 +5,9 @@ namespace App\Controllers;
 use App\Models\Module;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
- *
- *
  * @property module module
- *
  */
 class Employees extends Persons
 {
@@ -24,8 +20,6 @@ class Employees extends Persons
 
     /**
      * Returns employee table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -48,8 +42,6 @@ class Employees extends Persons
 
     /**
      * AJAX called function gives search suggestions based on what is being searched for.
-     *
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -59,9 +51,6 @@ class Employees extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term');
@@ -72,7 +61,6 @@ class Employees extends Persons
 
     /**
      * Loads the employee edit form
-     * @return string
      */
     public function getView(int $employee_id = NEW_ENTRY): string
     {
@@ -84,7 +72,7 @@ class Employees extends Persons
         }
 
         foreach (get_object_vars($person_info) as $property => $value) {
-            $person_info->$property = $value;
+            $person_info->{$property} = $value;
         }
         $data['person_info'] = $person_info;
         $data['employee_id'] = $employee_id;
@@ -112,7 +100,6 @@ class Employees extends Persons
 
     /**
      * Inserts/updates an employee
-     * @return ResponseInterface
      */
     public function postSave(int $employeeId = NEW_ENTRY): ResponseInterface
     {
@@ -124,7 +111,7 @@ class Employees extends Persons
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => lang('Employees.error_updating_admin'),
-                    'id'      => NEW_ENTRY
+                    'id'      => NEW_ENTRY,
                 ]);
             }
         }
@@ -149,7 +136,7 @@ class Employees extends Persons
             'state'        => $this->request->getPost('state', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'zip'          => $this->request->getPost('zip', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'country'      => $this->request->getPost('country', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'comments'     => $this->request->getPost('comments', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'comments'     => $this->request->getPost('comments', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         $grantsArray = [];
@@ -176,7 +163,7 @@ class Employees extends Persons
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Employees.error_cannot_remove_own_minimum_grant'),
-                'id'      => $employeeId
+                'id'      => $employeeId,
             ]);
         }
 
@@ -185,7 +172,7 @@ class Employees extends Persons
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Employees.error_grant_change_disallowed'),
-                'id'      => $employeeId
+                'id'      => $employeeId,
             ]);
         }
 
@@ -193,26 +180,26 @@ class Employees extends Persons
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Employees.error_password_change_disallowed'),
-                'id'      => $employeeId
+                'id'      => $employeeId,
             ]);
         }
 
         // Password has been changed OR first time password set
         if (!empty($this->request->getPost('password')) && ENVIRONMENT != 'testing') {
-            $exploded = explode(":", $this->request->getPost('language', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+            $exploded = explode(':', $this->request->getPost('language', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
             $employeeData = [
                 'username'      => $this->request->getPost('username', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
                 'password'      => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
                 'hash_version'  => 2,
                 'language_code' => $exploded[0],
-                'language'      => $exploded[1]
+                'language'      => $exploded[1],
             ];
         } else { // Password not changed
-            $exploded = explode(":", $this->request->getPost('language', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+            $exploded = explode(':', $this->request->getPost('language', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
             $employeeData = [
                 'username'      => $this->request->getPost('username', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
                 'language_code' => $exploded[0],
-                'language'      => $exploded[1]
+                'language'      => $exploded[1],
             ];
 
             // In the testing environment the password above is never persisted
@@ -232,7 +219,7 @@ class Employees extends Persons
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Employees.successful_adding') . ' ' . $firstName . ' ' . $lastName,
-                    'id'      => $employeeData['person_id']
+                    'id'      => $employeeData['person_id'],
                 ]);
             } else { // Existing employee
                 $loggedInEmployeeId = session()->get('person_id');
@@ -243,14 +230,14 @@ class Employees extends Persons
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Employees.successful_updating') . ' ' . $firstName . ' ' . $lastName,
-                    'id'      => $employeeId
+                    'id'      => $employeeId,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Employees.error_adding_updating') . ' ' . $firstName . ' ' . $lastName,
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
@@ -269,7 +256,7 @@ class Employees extends Persons
             if (!$isAdmin) {
                 $currentGrantIds = array_values(array_filter(
                     $currentGrantIds,
-                    fn ($permissionId) => $this->employee->has_grant($permissionId, $currentUser->person_id)
+                    fn ($permissionId): bool => $this->employee->has_grant($permissionId, $currentUser->person_id)
                 ));
             }
         }
@@ -284,25 +271,22 @@ class Employees extends Persons
 
     /**
      * This deletes employees from the employees table
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {
         $employees_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $current_user = $this->employee->get_logged_in_employee_info();
 
-        if (!$this->employee->isAdmin($current_user->person_id)) {
-            foreach ($employees_to_delete as $emp_id) {
-                if ($this->employee->isAdmin((int)$emp_id)) {
-                    return $this->response->setJSON(['success' => false, 'message' => lang('Employees.error_deleting_admin')]);
-                }
+        foreach ($employees_to_delete as $emp_id) {
+            if (!$this->employee->canModifyEmployee((int)$emp_id, $current_user->person_id)) {
+                return $this->response->setJSON(['success' => false, 'message' => lang('Employees.error_out_of_scope')]);
             }
         }
 
         if ($this->employee->delete_list($employees_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Employees.successful_deleted') . ' ' . count($employees_to_delete) . ' ' . lang('Employees.one_or_multiple')
+                'message' => lang('Employees.successful_deleted') . ' ' . count($employees_to_delete) . ' ' . lang('Employees.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON(['success' => false, 'message' => lang('Employees.cannot_be_deleted')]);
@@ -312,8 +296,6 @@ class Employees extends Persons
     /**
      * Checks an employee username against the database. Used in app\Views\employees\form.php
      *
-     * @param $employee_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getCheckUsername($employee_id): ResponseInterface

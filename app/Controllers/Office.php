@@ -17,9 +17,6 @@ class Office extends Secure_Controller
         parent::__construct('office', null, 'office');
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return view('home/office');

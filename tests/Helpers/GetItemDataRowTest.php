@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Helpers;
 
 use CodeIgniter\Test\CIUnitTestCase;
@@ -51,7 +53,7 @@ class GetItemDataRowTest extends CIUnitTestCase
         ];
 
         foreach (array_merge($defaults, $overrides) as $key => $value) {
-            $item->$key = $value;
+            $item->{$key} = $value;
         }
 
         return $item;

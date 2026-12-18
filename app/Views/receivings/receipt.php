@@ -70,7 +70,7 @@ echo view('partial/print_receipt', ['print_after_sale', $print_after_sale, 'sele
             <th style="width: 15%; text-align: right;"><?= lang('Sales.total') ?></th>
         </tr>
 
-        <?php foreach (array_reverse($cart, true) as $line => $item) { ?>
+        <?php foreach (array_reverse($cart, true) as $item) { ?>
             <tr>
                 <td><?= esc($item['name'] . ' ' . $item['attribute_values']) ?></td>
                 <td><?= to_currency($item['price']) ?></td>

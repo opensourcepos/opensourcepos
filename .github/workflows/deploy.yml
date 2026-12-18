@@ -20,4 +20,7 @@ jobs:
       image_tag: ${{ inputs.image_tag }}
       sha: ${{ github.sha }}
       description: Deploy image ${{ inputs.image_tag }}
-    secrets: inherit
+    secrets:
+      DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+      DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
+      DOCKER_REPO_NAME: ${{ secrets.DOCKER_REPO_NAME }}

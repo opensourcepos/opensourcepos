@@ -25,10 +25,6 @@ function current_language_code(bool $load_system_language = false): string
     return $config['language_code'] ?? DEFAULT_LANGUAGE_CODE;
 }
 
-/**
- * @param bool $load_system_language
- * @return string
- */
 function current_language(bool $load_system_language = false): string
 {
     $employee = model(Employee::class);
@@ -201,7 +197,7 @@ function get_timezones(): array
         'Etc/GMT-12'                     => '(GMT+12:00) Fiji, Kamchatka, Marshall Is.',
         'Pacific/Chatham'                => '(GMT+12:45) Chatham Islands',
         'Pacific/Tongatapu'              => '(GMT+13:00) Nuku\'alofa',
-        'Pacific/Kiritimati'             => '(GMT+14:00) Kiritimati'
+        'Pacific/Kiritimati'             => '(GMT+14:00) Kiritimati',
     ];
 }
 
@@ -217,7 +213,7 @@ function get_dateformats(): array
         'Y/m/d' => 'yyyy/mm/dd',
         'd/m/y' => 'dd/mm/yy',
         'm/d/y' => 'mm/dd/yy',
-        'y/m/d' => 'yy/mm/dd'
+        'y/m/d' => 'yy/mm/dd',
     ];
 }
 
@@ -229,7 +225,7 @@ function get_timeformats(): array
     return [
         'H:i:s'   => 'hh:mm:ss (24h)',
         'h:i:s a' => 'hh:mm:ss am/pm',
-        'h:i:s A' => 'hh:mm:ss AM/PM'
+        'h:i:s A' => 'hh:mm:ss AM/PM',
     ];
 }
 
@@ -315,75 +311,46 @@ function quantity_decimals(): int
     return $config['quantity_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function totals_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['currency_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function cash_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['cash_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function tax_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['tax_decimals'] ?? 0;
 }
 
-/**
- * @param int $date
- * @return string
- */
 function to_date(int $date = DEFAULT_DATE): string
 {
     $config = config(OSPOS::class)->settings;
     return date($config['dateformat'], $date);
 }
 
-/**
- * @param int $datetime
- * @return string
- */
 function to_datetime(int $datetime = DEFAULT_DATETIME): string
 {
     $config = config(OSPOS::class)->settings;
     return date($config['dateformat'] . ' ' . $config['timeformat'], $datetime);
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_currency(?string $number): string
 {
     return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_currency_no_money(?string $number): string
 {
     return to_decimals($number, 'currency_decimals');
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_currency_tax(?string $number): string
 {
     $config = config(OSPOS::class)->settings;
@@ -395,10 +362,6 @@ function to_currency_tax(?string $number): string
     }
 }
 
-/**
- * @param $number
- * @return string
- */
 function to_tax_decimals($number): string
 {
 
@@ -411,10 +374,6 @@ function to_tax_decimals($number): string
     return to_decimals($number, 'tax_decimals');
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_quantity_decimals(?string $number): string
 {
     return to_decimals($number, 'quantity_decimals');
@@ -422,10 +381,6 @@ function to_quantity_decimals(?string $number): string
 
 /**
  * Converts a string to locale-specific number format for display.
- *
- * @param string|null $decimals
- * @param int $type
- * @return string
  */
 function to_decimals(?string $number, ?string $decimals = null, int $type = NumberFormatter::DECIMAL): string
 {
@@ -447,7 +402,6 @@ function to_decimals(?string $number, ?string $decimals = null, int $type = Numb
 }
 
 /**
- * @param string $number
  * @return false|float|int|mixed|string
  */
 function parse_quantity(string $number): mixed
@@ -456,7 +410,6 @@ function parse_quantity(string $number): mixed
 }
 
 /**
- * @param string $number
  * @return false|float|int|mixed|string
  */
 function parse_tax(string $number): mixed
@@ -465,8 +418,6 @@ function parse_tax(string $number): mixed
 }
 
 /**
- * @param string $number
- * @param int|null $decimals
  * @return false|float|int|mixed|string
  */
 function parse_decimals(string $number, ?int $decimals = null): mixed
@@ -548,15 +499,12 @@ function dateformat_momentjs(string $php_format): string
         'Z' => '', // No equivalent
         'c' => '', // No equivalent
         'r' => '', // No equivalent
-        'U' => 'X'
+        'U' => 'X',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @return string
- */
 function dateformat_mysql(): string
 {
     $config = config(OSPOS::class)->settings;
@@ -595,16 +543,12 @@ function dateformat_mysql(): string
         'H' => '%k',
         'i' => '%i',
         's' => '%S',
-        'u' => '%f'
+        'u' => '%f',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @param string $php_format
- * @return string
- */
 function dateformat_bootstrap(string $php_format): string
 {
     $SYMBOLS_MATCHING = [
@@ -640,16 +584,12 @@ function dateformat_bootstrap(string $php_format): string
         'H' => 'hh',
         'i' => 'ii',
         's' => 'ss',
-        'u' => ''
+        'u' => '',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @param string $candidate
- * @return bool
- */
 function isValidDate(string $candidate): bool
 {
     $config = config(OSPOS::class)->settings;
@@ -657,35 +597,23 @@ function isValidDate(string $candidate): bool
     return $parsed !== false && $parsed->format($config['dateformat']) === $candidate;
 }
 
-/**
- * @param string $decimal
- * @return bool
- */
 function valid_decimal(string $decimal): bool
 {
-    return (preg_match('/^(\d*\.)?\d+$/', $decimal) === 1);
+    return preg_match('/^(\d*\.)?\d+$/', $decimal) === 1;
 }
 
-/**
- * @param array $data
- * @return array
- */
 function encode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurlencode($value);
     });
 
     return $data;
 }
 
-/**
- * @param array $data
- * @return array
- */
 function decode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurldecode($value);
     });
 

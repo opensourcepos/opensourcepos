@@ -44,7 +44,7 @@ return [
     'number'                             => 'Número de Tarjeta de Regalo debe ser un número.',
     'number_information'                 => 'Número de Tarjeta de Regalo',
     'number_required'                    => 'Número de Tarjeta de Regalo es requerido.',
-    'one_or_multiple'                    => 'tarjeta(s) de regalo',
+    'one_or_multiple'                    => 'Tarjeta(s) de regalo',
     'person_id'                          => 'Cliente',
     'quantity'                           => 'Cantidad',
     'quantity_required'                  => 'Cantidad es requerido. Por favor, haz click en (X) para cancelar.',

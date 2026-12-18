@@ -6,10 +6,7 @@ use CodeIgniter\HTTP\Response;
 use CodeIgniter\Model;
 
 /**
- *
- *
  * @property response response
- *
  */
 abstract class Report extends Model
 {

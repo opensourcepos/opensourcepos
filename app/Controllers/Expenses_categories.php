@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Expense_category;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 class Expenses_categories extends Secure_Controller
 {
@@ -17,9 +16,6 @@ class Expenses_categories extends Secure_Controller
         $this->expense_category = model(Expense_category::class);
     }
 
-    /**
-     * @return void
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_expense_category_manage_table_headers();
@@ -29,7 +25,7 @@ class Expenses_categories extends Secure_Controller
 
     /**
      * Returns expense_category_manage table data rows. This will be called with AJAX.
-     **/
+     */
     public function getSearch(): ResponseInterface
     {
         $search = $this->request->getGet('search');
@@ -49,10 +45,6 @@ class Expenses_categories extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @param int $row_id
-     * @return void
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_expense_category_data_row($this->expense_category->get_info($row_id));
@@ -60,26 +52,18 @@ class Expenses_categories extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $expenseCategoryId
-     * @return void
-     */
     public function getView(int $expenseCategoryId = NEW_ENTRY): string
     {
         $data['category_info'] = $this->expense_category->get_info($expenseCategoryId);
 
-        return view("expenses_categories/form", $data);
+        return view('expenses_categories/form', $data);
     }
 
-    /**
-     * @param int $expenseCategoryId
-     * @return void
-     */
     public function postSave(int $expenseCategoryId = NEW_ENTRY): ResponseInterface
     {
         $expenseCategoryData = [
             'category_name'        => $this->request->getPost('category_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'category_description' => $this->request->getPost('category_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'category_description' => $this->request->getPost('category_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         if ($this->expense_category->save_value($expenseCategoryData, $expenseCategoryId)) {
@@ -88,27 +72,24 @@ class Expenses_categories extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Expenses_categories.successful_adding'),
-                    'id'      => $expenseCategoryData['expense_category_id']
+                    'id'      => $expenseCategoryData['expense_category_id'],
                 ]);
             } else { // Existing Expense Category
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Expenses_categories.successful_updating'),
-                    'id'      => $expenseCategoryId
+                    'id'      => $expenseCategoryId,
                 ]);
             }
         } else { // Failure
             return $this->response->setJSON([
                 'success' => true,
                 'message' => lang('Expenses_categories.error_adding_updating') . ' ' . $expenseCategoryData['category_name'],
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }
 
-    /**
-     * @return void
-     */
     public function postDelete(): ResponseInterface
     {
         $expense_category_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -116,7 +97,7 @@ class Expenses_categories extends Secure_Controller
         if ($this->expense_category->delete_list($expense_category_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Expenses_categories.successful_deleted') . ' ' . count($expense_category_to_delete) . ' ' . lang('Expenses_categories.one_or_multiple')
+                'message' => lang('Expenses_categories.successful_deleted') . ' ' . count($expense_category_to_delete) . ' ' . lang('Expenses_categories.one_or_multiple'),
             ]);
         } else {
             return $this->response->setJSON([

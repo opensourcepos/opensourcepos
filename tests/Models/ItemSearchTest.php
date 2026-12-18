@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
+use App\Models\Item;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use App\Models\Item;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemSearchFixtureTrait;
@@ -57,8 +59,8 @@ class ItemSearchTest extends CIUnitTestCase
 
         $this->assertCount(1, $results);
         $this->assertEquals($uniqueName, $results[0]->name);
-        $this->assertEquals(12.50, (float) $results[0]->cost_price);
-        $this->assertEquals(24.99, (float) $results[0]->unit_price);
+        $this->assertSame(12.50, (float) $results[0]->cost_price);
+        $this->assertSame(24.99, (float) $results[0]->unit_price);
     }
 
     public function testSearchExcludesNonMatchingItems(): void
@@ -222,7 +224,7 @@ class ItemSearchTest extends CIUnitTestCase
             'desc'
         )->getResult();
 
-        $match = array_values(array_filter($results, static fn ($r) => (int) $r->item_id === $itemId));
+        $match = array_values(array_filter($results, static fn ($r): bool => (int) $r->item_id === $itemId));
 
         $this->assertCount(1, $match);
         $this->assertEquals(15, (float) $match[0]->quantity);
@@ -253,7 +255,7 @@ class ItemSearchTest extends CIUnitTestCase
         $sizeAttrName = $this->getDefinitionName($sizeDefinitionId);
 
         $results = $this->item->search("{$colorAttrName}:{$blueValue} {$sizeAttrName}:{$largeValue}", $filters)->getResult();
-        $ids = array_map(static fn ($item) => (int) $item->item_id, $results);
+        $ids = array_map(static fn ($item): int => (int) $item->item_id, $results);
 
         $this->assertContains($matchingId, $ids);
         $this->assertNotContains($wrongColorId, $ids);
@@ -281,7 +283,7 @@ class ItemSearchTest extends CIUnitTestCase
         $sizeAttrName = $this->getDefinitionName($sizeDefinitionId);
 
         $results = $this->item->search("{$colorAttrName}:{$blueValue}, {$sizeAttrName}:{$largeValue}", $filters)->getResult();
-        $ids = array_map(static fn ($item) => (int) $item->item_id, $results);
+        $ids = array_map(static fn ($item): int => (int) $item->item_id, $results);
 
         $this->assertContains($matchingId, $ids);
     }
@@ -313,7 +315,7 @@ class ItemSearchTest extends CIUnitTestCase
         $colorAttrName = $this->getDefinitionName($colorDefinitionId);
 
         $results = $this->item->search("{$colorAttrName}:{$greenValue} {$freeTextValue}", $filters)->getResult();
-        $ids = array_map(static fn ($item) => (int) $item->item_id, $results);
+        $ids = array_map(static fn ($item): int => (int) $item->item_id, $results);
 
         $this->assertContains($matchingId, $ids);
         $this->assertNotContains($wrongFreeTextId, $ids);
@@ -349,7 +351,7 @@ class ItemSearchTest extends CIUnitTestCase
         ]);
 
         $results = $this->item->search($searchValue, $filters)->getResult();
-        $ids = array_map(static fn ($item) => (int) $item->item_id, $results);
+        $ids = array_map(static fn ($item): int => (int) $item->item_id, $results);
 
         $this->assertContains($matchingId, $ids);
     }
@@ -372,7 +374,7 @@ class ItemSearchTest extends CIUnitTestCase
         $priceAttrName = $this->getDefinitionName($priceDefinitionId);
 
         $results = $this->item->search("{$priceAttrName}:19.99", $filters)->getResult();
-        $ids = array_map(static fn ($item) => (int) $item->item_id, $results);
+        $ids = array_map(static fn ($item): int => (int) $item->item_id, $results);
 
         $this->assertContains($matchingId, $ids);
         $this->assertNotContains($otherId, $ids);
@@ -398,7 +400,7 @@ class ItemSearchTest extends CIUnitTestCase
         $expiryAttrName = $this->getDefinitionName($expiryDefinitionId);
 
         $results = $this->item->search("{$expiryAttrName}:01/15/2027", $filters)->getResult();
-        $ids = array_map(static fn ($item) => (int) $item->item_id, $results);
+        $ids = array_map(static fn ($item): int => (int) $item->item_id, $results);
 
         $this->assertContains($matchingId, $ids);
         $this->assertNotContains($otherId, $ids);
@@ -427,7 +429,7 @@ class ItemSearchTest extends CIUnitTestCase
 
             // Comma decimal separator, matching the de_DE locale, should parse and match.
             $commaResults = $this->item->search("{$priceAttrName}:19,99", $filters)->getResult();
-            $commaIds = array_map(static fn ($item) => (int) $item->item_id, $commaResults);
+            $commaIds = array_map(static fn ($item): int => (int) $item->item_id, $commaResults);
             $this->assertContains($matchingId, $commaIds);
         } finally {
             $config->settings['number_locale'] = $originalLocale;

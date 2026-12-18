@@ -31,7 +31,7 @@ class Cashup extends Model
         'open_employee_id',
         'close_employee_id',
         'deleted',
-        'closed_amount_due'
+        'closed_amount_due',
     ];
 
     /**
@@ -42,7 +42,7 @@ class Cashup extends Model
         $builder = $this->db->table('cash_up');
         $builder->where('cashup_id', $cashupId);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -58,10 +58,6 @@ class Cashup extends Model
         return $employee->getInfo($builder->get()->getRow()->employee_id);
     }
 
-    /**
-     * @param string $cashupIds
-     * @return ResultInterface
-     */
     public function get_multiple_info(string $cashupIds): ResultInterface
     {
         $builder = $this->db->table('cash_up');
@@ -199,8 +195,6 @@ class Cashup extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -212,9 +206,9 @@ class Cashup extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 

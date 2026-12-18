@@ -37,22 +37,22 @@ class AddStockLocationDefaultAndSortOrder extends Migration
         $this->db->query('SET @rank := -1');
 
         $this->db->query("
-            UPDATE $table AS destination
+            UPDATE {$table} AS destination
             INNER JOIN (
                 SELECT
                     location_id,
                     (@rank := @rank + 1) AS new_sort_order
-                FROM $table
+                FROM {$table}
                 WHERE deleted = 0
                 ORDER BY location_name ASC, location_id ASC
             ) AS ranked ON ranked.location_id = destination.location_id
             SET destination.sort_order = ranked.new_sort_order
         ");
 
-        $this->db->query("UPDATE $table SET sort_order = NULL WHERE deleted = 1");
+        $this->db->query("UPDATE {$table} SET sort_order = NULL WHERE deleted = 1");
 
         // Default to the oldest (lowest location_id) non-deleted location so behavior is unchanged until an admin picks one explicitly.
-        $this->db->query("UPDATE $table SET is_default = 1 WHERE deleted = 0 ORDER BY location_id ASC LIMIT 1");
+        $this->db->query("UPDATE {$table} SET is_default = 1 WHERE deleted = 0 ORDER BY location_id ASC LIMIT 1");
 
         $this->forge->addUniqueKey('sort_order');
         $this->forge->processIndexes('stock_locations');

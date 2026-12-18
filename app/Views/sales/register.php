@@ -24,6 +24,7 @@
  * @var float $amount_due
  * @var bool $payments_cover_total
  * @var array $payment_options
+ * @var array $reference_code_payment_types
  * @var array $selected_payment_type
  * @var bool $pos_mode
  * @var array $payments
@@ -170,7 +171,11 @@ helper('url');
                         <tr>
                             <td>
                                 <?php
-                                echo anchor("$controller_name/deleteItem/$line", '<span class="glyphicon glyphicon-trash"></span>');
+                                echo form_button(
+                                    'delete_item_button_' . $line,
+                                    '<span class="glyphicon glyphicon-trash"></span>',
+                                    ['class' => 'btn btn-danger btn-sm delete_item_button', 'data-item-id' => $line]
+                                );
                                 echo form_hidden('location', (string)$item['item_location']);
                                 echo form_input(['type' => 'hidden', 'name' => 'item_id', 'value' => $item['item_id']]);
                                 ?>
@@ -342,16 +347,10 @@ helper('url');
                         <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.customer_total') ?></th>
                         <th style="width: 45%; text-align: right;"><?= to_currency($customer_total) ?></th>
                     </tr>
-                    <?php if (!empty($mailchimp_info)) { ?>
-                        <tr>
-                            <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.customer_mailchimp_status') ?></th>
-                            <th style="width: 45%; text-align: right;"><?= esc($mailchimp_info['status']) ?></th>
-                        </tr>
-                    <?php } ?>
                 </table>
 
-                <?= anchor(
-                    "$controller_name/removeCustomer",
+                <?= form_button(
+                    'remove_customer_button',
                     '<span class="glyphicon glyphicon-remove">&nbsp;</span>' . lang('Common.remove') . ' ' . lang('Customers.customer'),
                     ['class' => 'btn btn-danger btn-sm', 'id' => 'remove_customer_button', 'title' => lang('Common.remove') . ' ' . lang('Customers.customer')]
                 )
@@ -382,7 +381,7 @@ helper('url');
                 <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.sub_total') ?></th>
                 <th style="width: 45%; text-align: right;"><?= to_currency($subtotal) ?></th>
             </tr>
-            <?php foreach ($taxes as $tax_group_index => $tax) { ?>
+            <?php foreach ($taxes as $tax) { ?>
                 <tr>
                     <th style="width: 55%;"><?= (float)$tax['tax_rate'] . '% ' . esc($tax['tax_group']) ?></th>
                     <th style="width: 45%; text-align: right;"><?= to_currency_tax($tax['sale_tax_amount']) ?></th>
@@ -457,7 +456,7 @@ helper('url');
                         $due_payment = false;
 
                         if (count($payments) > 0) {
-                            foreach ($payments as $payment_id => $payment) {
+                            foreach ($payments as $payment) {
                                 if ($payment['payment_type'] == lang(ucfirst($controller_name) . '.due')) {
                                     $due_payment = true;
                                 }
@@ -527,7 +526,11 @@ helper('url');
                         <tbody id="payment_contents">
                             <?php foreach ($payments as $payment_id => $payment) { ?>
                                 <tr>
-                                    <td><?= anchor("$controller_name/deletePayment/". esc(base64url_encode($payment_id), 'url'), '<span class="glyphicon glyphicon-trash"></span>') ?></td>
+                                    <td><?= form_button(
+                                        'delete_payment_button_' . $payment_id,
+                                        '<span class="glyphicon glyphicon-trash"></span>',
+                                        ['class' => 'btn btn-danger btn-sm delete_payment_button', 'data-payment-id' => base64url_encode($payment_id)]
+                                    ) ?></td>
                                     <td><?= $payment['payment_type'] ?></td>
                                     <td style="text-align: right;"><?= to_currency($payment['payment_amount']) ?></td>
                                 </tr>
@@ -537,7 +540,7 @@ helper('url');
                 <?php } ?>
             </div>
 
-            <?= form_open("$controller_name/cancel", ['id' => 'buttons_form']) ?>
+            <?= form_open("$controller_name/cancel", ['id' => 'buttons_form', 'data-plugin-form' => 'true']) ?>
             <div class="form-group" id="buttons_sale">
                 <div class="btn btn-sm btn-default pull-left" id="suspend_sale_button"><span class="glyphicon glyphicon-align-justify">&nbsp;</span><?= lang(ucfirst($controller_name) . '.suspend_sale') ?></div>
                 <?php if (!$pos_mode && isset($customer)) { // Only show this part if the payment covers the total ?>
@@ -566,7 +569,6 @@ helper('url');
                                     <?= lang(ucfirst($controller_name) . '.print_after_sale') ?>
                                 </label>
                             </div>
-
                             <?php if (!empty($customer_email)) { ?>
                                 <div class="col-xs-6">
                                     <label for="email_receipt" class="control-label checkbox">
@@ -583,6 +585,7 @@ helper('url');
                                     </label>
                                 </div>
                             <?php } ?>
+                            <?= pluginContent('sales_register_buttons') ?>
                         </div>
                     </div>
                     <?php if (($mode == 'sale_invoice') && $config['invoice_enable']) { ?>

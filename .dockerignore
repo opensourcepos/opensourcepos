@@ -40,6 +40,7 @@ package-lock.json
 gulpfile.js
 .env
 .env.*
+docker-config/
 .dockerignore
 
 # Temporary and backup files

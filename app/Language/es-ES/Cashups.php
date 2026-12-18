@@ -2,7 +2,7 @@
 
 return [
     'amount'                     => 'Cantidad',
-    'amount_number'              => 'Cantidad debe ser un numero',
+    'amount_number'              => 'La cantidad debe ser un número',
     'amount_required'            => 'Cantidad es un campo obligatorio.',
     'cancel_cashups'             => 'Cancelar',
     'cancel_cashups_enter'       => 'Pulse Aceptar para enviar o haga clic en Cancelar para continuar editando',
@@ -26,7 +26,7 @@ return [
     'enable_expected'            => 'Mostrar Ventas',
     'error_adding_updating'      => 'Error al agregar/actualizar Turno',
     'giftcard'                   => 'Tarjetas de Regalo de Efectivo',
-    'id'                         => '',
+    'id'                         => 'Id',
     'info'                       => 'Información del Turno',
     'info_employee'              => 'Empleado Información de Efectivo',
     'is_deleted'                 => 'Borrado',
@@ -42,7 +42,7 @@ return [
     'successful_adding'          => 'Turno agregado con éxito',
     'successful_deleted'         => 'Turno borrado con éxito',
     'successful_updating'        => 'Turno actualizado con éxito',
-    'total'                      => '',
+    'total'                      => 'Total',
     'transfer_amount_cash'       => 'Salida/Entrada de Efectivo',
     'transfer_amount_cash_minus' => 'Convertir en Efectivo = -',
     'update'                     => 'Actualizar Turno',

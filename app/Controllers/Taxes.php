@@ -10,7 +10,6 @@ use App\Models\Tax_code;
 use App\Models\Tax_jurisdiction;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 
 class Taxes extends Secure_Controller
 {
@@ -36,9 +35,6 @@ class Taxes extends Secure_Controller
         helper('tax_helper');
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['tax_codes'] = $this->tax_code->get_all()->getResultArray();
@@ -73,8 +69,6 @@ class Taxes extends Secure_Controller
 
     /**
      * Returns tax_codes table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -98,7 +92,6 @@ class Taxes extends Secure_Controller
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      */
     public function suggest_search(): ResponseInterface
     {
@@ -110,7 +103,6 @@ class Taxes extends Secure_Controller
 
     /**
      * Provides list of tax categories to select from
-     * @return ResponseInterface
      */
     public function suggest_tax_categories(): ResponseInterface
     {
@@ -121,10 +113,6 @@ class Taxes extends Secure_Controller
     }
 
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $data_row = get_tax_rates_data_row($this->tax->get_info($row_id));
@@ -132,17 +120,11 @@ class Taxes extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $tax_code
-     * @return string
-     */
     public function getView_tax_codes(int $tax_code = NEW_ENTRY): string
     {
         $tax_code_info = $this->tax->get_info($tax_code);
 
         $default_tax_category_id = 1; // Tax category id is always the default tax category
-        $default_tax_category = $this->tax->get_tax_category($default_tax_category_id);
-
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         if ($this->config['tax_included']) {
@@ -197,10 +179,6 @@ class Taxes extends Secure_Controller
     }
 
 
-    /**
-     * @param int $tax_rate_id
-     * @return string
-     */
     public function getView(int $tax_rate_id = NEW_ENTRY): string
     {
         $tax_rate_info = $this->tax->get_info($tax_rate_id);
@@ -230,17 +208,11 @@ class Taxes extends Secure_Controller
         return view('taxes/tax_rates_form', $data);
     }
 
-    /**
-     * @param int $tax_code
-     * @return string
-     */
     public function getView_tax_categories(int $tax_code = NEW_ENTRY): string
     {
         $tax_code_info = $this->tax->get_info($tax_code);
 
         $default_tax_category_id = 1; // Tax category id is always the default tax category
-        $default_tax_category = $this->tax->get_tax_category($default_tax_category_id);
-
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
@@ -294,17 +266,11 @@ class Taxes extends Secure_Controller
         return view('taxes/tax_category_form', $data);
     }
 
-    /**
-     * @param int $tax_code
-     * @return string
-     */
     public function getView_tax_jurisdictions(int $tax_code = NEW_ENTRY): string
     {
         $tax_code_info = $this->tax->get_info($tax_code);
 
         $default_tax_category_id = 1; // Tax category id is always the default tax category
-        $default_tax_category = $this->tax->get_tax_category($default_tax_category_id);
-
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
@@ -358,18 +324,11 @@ class Taxes extends Secure_Controller
         return view('taxes/tax_jurisdiction_form', $data);
     }
 
-    /**
-     * @return string
-     */
     public static function get_html_rounding_options(): string
     {
         return Rounding_mode::get_html_rounding_options();
     }
 
-    /**
-     * @param int $tax_rate_id
-     * @return ResponseInterface
-     */
     public function postSave(int $tax_rate_id = NEW_ENTRY): ResponseInterface
     {
         $tax_category_id = $this->request->getPost('rate_tax_category_id', FILTER_SANITIZE_NUMBER_INT);
@@ -388,7 +347,7 @@ class Taxes extends Secure_Controller
             'rate_tax_category_id' => $tax_category_id,
             'rate_jurisdiction_id' => $this->request->getPost('rate_jurisdiction_id', FILTER_SANITIZE_NUMBER_INT),
             'tax_rate'             => $tax_rate,
-            'tax_rounding_code'    => $this->request->getPost('tax_rounding_code', FILTER_SANITIZE_NUMBER_INT)
+            'tax_rounding_code'    => $this->request->getPost('tax_rounding_code', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->tax->save_value($tax_rate_data, $tax_rate_id)) {
@@ -402,9 +361,6 @@ class Taxes extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $tax_codes_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT);
@@ -419,7 +375,6 @@ class Taxes extends Secure_Controller
     /**
      * Get search suggestions for tax codes. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestTaxCodes(): ResponseInterface
@@ -433,7 +388,6 @@ class Taxes extends Secure_Controller
     /**
      * Saves Tax Codes. Used in app/Views/taxes/tax_codes.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSave_tax_codes(): ResponseInterface
@@ -468,7 +422,7 @@ class Taxes extends Secure_Controller
                 'tax_code'      => $tax_code[$key],
                 'tax_code_name' => $tax_code_name[$key],
                 'city'          => $city[$key],
-                'state'         => $state[$key]
+                'state'         => $state[$key],
             ];
         }
 
@@ -476,14 +430,13 @@ class Taxes extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Taxes.tax_codes_saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Taxes.tax_codes_saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
     /**
      * Saves given tax jurisdiction. Used in app/Views/taxes/tax_jurisdictions.php.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSave_tax_jurisdictions(): ResponseInterface
@@ -524,13 +477,13 @@ class Taxes extends Secure_Controller
                 'tax_type'            => $tax_type[$key],
                 'reporting_authority' => $reporting_authority[$key],
                 'tax_group_sequence'  => $tax_group_sequence[$key],
-                'cascade_sequence'    => $cascade_sequence[$key]
+                'cascade_sequence'    => $cascade_sequence[$key],
             ];
 
             if (in_array($tax_group[$key], $unique_tax_groups)) {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => lang('Taxes.tax_group_not_unique', [$tax_group[$key]])
+                    'message' => lang('Taxes.tax_group_not_unique', [$tax_group[$key]]),
                 ]);
             } else {
                 $unique_tax_groups[] = $tax_group[$key];
@@ -541,14 +494,13 @@ class Taxes extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Taxes.tax_jurisdictions_saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Taxes.tax_jurisdictions_saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
     /**
      * Saves tax categories. Used in app/Views/taxes/tax_categories.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSave_tax_categories(): ResponseInterface
@@ -580,7 +532,7 @@ class Taxes extends Secure_Controller
             $array_save[] = [
                 'tax_category_id'    => $val,
                 'tax_category'       => $tax_category[$key],
-                'tax_group_sequence' => $tax_group_sequence[$key]
+                'tax_group_sequence' => $tax_group_sequence[$key],
             ];
         }
 
@@ -588,14 +540,13 @@ class Taxes extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Taxes.tax_categories_saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Taxes.tax_categories_saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
     /**
      * Gets tax codes partial view. Used in app/Views/taxes/tax_codes.php.
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getAjax_tax_codes(): string
@@ -608,7 +559,6 @@ class Taxes extends Secure_Controller
     /**
      * Gets current tax categories. Used in app/Views/taxes/tax_categories.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getAjax_tax_categories(): string
@@ -621,7 +571,6 @@ class Taxes extends Secure_Controller
     /**
      * Gets the tax jurisdiction partial view.  Used in app/Views/taxes/tax_jurisdictions.php.
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getAjax_tax_jurisdictions(): string
@@ -639,7 +588,7 @@ class Taxes extends Secure_Controller
         return view('partial/tax_jurisdictions', [
             'tax_jurisdictions' => $tax_jurisdictions,
             'tax_types'         => $tax_types,
-            'default_tax_type'  => $default_tax_type
+            'default_tax_type'  => $default_tax_type,
         ]);
     }
 }
