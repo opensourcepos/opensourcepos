@@ -59,9 +59,7 @@ final class EmployeeTest extends CIUnitTestCase
             ->getMock();
 
         $employeeModel->method('has_grant')
-            ->willReturnCallback(function($permissionId, $personId): bool {
-                return $permissionId !== 'config';
-            });
+            ->willReturnCallback(fn(?string $permissionId, ?int $personId): bool => $permissionId !== 'config');
 
         $result = $employeeModel->isAdmin(3);
 

@@ -667,7 +667,7 @@ final class SaleTest extends CIUnitTestCase
             )->getRow();
             $this->assertSame(SUSPENDED, (int) $lockedSale->sale_status);
 
-            $baseEnv = array_filter($_SERVER, static fn ($value): bool => is_scalar($value));
+            $baseEnv = array_filter($_SERVER, is_scalar(...));
             $env = array_merge($baseEnv, ['RACE_READY_FILE' => $readyFile, 'RACE_GO_FILE' => $goFile]);
             $process = proc_open(
                 [PHP_BINARY, ROOTPATH . 'tests/Support/RaceWorker.php', 'completeSale', $argsFile],
