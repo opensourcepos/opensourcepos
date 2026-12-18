@@ -26,7 +26,7 @@ final class ItemBulkUpdateTest extends CIUnitTestCase
     protected $refresh     = false;
     protected $namespace   = 'App';
 
-    protected Item $item;
+    private Item $item;
 
     /** @var list<int> */
     private array $createdItemIds = [];

@@ -24,7 +24,7 @@ final class ItemSearchTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected $item;
+    private $item;
 
     protected function setUp(): void
     {

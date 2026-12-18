@@ -23,7 +23,7 @@ final class ItemTaxesMultipleTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected $item_taxes;
+    private $item_taxes;
 
     protected function setUp(): void
     {

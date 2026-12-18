@@ -26,8 +26,8 @@ final class ItemKitsControllerTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected Item $item;
-    protected Item_kit $itemKit;
+    private Item $item;
+    private Item_kit $itemKit;
 
     protected function setUp(): void
     {

@@ -20,7 +20,7 @@ final class Stock_locationTest extends CIUnitTestCase
     protected $refresh = true;
     protected $namespace = 'App';
 
-    protected $stockLocation;
+    private $stockLocation;
 
     protected function setUp(): void
     {

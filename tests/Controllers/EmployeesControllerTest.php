@@ -23,7 +23,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
     protected $refresh     = false;
     protected $namespace   = 'App';
 
-    protected $priorDisallowGrantChange;
+    private string|bool $priorDisallowGrantChange;
 
     protected function setUp(): void
     {

@@ -24,7 +24,7 @@ final class Sale_libPaymentTest extends CIUnitTestCase
 
     private Sale_lib $saleLib;
 
-    protected int $priorBcscale;
+    private int $priorBcscale;
 
     protected function setUp(): void
     {

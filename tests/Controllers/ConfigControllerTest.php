@@ -28,7 +28,7 @@ final class ConfigControllerTest extends CIUnitTestCase
     protected $refresh     = false;
     protected $namespace   = 'App';
 
-    protected Stock_location $stock_location;
+    private Stock_location $stock_location;
 
     protected function setUp(): void
     {
