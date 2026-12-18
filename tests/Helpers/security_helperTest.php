@@ -381,7 +381,7 @@ class security_helperTest extends CIUnitTestCase
         // stands in for the DB so no real database is required.
         $oldKey     = bin2hex(random_bytes(16)); // < 64 chars -> CI3 era
         $plaintext  = ['smtp_pass' => 's3cr3t-smtp', 'mailchimp_api_key' => 'mc-abc-123'];
-        $ciphertext = array_map(fn ($v): string => $this->ci3Encrypt($v, $oldKey), $plaintext);
+        $ciphertext = array_map(fn (string $v): string => $this->ci3Encrypt($v, $oldKey), $plaintext);
 
         $fake = $this->fakeAppconfig($ciphertext);
         $conv = new CI3SecretConverter($fake);

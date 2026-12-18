@@ -130,7 +130,7 @@ class LanguageFilesTest extends CIUnitTestCase
     {
         helper('locale');
         $languages = get_languages();
-        $registeredLocales = array_map(static fn ($key) => explode(':', $key)[0], array_keys($languages));
+        $registeredLocales = array_map(static fn (int|string $key) => explode(':', $key)[0], array_keys($languages));
 
         $languageRoot = realpath(__DIR__ . '/../app/Language');
         $dirs = array_map(basename(...), glob($languageRoot . '/*', GLOB_ONLYDIR));
