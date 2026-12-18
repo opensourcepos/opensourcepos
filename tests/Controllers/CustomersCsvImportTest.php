@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Customer;
-use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -22,8 +21,7 @@ final class CustomersCsvImportTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected Customer $customer;
-    protected Employee $employee;
+    private Customer $customer;
 
     protected function setUp(): void
     {
@@ -38,7 +36,6 @@ final class CustomersCsvImportTest extends CIUnitTestCase
         $this->db->resetTransStatus();
 
         $this->customer = model(Customer::class);
-        $this->employee = model(Employee::class);
 
         helper('test');
     }

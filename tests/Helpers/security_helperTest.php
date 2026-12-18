@@ -132,7 +132,7 @@ final class security_helperTest extends CIUnitTestCase
      */
     private function fakeAppconfig(array $values): Appconfig
     {
-        $fake = new class($values) extends Appconfig {
+        return new class($values) extends Appconfig {
             /** @var array<string,string>|null last payload passed to saveAll() */
             public ?array $saved = null;
 
@@ -154,8 +154,6 @@ final class security_helperTest extends CIUnitTestCase
                 return true;
             }
         };
-
-        return $fake;
     }
 
     /**

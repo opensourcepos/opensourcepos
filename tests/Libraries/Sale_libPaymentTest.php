@@ -48,7 +48,6 @@ final class Sale_libPaymentTest extends CIUnitTestCase
         ]);
 
         // Inject stub models so model() calls in Sale_lib::__construct() skip DB
-        $stubMethods = ['__construct'];
         foreach ([
             Attribute::class,
             Customer::class,

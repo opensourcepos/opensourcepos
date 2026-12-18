@@ -201,11 +201,10 @@ final class EmployeesControllerTest extends CIUnitTestCase
     {
         $permissionsRequested = ['customers', 'employees', 'sales', 'config'];
         $userPermissions = ['customers', 'sales'];
-        $isAdmin = false;
         
         $granted = [];
         foreach ($permissionsRequested as $perm) {
-            if ($isAdmin || in_array($perm, $userPermissions)) {
+            if (in_array($perm, $userPermissions)) {
                 $granted[] = $perm;
             }
         }

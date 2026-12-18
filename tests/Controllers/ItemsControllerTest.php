@@ -10,7 +10,6 @@ use App\Models\Item;
 use App\Models\Item_quantity;
 use App\Models\Item_taxes;
 use App\Models\Stock_location;
-use App\Models\Supplier;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Database\Config;
 use CodeIgniter\Events\Events;
@@ -38,13 +37,12 @@ final class ItemsControllerTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected $item;
-    protected $item_quantity;
-    protected $inventory;
-    protected $item_taxes;
-    protected $attribute;
-    protected $stock_location;
-    protected $supplier;
+    private $item;
+    private $item_quantity;
+    private $inventory;
+    private $item_taxes;
+    private $attribute;
+    private $stock_location;
 
     protected function setUp(): void
     {
