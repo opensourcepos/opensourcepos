@@ -295,7 +295,7 @@ class Sale extends Model
         $gift_card_amount = 0;
 
         foreach ($payments as $key => $payment) {
-            if (strstr($payment['payment_type'], lang('Sales.giftcard'))) {
+            if (strstr($payment['payment_type'], (string) lang('Sales.giftcard'))) {
                 $gift_card_count  += $payment['count'];
                 $gift_card_amount += $payment['payment_amount'];
 
@@ -1266,7 +1266,7 @@ class Sale extends Model
 
         $row = $builder->get()->getRow();
 
-        return $row === null ? null : $row->sale_status;
+        return $row?->sale_status;
     }
 
     public function update_sale_status(int $saleId, int $sale_status): void
@@ -1421,7 +1421,7 @@ class Sale extends Model
 
             if (! empty($packageId)) {
                 $pointsPercent     = $customerRewards->get_points_percent($packageId);
-                $pointsPercent     = ($pointsPercent === null ? 0 : $pointsPercent);
+                $pointsPercent ??= 0;
                 $totalAmountEarned = ($total_amount * $pointsPercent / 100);
 
                 $customer->adjustRewardPoints($customer_id, $totalAmountEarned);

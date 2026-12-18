@@ -10,7 +10,7 @@ use ReflectionException;
  */
 class Token_work_order_sequence extends Token
 {
-    private Appconfig $appconfig;
+    private readonly Appconfig $appconfig;
 
     public function __construct(string $value = '')
     {

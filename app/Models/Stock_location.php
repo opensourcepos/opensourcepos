@@ -26,7 +26,7 @@ class Stock_location extends Model
         'sort_order',
     ];
 
-    private Session $session;
+    private readonly Session $session;
     private Employee $employee;
 
     public function __construct()

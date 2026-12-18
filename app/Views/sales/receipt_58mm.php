@@ -10,7 +10,6 @@
  * @var float $total
  * @var array $payments
  * @var float $amount_change
- * @var string $barcode
  * @var array $config
  */
 ?>

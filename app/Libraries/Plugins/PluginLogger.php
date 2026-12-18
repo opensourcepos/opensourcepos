@@ -4,13 +4,11 @@ namespace App\Libraries\Plugins;
 
 class PluginLogger
 {
-    private string $basePath;
-    private string $dateFormat;
+    private readonly string $basePath;
 
-    public function __construct(string $basePath = '', string $dateFormat = 'Y-m-d H:i:s')
+    public function __construct(string $basePath = '', private readonly string $dateFormat = 'Y-m-d H:i:s')
     {
         $this->basePath   = $basePath !== '' ? $basePath : WRITEPATH . 'logs/';
-        $this->dateFormat = $dateFormat;
     }
 
     public function log(string $level, string $message, string $pluginId, ?string $logName = null): void

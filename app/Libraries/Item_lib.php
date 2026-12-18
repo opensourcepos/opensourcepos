@@ -12,8 +12,8 @@ use CodeIgniter\Session\Session;
  */
 class Item_lib
 {
-    private Session $session;
-    private Stock_location $stock_location;
+    private readonly Session $session;
+    private readonly Stock_location $stock_location;
 
     public function __construct()
     {

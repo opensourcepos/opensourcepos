@@ -13,13 +13,10 @@ namespace App\Plugins\MailchimpPlugin\Libraries;
  */
 class MailchimpConnector
 {
-    private string $apiKey = '';
     private string $apiEndpoint = 'https://<dc>.api.mailchimp.com/3.0/';
 
-    public function __construct(string $apiKey)
+    public function __construct(private readonly string $apiKey)
     {
-        $this->apiKey = $apiKey;
-
         if (!empty($this->apiKey)) {
             // Replace <dc> with correct datacenter obtained from the last part of the api key
             $strings = explode('-', $this->apiKey);

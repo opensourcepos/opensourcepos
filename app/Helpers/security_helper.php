@@ -190,7 +190,7 @@ function backupEnvFile(string $configPath, string $backupPath): bool
         return false;
     }
 
-    if (@chmod($backupPath, 0640) !== true || @chmod($configPath, 0640) !== true) {
+    if (!@chmod($backupPath, 0640) || !@chmod($configPath, 0640)) {
         return false;
     }
 
@@ -293,7 +293,7 @@ function checkEncryption(?CI3SecretConverter $converter = null): bool
     }
 
     if ($key !== '') {
-        $converter = $converter ?? new CI3SecretConverter();
+        $converter ??= new CI3SecretConverter();
 
         // Legacy plaintext is a DB read; safe outside the .env lock (the lock
         // only guards the .env file write, which the rotation performs).
@@ -323,7 +323,7 @@ function checkEncryption(?CI3SecretConverter $converter = null): bool
         });
     } else {
         // Fresh key (no old key to decrypt): a single atomic write suffices.
-        rotateEncryptionKey(null);
+        rotateEncryptionKey();
     }
 
     return true;

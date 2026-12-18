@@ -40,9 +40,8 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
     }
 
     foreach ($headers as $element) {
-        reset($element);
         $result[] = [
-            'field'      => key($element),
+            'field'      => array_key_first($element),
             'title'      => current($element),
             'switchable' => $element['switchable'] ?? !preg_match('(^$|&nbsp)', current($element)),
             'escape'     => !preg_match('/(edit|email|messages|item_pic)/', key($element)) && !(isset($element['escape']) && !$element['escape']),
@@ -474,7 +473,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
 
         if (sizeof($images) > 0) {
             $imagePath = ltrim($images[0], './');
-            $image .= '<a class="rollover" href="' . base_url(implode('/', array_map('rawurlencode', explode('/', $imagePath)))) . '"><img alt="Image thumbnail" src="' . site_url('items/PicThumb/' . rawurlencode(pathinfo($images[0], PATHINFO_BASENAME))) . '"></a>';
+            $image .= '<a class="rollover" href="' . base_url(implode('/', array_map(rawurlencode(...), explode('/', $imagePath)))) . '"><img alt="Image thumbnail" src="' . site_url('items/PicThumb/' . rawurlencode(pathinfo($images[0], PATHINFO_BASENAME))) . '"></a>';
         }
     }
 
@@ -982,7 +981,5 @@ function restoreTableFilters(IncomingRequest $request): array
         'start_date' => $startDate ?: null,
         'end_date' => $endDate ?: null,
         'selected_filters' => $urlFilters ?? [],
-    ], function ($value): bool {
-        return $value !== null && $value !== [];
-    });
+    ], fn ($value): bool => $value !== null && $value !== []);
 }

@@ -35,17 +35,17 @@ class Sale_lib
         'help'      => ['value' => '57 | ALT + 9', 'code' => 57, 'label' => 'ALT + 9'],
     ];
 
-    private Attribute $attribute;
-    private Customer $customer;
-    private Dinner_table $dinner_table;
-    private Item $item;
-    private Item_kit_items $item_kit_items;
-    private Item_quantity $item_quantity;
-    private Item_taxes $item_taxes;
-    private Sale $sale;
-    private Stock_location $stock_location;
-    private Session $session;
-    private array $config;
+    private readonly Attribute $attribute;
+    private readonly Customer $customer;
+    private readonly Dinner_table $dinner_table;
+    private readonly Item $item;
+    private readonly Item_kit_items $item_kit_items;
+    private readonly Item_quantity $item_quantity;
+    private readonly Item_taxes $item_taxes;
+    private readonly Sale $sale;
+    private readonly Stock_location $stock_location;
+    private readonly Session $session;
+    private readonly array $config;
 
     public function __construct()
     {
@@ -144,7 +144,7 @@ class Sale_lib
 
         foreach (self::KEY_SHORTCUT_DEFAULTS as $name => $default) {
             $value = $this->config["key_{$name}"] ?? $default['value'];
-            $parts = array_map('trim', explode('|', $value, 2));
+            $parts = array_map(trim(...), explode('|', $value, 2));
             $keyboardShortcuts[$name] = [
                 'value' => $value,
                 'code'  => (int)($parts[0] ?? $default['code']),
