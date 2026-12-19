@@ -406,12 +406,13 @@ class Sale_lib
     {
         if ($this->config['print_receipt_check_behaviour'] == 'always') {
             return true;
-        } elseif ($this->config['print_receipt_check_behaviour'] == 'never') {
-            return false;
-        } else { // Remember last setting, session based though
-            return $this->session->get('sales_print_after_sale') == 'true'
-                || $this->session->get('sales_print_after_sale') == '1';
         }
+        if ($this->config['print_receipt_check_behaviour'] == 'never') {
+            return false;
+        }
+        // Remember last setting, session based though
+        return $this->session->get('sales_print_after_sale') == 'true'
+            || $this->session->get('sales_print_after_sale') == '1';
     }
 
     public function set_email_receipt(string $email_receipt): void
@@ -428,12 +429,13 @@ class Sale_lib
     {
         if ($this->config['email_receipt_check_behaviour'] == 'always') {
             return true;
-        } elseif ($this->config['email_receipt_check_behaviour'] == 'never') {
-            return false;
-        } else { // Remember last setting, session based though
-            return $this->session->get('sales_email_receipt') == 'true'
-                || $this->session->get('sales_email_receipt') == '1';
         }
+        if ($this->config['email_receipt_check_behaviour'] == 'never') {
+            return false;
+        }
+        // Remember last setting, session based though
+        return $this->session->get('sales_email_receipt') == 'true'
+            || $this->session->get('sales_email_receipt') == '1';
     }
 
     /**
@@ -984,7 +986,8 @@ class Sale_lib
 
                 if ($item_quantity - $quantity_added < 0) {
                     return lang('Sales.quantity_less_than_zero');
-                } elseif ($item_quantity - $quantity_added < $item_info->reorder_level) {
+                }
+                if ($item_quantity - $quantity_added < $item_info->reorder_level) {
                     return lang('Sales.quantity_less_than_reorder_level');
                 }
             }

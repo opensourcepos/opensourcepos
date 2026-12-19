@@ -52,9 +52,8 @@ class Receiving extends Model
 
             if (count($pieces) == 2 && preg_match('/(RECV|KIT)/', $pieces[0])) {
                 return $this->exists($pieces[1]);
-            } else {
-                return $this->get_receiving_by_reference($receipt_receiving_id)->getNumRows() > 0;
             }
+            return $this->get_receiving_by_reference($receipt_receiving_id)->getNumRows() > 0;
         }
 
         return false;

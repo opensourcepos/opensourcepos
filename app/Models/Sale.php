@@ -409,9 +409,9 @@ class Sale extends Model
 
             if (count($pieces) == 2 && strtoupper($pieces[0]) === 'POS' && ctype_digit($pieces[1])) {
                 return $this->exists((int)$pieces[1]);
-            } elseif ($config['invoice_enable']) {
+            }
+            if ($config['invoice_enable']) {
                 $saleInfo = $this->get_sale_by_invoice_number($receiptSaleId);
-
                 if ($saleInfo->getNumRows() > 0) {
                     $receiptSaleId = 'POS ' . $saleInfo->getRow()->sale_id;
 

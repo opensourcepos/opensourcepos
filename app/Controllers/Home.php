@@ -97,26 +97,23 @@ class Home extends Secure_Controller
                         'message' => lang('Employees.successful_change_password'),
                         'id'      => $employeeId,
                     ]);
-                } else {
-                    return $this->response->setJSON([
-                        'success' => false,
-                        'message' => lang('Employees.unsuccessful_change_password'),
-                        'id'      => NEW_ENTRY,
-                    ]);
                 }
-            } else {
                 return $this->response->setJSON([
                     'success' => false,
-                    'message' => lang('Employees.current_password_invalid'),
+                    'message' => lang('Employees.unsuccessful_change_password'),
                     'id'      => NEW_ENTRY,
                 ]);
             }
-        } else {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Employees.current_password_invalid'),
                 'id'      => NEW_ENTRY,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Employees.current_password_invalid'),
+            'id'      => NEW_ENTRY,
+        ]);
     }
 }

@@ -55,17 +55,16 @@ class Expense_category extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object, as $item_kit_id is NOT an item kit
-            $expense_obj = new stdClass();
-
-            // Get all the fields from items table
-            foreach ($this->db->getFieldNames('expense_categories') as $field) {
-                $expense_obj->{$field} = '';
-            }
-
-            return $expense_obj;
         }
+        // Get empty base parent object, as $item_kit_id is NOT an item kit
+        $expense_obj = new stdClass();
+
+        // Get all the fields from items table
+        foreach ($this->db->getFieldNames('expense_categories') as $field) {
+            $expense_obj->{$field} = '';
+        }
+
+        return $expense_obj;
     }
 
     /**

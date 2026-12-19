@@ -353,12 +353,12 @@ class Taxes extends Secure_Controller
         if ($this->tax->save_value($tax_rate_data, $tax_rate_id)) {
             if ($tax_rate_id == NEW_ENTRY) {
                 return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_rate_successfully_added')]);
-            } else { // Existing tax_code
-                return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_rate_successful_updated')]);
             }
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_rate_error_adding_updating')]);
+
+            // Existing tax_code
+            return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_rate_successful_updated')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_rate_error_adding_updating')]);
     }
 
     public function postDelete(): ResponseInterface
@@ -367,9 +367,8 @@ class Taxes extends Secure_Controller
 
         if ($this->tax->delete_list($tax_codes_to_delete)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_code_successful_deleted')]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_code_cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_code_cannot_be_deleted')]);
     }
 
     /**
@@ -485,9 +484,8 @@ class Taxes extends Secure_Controller
                     'success' => false,
                     'message' => lang('Taxes.tax_group_not_unique', [$tax_group[$key]]),
                 ]);
-            } else {
-                $unique_tax_groups[] = $tax_group[$key];
             }
+            $unique_tax_groups[] = $tax_group[$key];
         }
 
         $success = $this->tax_jurisdiction->save_jurisdictions($array_save);
