@@ -408,6 +408,7 @@ helper('url');
             <div id="payment_details">
                 <?php if ($payments_cover_total) { // Show Complete sale button instead of Add Payment if there is no amount due left ?>
                     <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal']) ?>
+                        <input type="hidden" name="payment_submission_id" value="<?= esc($paymentSubmissionId, 'attr') ?>">
                         <input type="hidden" name="complete_after_payment" value="0">
                         <table class="sales_table_100">
                             <tr>
@@ -473,6 +474,7 @@ helper('url');
                     ?>
                 <?php } else { ?>
                     <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal']) ?>
+                        <input type="hidden" name="payment_submission_id" value="<?= esc($paymentSubmissionId, 'attr') ?>">
                         <input type="hidden" name="complete_after_payment" value="0">
                         <table class="sales_table_100">
                             <tr>
