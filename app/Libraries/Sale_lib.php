@@ -1217,7 +1217,7 @@ class Sale_lib
         $customer = $this->customer->getInfo($customerId);
 
         // Do not charge sales tax if we have a customer that is not taxable
-        return $customer->taxable or $customerId === -1;
+        return $customer->taxable || $customerId === -1;
     }
 
     public function apply_customer_discount(string $discount, int $discountType): void
