@@ -12,7 +12,7 @@ use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemFixtureTrait;
 
-class Summary_discountsTest extends CIUnitTestCase
+final class Summary_discountsTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

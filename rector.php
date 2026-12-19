@@ -10,6 +10,10 @@ use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\FlipAssertRector;
+use Rector\PHPUnit\PHPUnit100\Rector\Class_\ParentTestClassConstructorRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictConstantReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
@@ -18,9 +22,11 @@ use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRect
 return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/app',
+        __DIR__ . '/tests',
     ])
     ->withPhpSets()
-    ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true)
+    ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true, phpunitCodeQuality: true)
+    ->withComposerBased(phpunit: true)
     ->withRules([
         RemoveNullArgOnNullDefaultParamRector::class,
         SafeDeclareStrictTypesRector::class,
@@ -29,6 +35,18 @@ return RectorConfig::configure()
         RemoveAlwaysElseRector::class,
     ])
     ->withSkip([
+        // arrays are easier to read in data providers
+        YieldDataProviderRector::class,
+        // a delta makes the assert weaker, deprecated in Rector 2.9.5
+        AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
+        // the constant is the tested value here, not the expected one
+        FlipAssertRector::class => [
+            __DIR__ . '/tests/Libraries/CI3SecretConverterTest.php',
+        ],
+        // PHPUnit passes the test method name to the constructor
+        ParentTestClassConstructorRector::class => [
+            __DIR__ . '/tests/Models/Reports/*_test.php',
+        ],
         // language files keep single quotes, see AGENTS.md
         SimplifyQuoteEscapeRector::class => [
             __DIR__ . '/app/Language/*',
@@ -41,6 +59,7 @@ return RectorConfig::configure()
         // PluginManager passes the same arguments to every migration
         RemoveUnusedPromotedPropertyRector::class => [
             __DIR__ . '/app/Plugins/*/Migrations/*',
+            __DIR__ . '/tests/Support/*/Migrations/*',
         ],
         // $line is a cart key, reused as a reference to the cart item
         StrictArrayParamDimFetchRector::class => [

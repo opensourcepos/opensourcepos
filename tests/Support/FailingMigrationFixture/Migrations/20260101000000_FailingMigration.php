@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Plugins\FailingMigrationFixture\Migrations;
 
 use CodeIgniter\Database\BaseConnection;
@@ -9,8 +11,8 @@ use RuntimeException;
 class FailingMigration
 {
     public function __construct(
-        private BaseConnection $db,
-        private Forge $forge,
+        private readonly BaseConnection $db,
+        private readonly Forge $forge,
     ) {
     }
 

@@ -9,7 +9,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class PluginConfigTest extends CIUnitTestCase
+final class PluginConfigTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

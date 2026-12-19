@@ -8,7 +8,7 @@ use App\Plugins\MailchimpPlugin\Libraries\MailchimpLibrary;
 use CodeIgniter\Test\CIUnitTestCase;
 use stdClass;
 
-class MailchimpLibraryTest extends CIUnitTestCase
+final class MailchimpLibraryTest extends CIUnitTestCase
 {
     private function unconfigured(): MailchimpLibrary
     {

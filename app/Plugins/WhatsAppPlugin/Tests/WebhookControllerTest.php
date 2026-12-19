@@ -24,7 +24,7 @@ use RuntimeException;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class WebhookControllerTest extends PluginTestCase
+final class WebhookControllerTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

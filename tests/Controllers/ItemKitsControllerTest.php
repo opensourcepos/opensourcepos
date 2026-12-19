@@ -13,7 +13,7 @@ use Exception;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class ItemKitsControllerTest extends CIUnitTestCase
+final class ItemKitsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -26,8 +26,8 @@ class ItemKitsControllerTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected Item $item;
-    protected Item_kit $itemKit;
+    private Item $item;
+    private Item_kit $itemKit;
 
     protected function setUp(): void
     {
@@ -55,11 +55,6 @@ class ItemKitsControllerTest extends CIUnitTestCase
 
         $this->item = model(Item::class);
         $this->itemKit = model(Item_kit::class);
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function loginAsAdmin(): void

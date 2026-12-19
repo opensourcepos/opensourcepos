@@ -23,7 +23,7 @@ trait WhatsAppFixtureTrait
     protected function setUpWhatsApp(): void
     {
         Events::removeAllListeners();
-        Services::injectMock('pluginLogger', $this->createMock(PluginLogger::class));
+        Services::injectMock('pluginLogger', $this->createStub(PluginLogger::class));
 
         $this->createMessagesTable();
         $this->cleanWhatsAppState();

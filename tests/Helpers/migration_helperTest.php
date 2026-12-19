@@ -9,7 +9,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\FailedQueryConnectionTrait;
 
-class migration_helperTest extends CIUnitTestCase
+final class migration_helperTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use FailedQueryConnectionTrait;

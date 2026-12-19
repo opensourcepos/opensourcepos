@@ -22,7 +22,7 @@ use Tests\Support\DatabaseBootstrapTrait;
  * dispatched to the real (double-decoded) method — letting any authenticated
  * employee read reports they had no grant for.
  */
-class ReportsControllerTest extends CIUnitTestCase
+final class ReportsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -111,7 +111,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/summary_customers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_customers', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_customers', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -134,7 +134,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/summary%255Fcustomers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -156,7 +156,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/detailed%255Fsales');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -253,7 +253,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/get_detailed_sales_row/1');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_sales', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_sales', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -274,7 +274,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/get_detailed_receivings_row/1');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_receivings', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_receivings', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -295,7 +295,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/detailed_item_sales');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_sales', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_sales', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -389,7 +389,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/specific_customers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_customers', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_customers', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -432,7 +432,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/specific_employees');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_employees', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_employees', (string) $response->getRedirectUrl());
     }
 
     /**
@@ -475,7 +475,7 @@ class ReportsControllerTest extends CIUnitTestCase
         $response = $this->get('/reports/specific_suppliers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_suppliers', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_suppliers', (string) $response->getRedirectUrl());
     }
 
     /**

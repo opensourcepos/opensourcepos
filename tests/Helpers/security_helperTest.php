@@ -20,7 +20,7 @@ use RuntimeException;
  * config('Encryption')->key and throttle.key mutations are captured and
  * restored here too — do not remove those safeguards.
  */
-class security_helperTest extends CIUnitTestCase
+final class security_helperTest extends CIUnitTestCase
 {
     private string $sandbox;
     private string $envPath;
@@ -132,12 +132,12 @@ class security_helperTest extends CIUnitTestCase
      */
     private function fakeAppconfig(array $values): Appconfig
     {
-        $fake = new class($values) extends Appconfig {
+        return new class($values) extends Appconfig {
             /** @var array<string,string>|null last payload passed to saveAll() */
             public ?array $saved = null;
 
             public function __construct(
-                private array $vals
+                private readonly array $vals
             ) {
                 parent::__construct();
             }
@@ -154,8 +154,6 @@ class security_helperTest extends CIUnitTestCase
                 return true;
             }
         };
-
-        return $fake;
     }
 
     /**
@@ -170,7 +168,7 @@ class security_helperTest extends CIUnitTestCase
     {
         return new class($values) extends Appconfig {
             public function __construct(
-                private array $vals
+                private readonly array $vals
             ) {
                 parent::__construct();
             }
@@ -271,7 +269,7 @@ class security_helperTest extends CIUnitTestCase
         $result = writeEnvKey('encryption.key', 'newvalue');
 
         $this->assertTrue($result);
-        $this->assertStringContainsString("encryption.key='newvalue'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='newvalue'", (string) file_get_contents($this->envPath));
     }
 
     public function testWriteEnvKeyInsertsNewKeyOnDisk(): void
@@ -281,7 +279,7 @@ class security_helperTest extends CIUnitTestCase
         $result = writeEnvKey('throttle.key', 'newvalue');
 
         $this->assertTrue($result);
-        $this->assertStringContainsString("throttle.key='newvalue'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='newvalue'", (string) file_get_contents($this->envPath));
     }
 
     public function testAtomicWriteFileWritesContentsAndLeavesNoTempFile(): void
@@ -354,7 +352,7 @@ class security_helperTest extends CIUnitTestCase
         $this->assertTrue($result);
         $newKey = (string) config('Encryption')->key;
         $this->assertGreaterThanOrEqual(64, strlen($newKey), 'checkEncryption should provision a valid key');
-        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", (string) file_get_contents($this->envPath));
     }
 
     public function testCheckEncryptionThrowsWhenKeyEmptyAndEnvNotWritable(): void
@@ -381,7 +379,7 @@ class security_helperTest extends CIUnitTestCase
         // stands in for the DB so no real database is required.
         $oldKey     = bin2hex(random_bytes(16)); // < 64 chars -> CI3 era
         $plaintext  = ['smtp_pass' => 's3cr3t-smtp', 'mailchimp_api_key' => 'mc-abc-123'];
-        $ciphertext = array_map(fn ($v): string => $this->ci3Encrypt($v, $oldKey), $plaintext);
+        $ciphertext = array_map(fn (string $v): string => $this->ci3Encrypt($v, $oldKey), $plaintext);
 
         $fake = $this->fakeAppconfig($ciphertext);
         $conv = new CI3SecretConverter($fake);
@@ -431,7 +429,7 @@ class security_helperTest extends CIUnitTestCase
 
         try {
             checkEncryption($conv);
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $threw = true;
         }
 
@@ -466,7 +464,8 @@ class security_helperTest extends CIUnitTestCase
         $result = checkThrottleEncryption();
 
         $this->assertNotSame('', $result);
-        $this->assertStringContainsString("throttle.key='{$result}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='{$result}'", (string) file_get_contents($this->envPath));
+        $this->assertArrayHasKey('throttle.key', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame($result, $_ENV['throttle.key']);
     }
 
@@ -506,7 +505,7 @@ class security_helperTest extends CIUnitTestCase
             $result = checkThrottleEncryption();
 
             $this->assertSame($throttleKey, $result);
-            $this->assertStringNotContainsString('throttle.key=', file_get_contents($this->envPath), 'the THROTTLE_KEY fallback must not trigger provisioning/write');
+            $this->assertStringNotContainsString('throttle.key=', (string) file_get_contents($this->envPath), 'the THROTTLE_KEY fallback must not trigger provisioning/write');
         } finally {
             if ($previous === false) {
                 putenv('THROTTLE_KEY');
@@ -553,7 +552,7 @@ class security_helperTest extends CIUnitTestCase
         $this->assertNotSame('tooshort', $newKey);
         $this->assertGreaterThanOrEqual(64, strlen($newKey));
         $this->assertSame($newKey, config('Encryption')->key);
-        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", (string) file_get_contents($this->envPath));
     }
 
     public function testRotateEncryptionKeyLeavesOldKeyAsCommentedBackup(): void
@@ -563,7 +562,7 @@ class security_helperTest extends CIUnitTestCase
 
         rotateEncryptionKey('tooshort');
 
-        $this->assertStringContainsString("# encryption.key='tooshort'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("# encryption.key='tooshort'", (string) file_get_contents($this->envPath));
     }
 
     public function testRotateEncryptionKeyNoBackupWhenOldKeyEmpty(): void
@@ -571,11 +570,11 @@ class security_helperTest extends CIUnitTestCase
         file_put_contents($this->envPath, "# blank\n");
         config('Encryption')->key = '';
 
-        $newKey = rotateEncryptionKey(null);
+        $newKey = rotateEncryptionKey();
 
         $this->assertGreaterThanOrEqual(64, strlen($newKey));
-        $this->assertStringContainsString("encryption.key='{$newKey}'", file_get_contents($this->envPath));
-        $this->assertStringNotContainsString("# encryption.key=''", file_get_contents($this->envPath));
+        $this->assertStringContainsString("encryption.key='{$newKey}'", (string) file_get_contents($this->envPath));
+        $this->assertStringNotContainsString("# encryption.key=''", (string) file_get_contents($this->envPath));
     }
 
     public function testRotateEncryptionKeyThrowsWhenEnvPathIsDirectory(): void
@@ -585,7 +584,7 @@ class security_helperTest extends CIUnitTestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            rotateEncryptionKey(null);
+            rotateEncryptionKey();
         } finally {
             @rmdir($this->envPath);
         }
@@ -602,7 +601,7 @@ class security_helperTest extends CIUnitTestCase
         $key = provisionThrottleKey();
 
         $this->assertNotSame('', $key);
-        $this->assertStringContainsString("throttle.key='{$key}'", file_get_contents($this->envPath));
+        $this->assertStringContainsString("throttle.key='{$key}'", (string) file_get_contents($this->envPath));
         $this->assertSame($key, $_ENV['throttle.key'] ?? '');
     }
 
@@ -617,7 +616,7 @@ class security_helperTest extends CIUnitTestCase
 
         $this->assertSame($existing, $key);
         $contents = file_get_contents($this->envPath);
-        $this->assertStringContainsString("throttle.key='{$existing}'", $contents);
+        $this->assertStringContainsString("throttle.key='{$existing}'", (string) $contents);
         // Should still be a single line
         $this->assertSame(1, substr_count($contents, 'throttle.key='));
     }
@@ -656,7 +655,7 @@ class security_helperTest extends CIUnitTestCase
 
         try {
             abortEncryptionConversion();
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             $threw = true;
         } finally {
             @rmdir($this->backupPath);

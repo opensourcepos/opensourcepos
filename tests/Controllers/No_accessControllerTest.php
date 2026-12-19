@@ -11,7 +11,7 @@ use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class No_accessControllerTest extends CIUnitTestCase
+final class No_accessControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

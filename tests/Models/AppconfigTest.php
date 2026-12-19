@@ -10,7 +10,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class AppconfigTest extends CIUnitTestCase
+final class AppconfigTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -58,8 +58,11 @@ class AppconfigTest extends CIUnitTestCase
         // The cached settings were refreshed after the transaction, so a
         // consumer reading config(OSPOS::class)->settings sees the new values.
         $settings = config(OSPOS::class)->settings;
+        $this->assertArrayHasKey($keyA, $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('value-a', $settings[$keyA]);
+        $this->assertArrayHasKey($keyB, $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('value-b', $settings[$keyB]);
+        $this->assertArrayHasKey($keyC, $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('value-c', $settings[$keyC]);
     }
 

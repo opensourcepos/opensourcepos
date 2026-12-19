@@ -7,7 +7,7 @@ namespace App\Plugins\WhatsAppPlugin\Tests;
 use App\Plugins\WhatsAppPlugin\Libraries\OutboundMessage;
 use CodeIgniter\Test\CIUnitTestCase;
 
-class OutboundMessageTest extends CIUnitTestCase
+final class OutboundMessageTest extends CIUnitTestCase
 {
     public function testConstruct_DefaultsStatusToFailed(): void
     {

@@ -16,7 +16,7 @@ use Tests\Support\DatabaseBootstrapTrait;
  * concurrent reward-point spends against the same customer can never both
  * read the same stale balance and double-spend it.
  */
-class CustomerRewardPointsTest extends CIUnitTestCase
+final class CustomerRewardPointsTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

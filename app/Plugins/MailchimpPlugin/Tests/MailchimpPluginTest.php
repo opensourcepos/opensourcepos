@@ -14,7 +14,7 @@ use Config\Services;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class MailchimpPluginTest extends PluginTestCase
+final class MailchimpPluginTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -230,12 +230,16 @@ class MailchimpPluginTest extends PluginTestCase
     public function testGetSettings_ReturnsDefaultsWithoutApiKey(): void
     {
         $settings = $this->plugin->getSettings();
+        $this->assertArrayHasKey('api_key', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
 
         $this->assertSame('', $settings['api_key']);
         $this->assertFalse($settings['api_key_set']);
+        $this->assertArrayHasKey('list_id', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('', $settings['list_id']);
+        $this->assertArrayHasKey('lists', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame([], $settings['lists']);
         $this->assertArrayNotHasKey('sync_on_save', $settings);
+        $this->assertArrayHasKey('enabled', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
         $this->assertSame('0', $settings['enabled']);
     }
 
@@ -244,6 +248,7 @@ class MailchimpPluginTest extends PluginTestCase
         $this->plugin->saveSettings(['api_key' => 'abc123']);
 
         $settings = $this->plugin->getSettings();
+        $this->assertArrayHasKey('api_key', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
 
         $this->assertSame('', $settings['api_key']);
         $this->assertTrue($settings['api_key_set']);
@@ -254,6 +259,7 @@ class MailchimpPluginTest extends PluginTestCase
         $this->config->setValue('mailchimp', 'api_key', 'garbage-not-encrypted');
 
         $settings = $this->plugin->getSettings();
+        $this->assertArrayHasKey('api_key', $settings, 'Existing keys are: ' . implode(', ', array_keys($settings)));
 
         $this->assertSame('', $settings['api_key']);
         $this->assertFalse($settings['api_key_set']);
