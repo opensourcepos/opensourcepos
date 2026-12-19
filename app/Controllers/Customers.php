@@ -220,7 +220,7 @@ class Customers extends Persons
             triggerPluginEvent('customer_saved', [$customerData['person_id']], $pluginData);
 
             // New customer
-            if ($customerId == NEW_ENTRY) {
+            if ($customerId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Customers.successful_adding') . " {$firstName} {$lastName}",

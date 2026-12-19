@@ -18,7 +18,7 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\PluginTestCase;
 
-class MailchimpControllerTest extends PluginTestCase
+final class MailchimpControllerTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -98,7 +98,9 @@ class MailchimpControllerTest extends PluginTestCase
         $body = $this->decode($this->checkApiKey([]));
 
         $this->assertFalse($body['success']);
+        $this->assertArrayHasKey('message', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(lang('MailchimpPlugin.key_unsuccessfully'), $body['message']);
+        $this->assertArrayHasKey('lists', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame([], $body['lists']);
     }
 
@@ -109,7 +111,9 @@ class MailchimpControllerTest extends PluginTestCase
         $body = $this->decode($this->checkApiKey(['api_key' => 'x-127.0.0.1:8080/?']));
 
         $this->assertFalse($body['success']);
+        $this->assertArrayHasKey('message', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(lang('MailchimpPlugin.key_unsuccessfully'), $body['message']);
+        $this->assertArrayHasKey('lists', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame([], $body['lists']);
     }
 }

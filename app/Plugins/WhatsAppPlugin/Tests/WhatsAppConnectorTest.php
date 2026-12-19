@@ -11,7 +11,7 @@ use RuntimeException;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class WhatsAppConnectorTest extends PluginTestCase
+final class WhatsAppConnectorTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -190,8 +190,11 @@ class WhatsAppConnectorTest extends PluginTestCase
         $this->assertSame('https://graph.facebook.com/v21.0/12345/messages', $calls[0]['url']);
         $this->assertSame('Bearer tok-abc', $calls[0]['options']['headers']['Authorization']);
         $payload = json_decode($calls[0]['options']['body'], true);
+        $this->assertArrayHasKey('messaging_product', $payload, 'Existing keys are: ' . implode(', ', array_keys($payload)));
         $this->assertSame('whatsapp', $payload['messaging_product']);
+        $this->assertArrayHasKey('to', $payload, 'Existing keys are: ' . implode(', ', array_keys($payload)));
         $this->assertSame('15550001111', $payload['to']);
+        $this->assertArrayHasKey('type', $payload, 'Existing keys are: ' . implode(', ', array_keys($payload)));
         $this->assertSame('text', $payload['type']);
         $this->assertSame('Hello there', $payload['text']['body']);
     }
@@ -296,7 +299,9 @@ class WhatsAppConnectorTest extends PluginTestCase
         $this->assertSame('https://graph.facebook.com/v21.0/12345/media', $calls[0]['url']);
         $this->assertSame('https://graph.facebook.com/v21.0/12345/messages', $calls[1]['url']);
         $payload = json_decode($calls[1]['options']['body'], true);
+        $this->assertArrayHasKey('type', $payload, 'Existing keys are: ' . implode(', ', array_keys($payload)));
         $this->assertSame('document', $payload['type']);
+        $this->assertArrayHasKey('document', $payload, 'Existing keys are: ' . implode(', ', array_keys($payload)));
         $this->assertSame(['id' => 'media-1', 'filename' => 'invoice.pdf', 'caption' => 'Your invoice'], $payload['document']);
     }
 

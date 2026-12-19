@@ -14,7 +14,7 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\TaxFixtureTrait;
 
-class ConfigControllerTest extends CIUnitTestCase
+final class ConfigControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -28,7 +28,7 @@ class ConfigControllerTest extends CIUnitTestCase
     protected $refresh     = false;
     protected $namespace   = 'App';
 
-    protected Stock_location $stock_location;
+    private Stock_location $stock_location;
 
     protected function setUp(): void
     {
@@ -535,7 +535,7 @@ class ConfigControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(\stdClass::class, $row);
 
         $permissionCount = $this->db->table('permissions')
             ->where('location_id', $row->location_id)
@@ -621,7 +621,7 @@ class ConfigControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertNotNull($newRow);
+        $this->assertInstanceOf(\stdClass::class, $newRow);
         $this->assertLessThan(
             (int) $this->db->table('stock_locations')->where('location_id', $existingId)->get()->getRow()->sort_order,
             (int) $newRow->sort_order

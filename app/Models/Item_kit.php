@@ -46,7 +46,7 @@ class Item_kit extends Model
             // KIT #
             $pieces = explode(' ', $item_kit_id);
 
-            if ((count($pieces) == 2) && preg_match('/(KIT)/i', $pieces[0])) {
+            if ((count($pieces) === 2) && preg_match('/(KIT)/i', $pieces[0])) {
                 return $this->exists($pieces[1]);
             }
             return $this->item_number_exists($item_kit_id);
@@ -159,7 +159,7 @@ class Item_kit extends Model
     public function save_value(array &$item_kit_data, int $item_kit_id = NEW_ENTRY): bool
     {
         $builder = $this->db->table('item_kits');
-        if ($item_kit_id == NEW_ENTRY || !$this->exists($item_kit_id)) {
+        if ($item_kit_id === NEW_ENTRY || !$this->exists($item_kit_id)) {
             if ($builder->insert($item_kit_data)) {
                 $item_kit_data['item_kit_id'] = $this->db->insertID();
 

@@ -18,13 +18,13 @@ use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\CIUnitTestCase;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class Sale_libPaymentTest extends CIUnitTestCase
+final class Sale_libPaymentTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 
     private Sale_lib $saleLib;
 
-    protected int $priorBcscale;
+    private int $priorBcscale;
 
     protected function setUp(): void
     {
@@ -48,7 +48,6 @@ class Sale_libPaymentTest extends CIUnitTestCase
         ]);
 
         // Inject stub models so model() calls in Sale_lib::__construct() skip DB
-        $stubMethods = ['__construct'];
         foreach ([
             Attribute::class,
             Customer::class,

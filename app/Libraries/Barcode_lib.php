@@ -144,17 +144,17 @@ class Barcode_lib
         $result = '';
         helper('text');
 
-        if ($layoutType == 'name') {
+        if ($layoutType === 'name') {
             $result = esc($item['name']);
-        } elseif ($layoutType == 'category' && isset($item['category'])) {
+        } elseif ($layoutType === 'category' && isset($item['category'])) {
             $result = lang('Items.category') . ' ' . esc($item['category']);
-        } elseif ($layoutType == 'cost_price' && isset($item['cost_price'])) {
+        } elseif ($layoutType === 'cost_price' && isset($item['cost_price'])) {
             $result = lang('Items.cost_price') . ' ' . to_currency($item['cost_price']);
-        } elseif ($layoutType == 'unit_price' && isset($item['unit_price'])) {
+        } elseif ($layoutType === 'unit_price' && isset($item['unit_price'])) {
             $result = lang('Items.unit_price') . ' ' . to_currency($item['unit_price']);
-        } elseif ($layoutType == 'company_name') {
+        } elseif ($layoutType === 'company_name') {
             $result = esc($barcodeConfig['company']);
-        } elseif ($layoutType == 'item_code') {
+        } elseif ($layoutType === 'item_code') {
             $result = $barcodeConfig['barcode_content'] !== 'id' && isset($item['item_number'])
                 ? esc($item['item_number'])
                 : esc($item['item_id']);

@@ -237,7 +237,7 @@ class Attribute extends Model
         $builder->where('deleted', 0);
         $builder->where('definition_fk');
 
-        if ($definitionId != CATEGORY_DEFINITION_ID) {
+        if ($definitionId !== CATEGORY_DEFINITION_ID) {
             $builder->where('definition_id <>', $definitionId);
         }
 
@@ -299,7 +299,7 @@ class Attribute extends Model
     {
         $attribute_values = [];
 
-        if ($definitionId > 0 || $definitionId == CATEGORY_DEFINITION_ID) {
+        if ($definitionId > 0 || $definitionId === CATEGORY_DEFINITION_ID) {
             $builder = $this->db->table('attribute_links');
             $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
             $builder->where('item_id');

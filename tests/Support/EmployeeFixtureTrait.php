@@ -60,15 +60,9 @@ trait EmployeeFixtureTrait
         array $grants = [],
         array $employee = []
     ): int {
-        if ($email === null) {
-            $email = 'employee.' . uniqid() . '@test.com';
-        }
-        if ($username === null) {
-            $username = 'employee_' . uniqid();
-        }
-        if ($phone_number === null) {
-            $phone_number = '';
-        }
+        $email ??= 'employee.' . uniqid() . '@test.com';
+        $username ??= 'employee_' . uniqid();
+        $phone_number ??= '';
 
         $personData = [
             'first_name'   => $first_name,
@@ -109,15 +103,9 @@ trait EmployeeFixtureTrait
         array $grants = [],
         array $employee = []
     ): bool {
-        if ($email === null) {
-            $email = 'employee.' . uniqid() . '@test.com';
-        }
-        if ($username === null) {
-            $username = 'employee_' . uniqid();
-        }
-        if ($phone_number === null) {
-            $phone_number = '';
-        }
+        $email ??= 'employee.' . uniqid() . '@test.com';
+        $username ??= 'employee_' . uniqid();
+        $phone_number ??= '';
 
         $personData = [
             'first_name'   => $first_name,

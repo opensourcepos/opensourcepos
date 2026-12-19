@@ -215,7 +215,7 @@ class Customer extends Person
 
         if (parent::save_value($personData, $customerId)) {
             $builder = $this->db->table('customers');
-            if ($customerId == NEW_ENTRY || !$customerId || !$this->exists($customerId)) {
+            if ($customerId === NEW_ENTRY || !$customerId || !$this->exists($customerId)) {
                 $customerData['person_id'] = $personData['person_id'];
                 $success = $builder->insert($customerData);
             } else {

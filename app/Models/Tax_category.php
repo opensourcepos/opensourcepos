@@ -105,7 +105,7 @@ class Tax_category extends Model
     {
         $builder = $this->db->table('tax_categories');
 
-        if ($tax_category_id == NEW_ENTRY || !$this->exists($tax_category_id)) {
+        if ($tax_category_id === NEW_ENTRY || !$this->exists($tax_category_id)) {
             if ($builder->insert($tax_category_data)) {
                 $tax_category_data['tax_category_id'] = $this->db->insertID();
 

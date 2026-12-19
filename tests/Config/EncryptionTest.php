@@ -11,7 +11,7 @@ use Config\Encryption;
  * Pure-function tests for the app Encryption config's key helpers
  * (resolveKey() / parseKey()) — no global env mutation, so no cross-test leaks.
  */
-class EncryptionTest extends CIUnitTestCase
+final class EncryptionTest extends CIUnitTestCase
 {
     public function testHighestPrecedenceNonEmptySourceWins(): void
     {

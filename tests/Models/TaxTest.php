@@ -9,7 +9,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\FailedQueryConnectionTrait;
 
-class TaxTest extends CIUnitTestCase
+final class TaxTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use FailedQueryConnectionTrait;

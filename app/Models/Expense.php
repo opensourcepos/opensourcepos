@@ -248,7 +248,7 @@ class Expense extends Model
     {
         $builder = $this->db->table('expenses');
 
-        if ($expense_id == NEW_ENTRY || !$this->exists($expense_id)) {
+        if ($expense_id === NEW_ENTRY || !$this->exists($expense_id)) {
             if ($builder->insert($expense_data)) {
                 $expense_data['expense_id'] = $this->db->insertID();
 

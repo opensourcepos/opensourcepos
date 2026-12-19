@@ -31,7 +31,7 @@ class Token_customer extends Token
     {
         // Substitute customer info
         $customer_id = $this->sale_lib->get_customer();
-        if ($customer_id != NEW_ITEM && empty($this->customer_info)) {
+        if ($customer_id !== NEW_ITEM && empty($this->customer_info)) {
             $customer = model(Customer::class);
             $customer_info = $customer->getInfo($customer_id);
 

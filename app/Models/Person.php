@@ -140,7 +140,7 @@ class Person extends Model
     {
         $builder = $this->db->table('people');
 
-        if ($person_id == NEW_ENTRY || !$this->exists($person_id)) {
+        if ($person_id === NEW_ENTRY || !$this->exists($person_id)) {
             if ($builder->insert($person_data)) {
                 $person_data['person_id'] = $this->db->insertID();
 

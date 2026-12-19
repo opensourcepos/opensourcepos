@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Libraries\Plugins;
 
 use App\Libraries\Plugins\PluginManager;
@@ -11,7 +13,7 @@ use ReflectionProperty;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\TestModulePlugin;
 
-class PluginModuleRegistrationTest extends CIUnitTestCase
+final class PluginModuleRegistrationTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -53,7 +55,6 @@ class PluginModuleRegistrationTest extends CIUnitTestCase
     {
         $manager = new PluginManager();
         $property = new ReflectionProperty(PluginManager::class, 'plugins');
-        $property->setAccessible(true);
         $property->setValue($manager, ['testmodule' => $this->plugin]);
         return $manager;
     }

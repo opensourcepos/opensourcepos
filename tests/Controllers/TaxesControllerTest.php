@@ -10,7 +10,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class TaxesControllerTest extends CIUnitTestCase
+final class TaxesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -28,11 +28,6 @@ class TaxesControllerTest extends CIUnitTestCase
         $this->resetDatabaseOnce();
 
         parent::setUp();
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function createTaxesEmployee(): int

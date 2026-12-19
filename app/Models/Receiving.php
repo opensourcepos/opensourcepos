@@ -50,7 +50,7 @@ class Receiving extends Model
             // RECV #
             $pieces = explode(' ', $receipt_receiving_id);
 
-            if (count($pieces) == 2 && preg_match('/(RECV|KIT)/', $pieces[0])) {
+            if (count($pieces) === 2 && preg_match('/(RECV|KIT)/', $pieces[0])) {
                 return $this->exists($pieces[1]);
             }
             return $this->get_receiving_by_reference($receipt_receiving_id)->getNumRows() > 0;
@@ -86,7 +86,7 @@ class Receiving extends Model
         $itemQuantity = model(Item_quantity::class);
         $supplier = model(Supplier::class);
 
-        if (count($items) == 0) {
+        if (count($items) === 0) {
             return -1;
         }
 

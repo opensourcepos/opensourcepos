@@ -81,7 +81,7 @@ class Tax_codes extends Secure_Controller
         ];
 
         if ($this->tax_code->save($taxCodeData)) {
-            if ($taxCodeId == NEW_ENTRY) {
+            if ($taxCodeId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_codes.successful_adding'),

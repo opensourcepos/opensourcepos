@@ -15,7 +15,7 @@ use Tests\Support\OsposConfigFixtureTrait;
  * Test suite for the Login controller, including the CI Throttler
  * mitigation for brute-force/credential-stuffing.
  */
-class LoginTest extends CIUnitTestCase
+final class LoginTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use FeatureTestTrait;
@@ -129,6 +129,7 @@ class LoginTest extends CIUnitTestCase
         $response->assertStatus(429);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('message', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(lang('Login.too_many_attempts'), $result['message']);
     }
 
@@ -185,8 +186,8 @@ class LoginTest extends CIUnitTestCase
             'validation'      => $validation,
         ]);
 
-        $this->assertStringContainsString('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', $rendered);
-        $this->assertStringNotContainsString('<script>alert("xss")</script>', $rendered);
+        $this->assertStringContainsString('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', (string) $rendered);
+        $this->assertStringNotContainsString('<script>alert("xss")</script>', (string) $rendered);
     }
 
     public function testIndex_RendersUniqueInputIdsAndMatchingAriaDescribedbyInInputGroupsMode(): void

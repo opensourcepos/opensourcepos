@@ -9,7 +9,7 @@ use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
 
-class ThrottleTest extends CIUnitTestCase
+final class ThrottleTest extends CIUnitTestCase
 {
     private Throttle $filter;
     private array $usedKeys = [];
@@ -115,6 +115,7 @@ class ThrottleTest extends CIUnitTestCase
         $body = json_decode($result->getJSON(), true);
 
         $this->assertFalse($body['success']);
+        $this->assertArrayHasKey('message', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(lang('Login.too_many_attempts'), $body['message']);
     }
 
