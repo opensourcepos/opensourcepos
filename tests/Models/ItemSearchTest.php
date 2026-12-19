@@ -11,7 +11,7 @@ use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemSearchFixtureTrait;
 
-class ItemSearchTest extends CIUnitTestCase
+final class ItemSearchTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -24,7 +24,7 @@ class ItemSearchTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected $item;
+    private $item;
 
     protected function setUp(): void
     {
@@ -39,11 +39,6 @@ class ItemSearchTest extends CIUnitTestCase
         config(OSPOS::class)->settings['dateformat'] = 'm/d/Y';
         config(OSPOS::class)->settings['number_locale'] = 'en_US';
         config(OSPOS::class)->settings['currency_decimals'] = 2;
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     public function testSearchReturnsMatchingItemByName(): void

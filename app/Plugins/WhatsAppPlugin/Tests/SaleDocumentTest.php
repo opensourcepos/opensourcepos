@@ -10,7 +10,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class SaleDocumentTest extends PluginTestCase
+final class SaleDocumentTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

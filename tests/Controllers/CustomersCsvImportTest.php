@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Customer;
-use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class CustomersCsvImportTest extends CIUnitTestCase
+final class CustomersCsvImportTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -22,8 +21,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected Customer $customer;
-    protected Employee $employee;
+    private Customer $customer;
 
     protected function setUp(): void
     {
@@ -38,14 +36,8 @@ class CustomersCsvImportTest extends CIUnitTestCase
         $this->db->resetTransStatus();
 
         $this->customer = model(Customer::class);
-        $this->employee = model(Employee::class);
 
         helper('test');
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function loginAsEmployee(): void
@@ -140,8 +132,8 @@ class CustomersCsvImportTest extends CIUnitTestCase
         
         $resultBody = json_decode($result->getJSON(), true);
         $this->assertFalse($resultBody['success'], 'Import should fail for invalid email');
-        $this->assertStringContainsString('Row 1', $resultBody['message'], 'Error message should reference failing row');
-        $this->assertStringContainsString('Invalid email format', $resultBody['message'], 'Error message should mention email validation');
+        $this->assertStringContainsString('Row 1', (string) $resultBody['message'], 'Error message should reference failing row');
+        $this->assertStringContainsString('Invalid email format', (string) $resultBody['message'], 'Error message should mention email validation');
 
         $importedCustomer = $this->findCustomerByEmail('not-an-email');
         $this->assertNull($importedCustomer, 'Customer with invalid email should not be imported');
@@ -177,8 +169,8 @@ class CustomersCsvImportTest extends CIUnitTestCase
         $importedCustomer = $this->findCustomersByEmailLike('example.com');
         
         $this->assertNotNull($importedCustomer, 'Customer should be imported after sanitization');
-        $this->assertStringNotContainsString('<script>', $importedCustomer['email'], 'Script tags should be removed');
-        $this->assertStringNotContainsString('</script>', $importedCustomer['email'], 'Script tags should be removed');
+        $this->assertStringNotContainsString('<script>', (string) $importedCustomer['email'], 'Script tags should be removed');
+        $this->assertStringNotContainsString('</script>', (string) $importedCustomer['email'], 'Script tags should be removed');
 
         unlink($tempFile);
     }
@@ -247,7 +239,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
         $importedCustomer = $this->findCustomersByEmailLike('example.com');
         
         $this->assertNotNull($importedCustomer, 'Sanitized email should be imported');
-        $this->assertStringNotContainsString('"', $importedCustomer['email'], 'Quote characters should be sanitized');
+        $this->assertStringNotContainsString('"', (string) $importedCustomer['email'], 'Quote characters should be sanitized');
 
         unlink($tempFile);
     }

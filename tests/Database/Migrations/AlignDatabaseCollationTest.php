@@ -11,7 +11,7 @@ use CodeIgniter\Test\TestLogger;
 use RuntimeException;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class AlignDatabaseCollationTest extends CIUnitTestCase
+final class AlignDatabaseCollationTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

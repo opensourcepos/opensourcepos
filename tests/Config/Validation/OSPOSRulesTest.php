@@ -10,6 +10,7 @@ use CodeIgniter\Config\Factories;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Tests\Support\OsposConfigFixtureTrait;
 
@@ -19,7 +20,7 @@ use Tests\Support\OsposConfigFixtureTrait;
  * Guards the fix from commit 5dea748b0: gcaptcha must be validated before
  * Employee::login() is attempted, and the error contract must be preserved.
  */
-class OSPOSRulesTest extends CIUnitTestCase
+final class OSPOSRulesTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 
@@ -104,9 +105,7 @@ class OSPOSRulesTest extends CIUnitTestCase
         $this->assertNull($error);
     }
 
-    /**
-     * @dataProvider validPathStrictProvider
-     */
+    #[DataProvider('validPathStrictProvider')]
     public function testValidPathStrict(string $candidate, bool $expected): void
     {
         $rules = new OSPOSRules();
@@ -181,11 +180,9 @@ class OSPOSRulesTest extends CIUnitTestCase
     private function rulesWithCaptchaResult(bool $captcha_result): OSPOSRules
     {
         return new class ($captcha_result) extends OSPOSRules {
-            private bool $captcha_result;
-
-            public function __construct(bool $captcha_result)
-            {
-                $this->captcha_result = $captcha_result;
+            public function __construct(
+                private readonly bool $captcha_result,
+            ) {
             }
 
             protected function gcaptcha_check($response): bool

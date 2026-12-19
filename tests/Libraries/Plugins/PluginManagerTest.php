@@ -15,7 +15,7 @@ use Tests\Support\FailingMigrationFixture\FailingPlugin;
 use Tests\Support\PassingMigrationFixture\PassingPlugin;
 use Tests\Support\TestThrowingPlugin;
 
-class PluginManagerTest extends CIUnitTestCase
+final class PluginManagerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

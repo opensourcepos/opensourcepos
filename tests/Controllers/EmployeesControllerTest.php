@@ -11,7 +11,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class EmployeesControllerTest extends CIUnitTestCase
+final class EmployeesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -23,7 +23,7 @@ class EmployeesControllerTest extends CIUnitTestCase
     protected $refresh     = false;
     protected $namespace   = 'App';
 
-    protected $priorDisallowGrantChange;
+    private string|bool $priorDisallowGrantChange;
 
     protected function setUp(): void
     {
@@ -86,7 +86,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $response = $this->get('/employees/view/1');
         
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testNonAdminCannotModifyAdminAccount(): void
@@ -201,11 +201,10 @@ class EmployeesControllerTest extends CIUnitTestCase
     {
         $permissionsRequested = ['customers', 'employees', 'sales', 'config'];
         $userPermissions = ['customers', 'sales'];
-        $isAdmin = false;
         
         $granted = [];
         foreach ($permissionsRequested as $perm) {
-            if ($isAdmin || in_array($perm, $userPermissions)) {
+            if (in_array($perm, $userPermissions)) {
                 $granted[] = $perm;
             }
         }
@@ -360,7 +359,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $createdEmployee = $this->db->table('employees')->where('username', 'brandnew2')->get()->getRow();
-        $this->assertNotNull($createdEmployee);
+        $this->assertInstanceOf(\stdClass::class, $createdEmployee);
 
         $employeeModel = model(Employee::class);
         $this->assertTrue($employeeModel->has_grant('customers', (int) $createdEmployee->person_id));
@@ -543,6 +542,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $db = \Config\Database::connect();
         $deleted = $db->table('employees')->where('person_id', $targetId)->get()->getRowArray();
         $this->assertNotNull($deleted, 'Target should still exist in DB');
+        $this->assertArrayHasKey('deleted', $deleted, 'Existing keys are: ' . implode(', ', array_keys($deleted)));
         $this->assertSame('1', $deleted['deleted'], 'Target should be soft-deleted');
     }
 
@@ -565,7 +565,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $response = $this->get('/employees/view/' . $targetId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testPostDelete_RejectsMorePrivilegedAccountAndRetainsItsGrants(): void
@@ -593,7 +593,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         $employeeRow = $this->db->table('employees')->where('person_id', $targetId)->get()->getRow();
-        $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertInstanceOf(\stdClass::class, $employeeRow, 'More-privileged employee must not be deleted');
         $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
 
         $this->assertNotEmpty($grantsBefore, 'Fixture target must have grants before the request');

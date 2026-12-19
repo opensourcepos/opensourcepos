@@ -11,7 +11,7 @@ use Config\Database;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\PluginTestCase;
 
-class WhatsAppMessageTest extends PluginTestCase
+final class WhatsAppMessageTest extends PluginTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

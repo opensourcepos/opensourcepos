@@ -10,7 +10,7 @@ trait FailedQueryConnectionTrait
     protected function failingConnection(): BaseConnection
     {
         $realConnection = \Config\Database::connect($this->DBGroup);
-        $driverClass     = get_class($realConnection);
+        $driverClass     = $realConnection::class;
         $builderClass    = str_replace('Connection', 'Builder', $driverClass);
 
         $db = $this->getMockBuilder($driverClass)
@@ -31,12 +31,11 @@ trait FailedQueryConnectionTrait
      *
      * @return T
      */
-    protected function modelWithFailingQuery(string $class)
+    protected function modelWithFailingQuery(string $class): object
     {
         $model = new $class();
 
         $prop = new \ReflectionProperty(BaseModel::class, 'db');
-        $prop->setAccessible(true);
         $prop->setValue($model, $this->failingConnection());
 
         return $model;

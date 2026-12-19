@@ -10,7 +10,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class EmployeeTest extends CIUnitTestCase
+final class EmployeeTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -59,9 +59,7 @@ class EmployeeTest extends CIUnitTestCase
             ->getMock();
 
         $employeeModel->method('has_grant')
-            ->willReturnCallback(function($permissionId, $personId): bool {
-                return $permissionId !== 'config';
-            });
+            ->willReturnCallback(fn(?string $permissionId, ?int $personId): bool => $permissionId !== 'config');
 
         $result = $employeeModel->isAdmin(3);
 
@@ -269,6 +267,6 @@ class EmployeeTest extends CIUnitTestCase
             ],
         );
 
-        $this->assertTrue((bool) $result);
+        $this->assertTrue($result);
     }
 }

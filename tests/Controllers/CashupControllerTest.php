@@ -15,7 +15,7 @@ use Tests\Support\ExpenseFixtureTrait;
 use Tests\Support\OsposConfigFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
 
-class CashupControllerTest extends CIUnitTestCase
+final class CashupControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -47,11 +47,6 @@ class CashupControllerTest extends CIUnitTestCase
             'currency_symbol'     => '$',
             'thousands_separator' => ',',
         ]);
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function createCashupEmployee(): int
@@ -134,8 +129,8 @@ class CashupControllerTest extends CIUnitTestCase
 
         $cashup = model(Cashup::class)->get_info($result['id']);
         $this->assertSame(155.0, (float) $cashup->closed_amount_total);
-        $this->assertEquals($cashierId, (int) $cashup->open_employee_id);
-        $this->assertEquals($cashierId, (int) $cashup->close_employee_id);
+        $this->assertSame($cashierId, (int) $cashup->open_employee_id);
+        $this->assertSame($cashierId, (int) $cashup->close_employee_id);
     }
 
     public function testPostAjaxCashupTotal_ReturnsCalculatedTotal(): void
@@ -155,6 +150,7 @@ class CashupControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
+        $this->assertArrayHasKey('total', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('155.00', $result['total']);
     }
 

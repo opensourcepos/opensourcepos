@@ -9,7 +9,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-class MailchimpConnectorTest extends CIUnitTestCase
+final class MailchimpConnectorTest extends CIUnitTestCase
 {
     private function endpointOf(MailchimpConnector $connector): string
     {

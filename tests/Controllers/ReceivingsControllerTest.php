@@ -13,7 +13,7 @@ use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class ReceivingsControllerTest extends CIUnitTestCase
+final class ReceivingsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

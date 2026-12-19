@@ -14,7 +14,7 @@ use Config\Routing;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-class SecureControllerTest extends CIUnitTestCase
+final class SecureControllerTest extends CIUnitTestCase
 {
     public function testGetConfig_IsNotDefinedOnSecureController(): void
     {

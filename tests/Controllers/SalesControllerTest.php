@@ -29,7 +29,7 @@ use Tests\Support\SaleFixtureTrait;
  * supplies every row of the Sales Takings list) was the one sibling that
  * returned the full ledger and was missing the reports_sales check.
  */
-class SalesControllerTest extends CIUnitTestCase
+final class SalesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -51,11 +51,6 @@ class SalesControllerTest extends CIUnitTestCase
         parent::setUp();
 
         config(OSPOS::class)->update_settings();
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     /**
@@ -196,6 +191,7 @@ class SalesControllerTest extends CIUnitTestCase
         $response->assertStatus(403);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('message', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(lang('Sales.not_authorized'), $result['message']);
     }
 
@@ -208,7 +204,7 @@ class SalesControllerTest extends CIUnitTestCase
         $response = $this->get('/sales/edit/' . $saleId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testCashierWithoutReportsSalesCannotGetReceipt(): void
@@ -220,7 +216,7 @@ class SalesControllerTest extends CIUnitTestCase
         $response = $this->get('/sales/receipt/' . $saleId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testCashierWithoutReportsSalesCannotGetInvoice(): void
@@ -232,7 +228,7 @@ class SalesControllerTest extends CIUnitTestCase
         $response = $this->get('/sales/invoice/' . $saleId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testCashierWithoutReportsSalesCannotSendPdf(): void
@@ -281,6 +277,7 @@ class SalesControllerTest extends CIUnitTestCase
         $response->assertStatus(403);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('message', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(lang('Sales.not_authorized'), $result['message']);
     }
 
@@ -1400,6 +1397,7 @@ class SalesControllerTest extends CIUnitTestCase
 
         // Verify master name was not changed
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('name', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('TestItemChc7', $itemAfter['name']);
     }
 
@@ -1433,6 +1431,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('name', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('RENAMED BY AUTHORIZED USER', $itemAfter['name']);
     }
 
@@ -1465,6 +1464,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('item_number', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('STAND-CHC7C', $itemAfter['item_number']);
     }
 
@@ -1497,6 +1497,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         $itemAfter = $db->table('items')->where('item_id', $itemId)->get()->getRowArray();
+        $this->assertArrayHasKey('description', $itemAfter, 'Existing keys are: ' . implode(', ', array_keys($itemAfter)));
         $this->assertSame('Orig desc', $itemAfter['description']);
     }
 
@@ -1549,9 +1550,10 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertEquals((int) $cashierId, (int) $saleAfter['employee_id']);
+        $this->assertSame($cashierId, (int) $saleAfter['employee_id']);
 
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
+        $this->assertArrayHasKey('payment_amount', $paymentAfter, 'Existing keys are: ' . implode(', ', array_keys($paymentAfter)));
         $this->assertSame('10.00', $paymentAfter['payment_amount']);
     }
 
@@ -1605,7 +1607,7 @@ class SalesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $saleAfter = $db->table('sales')->where('sale_id', $saleId)->get()->getRowArray();
-        $this->assertEquals((int) $managerId, (int) $saleAfter['employee_id']);
+        $this->assertSame($managerId, (int) $saleAfter['employee_id']);
     }
 
     public function testPostSave_AcceptsNonCashRefundTypeAndKeepsStoredPaymentAndCashRefund(): void
@@ -1652,6 +1654,7 @@ class SalesControllerTest extends CIUnitTestCase
         $paymentAfter = $db->table('sales_payments')->where('payment_id', $paymentId)->get()->getRowArray();
         $this->assertEqualsWithDelta(100.00, (float) $paymentAfter['payment_amount'], 0.001);
         $this->assertEqualsWithDelta(20.00, (float) $paymentAfter['cash_refund'], 0.001);
+        $this->assertArrayHasKey('payment_type', $paymentAfter, 'Existing keys are: ' . implode(', ', array_keys($paymentAfter)));
         $this->assertSame(lang('Sales.cash'), $paymentAfter['payment_type']);
     }
 
@@ -1716,7 +1719,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testPostDeletePayment_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         // Create a payment first
@@ -1724,8 +1727,9 @@ class SalesControllerTest extends CIUnitTestCase
         
         $response = $this->post('/sales/deletePayment/' . $paymentId);
 
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
             'POST /sales/deletePayment should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
     }
@@ -1733,7 +1737,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testPostDeleteItem_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         // Seed a complete cart line in the session (mirrors Sale_lib::add_item shape)
@@ -1741,8 +1745,9 @@ class SalesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/sales/deleteItem/1');
 
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
             'POST /sales/deleteItem should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
     }
@@ -1750,13 +1755,14 @@ class SalesControllerTest extends CIUnitTestCase
     public function testPostRemoveCustomer_AcceptsPostRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         $response = $this->post('/sales/removeCustomer');
 
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
             'POST /sales/removeCustomer should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
     }
@@ -1776,10 +1782,10 @@ class SalesControllerTest extends CIUnitTestCase
     
         $response = $this->post('/sales/discardSuspendedSale');
     
-        $this->assertTrue(
-            in_array($response->response()->getStatusCode(), [200, 302], true),
-            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got '
-                . $response->response()->getStatusCode()
+        $this->assertContains(
+            $response->response()->getStatusCode(),
+            [200, 302],
+            'POST /sales/discardSuspendedSale should be accepted (200 or 302), got ' . $response->response()->getStatusCode()
         );
         $this->assertSame(CANCELED, $saleModel->getSaleStatus($suspendedSaleId));
     }
@@ -1790,7 +1796,7 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetDeletePayment_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         $paymentId = base64url_encode('test_payment_123');
@@ -1798,7 +1804,7 @@ class SalesControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/sales/deletePayment/' . $paymentId);
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }
@@ -1806,13 +1812,13 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetDeleteItem_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         try {
             $response = $this->get('/sales/deleteItem/1');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }
@@ -1820,13 +1826,13 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetRemoveCustomer_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         try {
             $response = $this->get('/sales/removeCustomer');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }
@@ -1834,13 +1840,13 @@ class SalesControllerTest extends CIUnitTestCase
     public function testGetDiscardSuspendedSale_RejectsGetRequest(): void
     {
         $cashierId = $this->createCashierEmployee();
-        $saleId = $this->createSale($cashierId);
+        $this->createSale($cashierId);
         $this->loginAs($cashierId);
 
         try {
             $response = $this->get('/sales/discardSuspendedSale');
             $this->fail('GET request should be blocked but succeeded');
-        } catch (PageNotFoundException $e) {
+        } catch (PageNotFoundException) {
             $this->assertTrue(true);
         }
     }

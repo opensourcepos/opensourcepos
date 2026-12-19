@@ -8,13 +8,12 @@ use App\Events\Load_config;
 use CodeIgniter\Test\CIUnitTestCase;
 use ReflectionMethod;
 
-class Load_configTest extends CIUnitTestCase
+final class Load_configTest extends CIUnitTestCase
 {
     private function languageExists(string $languageCode): bool
     {
         $instance = new Load_config();
         $method   = new ReflectionMethod(Load_config::class, 'languageExists');
-        $method->setAccessible(true);
 
         return (bool) $method->invoke($instance, $languageCode);
     }

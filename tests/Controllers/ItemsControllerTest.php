@@ -10,7 +10,6 @@ use App\Models\Item;
 use App\Models\Item_quantity;
 use App\Models\Item_taxes;
 use App\Models\Stock_location;
-use App\Models\Supplier;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Database\Config;
 use CodeIgniter\Events\Events;
@@ -24,7 +23,7 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
 
-class ItemsControllerTest extends CIUnitTestCase
+final class ItemsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -38,13 +37,12 @@ class ItemsControllerTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected $item;
-    protected $item_quantity;
-    protected $inventory;
-    protected $item_taxes;
-    protected $attribute;
-    protected $stock_location;
-    protected $supplier;
+    private $item;
+    private $item_quantity;
+    private $inventory;
+    private $item_taxes;
+    private $attribute;
+    private $stock_location;
 
     protected function setUp(): void
     {
@@ -63,12 +61,6 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->item_taxes = model(Item_taxes::class);
         $this->attribute = model(Attribute::class);
         $this->stock_location = model(Stock_location::class);
-        $this->supplier = model(Supplier::class);
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function createItemsEmployee(): int
@@ -263,7 +255,6 @@ class ItemsControllerTest extends CIUnitTestCase
     {
         $controller = (new \ReflectionClass(\App\Controllers\Items::class))->newInstanceWithoutConstructor();
         $method = new \ReflectionMethod($controller, 'save_tax_data');
-        $method->setAccessible(true);
 
         $row = [
             'Tax 1 Name'    => 'VAT',
@@ -355,7 +346,7 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $headers = generateStockLocationHeaders($locations);
 
-        $this->assertEquals(',"location_Warehouse","location_Store"', $headers);
+        $this->assertSame(',"location_Warehouse","location_Store"', $headers);
     }
 
     public function testGenerateAttributeHeaders(): void
@@ -364,7 +355,7 @@ class ItemsControllerTest extends CIUnitTestCase
 
         $headers = generateAttributeHeaders($attributes);
 
-        $this->assertEquals(',"attribute_Color","attribute_Size"', $headers);
+        $this->assertSame(',"attribute_Color","attribute_Size"', $headers);
     }
 
     public function testGenerateAttributeHeadersRemovesNegativeOneIndex(): void
@@ -554,7 +545,7 @@ class ItemsControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(\stdClass::class, $row);
         $this->assertIsInt((int) $row->item_id);
         $this->assertGreaterThan(0, (int) $row->item_id);
 
@@ -1181,9 +1172,7 @@ class ItemsControllerTest extends CIUnitTestCase
             $taxesData[] = ['name' => $csvRow['Tax 2 Name'], 'percent' => $csvRow['Tax 2 Percent']];
         }
 
-        if (!empty($taxesData)) {
-            $this->item_taxes->save_value($taxesData, $itemData['item_id']);
-        }
+        $this->item_taxes->save_value($taxesData, $itemData['item_id']);
 
         $locationId = 1;
         $quantity = 75;
@@ -2306,9 +2295,9 @@ class ItemsControllerTest extends CIUnitTestCase
         $this->assertTrue($body['success'], $body['message'] ?? '');
         $newId = (int) Database::connect()->table('items')->where('name', $newName)->get()->getRow()->item_id;
         $this->assertCount(1, $captured);
-        $this->assertEqualsCanonicalizing([$existingId, $newId], array_map('intval', $captured[0]['ids']));
+        $this->assertEqualsCanonicalizing([$existingId, $newId], array_map(intval(...), $captured[0]['ids']));
         $this->assertSame('csv_import', $captured[0]['context']['source']);
-        $this->assertSame([$newId], array_map('intval', $captured[0]['context']['new_item_ids']));
+        $this->assertSame([$newId], array_map(intval(...), $captured[0]['context']['new_item_ids']));
     }
 
     public function testGetCsvImport_RendersContentOfTheCsvImportFormHook(): void

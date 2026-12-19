@@ -13,7 +13,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class NoAccessControllerTest extends CIUnitTestCase
+final class NoAccessControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -73,8 +73,8 @@ class NoAccessControllerTest extends CIUnitTestCase
             'permission_id' => '',
         ]);
 
-        $this->assertStringContainsString('&lt;b&gt;Sales&lt;/b&gt;', $rendered);
-        $this->assertStringNotContainsString('<b>Sales</b>', $rendered);
-        $this->assertStringNotContainsString('()', $rendered);
+        $this->assertStringContainsString('&lt;b&gt;Sales&lt;/b&gt;', (string) $rendered);
+        $this->assertStringNotContainsString('<b>Sales</b>', (string) $rendered);
+        $this->assertStringNotContainsString('()', (string) $rendered);
     }
 }
