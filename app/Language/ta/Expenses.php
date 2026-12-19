@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                   => 'செலவை சேர்க்கவும்',
     'amount'                     => 'தொகை',

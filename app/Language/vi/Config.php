@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Địa chỉ công ty',
     'address_required'                          => 'Trường địa chỉ công ty là bắt buộc.',

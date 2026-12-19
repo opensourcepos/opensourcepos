@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'first_name'            => 'ناوی یەکەم',
     'last_name'             => 'ناوی خێزانی',

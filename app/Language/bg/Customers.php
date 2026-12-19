@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Сметка #',
     'account_number_duplicate'      => 'Номерът на сметката вече е в базата данни.',

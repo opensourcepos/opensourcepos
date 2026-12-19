@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Lägg till Kategori',
     'cannot_be_deleted'                 => 'Kunde inte ta bort kategorikostnad',

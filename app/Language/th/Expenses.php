@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                   => 'เพิ่มค่าใช้จ่าย',
     'amount'                     => 'จำนวน',

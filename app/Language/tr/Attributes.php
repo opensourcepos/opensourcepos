@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Nitelik değeri \':\' ve ya \'|\' karakterlerini bulunduramaz',
     'confirm_delete'                   => 'Seçili niteliği ya da nitelikleri silmek istediğinize emin misiniz?',

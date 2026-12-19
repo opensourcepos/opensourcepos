@@ -291,9 +291,8 @@ class Receivings extends Secure_Controller
                 'message' => lang('Receivings.successfully_deleted') . ' ' . count($receiving_ids) . ' ' . lang('Receivings.one_or_multiple'),
                 'ids'     => $receiving_ids,
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.cannot_be_deleted')]);
     }
 
     /**
@@ -390,11 +389,10 @@ class Receivings extends Secure_Controller
             }
 
             return $this->postComplete();
-        } else {
-            $data['error'] = lang('Receivings.error_requisition');
-
-            return $this->_reload($data);
         }
+        $data['error'] = lang('Receivings.error_requisition');
+
+        return $this->_reload($data);
     }
 
     /**
@@ -530,13 +528,12 @@ class Receivings extends Secure_Controller
                 'message' => lang('Receivings.successfully_updated'),
                 'id'      => $receiving_id,
             ]);
-        } else {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Receivings.unsuccessfully_updated'),
-                'id'      => $receiving_id,
-            ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Receivings.unsuccessfully_updated'),
+            'id'      => $receiving_id,
+        ]);
     }
 
     /**

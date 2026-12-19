@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'api_url'                          => 'Базовый URL API',
     'api_url_invalid'                  => 'Базовый URL API должен быть адресом https://graph.facebook.com.',

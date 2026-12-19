@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Cantidad',
     'amount_number'              => 'La cantidad debe ser un número',

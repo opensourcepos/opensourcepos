@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'கையிருப்பு பொருட்களை கூட்டு அல்லது கழி',
     'allow_alt_description'              => 'மாற்று விளக்கத்தை அனுமதி',

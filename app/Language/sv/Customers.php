@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Konto #',
     'account_number_duplicate'      => 'Kontonummer finns redan i databasen.',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => '邮件点击',
     'activity_last_open'                => '最后打开的邮件',

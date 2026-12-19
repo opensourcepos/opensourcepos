@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adres',
     'address_required'                          => 'Het adres van het bedrijf moet ingevuld worden.',

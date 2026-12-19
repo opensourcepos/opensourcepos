@@ -87,20 +87,18 @@ class Tax_codes extends Secure_Controller
                     'message' => lang('Tax_codes.successful_adding'),
                     'id'      => $taxCodeData['tax_code_id'],
                 ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Tax_codes.successful_updating'),
-                    'id'      => $taxCodeId,
-                ]);
             }
-        } else {
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Tax_codes.error_adding_updating') . ' ' . $taxCodeData['tax_code_id'],
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Tax_codes.successful_updating'),
+                'id'      => $taxCodeId,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Tax_codes.error_adding_updating') . ' ' . $taxCodeData['tax_code_id'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -112,8 +110,7 @@ class Tax_codes extends Secure_Controller
                 'success' => true,
                 'message' => lang('Tax_codes.successful_deleted') . ' ' . count($tax_codes_to_delete) . ' ' . lang('Tax_codes.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Tax_codes.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Tax_codes.cannot_be_deleted')]);
     }
 }

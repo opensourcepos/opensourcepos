@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Адрес на компанията',
     'address_required'                          => 'Адресът на компанията е задължително поле.',

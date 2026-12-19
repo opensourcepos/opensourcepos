@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Miktar',
     'amount_number'              => 'Tutar bir sayı olmalıdır',

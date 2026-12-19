@@ -250,7 +250,7 @@ function deleteIndex(string $table, string $index): void {
  */
 function indexExists(string $table, string $index, ?BaseConnection $db = null): bool {
     $db ??= Database::connect();
-    $result = $db->query('SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = \'' . $db->getPrefix() . "{$table}' AND index_name = '{$index}'");
+    $result = $db->query("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = '" . $db->getPrefix() . "{$table}' AND index_name = '{$index}'");
 
     if ($result === false) {
         $detail = 'unknown error';
@@ -283,7 +283,7 @@ function indexExists(string $table, string $index, ?BaseConnection $db = null): 
  */
 function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
     $db ??= Database::connect();
-    $result = $db->query('SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = \'' . $db->getPrefix() . "{$table}' AND constraint_type = 'PRIMARY KEY'");
+    $result = $db->query("SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = '" . $db->getPrefix() . "{$table}' AND constraint_type = 'PRIMARY KEY'");
 
     if ($result === false) {
         $detail = 'unknown error';

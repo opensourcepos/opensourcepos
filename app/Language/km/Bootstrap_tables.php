@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all'                  => 'ទាំងអស់',
     'columns'              => 'ជួរឈរ',

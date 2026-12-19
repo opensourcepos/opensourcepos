@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Kateqoriya əlavə et',
     'cannot_be_deleted'                 => 'Xərc kateqoriyası(ları) silinmədi',

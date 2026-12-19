@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'Переход в электронное письмо',
     'activity_last_open'                => 'Последнее открытое письмо',

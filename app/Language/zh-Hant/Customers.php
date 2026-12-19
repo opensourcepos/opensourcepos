@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => '帳號 #',
     'account_number_duplicate'      => '帳號已存在於數據庫中。',

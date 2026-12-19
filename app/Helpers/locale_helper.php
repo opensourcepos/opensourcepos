@@ -196,7 +196,7 @@ function get_timezones(): array
         'Pacific/Auckland'               => '(GMT+12:00) Auckland, Wellington',
         'Etc/GMT-12'                     => '(GMT+12:00) Fiji, Kamchatka, Marshall Is.',
         'Pacific/Chatham'                => '(GMT+12:45) Chatham Islands',
-        'Pacific/Tongatapu'              => '(GMT+13:00) Nuku\'alofa',
+        'Pacific/Tongatapu'              => "(GMT+13:00) Nuku'alofa",
         'Pacific/Kiritimati'             => '(GMT+14:00) Kiritimati',
     ];
 }
@@ -357,9 +357,8 @@ function to_currency_tax(?string $number): string
 
     if ($config['tax_included']) {
         return to_decimals($number, 'tax_decimals', NumberFormatter::CURRENCY);
-    } else {
-        return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
     }
+    return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
 }
 
 function to_tax_decimals($number): string

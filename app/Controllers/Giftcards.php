@@ -117,20 +117,22 @@ class Giftcards extends Secure_Controller
                     'message' => lang('Giftcards.successful_adding') . ' ' . $giftcard_data['giftcard_number'],
                     'id'      => $giftcard_data['giftcard_id'],
                 ]);
-            } else { // Existing giftcard
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Giftcards.successful_updating') . ' ' . $giftcard_data['giftcard_number'],
-                    'id'      => $giftcard_id,
-                ]);
             }
-        } else { // Failure
+
+            // Existing giftcard
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Giftcards.error_adding_updating') . ' ' . $giftcard_data['giftcard_number'],
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Giftcards.successful_updating') . ' ' . $giftcard_data['giftcard_number'],
+                'id'      => $giftcard_id,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Giftcards.error_adding_updating') . ' ' . $giftcard_data['giftcard_number'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     /**
@@ -157,8 +159,7 @@ class Giftcards extends Secure_Controller
                 'success' => true,
                 'message' => lang('Giftcards.successful_deleted') . ' ' . count($giftcards_to_delete) . ' ' . lang('Giftcards.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Giftcards.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Giftcards.cannot_be_deleted')]);
     }
 }

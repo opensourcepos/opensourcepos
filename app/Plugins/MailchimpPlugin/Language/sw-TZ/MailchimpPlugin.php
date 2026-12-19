@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'Bofya Barua Pepe',
     'activity_last_open'                => 'Barua Pepe ya Mwisho Kufunguliwa',

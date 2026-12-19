@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Akun #',
     'account_number_duplicate'      => 'Nomor akun ini telah ada di basis data.',

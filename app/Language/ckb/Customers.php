@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'هەژمار #',
     'account_number_duplicate'      => 'ژمارەی هەژمار لە بنکەدراودا هەیە.',

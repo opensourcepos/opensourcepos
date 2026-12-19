@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address_1'                      => 'អាសយដ្ឋាន ១',
     'address_2'                      => 'អាសយដ្ឋាន ២',

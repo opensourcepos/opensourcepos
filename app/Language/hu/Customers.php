@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Számla #',
     'account_number_duplicate'      => 'Ez a számlaszám már szerepel az adatbázisban.',

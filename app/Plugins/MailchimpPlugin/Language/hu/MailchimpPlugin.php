@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'E-mail kattintás',
     'activity_last_open'                => 'Utolsó megnyitott e-mail',

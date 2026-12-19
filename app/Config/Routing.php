@@ -9,6 +9,8 @@
  * the LICENSE file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace Config;
 
 use CodeIgniter\Config\Routing as BaseRouting;
