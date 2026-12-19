@@ -266,7 +266,7 @@ class Tax extends Model
 
     public function get_tax_code_type_name(string $tax_code_type): string
     {
-        if ($tax_code_type === '0') {
+        if ($tax_code_type == '0') {
             return lang('Taxes.tax_included');
         }
         return lang('Taxes.tax_excluded');
