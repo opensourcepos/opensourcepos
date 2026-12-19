@@ -644,9 +644,9 @@ class Item extends Model
     {
         $builder = $this->db->table('items');
         $builder->select('items.*');
-        $builder->select('GROUP_CONCAT(attribute_value SEPARATOR \'|\') AS attribute_values');
-        $builder->select('GROUP_CONCAT(attribute_decimal SEPARATOR \'|\') AS attribute_dvalues');
-        $builder->select('GROUP_CONCAT(attribute_date SEPARATOR \'|\') AS attribute_dtvalues');
+        $builder->select("GROUP_CONCAT(attribute_value SEPARATOR '|') AS attribute_values");
+        $builder->select("GROUP_CONCAT(attribute_decimal SEPARATOR '|') AS attribute_dvalues");
+        $builder->select("GROUP_CONCAT(attribute_date SEPARATOR '|') AS attribute_dtvalues");
         $builder->join('attribute_links', 'attribute_links.item_id = items.item_id', 'left');
         $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id', 'left');
         $builder->where('items.item_id', $itemId);
@@ -755,9 +755,9 @@ class Item extends Model
         $builder = $this->db->table($this->table);
         $builder->select('items.*');
         $builder->select('MAX(company_name) AS company_name');
-        $builder->select('GROUP_CONCAT(DISTINCT CONCAT_WS(\'_\', definition_id, attribute_value) ORDER BY definition_id SEPARATOR \'|\') AS attribute_values');
+        $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, attribute_value) ORDER BY definition_id SEPARATOR '|') AS attribute_values");
         $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, DATE_FORMAT(attribute_date, {$format})) ORDER BY definition_id SEPARATOR '|') AS attribute_dtvalues");
-        $builder->select('GROUP_CONCAT(DISTINCT CONCAT_WS(\'_\', definition_id, attribute_decimal) ORDER BY definition_id SEPARATOR \'|\') AS attribute_dvalues');
+        $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, attribute_decimal) ORDER BY definition_id SEPARATOR '|') AS attribute_dvalues");
         $builder->select('MAX(quantity) as quantity');
 
         $builder->join('suppliers', 'suppliers.person_id = items.supplier_id', 'left');
@@ -1464,7 +1464,7 @@ class Item extends Model
         }
 
         if ($config['multi_pack_enabled']) {
-            $item_name = "concat(items.name,'" . NAME_SEPARATOR . '\', items.pack_name)' . $as_name;
+            $item_name = "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
         } else {
             $item_name = 'items.name' . $as_name;
         }
