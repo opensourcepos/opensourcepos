@@ -97,6 +97,51 @@ class Summary_discountsTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(-1.00, (float) $percentRows['5.00%']['total'], 0.001);
     }
 
+    public function testGetData_PercentDiscountOnFractionalQuantityMatchesCart(): void
+    {
+        $this->setDecimals(2, 2);
+        $itemId = $this->createTestItem();
+        $this->createSale(SALE_TYPE_POS, [
+            [$itemId, '1.333', '9.99', '30.00', PERCENT],
+            [$itemId, '1.667', '0.01', '30.00', PERCENT],
+        ]);
+
+        $rows = $this->getRowsByDiscount(PERCENT);
+
+        // Cart at bcscale 4: 1.333 * 9.99 = 13.3166, * 0.30 = 3.9949, rounds to 3.99.
+        // 1.667 * 0.01 = 0.0166, * 0.30 = 0.0049, rounds to 0.00.
+        // Rounding the exact products instead gives 4.00 + 0.01 = 4.01.
+        $this->assertSame('3.99', number_format((float) $rows['30.00%']['total'], 2, '.', ''));
+        $this->assertSame(2, (int) $rows['30.00%']['count']);
+    }
+
+    public function testGetData_ReturnedPercentDiscountOnFractionalQuantityMatchesCart(): void
+    {
+        $this->setDecimals(2, 2);
+        $itemId = $this->createTestItem();
+        $this->createSale(SALE_TYPE_RETURN, [
+            [$itemId, '-1.333', '9.99', '30.00', PERCENT],
+        ]);
+
+        $rows = $this->getRowsByDiscount(PERCENT);
+
+        $this->assertSame('-3.99', number_format((float) $rows['30.00%']['total'], 2, '.', ''));
+    }
+
+    public function testGetData_FixedDiscountUsesCartScale(): void
+    {
+        // With tax_decimals 0 the cart runs at bcscale 2: 1.5 * 0.25 = 0.37 (truncated), not 0.38.
+        $this->setDecimals(2, 0);
+        $itemId = $this->createTestItem();
+        $this->createSale(SALE_TYPE_POS, [
+            [$itemId, '1.5', '10.00', '0.25', FIXED],
+        ]);
+
+        $rows = $this->getRowsByDiscount(FIXED);
+
+        $this->assertSame('0.37', number_format((float) $rows[$this->currencyLabel('0.25')]['total'], 2, '.', ''));
+    }
+
     public function testGetData_SaleWithoutDiscountsReturnsNoRows(): void
     {
         $itemId = $this->createTestItem();
@@ -159,6 +204,12 @@ class Summary_discountsTest extends CIUnitTestCase
         ]);
 
         return array_column($rows, null, 'discount');
+    }
+
+    private function setDecimals(int $currencyDecimals, int $taxDecimals): void
+    {
+        config(OSPOS::class)->settings['currency_decimals'] = $currencyDecimals;
+        config(OSPOS::class)->settings['tax_decimals']      = $taxDecimals;
     }
 
     private function currencyLabel(string $amount): string
