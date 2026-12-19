@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Şirket Adresi',
     'address_required'                          => 'Şirket Adresi zorunlu alandır.',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'encryption_key_not_provisioned'   => 'No hay ninguna clave de cifrado configurada. Ejecuta `php spark env:provision` antes de continuar.',
     'no_permission_module'             => 'No tienes permiso para accesar el módulo llamado',

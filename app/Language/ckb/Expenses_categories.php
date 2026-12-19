@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'زیادکردنی پۆلێن',
     'cannot_be_deleted'                 => 'نەتواندرا پۆلێنی خەرجی(ەکان) بسڕدرێتەوە',

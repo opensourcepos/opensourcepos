@@ -11,6 +11,7 @@ use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictConstantReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
+use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -20,6 +21,7 @@ return RectorConfig::configure()
     ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true)
     ->withRules([
         RemoveNullArgOnNullDefaultParamRector::class,
+        SafeDeclareStrictTypesRector::class,
         InlineIfToExplicitIfRector::class,
     ])
     ->withSkip([

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'حساب #',
     'account_number_duplicate'      => 'شماره حساب قبلاً در بانک اطلاعاتی موجود است.',

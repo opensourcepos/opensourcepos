@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adres Firmy',
     'address_required'                          => 'Adres Firmy jest polem wymaganym.',

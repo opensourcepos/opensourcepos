@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Dirección de la Empresa',
     'address_required'                          => 'La Dirección de la Empresa es un campo requerido.',

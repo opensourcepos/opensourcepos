@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => '新增類別',
     'cannot_be_deleted'                 => '不可刪除費用類別',

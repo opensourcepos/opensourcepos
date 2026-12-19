@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'بڕ',
     'amount_number'              => 'بڕ دەبێت ژمارەیەک بێت',

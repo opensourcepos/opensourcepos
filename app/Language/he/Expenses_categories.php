@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'הוסף קטגוריה',
     'cannot_be_deleted'                 => 'לא ניתן למחוק קטגוריית הוצאה(ות)',

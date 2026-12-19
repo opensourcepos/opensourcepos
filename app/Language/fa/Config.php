@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'آدرس شرکت',
     'address_required'                          => 'آدرس شرکت یک زمینه ضروری است.',

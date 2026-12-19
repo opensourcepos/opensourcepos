@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Btwnummer',
     'account_number_duplicate'      => 'Deze VAT nummer is reeds aanwezig in de database.',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Attribute value cannot contain \'_\' or \'|\'',
     'confirm_delete'                   => 'Are you sure you want to delete the selected attribute(s)?',

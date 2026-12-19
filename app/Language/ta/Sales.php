@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'கணக்கு #',
     'add_payment'                       => 'கட்டணத்தைச் சேர்க்கவும்',

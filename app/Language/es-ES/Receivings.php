@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount_due'                   => 'Importe Adeudado',
     'cancel_receiving'             => 'Cancelar',

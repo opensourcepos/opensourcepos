@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'کلیکی ئیمەیڵ',
     'activity_last_open'                => 'دوایین ئیمەیڵ کراوە',

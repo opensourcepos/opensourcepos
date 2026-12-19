@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => 'Управление кассовыми сменами',
     'admin_cashups_desc'         => 'Просмотр и управление кассовыми сменами всех сотрудников.',

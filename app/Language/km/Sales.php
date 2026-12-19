@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'លេខគណនី',
     'add_payment'                       => 'បញ្ជូលរបៀបបង់ប្រាក់',

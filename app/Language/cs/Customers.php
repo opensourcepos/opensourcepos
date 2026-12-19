@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Účet č. #',
     'account_number_duplicate'      => 'Číslo účtu již existuje v databázi.',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'api_url'                          => '',
     'api_url_invalid'                  => '',

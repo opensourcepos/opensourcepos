@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresa companiei',
     'address_required'                          => 'Adresa companiei este un câmp obligatoriu.',

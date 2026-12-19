@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'ที่อยู่',
     'address_required'                          => 'ที่อยู่ต้องกรอก',

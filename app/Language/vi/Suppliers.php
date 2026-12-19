@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'        => 'Số hiệu tài khoản',
     'agency_name'           => 'Tên đại lý',

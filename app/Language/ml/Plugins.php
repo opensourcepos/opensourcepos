@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 return [
     'actions'               => 'പ്രവർത്തനങ്ങൾ',
     'active'                => 'സക്രിയം',

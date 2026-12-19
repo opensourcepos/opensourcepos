@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Firma adresse',
     'address_required'                          => 'Firma adresse er et obligatorisk felt.',

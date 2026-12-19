@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Förteckning för att lägga till eller subtrahera.',
     'allow_alt_description'              => 'Tillåt alternativ beskrivning',

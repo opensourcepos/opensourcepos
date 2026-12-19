@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'        => 'ژمارەی هەژمار',
     'agency_name'           => 'ناوی بریکاریەتی',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                  => 'បន្ថែមទំនិញ',
     'all'                       => 'ទាំងអស់',
