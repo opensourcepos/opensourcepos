@@ -13,9 +13,9 @@ use stdClass;
 
 class Customers extends Persons
 {
-    private Customer_rewards $customer_rewards;
-    private Customer $customer;
-    private Tax_code $tax_code;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Customer $customer;
+    private readonly Tax_code $tax_code;
     private array $config;
 
     public function __construct()
@@ -226,20 +226,22 @@ class Customers extends Persons
                     'message' => lang('Customers.successful_adding') . " {$firstName} {$lastName}",
                     'id'      => $customerData['person_id'],
                 ]);
-            } else { // Existing customer
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Customers.successful_updating') . " {$firstName} {$lastName}",
-                    'id'      => $customerId,
-                ]);
             }
-        } else { // Failure
+
+            // Existing customer
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Customers.error_adding_updating') . " {$firstName} {$lastName}",
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Customers.successful_updating') . " {$firstName} {$lastName}",
+                'id'      => $customerId,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Customers.error_adding_updating') . " {$firstName} {$lastName}",
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     /**
@@ -291,9 +293,8 @@ class Customers extends Persons
                 'success' => true,
                 'message' => lang('Customers.successful_deleted') . ' ' . $count . ' ' . lang('Customers.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Customers.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Customers.cannot_be_deleted')]);
     }
 
     /**
@@ -328,90 +329,86 @@ class Customers extends Persons
     {
         if ($_FILES['file_path']['error'] != UPLOAD_ERR_OK) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Customers.csv_import_failed')]);
-        } else {
-            if (($handle = fopen($_FILES['file_path']['tmp_name'], 'r')) !== false) {
-                // Skip the first row as it's the table description
-                fgetcsv($handle);
-                $rowNumber = 1;
-
-                $failCodes = [];
-                $customerIds = [];
-
-                while (($data = fgetcsv($handle)) !== false) {
-                    $consent = $data[3] == '' ? 0 : 1;
-
-                    if (sizeof($data) >= 16 && $consent) {
-                        $email = filter_var(strtolower($data[4]), FILTER_SANITIZE_EMAIL);
-
-                        // Empty email is allowed, but if provided it must be valid
-                        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                            $failCodes[] = 'Row ' . $rowNumber . ': Invalid email format';
-                            ++$rowNumber;
-                            continue;
-                        }
-
-                        $personData = [
-                            'first_name'   => $data[0],
-                            'last_name'    => $data[1],
-                            'gender'       => $data[2],
-                            'email'        => $email,
-                            'phone_number' => $data[5],
-                            'address_1'    => $data[6],
-                            'address_2'    => $data[7],
-                            'city'         => $data[8],
-                            'state'        => $data[9],
-                            'zip'          => $data[10],
-                            'country'      => $data[11],
-                            'comments'     => $data[12],
-                        ];
-
-                        $customerData = [
-                            'consent'       => $consent,
-                            'company_name'  => $data[13],
-                            'discount'      => $data[15],
-                            'discount_type' => $data[16],
-                            'taxable'       => $data[17] == '' ? 0 : 1,
-                            'date'          => date('Y-m-d H:i:s'),
-                            'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id,
-                        ];
-                        $accountNumber = $data[14];
-
-                        // Don't duplicate people with same email
-                        $invalidated = $this->customer->check_email_exists($email);
-
-                        if ($accountNumber != '') {
-                            $customerData['account_number'] = $accountNumber;
-                            $invalidated &= $this->customer->check_account_number_exists($accountNumber);
-                        }
-                    } else {
-                        $invalidated = true;
-                    }
-
-                    if ($invalidated) {
-                        $failCodes[] = $rowNumber;
-                        log_message('error', "Row {$rowNumber} was not imported: Either email or account number already exist or data was invalid.");
-                    } elseif ($this->customer->saveCustomer($personData, $customerData)) {
-                        $customerIds[] = $customerData['person_id'];
-                    } else {
-                        $failCodes[] = $rowNumber;
-                    }
-
-                    ++$rowNumber;
-                }
-
-                if (count($failCodes) > 0) {
-                    $message = lang('Customers.csv_import_partially_failed', [count($failCodes), implode(', ', $failCodes)]);
-
-                    return $this->response->setJSON(['success' => false, 'message' => $message]);
-                } else {
-                    $pluginData = decodePluginData($this->request->getPost('plugin_data'));
-                    triggerPluginEvent('customer_saved', $customerIds, $pluginData);
-
-                    return $this->response->setJSON(['success' => true, 'message' => lang('Customers.csv_import_success')]);
-                }
-            } else {
-                return $this->response->setJSON(['success' => false, 'message' => lang('Customers.csv_import_nodata_wrongformat')]);
-            }
         }
+        if (($handle = fopen($_FILES['file_path']['tmp_name'], 'r')) !== false) {
+            // Skip the first row as it's the table description
+            fgetcsv($handle);
+            $rowNumber = 1;
+
+            $failCodes = [];
+            $customerIds = [];
+
+            while (($data = fgetcsv($handle)) !== false) {
+                $consent = $data[3] == '' ? 0 : 1;
+
+                if (sizeof($data) >= 16 && $consent) {
+                    $email = filter_var(strtolower($data[4]), FILTER_SANITIZE_EMAIL);
+
+                    // Empty email is allowed, but if provided it must be valid
+                    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        $failCodes[] = 'Row ' . $rowNumber . ': Invalid email format';
+                        ++$rowNumber;
+                        continue;
+                    }
+
+                    $personData = [
+                        'first_name'   => $data[0],
+                        'last_name'    => $data[1],
+                        'gender'       => $data[2],
+                        'email'        => $email,
+                        'phone_number' => $data[5],
+                        'address_1'    => $data[6],
+                        'address_2'    => $data[7],
+                        'city'         => $data[8],
+                        'state'        => $data[9],
+                        'zip'          => $data[10],
+                        'country'      => $data[11],
+                        'comments'     => $data[12],
+                    ];
+
+                    $customerData = [
+                        'consent'       => $consent,
+                        'company_name'  => $data[13],
+                        'discount'      => $data[15],
+                        'discount_type' => $data[16],
+                        'taxable'       => $data[17] == '' ? 0 : 1,
+                        'date'          => date('Y-m-d H:i:s'),
+                        'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id,
+                    ];
+                    $accountNumber = $data[14];
+
+                    // Don't duplicate people with same email
+                    $invalidated = $this->customer->check_email_exists($email);
+
+                    if ($accountNumber != '') {
+                        $customerData['account_number'] = $accountNumber;
+                        $invalidated &= $this->customer->check_account_number_exists($accountNumber);
+                    }
+                } else {
+                    $invalidated = true;
+                }
+
+                if ($invalidated) {
+                    $failCodes[] = $rowNumber;
+                    log_message('error', "Row {$rowNumber} was not imported: Either email or account number already exist or data was invalid.");
+                } elseif ($this->customer->saveCustomer($personData, $customerData)) {
+                    $customerIds[] = $customerData['person_id'];
+                } else {
+                    $failCodes[] = $rowNumber;
+                }
+
+                ++$rowNumber;
+            }
+
+            if (count($failCodes) > 0) {
+                $message = lang('Customers.csv_import_partially_failed', [count($failCodes), implode(', ', $failCodes)]);
+
+                return $this->response->setJSON(['success' => false, 'message' => $message]);
+            }
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('customer_saved', $customerIds, $pluginData);
+            return $this->response->setJSON(['success' => true, 'message' => lang('Customers.csv_import_success')]);
+        }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Customers.csv_import_nodata_wrongformat')]);
     }
 }

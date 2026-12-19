@@ -13,12 +13,12 @@ use Config\OSPOS;
 
 class Taxes extends Secure_Controller
 {
-    private array $config;
-    private Tax_lib $tax_lib;
-    private Tax $tax;
-    private Tax_category $tax_category;
-    private Tax_code $tax_code;
-    private Tax_jurisdiction $tax_jurisdiction;
+    private readonly array $config;
+    private readonly Tax_lib $tax_lib;
+    private readonly Tax $tax;
+    private readonly Tax_category $tax_category;
+    private readonly Tax_code $tax_code;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
 
     public function __construct()
     {
@@ -134,7 +134,7 @@ class Taxes extends Secure_Controller
         }
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($tax_code == NEW_ENTRY) {
             $data['tax_code'] = '';
@@ -216,7 +216,7 @@ class Taxes extends Secure_Controller
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($this->config['tax_included']) {
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_INCLUDED;
@@ -274,7 +274,7 @@ class Taxes extends Secure_Controller
         $tax_rate_info = $this->tax->get_rate_info($tax_code, $default_tax_category_id);
 
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
-        $data['html_rounding_options'] = $this->get_html_rounding_options();
+        $data['html_rounding_options'] = static::get_html_rounding_options();
 
         if ($this->config['tax_included']) {
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_INCLUDED;
@@ -353,12 +353,12 @@ class Taxes extends Secure_Controller
         if ($this->tax->save_value($tax_rate_data, $tax_rate_id)) {
             if ($tax_rate_id == NEW_ENTRY) {
                 return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_rate_successfully_added')]);
-            } else { // Existing tax_code
-                return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_rate_successful_updated')]);
             }
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_rate_error_adding_updating')]);
+
+            // Existing tax_code
+            return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_rate_successful_updated')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_rate_error_adding_updating')]);
     }
 
     public function postDelete(): ResponseInterface
@@ -367,9 +367,8 @@ class Taxes extends Secure_Controller
 
         if ($this->tax->delete_list($tax_codes_to_delete)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_code_successful_deleted')]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_code_cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_code_cannot_be_deleted')]);
     }
 
     /**
@@ -485,9 +484,8 @@ class Taxes extends Secure_Controller
                     'success' => false,
                     'message' => lang('Taxes.tax_group_not_unique', [$tax_group[$key]]),
                 ]);
-            } else {
-                $unique_tax_groups[] = $tax_group[$key];
             }
+            $unique_tax_groups[] = $tax_group[$key];
         }
 
         $success = $this->tax_jurisdiction->save_jurisdictions($array_save);

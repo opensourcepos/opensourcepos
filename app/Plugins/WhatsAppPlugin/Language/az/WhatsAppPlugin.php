@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'api_url'                          => 'API baza URL-i',
     'api_url_invalid'                  => 'API baza URL-i https://graph.facebook.com ünvanı olmalıdır.',

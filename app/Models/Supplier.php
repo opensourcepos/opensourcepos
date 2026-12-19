@@ -75,17 +75,16 @@ class Supplier extends Person
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            $person_obj = parent::getInfo(NEW_ENTRY);
-
-            // Get all the fields from supplier table
-            // Append those fields to base parent object, we have a complete empty object
-            foreach ($this->db->getFieldNames('suppliers') as $field) {
-                $person_obj->{$field} = '';
-            }
-
-            return $person_obj;
         }
+        $person_obj = parent::getInfo(NEW_ENTRY);
+
+        // Get all the fields from supplier table
+        // Append those fields to base parent object, we have a complete empty object
+        foreach ($this->db->getFieldNames('suppliers') as $field) {
+            $person_obj->{$field} = '';
+        }
+
+        return $person_obj;
     }
 
     public function getMultipleInfo(array $personIds, array $columns = []): array
@@ -246,11 +245,11 @@ class Supplier extends Person
     public function search(string $search, ?int $rows = 25, ?int $limit_from = 0, ?string $sort = 'last_name', ?string $order = 'asc', ?bool $count_only = false)
     {
         // Set default values on null
-        $rows = $rows ?? 25;
-        $limit_from = $limit_from ?? 0;
-        $sort = $sort ?? 'last_name';
-        $order = $order ?? 'asc';
-        $count_only = $count_only ?? false;
+        $rows ??= 25;
+        $limit_from ??= 0;
+        $sort ??= 'last_name';
+        $order ??= 'asc';
+        $count_only ??= false;
 
         $builder = $this->db->table('suppliers AS suppliers');
 
@@ -305,8 +304,7 @@ class Supplier extends Person
     {
         if ($supplier_type == 0) {
             return lang('Suppliers.goods');
-        } else {
-            return  lang('Suppliers.cost');
         }
+        return  lang('Suppliers.cost');
     }
 }

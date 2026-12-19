@@ -7,7 +7,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Expenses_categories extends Secure_Controller
 {
-    private Expense_category $expense_category;
+    private readonly Expense_category $expense_category;
 
     public function __construct()
     {
@@ -74,20 +74,22 @@ class Expenses_categories extends Secure_Controller
                     'message' => lang('Expenses_categories.successful_adding'),
                     'id'      => $expenseCategoryData['expense_category_id'],
                 ]);
-            } else { // Existing Expense Category
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Expenses_categories.successful_updating'),
-                    'id'      => $expenseCategoryId,
-                ]);
             }
-        } else { // Failure
+
+            // Existing Expense Category
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Expenses_categories.error_adding_updating') . ' ' . $expenseCategoryData['category_name'],
-                'id'      => NEW_ENTRY,
+                'message' => lang('Expenses_categories.successful_updating'),
+                'id'      => $expenseCategoryId,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => lang('Expenses_categories.error_adding_updating') . ' ' . $expenseCategoryData['category_name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -99,10 +101,9 @@ class Expenses_categories extends Secure_Controller
                 'success' => true,
                 'message' => lang('Expenses_categories.successful_deleted') . ' ' . count($expense_category_to_delete) . ' ' . lang('Expenses_categories.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Expenses_categories.cannot_be_deleted')]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Expenses_categories.cannot_be_deleted')]);
     }
 }

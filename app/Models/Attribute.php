@@ -57,7 +57,7 @@ class Attribute extends Model
 
     public static function getDefinitionFlags(): array
     {
-        $class = new ReflectionClass(__CLASS__);
+        $class = new ReflectionClass(self::class);
 
         return array_flip($class->getConstants());
     }
@@ -85,14 +85,14 @@ class Attribute extends Model
     {
         $builder = $this->db->table('attribute_links');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
 
         if ($definitionId) {
             $builder->where('definition_id', $definitionId);
         } else {
             $builder->where('definition_id IS NOT NULL');
-            $builder->where('attribute_id', null);
+            $builder->where('attribute_id');
         }
         $results = $builder->countAllResults();
         return $results > 0;
@@ -147,17 +147,16 @@ class Attribute extends Model
 
         if ($query->getNumRows() === 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object, as $itemId is NOT an item
-            $item_obj = new stdClass();
-
-            // Get all the fields from attribute_definitions table
-            foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
-                $item_obj->{$field} = '';
-            }
-
-            return $item_obj;
         }
+        // Get empty base parent object, as $itemId is NOT an item
+        $item_obj = new stdClass();
+
+        // Get all the fields from attribute_definitions table
+        foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
+            $item_obj->{$field} = '';
+        }
+
+        return $item_obj;
     }
 
     /**
@@ -201,8 +200,8 @@ class Attribute extends Model
         $builder = $this->db->table('attribute_definitions');
         $builder->join('attribute_links', 'attribute_links.definition_id = attribute_definitions.definition_id');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         $builder->where('deleted', 0);
         $builder->orderBy('definition_name', 'ASC');
 
@@ -303,7 +302,7 @@ class Attribute extends Model
         if ($definitionId > 0 || $definitionId == CATEGORY_DEFINITION_ID) {
             $builder = $this->db->table('attribute_links');
             $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
-            $builder->where('item_id', null);
+            $builder->where('item_id');
             $builder->where('definition_id', $definitionId);
             $builder->orderBy('attribute_value', 'ASC');
 
@@ -317,9 +316,7 @@ class Attribute extends Model
 
     private function to_array(array $results, string $key, string $value = ''): array
     {
-        return array_column(array_map(function ($result) use ($key, $value) {
-            return [$result[$key], empty($value) ? $result : $result[$value]];
-        }, $results), 1, 0);
+        return array_column(array_map(fn (array $result): array => [$result[$key], empty($value) ? $result : $result[$value]], $results), 1, 0);
     }
 
     /**
@@ -573,8 +570,8 @@ class Attribute extends Model
             $builder->where('item_id', $normalizedItemId);
             $builder->where('definition_id', $definitionId);
             $builder->where('attribute_id', $normalizedAttributeId);
-            $builder->where('sale_id', null);
-            $builder->where('receiving_id', null);
+            $builder->where('sale_id');
+            $builder->where('receiving_id');
 
             $dropdownAttributeLinkExists = $builder->countAllResults(false) !== 0;
 
@@ -591,8 +588,8 @@ class Attribute extends Model
                 $builder->set(['attribute_id' => $normalizedAttributeId]);
                 $builder->where('definition_id', $definitionId);
                 $builder->where('item_id', $normalizedItemId);
-                $builder->where('sale_id', null);
-                $builder->where('receiving_id', null);
+                $builder->where('sale_id');
+                $builder->where('receiving_id');
                 $builder->update();
             } else {
                 $data = [
@@ -624,8 +621,8 @@ class Attribute extends Model
 
         // Exclude rows where sale_id or receiving_id has a value
         $builder = $this->db->table('attribute_links');
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
 
         if (!empty($definitionId)) {
             $deleteData += ['definition_id' => $definitionId];
@@ -638,8 +635,8 @@ class Attribute extends Model
     {
         $builder = $this->db->table('attribute_links');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         if ($definitionId != null) {
             $builder->where('definition_id', $definitionId);
         }
@@ -663,8 +660,8 @@ class Attribute extends Model
         if (!empty($id)) {
             $builder->where($saleReceivingFk, $id);
         } else {
-            $builder->where('sale_id', null);
-            $builder->where('receiving_id', null);
+            $builder->where('sale_id');
+            $builder->where('receiving_id');
         }
 
         if (!empty($id)) {
@@ -678,8 +675,8 @@ class Attribute extends Model
         $builder = $this->db->table('attribute_values');
         $builder->join('attribute_links', 'attribute_links.attribute_id = attribute_values.attribute_id');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         $builder->where('definition_id', $definitionId);
         $query = $builder->get();
 
@@ -772,8 +769,8 @@ class Attribute extends Model
             $builder->whereIn('attribute_links.definition_id', $definitionIds);
         }
 
-        $builder->where('attribute_links.sale_id', null);
-        $builder->where('attribute_links.receiving_id', null);
+        $builder->where('attribute_links.sale_id');
+        $builder->where('attribute_links.receiving_id');
 
         $results = $builder->get()->getResultArray();
 
@@ -1026,7 +1023,7 @@ class Attribute extends Model
             $this->db->transStart();
 
             $builder = $this->db->table('attribute_links');
-            $builder->where('item_id', null);
+            $builder->where('item_id');
             $builder->where('definition_id', $definitionId);
             $builder->delete();
 
@@ -1124,8 +1121,8 @@ class Attribute extends Model
     public function deleteAttributeLinksByDefinitionIdAndAttributeId(int $definitionId, int $attributeId): void
     {
         $builder = $this->db->table('attribute_links');
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         $builder->where('definition_id', $definitionId);
         $builder->where('attribute_id', $attributeId);
         $builder->delete();
@@ -1176,8 +1173,8 @@ class Attribute extends Model
         $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
         $builder->where('definition_id', $definition_id);
         $builder->where('item_id IS NOT NULL');
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
 
         return $builder->get()->getResultArray();
     }

@@ -7,7 +7,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Suppliers extends Persons
 {
-    private Supplier $supplier;
+    private readonly Supplier $supplier;
 
     public function __construct()
     {
@@ -137,21 +137,23 @@ class Suppliers extends Persons
                     'message' => lang('Suppliers.successful_adding') . ' ' . $supplier_data['company_name'],
                     'id'      => $supplier_data['person_id'],
                 ]);
-            } else { // Existing supplier
-
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Suppliers.successful_updating') . ' ' . $supplier_data['company_name'],
-                    'id'      => $supplier_id,
-                ]);
             }
-        } else { // Failure
+
+            // Existing supplier
+
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Suppliers.error_adding_updating') . ' ' .     $supplier_data['company_name'],
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Suppliers.successful_updating') . ' ' . $supplier_data['company_name'],
+                'id'      => $supplier_id,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Suppliers.error_adding_updating') . ' ' .     $supplier_data['company_name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     /**
@@ -166,8 +168,7 @@ class Suppliers extends Persons
                 'success' => true,
                 'message' => lang('Suppliers.successful_deleted') . ' ' . count($suppliers_to_delete) . ' ' . lang('Suppliers.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Suppliers.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Suppliers.cannot_be_deleted')]);
     }
 }

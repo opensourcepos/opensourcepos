@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Інвентар для додавання або віднімання.',
     'allow_alt_description'              => 'Дозволити альтернативний опис',

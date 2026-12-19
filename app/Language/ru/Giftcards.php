@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Запасы (добавление/вычитание).',
     'allow_alt_description'              => 'Разрешить альтернативное описание',

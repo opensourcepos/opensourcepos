@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'        => 'Nambari ya Akaunti',
     'agency_name'           => 'Jina la Wakala',

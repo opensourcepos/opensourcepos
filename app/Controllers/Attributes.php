@@ -13,7 +13,7 @@ require_once('Secure_Controller.php');
  */
 class Attributes extends Secure_Controller
 {
-    private Attribute $attribute;
+    private readonly Attribute $attribute;
 
     public function __construct()
     {
@@ -145,7 +145,7 @@ class Attributes extends Secure_Controller
                 $definition_values = null;
             }
 
-            if (!is_array($definition_values) || array_filter($definition_values, static fn ($value) => !is_string($value)) !== []) {
+            if (!is_array($definition_values) || array_filter($definition_values, static fn ($value): bool => !is_string($value)) !== []) {
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
@@ -166,20 +166,22 @@ class Attributes extends Secure_Controller
                     'message' => lang('Attributes.definition_successful_adding') . ' ' . $definition_name,
                     'id'      => $definition_data['definition_id'],
                 ]);
-            } else { // Existing definition
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Attributes.definition_successful_updating') . ' ' . $definition_name,
-                    'id'      => $definition_id,
-                ]);
             }
-        } else { // Failure
+
+            // Existing definition
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Attributes.definition_successful_updating') . ' ' . $definition_name,
+                'id'      => $definition_id,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     /**
@@ -266,8 +268,7 @@ class Attributes extends Secure_Controller
         if($this->attribute->deleteDefinitionList($attributes_to_delete)) {
             $message = lang('Attributes.definition_successful_deleted') . ' ' . count($attributes_to_delete) . ' ' . lang('Attributes.definition_one_or_multiple');
             return $this->response->setJSON(['success' => true, 'message' => $message]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Attributes.definition_cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Attributes.definition_cannot_be_deleted')]);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Hesap No',
     'account_number_duplicate'      => 'Bu hesap numarası zaten var.',

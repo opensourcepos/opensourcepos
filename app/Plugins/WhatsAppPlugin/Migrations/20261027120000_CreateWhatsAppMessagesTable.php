@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Plugins\WhatsAppPlugin\Migrations;
 
 use CodeIgniter\Database\BaseConnection;
@@ -14,8 +16,8 @@ use CodeIgniter\Database\Forge;
 class CreateWhatsAppMessagesTable
 {
     public function __construct(
-        private BaseConnection $db,
-        private Forge $forge,
+        private readonly BaseConnection $db,
+        private readonly Forge $forge,
     ) {
     }
 

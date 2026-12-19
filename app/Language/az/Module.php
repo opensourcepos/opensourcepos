@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => 'Admin Kassa Hesabatları',
     'admin_cashups_desc'         => 'Bütün əməkdaşların kassa hesabatlarına baxın və idarə edin.',

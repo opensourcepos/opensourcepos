@@ -15,9 +15,9 @@ class PluginManager
 {
     private array $plugins = [];
     private array $enabledPlugins = [];
-    private PluginConfig $configModel;
+    private readonly PluginConfig $configModel;
     private ?array $configCache = null;
-    private string $pluginsPath;
+    private readonly string $pluginsPath;
     private bool $eventsRegistered = false;
     private static bool $discovered = false;
     private static array $registeredNamespaces = [];
@@ -138,7 +138,7 @@ class PluginManager
             return;
         }
 
-        $parts = explode('\\', get_class($plugin));
+        $parts = explode('\\', $plugin::class);
         if (count($parts) < 4) {
             return;
         }
@@ -188,7 +188,7 @@ class PluginManager
             return [];
         }
 
-        $parts = explode('\\', get_class($plugin));
+        $parts = explode('\\', $plugin::class);
         if (count($parts) < 4) {
             return [];
         }
@@ -201,12 +201,12 @@ class PluginManager
         }
 
         $files = glob($migrationsPath . '*.php') ?: [];
-        $migrationFiles = array_filter($files, static fn($f) => preg_match('/\/\d{14}_/', $f));
+        $migrationFiles = array_filter($files, static fn (string $f): int|false => preg_match('/\/\d{14}_/', $f));
         sort($migrationFiles);
 
         return array_filter(
             $migrationFiles,
-            static fn($file) => (int) substr(basename($file, '.php'), 0, 14) > $currentVersion
+            static fn (string $file): bool => (int) substr(basename($file, '.php'), 0, 14) > $currentVersion
         );
     }
 
@@ -393,7 +393,7 @@ class PluginManager
 
         // Derive the directory name from the class: App\Plugins\MailchimpPlugin\MailchimpPlugin → MailchimpPlugin
         // Single-file plugins have only 3 segments (App\Plugins\ClassName) and have no subdirectory.
-        $parts = explode('\\', get_class($plugin));
+        $parts = explode('\\', $plugin::class);
         if (count($parts) < 4) {
             return;
         }

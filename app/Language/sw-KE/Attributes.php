@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Thamani ya sifa haiwezi kuwa na \'_\' au \'|\'',
     'confirm_delete'                   => 'Una uhakika unataka kufuta sifa iliyochaguliwa/zilizochaguliwa?',

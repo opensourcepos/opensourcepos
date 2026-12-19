@@ -55,16 +55,15 @@ class Tax_category extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object
-            $tax_category_obj = new stdClass();
-
-            // Get all the fields from the table
-            foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_category_obj->{$field} = '';
-            }
-            return $tax_category_obj;
         }
+        // Get empty base parent object
+        $tax_category_obj = new stdClass();
+
+        // Get all the fields from the table
+        foreach ($this->db->getFieldNames('tax_categories') as $field) {
+            $tax_category_obj->{$field} = '';
+        }
+        return $tax_category_obj;
     }
 
     /**

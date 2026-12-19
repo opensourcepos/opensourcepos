@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'IBAN:',
     'account_number_duplicate'      => 'Ovaj IBAN već postoji',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                   => 'إضافة مصاريف جديدة',
     'amount'                     => 'قيمة المصاريف',

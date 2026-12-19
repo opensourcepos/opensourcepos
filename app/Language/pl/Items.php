@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Ilość do dodania lub odjęcia.',
     'allow_alt_description'              => '',

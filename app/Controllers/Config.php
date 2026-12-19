@@ -28,20 +28,20 @@ use ReflectionException;
 class Config extends Secure_Controller
 {
     protected $helpers = ['security'];
-    private BaseConnection $db;
+    private readonly BaseConnection $db;
     private EncrypterInterface $encrypter;
-    private Barcode_lib $barcode_lib;
-    private Sale_lib $sale_lib;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Sale_lib $sale_lib;
     private Receiving_lib $receiving_lib;
-    private Tax_lib $tax_lib;
-    private Appconfig $appconfig;
-    private Attribute $attribute;
-    private Customer_rewards $customer_rewards;
-    private Dinner_table $dinner_table;
+    private readonly Tax_lib $tax_lib;
+    private readonly Appconfig $appconfig;
+    private readonly Attribute $attribute;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Dinner_table $dinner_table;
     protected Module $module;
-    private Stock_location $stock_location;
-    private Tax $tax;
-    private array $config;
+    private readonly Stock_location $stock_location;
+    private readonly Tax $tax;
+    private readonly array $config;
 
 
     public function __construct()
@@ -691,12 +691,12 @@ class Config extends Secure_Controller
     {
         $submittedLocations = array_filter(
             $submittedLocations,
-            fn ($locationId) => is_numeric($locationId),
+            is_numeric(...),
             ARRAY_FILTER_USE_KEY
         );
 
         return array_map(
-            fn ($locationName) => is_string($locationName) ? trim($locationName) : '',
+            fn ($locationName): string => is_string($locationName) ? trim($locationName) : '',
             $submittedLocations
         );
     }
@@ -759,7 +759,7 @@ class Config extends Secure_Controller
 
         // 'new-<n>' tokens resolve to real inserted ids in submission order.
         $submittedOrderIds = array_map(
-            function ($token) use (&$newlyInsertedIds) {
+            function (string $token) use (&$newlyInsertedIds) {
                 return str_starts_with($token, 'new-') ? array_shift($newlyInsertedIds) : (int) $token;
             },
             $submittedOrderTokens
@@ -773,7 +773,7 @@ class Config extends Secure_Controller
         }
 
         $defaultLocationId = $this->request->getPost('stock_location_default', FILTER_SANITIZE_NUMBER_INT);
-        if ($defaultLocationId && in_array((int) $defaultLocationId, array_map('intval', $notToDelete), true)) {
+        if ($defaultLocationId && in_array((int) $defaultLocationId, array_map(intval(...), $notToDelete), true)) {
             $this->stock_location->setDefaultLocation((int) $defaultLocationId);
         }
     }
@@ -887,12 +887,10 @@ class Config extends Secure_Controller
                 }
             }
 
-            if (!empty($array_save)) {
-                foreach ($array_save as $key => $value) {
-                    // Save or update
-                    $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
-                    $this->customer_rewards->save_value($package_data, $key);
-                }
+            foreach ($array_save as $key => $value) {
+                // Save or update
+                $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
+                $this->customer_rewards->save_value($package_data, $key);
             }
 
             // All packages not available in post will be deleted now

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'לחץ לאימייל',
     'activity_last_open'                => 'אימייל אחרון שנפתח',

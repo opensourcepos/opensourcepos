@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'عنوان الشركة',
     'address_required'                          => 'عنوان الشركة مطلوب.',

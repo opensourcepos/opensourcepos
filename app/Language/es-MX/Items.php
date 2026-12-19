@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Inventario a agregar o disminuir.',
     'allow_alt_description'              => 'Permitir Descripción Alternativa',

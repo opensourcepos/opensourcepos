@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address_1'                      => 'گھر کا پتہ',
     'address_2'                      => '',

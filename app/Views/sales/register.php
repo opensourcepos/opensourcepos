@@ -110,7 +110,7 @@ helper('url');
                         <?= anchor(
                             "$controller_name/manage",
                             '<span class="glyphicon glyphicon-list-alt">&nbsp;</span>' . lang(ucfirst($controller_name) . '.takings'),
-                            array('class' => 'btn btn-primary btn-sm', 'id' => 'sales_takings_button', 'title' => lang(ucfirst($controller_name) . '.takings'))
+                            ['class' => 'btn btn-primary btn-sm', 'id' => 'sales_takings_button', 'title' => lang(ucfirst($controller_name) . '.takings')]
                         ) ?>
                     </li>
                 <?php } ?>
@@ -408,6 +408,7 @@ helper('url');
             <div id="payment_details">
                 <?php if ($payments_cover_total) { // Show Complete sale button instead of Add Payment if there is no amount due left ?>
                     <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal']) ?>
+                        <input type="hidden" name="payment_submission_id" value="<?= esc($paymentSubmissionId, 'attr') ?>">
                         <input type="hidden" name="complete_after_payment" value="0">
                         <table class="sales_table_100">
                             <tr>
@@ -434,7 +435,7 @@ helper('url');
                             <tr class="reference-code-input reference-code-input-hidden">
                                 <td style="padding-top: 8px;"><span id='reference_code_label'><?= lang('Sales.reference_code') ?></span></td>
                                 <td style="padding-top: 8px;">
-                                    <?php echo form_input(array(
+                                    <?php echo form_input([
                                         'name'	=> 'reference_code',
                                         'id'	=> 'reference_code',
                                         'class'	=> 'form-control input-sm non-giftcard-input',
@@ -442,7 +443,7 @@ helper('url');
                                         'value'	=> '',
                                         'size' => 5,
                                         'tabindex'	=> ++$tabindex,
-                                        'onClick'	=> 'this.select();'));
+                                        'onClick'	=> 'this.select();']);
                                     ?>
                                 </td>
                             </tr>
@@ -473,6 +474,7 @@ helper('url');
                     ?>
                 <?php } else { ?>
                     <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal']) ?>
+                        <input type="hidden" name="payment_submission_id" value="<?= esc($paymentSubmissionId, 'attr') ?>">
                         <input type="hidden" name="complete_after_payment" value="0">
                         <table class="sales_table_100">
                             <tr>
@@ -491,7 +493,7 @@ helper('url');
                             <tr class="reference-code-input reference-code-input-hidden">
                                 <td style="padding-top: 8px;"><span id='reference_code_label'><?= lang('Sales.reference_code') ?></span></td>
                                 <td style="padding-top: 8px;">
-                                    <?php echo form_input(array(
+                                    <?php echo form_input([
                                         'name'     => 'reference_code',
                                         'id'       => 'reference_code',
                                         'class'    => 'form-control input-sm non-giftcard-input',
@@ -499,7 +501,7 @@ helper('url');
                                         'value'    => '',
                                         'size'     => 5,
                                         'tabindex' => ++$tabindex,
-                                        'onClick'  => 'this.select();'));
+                                        'onClick'  => 'this.select();']);
                                     ?>
                                 </td>
                             </tr>

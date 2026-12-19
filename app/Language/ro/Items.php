@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Stoc de adăugat sau scăzut.',
     'allow_alt_description'              => 'Permite descriere alternativă',

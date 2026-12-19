@@ -11,9 +11,9 @@ use Config\OSPOS;
 
 class Cashups extends Secure_Controller
 {
-    private Cashup $cashup;
-    private Expense $expense;
-    private Summary_payments $summary_payments;
+    private readonly Cashup $cashup;
+    private readonly Expense $expense;
+    private readonly Summary_payments $summary_payments;
     private array $config;
 
     public function __construct()
@@ -288,9 +288,8 @@ class Cashups extends Secure_Controller
 
         if ($this->cashup->delete_list($cashUpsToDelete)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Cashups.successful_deleted') . ' ' . count($cashUpsToDelete) . ' ' . lang('Cashups.one_or_multiple'), 'ids' => $cashUpsToDelete]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Cashups.cannot_be_deleted'), 'ids' => $cashUpsToDelete]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Cashups.cannot_be_deleted'), 'ids' => $cashUpsToDelete]);
     }
 
     /**

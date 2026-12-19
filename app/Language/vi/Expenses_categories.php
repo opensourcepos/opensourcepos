@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Thêm thể loại',
     'cannot_be_deleted'                 => 'Không thể xóa Thể loại Chi phí',

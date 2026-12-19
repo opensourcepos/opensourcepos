@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'المخزن المضاف أو المطروح منه.',
     'allow_alt_description'              => 'السماح بوصف بديل',

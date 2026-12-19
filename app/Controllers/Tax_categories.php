@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
  */
 class Tax_categories extends Secure_Controller
 {
-    private Tax_category $tax_category;
+    private readonly Tax_category $tax_category;
 
     public function __construct()
     {
@@ -79,20 +79,18 @@ class Tax_categories extends Secure_Controller
                     'message' => lang('Tax_categories.successful_adding'),
                     'id'      => $tax_category_data['tax_category_id'],
                 ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Tax_categories.successful_updating'),
-                    'id'      => $tax_category_id,
-                ]);
             }
-        } else {
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Tax_categories.error_adding_updating') . ' ' . $tax_category_data['tax_category'],
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Tax_categories.successful_updating'),
+                'id'      => $tax_category_id,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Tax_categories.error_adding_updating') . ' ' . $tax_category_data['tax_category'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -104,8 +102,7 @@ class Tax_categories extends Secure_Controller
                 'success' => true,
                 'message' => lang('Tax_categories.successful_deleted') . ' ' . count($tax_categories_to_delete) . ' ' . lang('Tax_categories.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Tax_categories.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Tax_categories.cannot_be_deleted')]);
     }
 }

@@ -10,7 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
  */
 class Tax_jurisdictions extends Secure_Controller
 {
-    private Tax_jurisdiction $tax_jurisdiction;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
 
     public function __construct()
     {
@@ -80,20 +80,18 @@ class Tax_jurisdictions extends Secure_Controller
                     'message' => lang('Tax_jurisdictions.successful_adding'),
                     'id'      => $taxJurisdictionData['jurisdiction_id'],
                 ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Tax_jurisdictions.successful_updating'),
-                    'id'      => $jurisdictionId,
-                ]);
             }
-        } else {
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Tax_jurisdictions.error_adding_updating') . ' ' . $taxJurisdictionData['jurisdiction_name'],
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Tax_jurisdictions.successful_updating'),
+                'id'      => $jurisdictionId,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Tax_jurisdictions.error_adding_updating') . ' ' . $taxJurisdictionData['jurisdiction_name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -105,8 +103,7 @@ class Tax_jurisdictions extends Secure_Controller
                 'success' => true,
                 'message' => lang('Tax_jurisdictions.successful_deleted') . ' ' . count($tax_jurisdictions_to_delete) . ' ' . lang('Tax_jurisdictions.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Tax_jurisdictions.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Tax_jurisdictions.cannot_be_deleted')]);
     }
 }

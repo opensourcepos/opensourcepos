@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => '激活',
     'activity_last_open'                => '最後打開',

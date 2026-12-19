@@ -81,7 +81,7 @@ class WhatsAppPlugin extends BasePlugin
         Events::on('view:sales_quote_buttons', fn (array $data) => $this->injectSaleDocumentButton('quote', $data));
         Events::on('view:sales_work_order_buttons', fn (array $data) => $this->injectSaleDocumentButton('work_order', $data));
 
-        Events::on('view:module_icon_whatsapp', [$this, 'injectModuleIcon']);
+        Events::on('view:module_icon_whatsapp', $this->injectModuleIcon(...));
     }
 
     public function install(): bool

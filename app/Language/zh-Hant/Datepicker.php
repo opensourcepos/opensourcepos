@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all_time'                         => '全部',
     'apply'                            => '申請',

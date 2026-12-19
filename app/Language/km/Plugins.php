@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 return [
     'actions'               => 'សកម្មភាព',
     'active'                => 'សកម្ម',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all'                                     => '全部',
     'authority'                               => '機關',

@@ -284,7 +284,7 @@ class App extends BaseConfig
 
         if ($envAllowedHostnames !== null) {
             $this->allowedHostnames = array_values(array_filter(
-                array_map('trim', explode(',', $envAllowedHostnames)),
+                array_map(trim(...), explode(',', $envAllowedHostnames)),
                 static fn (string $hostname): bool => $hostname !== ''
             ));
         }

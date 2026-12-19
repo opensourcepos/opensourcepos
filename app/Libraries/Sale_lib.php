@@ -35,17 +35,17 @@ class Sale_lib
         'help'      => ['value' => '57 | ALT + 9', 'code' => 57, 'label' => 'ALT + 9'],
     ];
 
-    private Attribute $attribute;
-    private Customer $customer;
-    private Dinner_table $dinner_table;
-    private Item $item;
-    private Item_kit_items $item_kit_items;
-    private Item_quantity $item_quantity;
-    private Item_taxes $item_taxes;
-    private Sale $sale;
-    private Stock_location $stock_location;
-    private Session $session;
-    private array $config;
+    private readonly Attribute $attribute;
+    private readonly Customer $customer;
+    private readonly Dinner_table $dinner_table;
+    private readonly Item $item;
+    private readonly Item_kit_items $item_kit_items;
+    private readonly Item_quantity $item_quantity;
+    private readonly Item_taxes $item_taxes;
+    private readonly Sale $sale;
+    private readonly Stock_location $stock_location;
+    private readonly Session $session;
+    private readonly array $config;
 
     public function __construct()
     {
@@ -144,7 +144,7 @@ class Sale_lib
 
         foreach (self::KEY_SHORTCUT_DEFAULTS as $name => $default) {
             $value = $this->config["key_{$name}"] ?? $default['value'];
-            $parts = array_map('trim', explode('|', $value, 2));
+            $parts = array_map(trim(...), explode('|', $value, 2));
             $keyboardShortcuts[$name] = [
                 'value' => $value,
                 'code'  => (int)($parts[0] ?? $default['code']),
@@ -406,12 +406,13 @@ class Sale_lib
     {
         if ($this->config['print_receipt_check_behaviour'] == 'always') {
             return true;
-        } elseif ($this->config['print_receipt_check_behaviour'] == 'never') {
-            return false;
-        } else { // Remember last setting, session based though
-            return $this->session->get('sales_print_after_sale') == 'true'
-                || $this->session->get('sales_print_after_sale') == '1';
         }
+        if ($this->config['print_receipt_check_behaviour'] == 'never') {
+            return false;
+        }
+        // Remember last setting, session based though
+        return $this->session->get('sales_print_after_sale') == 'true'
+            || $this->session->get('sales_print_after_sale') == '1';
     }
 
     public function set_email_receipt(string $email_receipt): void
@@ -428,12 +429,13 @@ class Sale_lib
     {
         if ($this->config['email_receipt_check_behaviour'] == 'always') {
             return true;
-        } elseif ($this->config['email_receipt_check_behaviour'] == 'never') {
-            return false;
-        } else { // Remember last setting, session based though
-            return $this->session->get('sales_email_receipt') == 'true'
-                || $this->session->get('sales_email_receipt') == '1';
         }
+        if ($this->config['email_receipt_check_behaviour'] == 'never') {
+            return false;
+        }
+        // Remember last setting, session based though
+        return $this->session->get('sales_email_receipt') == 'true'
+            || $this->session->get('sales_email_receipt') == '1';
     }
 
     /**
@@ -984,7 +986,8 @@ class Sale_lib
 
                 if ($item_quantity - $quantity_added < 0) {
                     return lang('Sales.quantity_less_than_zero');
-                } elseif ($item_quantity - $quantity_added < $item_info->reorder_level) {
+                }
+                if ($item_quantity - $quantity_added < $item_info->reorder_level) {
                     return lang('Sales.quantity_less_than_reorder_level');
                 }
             }

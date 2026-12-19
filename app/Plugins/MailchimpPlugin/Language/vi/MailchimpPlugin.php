@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'Bấm thư',
     'activity_last_open'                => 'Thư mở cuối cùng',

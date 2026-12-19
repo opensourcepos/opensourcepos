@@ -9,8 +9,8 @@ use Config\OSPOS;
 
 class Expenses extends Secure_Controller
 {
-    private Expense $expense;
-    private Expense_category $expense_category;
+    private readonly Expense $expense;
+    private readonly Expense_category $expense_category;
 
     public function __construct()
     {
@@ -172,12 +172,14 @@ class Expenses extends Secure_Controller
             // New Expense
             if ($expense_id == NEW_ENTRY) {
                 return $this->response->setJSON(['success' => true, 'message' => lang('Expenses.successful_adding'), 'id' => $expense_data['expense_id']]);
-            } else { // Existing Expense
-                return $this->response->setJSON(['success' => true, 'message' => lang('Expenses.successful_updating'), 'id' => $expense_id]);
             }
-        } else { // Failure
-            return $this->response->setJSON(['success' => false, 'message' => lang('Expenses.error_adding_updating'), 'id' => NEW_ENTRY]);
+
+            // Existing Expense
+            return $this->response->setJSON(['success' => true, 'message' => lang('Expenses.successful_updating'), 'id' => $expense_id]);
         }
+
+        // Failure
+        return $this->response->setJSON(['success' => false, 'message' => lang('Expenses.error_adding_updating'), 'id' => NEW_ENTRY]);
     }
 
     public function postDelete(): ResponseInterface
@@ -186,8 +188,7 @@ class Expenses extends Secure_Controller
 
         if ($this->expense->delete_list($expenses_to_delete)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Expenses.successful_deleted') . ' ' . count($expenses_to_delete) . ' ' . lang('Expenses.one_or_multiple'), 'ids' => $expenses_to_delete]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Expenses.cannot_be_deleted'), 'ids' => $expenses_to_delete]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Expenses.cannot_be_deleted'), 'ids' => $expenses_to_delete]);
     }
 }

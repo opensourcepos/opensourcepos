@@ -41,12 +41,12 @@ use Config\OSPOS;
                 function getBrowserNameAndVersion(string $userAgent): string
                 {
                     $browser = match (true) {
-                        strpos($userAgent, 'Opera')   !== false || strpos($userAgent, 'OPR/') !== false => 'Opera',
-                        strpos($userAgent, 'Edge')    !== false => 'Edge',
-                        strpos($userAgent, 'Chrome')  !== false => 'Chrome',
-                        strpos($userAgent, 'Safari')  !== false => 'Safari',
-                        strpos($userAgent, 'Firefox') !== false => 'Firefox',
-                        strpos($userAgent, 'MSIE')    !== false || strpos($userAgent, 'Trident/7') !== false => 'Internet Explorer',
+                        str_contains($userAgent, 'Opera') || str_contains($userAgent, 'OPR/') => 'Opera',
+                        str_contains($userAgent, 'Edge') => 'Edge',
+                        str_contains($userAgent, 'Chrome') => 'Chrome',
+                        str_contains($userAgent, 'Safari') => 'Safari',
+                        str_contains($userAgent, 'Firefox') => 'Firefox',
+                        str_contains($userAgent, 'MSIE') || str_contains($userAgent, 'Trident/7') => 'Internet Explorer',
                         default                       => 'Other',
                     };
 

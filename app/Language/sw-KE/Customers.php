@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Nambari ya Akaunti',
     'account_number_duplicate'      => 'Nambari ya Akaunti tayari ipo kwenye kanzidata.',

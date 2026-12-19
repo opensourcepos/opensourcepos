@@ -221,25 +221,27 @@ class Employees extends Persons
                     'message' => lang('Employees.successful_adding') . ' ' . $firstName . ' ' . $lastName,
                     'id'      => $employeeData['person_id'],
                 ]);
-            } else { // Existing employee
-                $loggedInEmployeeId = session()->get('person_id');
-                if ($employeeId == $loggedInEmployeeId) {
-                    session()->set('language_code', $employeeData['language_code']);
-                    session()->set('language', $employeeData['language']);
-                }
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Employees.successful_updating') . ' ' . $firstName . ' ' . $lastName,
-                    'id'      => $employeeId,
-                ]);
             }
-        } else { // Failure
+
+            // Existing employee
+            $loggedInEmployeeId = session()->get('person_id');
+            if ($employeeId == $loggedInEmployeeId) {
+                session()->set('language_code', $employeeData['language_code']);
+                session()->set('language', $employeeData['language']);
+            }
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Employees.error_adding_updating') . ' ' . $firstName . ' ' . $lastName,
-                'id'      => NEW_ENTRY,
+                'success' => true,
+                'message' => lang('Employees.successful_updating') . ' ' . $firstName . ' ' . $lastName,
+                'id'      => $employeeId,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Employees.error_adding_updating') . ' ' . $firstName . ' ' . $lastName,
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     /**
@@ -256,7 +258,7 @@ class Employees extends Persons
             if (!$isAdmin) {
                 $currentGrantIds = array_values(array_filter(
                     $currentGrantIds,
-                    fn ($permissionId) => $this->employee->has_grant($permissionId, $currentUser->person_id)
+                    fn ($permissionId): bool => $this->employee->has_grant($permissionId, $currentUser->person_id)
                 ));
             }
         }
@@ -288,9 +290,8 @@ class Employees extends Persons
                 'success' => true,
                 'message' => lang('Employees.successful_deleted') . ' ' . count($employees_to_delete) . ' ' . lang('Employees.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Employees.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Employees.cannot_be_deleted')]);
     }
 
     /**

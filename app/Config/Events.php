@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use CodeIgniter\Debug\Toolbar\Collectors\Database;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\FrameworkException;
 use CodeIgniter\HotReloader\HotReloader;
@@ -51,7 +52,7 @@ Events::on('pre_system', static function (): void {
      * If you delete, they will no longer be collected.
      */
     if (CI_DEBUG && ! is_cli()) {
-        Events::on('DBQuery', 'CodeIgniter\Debug\Toolbar\Collectors\Database::collect');
+        Events::on('DBQuery', Database::class . '::collect');
         service('toolbar')->respond();
         if (ENVIRONMENT === 'development') {
             service('routes')->get('__hot-reload', static function (): void {
@@ -66,10 +67,10 @@ Events::on('post_controller_constructor', static function (): void {
 }, 10);
 
 $config = new Load_config();
-Events::on('post_controller_constructor', [$config, 'load_config'], 1);
+Events::on('post_controller_constructor', $config->load_config(...), 1);
 
 $db_log = new Db_log();
-Events::on('DBQuery', [$db_log, 'db_log_queries']);
+Events::on('DBQuery', $db_log->db_log_queries(...));
 
 $method = new Method();
-Events::on('pre_controller', [$method, 'validate_method']);
+Events::on('pre_controller', $method->validate_method(...));

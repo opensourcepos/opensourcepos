@@ -330,7 +330,7 @@ class Item extends Model
         $hasTransDateRange = !empty($filters['start_date']) && !empty($filters['end_date']);
         $rangeStart = $hasTransDateRange ? ($dateFormatEnabled ? $filters['start_date'] : rawurldecode($filters['start_date'])) : null;
         $rangeEnd = $hasTransDateRange ? ($dateFormatEnabled ? $filters['end_date'] : rawurldecode($filters['end_date'])) : null;
-        $applyTransDateRange = function ($builder) use ($hasTransDateRange, $dateFormatEnabled, $rangeStart, $rangeEnd) {
+        $applyTransDateRange = function ($builder) use ($hasTransDateRange, $dateFormatEnabled, $rangeStart, $rangeEnd): void {
             if (!$hasTransDateRange) {
                 return;
             }
@@ -341,7 +341,7 @@ class Item extends Model
             $builder->groupEnd();
         };
 
-        $definitionIds = array_map('intval', $filters['definition_ids']);
+        $definitionIds = array_map(intval(...), $filters['definition_ids']);
         $attributesEnabled = count($filters['definition_ids']) > 0;
         $customAttributeSearch = $attributesEnabled && $filters['search_custom'] && !empty($search);
 
@@ -417,7 +417,7 @@ class Item extends Model
         $idBuilder->where('items.deleted', $filters['is_deleted']);
 
         if ($filters['empty_upc']) {
-            $idBuilder->where('item_number', null);
+            $idBuilder->where('item_number');
         }
         if ($filters['low_inventory'] && $filters['stock_location_id'] > -1) {
             $idBuilder->where('item_quantities.quantity <=', new RawSql('items.reorder_level'));
@@ -644,9 +644,9 @@ class Item extends Model
     {
         $builder = $this->db->table('items');
         $builder->select('items.*');
-        $builder->select('GROUP_CONCAT(attribute_value SEPARATOR \'|\') AS attribute_values');
-        $builder->select('GROUP_CONCAT(attribute_decimal SEPARATOR \'|\') AS attribute_dvalues');
-        $builder->select('GROUP_CONCAT(attribute_date SEPARATOR \'|\') AS attribute_dtvalues');
+        $builder->select("GROUP_CONCAT(attribute_value SEPARATOR '|') AS attribute_values");
+        $builder->select("GROUP_CONCAT(attribute_decimal SEPARATOR '|') AS attribute_dvalues");
+        $builder->select("GROUP_CONCAT(attribute_date SEPARATOR '|') AS attribute_dtvalues");
         $builder->join('attribute_links', 'attribute_links.item_id = items.item_id', 'left');
         $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id', 'left');
         $builder->where('items.item_id', $itemId);
@@ -755,9 +755,9 @@ class Item extends Model
         $builder = $this->db->table($this->table);
         $builder->select('items.*');
         $builder->select('MAX(company_name) AS company_name');
-        $builder->select('GROUP_CONCAT(DISTINCT CONCAT_WS(\'_\', definition_id, attribute_value) ORDER BY definition_id SEPARATOR \'|\') AS attribute_values');
+        $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, attribute_value) ORDER BY definition_id SEPARATOR '|') AS attribute_values");
         $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, DATE_FORMAT(attribute_date, {$format})) ORDER BY definition_id SEPARATOR '|') AS attribute_dtvalues");
-        $builder->select('GROUP_CONCAT(DISTINCT CONCAT_WS(\'_\', definition_id, attribute_decimal) ORDER BY definition_id SEPARATOR \'|\') AS attribute_dvalues');
+        $builder->select("GROUP_CONCAT(DISTINCT CONCAT_WS('_', definition_id, attribute_decimal) ORDER BY definition_id SEPARATOR '|') AS attribute_dvalues");
         $builder->select('MAX(quantity) as quantity');
 
         $builder->join('suppliers', 'suppliers.person_id = items.supplier_id', 'left');
@@ -806,9 +806,8 @@ class Item extends Model
             }
 
             return false;
-        } else {
-            $item_data['item_id'] = $itemId;
         }
+        $item_data['item_id'] = $itemId;
 
         $builder = $this->db->table('items');
         $builder->where('item_id', $itemId);
@@ -1107,9 +1106,7 @@ class Item extends Model
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
 
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
@@ -1208,9 +1205,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
@@ -1303,9 +1298,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $row->name];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
@@ -1471,7 +1464,7 @@ class Item extends Model
         }
 
         if ($config['multi_pack_enabled']) {
-            $item_name = "concat(items.name,'" . NAME_SEPARATOR . '\', items.pack_name)' . $as_name;
+            $item_name = "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
         } else {
             $item_name = 'items.name' . $as_name;
         }

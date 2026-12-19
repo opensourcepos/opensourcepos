@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => '账号 #',
     'account_number_duplicate'      => '账号已存在',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Kiasi',
     'amount_number'              => 'Kiasi lazima kiwe namba',

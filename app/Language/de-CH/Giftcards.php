@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Bestandsänderung',
     'allow_alt_description'              => 'Erlaube Alternative Bezeichnung',

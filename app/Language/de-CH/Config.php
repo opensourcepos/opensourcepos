@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresse',
     'address_required'                          => 'Adresse ist erforderlich',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 if (!function_exists('base64url_encode')) {
     /**
      * Encode data to Base64 URL-safe string.

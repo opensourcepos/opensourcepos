@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Alamat Perusahaan',
     'address_required'                          => 'Alamat Perusahaan wajib diisi.',

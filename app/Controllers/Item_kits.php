@@ -11,9 +11,9 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Item_kits extends Secure_Controller
 {
-    private Item $item;
-    private Item_kit $item_kit;
-    private Item_kit_items $item_kit_items;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Item_kit_items $item_kit_items;
 
     public function __construct()
     {
@@ -163,7 +163,7 @@ class Item_kits extends Secure_Controller
                 $new_item = true;
             }
 
-            $item_kit_items_array = $this->request->getPost('item_kit_qty') === null ? null : $this->request->getPost('item_kit_qty');
+            $item_kit_items_array = $this->request->getPost('item_kit_qty');
 
             if ($item_kit_items_array != null) {
                 $item_kit_items = [];
@@ -188,20 +188,20 @@ class Item_kits extends Secure_Controller
                     'message' => lang('Item_kits.successful_adding') . ' ' . $item_kit_data['name'],
                     'id'      => $item_kit_id,
                 ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => $success,
-                    'message' => lang('Item_kits.successful_updating') . ' ' . $item_kit_data['name'],
-                    'id'      => $item_kit_id,
-                ]);
             }
-        } else { // Failure
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Item_kits.error_adding_updating') . ' ' . $item_kit_data['name'],
-                'id'      => NEW_ENTRY,
+                'success' => $success,
+                'message' => lang('Item_kits.successful_updating') . ' ' . $item_kit_data['name'],
+                'id'      => $item_kit_id,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Item_kits.error_adding_updating') . ' ' . $item_kit_data['name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -213,9 +213,8 @@ class Item_kits extends Secure_Controller
                 'success' => true,
                 'message' => lang('Item_kits.successful_deleted') . ' ' . count($item_kits_to_delete) . ' ' . lang('Item_kits.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Item_kits.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Item_kits.cannot_be_deleted')]);
     }
 
     /**

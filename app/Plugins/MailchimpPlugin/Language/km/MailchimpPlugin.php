@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'ចុចអ៊ីមែល',
     'activity_last_open'                => 'អ៊ីមែលបើកចុងក្រោយ',

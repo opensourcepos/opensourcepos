@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'חשבון מס #',
     'account_number_duplicate'      => 'מספר החשבון כבר נמצא במסד הנתונים.',

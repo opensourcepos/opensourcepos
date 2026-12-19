@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Tambah Kategori',
     'cannot_be_deleted'                 => 'Tidak dapat menghapus Kategori Biaya',

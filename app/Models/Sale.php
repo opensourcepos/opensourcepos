@@ -295,7 +295,7 @@ class Sale extends Model
         $gift_card_amount = 0;
 
         foreach ($payments as $key => $payment) {
-            if (strstr($payment['payment_type'], lang('Sales.giftcard'))) {
+            if (strstr($payment['payment_type'], (string) lang('Sales.giftcard'))) {
                 $gift_card_count  += $payment['count'];
                 $gift_card_amount += $payment['payment_amount'];
 
@@ -409,9 +409,9 @@ class Sale extends Model
 
             if (count($pieces) == 2 && strtoupper($pieces[0]) === 'POS' && ctype_digit($pieces[1])) {
                 return $this->exists((int)$pieces[1]);
-            } elseif ($config['invoice_enable']) {
+            }
+            if ($config['invoice_enable']) {
                 $saleInfo = $this->get_sale_by_invoice_number($receiptSaleId);
-
                 if ($saleInfo->getNumRows() > 0) {
                     $receiptSaleId = 'POS ' . $saleInfo->getRow()->sale_id;
 
@@ -709,6 +709,34 @@ class Sale extends Model
         $sale = $query->getRow();
 
         return $sale !== null && (int) $sale->sale_status === SUSPENDED;
+    }
+
+    /**
+     * Atomically cancel a sale only if it is still SUSPENDED.
+     * Uses a row lock to prevent a TOCTOU race where another process
+     * completes the sale between the status check and the cancellation.
+     */
+    public function cancelSuspendedSale(int $saleId): bool
+    {
+        if (!$this->db->transBegin()) {
+            return false;
+        }
+
+        if (!$this->lockSuspendedSale($saleId)) {
+            $this->db->transRollback();
+
+            return false;
+        }
+
+        $this->update_sale_status($saleId, CANCELED);
+
+        if ($this->db->transStatus() && $this->db->transCommit()) {
+            return true;
+        }
+
+        $this->db->transRollback();
+
+        return false;
     }
 
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
@@ -1266,7 +1294,7 @@ class Sale extends Model
 
         $row = $builder->get()->getRow();
 
-        return $row === null ? null : $row->sale_status;
+        return $row?->sale_status;
     }
 
     public function update_sale_status(int $saleId, int $sale_status): void
@@ -1421,7 +1449,7 @@ class Sale extends Model
 
             if (! empty($packageId)) {
                 $pointsPercent     = $customerRewards->get_points_percent($packageId);
-                $pointsPercent     = ($pointsPercent === null ? 0 : $pointsPercent);
+                $pointsPercent ??= 0;
                 $totalAmountEarned = ($total_amount * $pointsPercent / 100);
 
                 $customer->adjustRewardPoints($customer_id, $totalAmountEarned);

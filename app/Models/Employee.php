@@ -174,9 +174,7 @@ class Employee extends Person
 
         $this->db->transComplete();
 
-        $success = $success && $this->db->transStatus();
-
-        return $success;
+        return $success && $this->db->transStatus();
     }
 
     /**
@@ -382,21 +380,19 @@ class Employee extends Person
                 $builder->where('person_id', $row->person_id);
                 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
                 $updated = $builder->update(['hash_version' => 2, 'password' => $passwordHash]);
-
                 if ($updated) {
                     if (session_status() === PHP_SESSION_ACTIVE) {
                         $this->session->regenerate(true);
                     }
                     $this->session->set('person_id', $row->person_id);
                 }
-
                 return $updated;
-            } elseif ($row->hash_version === '2' && password_verify($password, $row->password)) {
+            }
+            if ($row->hash_version === '2' && password_verify($password, $row->password)) {
                 if (session_status() === PHP_SESSION_ACTIVE) {
                     $this->session->regenerate(true);
                 }
                 $this->session->set('person_id', $row->person_id);
-
                 return true;
             }
         }
@@ -494,9 +490,8 @@ class Employee extends Person
         // If no grants are assigned yet then set the default to 'home'
         if ($row == null) {
             return 'home';
-        } else {
-            return $row->menu_group;
         }
+        return $row->menu_group;
     }
 
     /**

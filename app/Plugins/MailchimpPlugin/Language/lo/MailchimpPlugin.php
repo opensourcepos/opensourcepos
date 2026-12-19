@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'ຄລິກອີເມວ',
     'activity_last_open'                => 'ອີເມວເປີດຫຼ້າສຸດ',

@@ -231,7 +231,7 @@
                     <?= form_dropdown(
                         'timezone',
                         get_timezones(),
-                        $config['timezone'] ? $config['timezone'] : date_default_timezone_get(),
+                        $config['timezone'] ?: date_default_timezone_get(),
                         ['class' => 'form-control input-sm']
                     ) ?>
                 </div>

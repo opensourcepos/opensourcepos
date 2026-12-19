@@ -46,11 +46,11 @@ class Summary_payments extends Summary_report
 
         $this->create_summary_payments_temp_tables($where);
 
-        $select = '\'' . lang('Reports.trans_sales') . '\' AS trans_group, ';
-        $select .= '(CASE sale_type WHEN ' . SALE_TYPE_POS . ' THEN \'' . lang('Reports.code_pos')
-            . '\' WHEN ' . SALE_TYPE_INVOICE . ' THEN \'' . lang('Sales.invoice')
-            . '\' WHEN ' . SALE_TYPE_RETURN . ' THEN \'' . lang('Sales.return')
-            . '\' END) AS trans_type, ';
+        $select = "'" . lang('Reports.trans_sales') . "' AS trans_group, ";
+        $select .= '(CASE sale_type WHEN ' . SALE_TYPE_POS . " THEN '" . lang('Reports.code_pos')
+            . "' WHEN " . SALE_TYPE_INVOICE . " THEN '" . lang('Sales.invoice')
+            . "' WHEN " . SALE_TYPE_RETURN . " THEN '" . lang('Sales.return')
+            . "' END) AS trans_type, ";
         $select .= 'COUNT(sales.sale_id) AS trans_sales, ';
         $select .= 'SUM(sumpay_items.trans_amount) AS trans_amount, ';
         $select .= 'IFNULL(SUM(sumpay_payments.total_payments),0) AS trans_payments, ';
@@ -76,7 +76,7 @@ class Summary_payments extends Summary_report
             }
         }
 
-        $select = '\'' . lang('Reports.trans_payments') . '\' AS trans_group, ';
+        $select = "'" . lang('Reports.trans_payments') . "' AS trans_group, ";
         $select .= 'sales_payments.payment_type as trans_type, ';
         $select .= 'COUNT(sales.sale_id) AS trans_sales, ';
         $select .= 'SUM(payment_amount - cash_refund) AS trans_amount,';
