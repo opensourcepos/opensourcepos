@@ -46,6 +46,7 @@ return RectorConfig::configure()
         // PHPUnit passes the test method name to the constructor
         ParentTestClassConstructorRector::class => [
             __DIR__ . '/tests/Models/Reports/*_test.php',
+        ],
         // language files keep single quotes, see AGENTS.md
         SimplifyQuoteEscapeRector::class => [
             __DIR__ . '/app/Language/*',
