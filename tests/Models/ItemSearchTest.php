@@ -54,8 +54,8 @@ final class ItemSearchTest extends CIUnitTestCase
 
         $this->assertCount(1, $results);
         $this->assertEquals($uniqueName, $results[0]->name);
-        $this->assertEqualsWithDelta(12.50, (float) $results[0]->cost_price, PHP_FLOAT_EPSILON);
-        $this->assertEqualsWithDelta(24.99, (float) $results[0]->unit_price, PHP_FLOAT_EPSILON);
+        $this->assertSame(12.50, (float) $results[0]->cost_price);
+        $this->assertSame(24.99, (float) $results[0]->unit_price);
     }
 
     public function testSearchExcludesNonMatchingItems(): void
