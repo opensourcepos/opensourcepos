@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'ای میل کلک',
     'activity_last_open'                => 'آخری کھولی گئی ای میل',

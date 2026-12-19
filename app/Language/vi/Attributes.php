@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Giá trị thuộc tính không thể chứa \':\' hay \'|\'',
     'confirm_delete'                   => 'Bạn có chắc chắn muốn xóa (các) thuộc tính đã chọn không?',

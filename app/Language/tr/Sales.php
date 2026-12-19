@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Hesap Numarası',
     'add_payment'                       => 'Ödeme Ekle',

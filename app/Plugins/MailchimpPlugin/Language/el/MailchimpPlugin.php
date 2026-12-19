@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'Κλικ σε email',
     'activity_last_open'                => 'Τελευταίο ανοιχτό email',

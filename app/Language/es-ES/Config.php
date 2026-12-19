@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Dirección del Comercio',
     'address_required'                          => 'Dirección del Comercio es requerida.',

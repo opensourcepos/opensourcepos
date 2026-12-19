@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => 'Administrador',
     'basic_information'                     => 'Informações do Funcionário',

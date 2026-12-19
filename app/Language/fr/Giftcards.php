@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Ajout/Soustraction à l\'inventaire.',
     'allow_alt_description'              => 'Autorisér Description Alt',

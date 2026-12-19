@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Atribut dəyəri \'_\' və ya \'|\' işarələrini ehtiva edə bilməz',
     'confirm_delete'                   => 'Seçilmiş atribut(lar)ı silmək istədiyinizə əminsiniz?',

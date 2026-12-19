@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Anwani ya Kampuni',
     'address_required'                          => 'Anwani ya kampuni ni kiashiria kinachohitajika.',

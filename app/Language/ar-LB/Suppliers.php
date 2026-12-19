@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'        => 'رقم الحساب',
     'agency_name'           => 'اسم الوكالة',

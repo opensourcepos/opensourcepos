@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresa tvrtke',
     'address_required'                          => 'Adresu tvrtke je potrebno unijeti',

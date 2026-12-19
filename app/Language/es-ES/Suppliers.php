@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'        => 'Cuenta #',
     'agency_name'           => 'Nombre de la Agencia',

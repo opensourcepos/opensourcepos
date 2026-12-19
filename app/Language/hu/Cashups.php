@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Összeg',
     'amount_number'              => 'Az összeg csak szám lehet',

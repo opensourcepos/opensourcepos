@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Vrijednost atributa ne može sadržavati \':\' ili \'|\'',
     'confirm_delete'                   => 'Da li ste sigurni da želite da izbrišete izabrani atribut?',

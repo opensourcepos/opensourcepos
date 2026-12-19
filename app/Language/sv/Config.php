@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Företagsadress',
     'address_required'                          => 'Företagsadress är ett obligatoriskt fält.',

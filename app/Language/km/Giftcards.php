@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'បន្ថែមឬដកស្តុកទំនិញ។',
     'allow_alt_description'              => 'អនុញ្ញាតអោយមានពិពណ៌នាផ្សេងទៀត',

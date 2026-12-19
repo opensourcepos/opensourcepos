@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresse de l\'entreprise',
     'address_required'                          => 'L\'adresse de l\'entreprise est un champ obligatoire.',

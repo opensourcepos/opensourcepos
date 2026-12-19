@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                   => '添加費用',
     'amount'                     => '數量',

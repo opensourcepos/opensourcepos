@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all'                                     => 'அனைத்தும்',
     'authority'                               => 'அதிகாரம்',

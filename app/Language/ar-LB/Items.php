@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'الكمية المطلوب خصمها أو اضافتها.',
     'allow_alt_description'              => 'السماح بوصف بديل',

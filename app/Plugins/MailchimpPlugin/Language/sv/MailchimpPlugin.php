@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'E-post klick',
     'activity_last_open'                => 'Senast öppnade e-post',

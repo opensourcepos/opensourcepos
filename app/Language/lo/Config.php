@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'ທີ່ຢູ່ບໍລິສັດ',
     'address_required'                          => 'ກະລຸນາໃສ່ທີ່ຢູ່ບໍລິສັດ.',

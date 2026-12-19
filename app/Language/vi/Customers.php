@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Tài khoản #',
     'account_number_duplicate'      => 'Số tài khoản đã sẵn có trong cơ sở dữ liệu rồi.',

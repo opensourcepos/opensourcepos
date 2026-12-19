@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Jag är inte en robot.',
     'go'                            => 'Logga in',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Tambah atau kurangi Inventori.',
     'allow_alt_description'              => 'Izinkan Deskripsi Alternatif',

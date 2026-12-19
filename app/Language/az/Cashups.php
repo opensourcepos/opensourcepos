@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Məbləğ',
     'amount_number'              => 'Məbləğ rəqəmlə olmalıdır',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => '公司地址',
     'address_required'                          => '公司地址為必填.',
