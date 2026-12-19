@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Konto-Nr.',
     'account_number_duplicate'      => 'Diese Konto-Nr. existiert bereits',

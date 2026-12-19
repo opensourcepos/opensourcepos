@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'ទឹកប្រាក់',
     'amount_number'              => 'ចំនួនទឹកប្រាក់ត្រូវតែជាលេខ',

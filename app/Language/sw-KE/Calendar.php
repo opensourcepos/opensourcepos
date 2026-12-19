@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'su'        => 'J2',
     'mo'        => 'J3',

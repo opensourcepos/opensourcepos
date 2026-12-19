@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'activity_click'                    => 'Էլ. փոստի կլիկ',
     'activity_last_open'                => 'Վերջին բացված էլ. փոստ',

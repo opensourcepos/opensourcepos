@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'כתובת חברה',
     'address_required'                          => 'כתובת החברה הינה שדה חובה.',

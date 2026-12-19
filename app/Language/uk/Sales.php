@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Номер рахунку',
     'add_payment'                       => 'Додати платіж',

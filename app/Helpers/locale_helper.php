@@ -357,9 +357,8 @@ function to_currency_tax(?string $number): string
 
     if ($config['tax_included']) {
         return to_decimals($number, 'tax_decimals', NumberFormatter::CURRENCY);
-    } else {
-        return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
     }
+    return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
 }
 
 function to_tax_decimals($number): string

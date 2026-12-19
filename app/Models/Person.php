@@ -88,9 +88,8 @@ class Person extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            return $this->getEmptyObject('people');
         }
+        return $this->getEmptyObject('people');
     }
 
 

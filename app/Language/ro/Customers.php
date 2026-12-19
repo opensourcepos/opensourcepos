@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Cont #',
     'account_number_duplicate'      => 'Numărul de cont există deja în baza de date.',

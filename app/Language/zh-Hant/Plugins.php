@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 return [
     'actions'               => '操作',
     'active'                => '已啟用',

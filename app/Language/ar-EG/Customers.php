@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'رقم الحساب',
     'account_number_duplicate'      => 'رقم الحساب هذا موجود فى قاعدة البيانات من قبل.',

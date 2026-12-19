@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Konto #',
     'add_payment'                       => 'Lägg till betalning',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresa kompanije',
     'address_required'                          => 'Adresa kompanije je obavezno polje.',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Adaugă categorie',
     'cannot_be_deleted'                 => 'Categoriile de cheltuieli nu au putut fi șterse',

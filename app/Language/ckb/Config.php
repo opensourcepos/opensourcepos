@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'ناونیشانی کۆمپانیا',
     'address_required'                          => 'ناونیشانی کۆمپانیا خانەیەکی پێویستە.',

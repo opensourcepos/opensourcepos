@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'حساب #',
     'add_payment'                       => 'افزودن پرداخت',

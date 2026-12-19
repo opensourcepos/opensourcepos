@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Jumlah',
     'amount_number'              => 'Jumlah harus berupa angka',

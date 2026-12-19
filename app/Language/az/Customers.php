@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Hesab nömrəsi',
     'account_number_duplicate'      => 'Hesab nömrəsi artıq verilənlər bazasında mövcuddur.',

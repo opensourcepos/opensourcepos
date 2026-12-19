@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Dodavanje/skidanje s inventure',
     'allow_alt_description'              => 'Dozvoli Alt opis',

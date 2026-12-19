@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Bedrag',
     'amount_number'              => 'Bedrag moet een getal zijn',

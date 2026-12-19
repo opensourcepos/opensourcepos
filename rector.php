@@ -8,10 +8,12 @@ use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
+use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictConstantReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
+use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -21,8 +23,10 @@ return RectorConfig::configure()
     ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true)
     ->withRules([
         RemoveNullArgOnNullDefaultParamRector::class,
+        SafeDeclareStrictTypesRector::class,
         InlineIfToExplicitIfRector::class,
         SimplifyQuoteEscapeRector::class,
+        RemoveAlwaysElseRector::class,
     ])
     ->withSkip([
         // language files keep single quotes, see AGENTS.md

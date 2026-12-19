@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => '帳戶 #',
     'add_payment'                       => '新增付款',
