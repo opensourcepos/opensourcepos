@@ -684,7 +684,7 @@ function get_attribute_definition_data_row(object $attributeRow): array
     $attribute = model(Attribute::class);
     $controller = get_controller();
 
-    if (count($attribute->getDefinitionFlags()) == 0) {
+    if (count($attribute->getDefinitionFlags()) === 0) {
         $definitionFlags = lang('Common.none_selected_text');
     } elseif ($attribute->definition_type == GROUP) {
         $definitionFlags = '-';

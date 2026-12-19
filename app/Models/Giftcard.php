@@ -138,7 +138,7 @@ class Giftcard extends Model
     {
         $builder = $this->db->table('giftcards');
 
-        if ($giftcardId == NEW_ENTRY || !$this->exists($giftcardId)) {
+        if ($giftcardId === NEW_ENTRY || !$this->exists($giftcardId)) {
             if ($builder->insert($giftcardData)) {
                 $giftcardData['giftcard_number'] = $this->db->insertID();
                 $giftcardData['giftcard_id'] = $this->db->insertID();

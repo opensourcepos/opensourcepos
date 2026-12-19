@@ -109,7 +109,7 @@ class Item_kits extends Secure_Controller
     {
         $info = $this->item_kit->get_info($item_kit_id);
 
-        if ($item_kit_id == NEW_ENTRY) {
+        if ($item_kit_id === NEW_ENTRY) {
             $info->price_option = '0';
             $info->print_option = PRINT_ALL;
             $info->kit_item_id = 0;
@@ -158,7 +158,7 @@ class Item_kits extends Secure_Controller
         if ($this->item_kit->save_value($item_kit_data, $item_kit_id)) {
             $new_item = false;
             // New item kit
-            if ($item_kit_id == NEW_ENTRY) {
+            if ($item_kit_id === NEW_ENTRY) {
                 $item_kit_id = $item_kit_data['item_kit_id'];
                 $new_item = true;
             }

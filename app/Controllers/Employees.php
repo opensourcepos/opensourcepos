@@ -67,7 +67,7 @@ class Employees extends Persons
         $person_info = $this->employee->getInfo($employee_id);
         $current_user = $this->employee->get_logged_in_employee_info();
 
-        if ($employee_id != NEW_ENTRY && !$this->employee->canModifyEmployee($person_info->person_id, $current_user->person_id)) {
+        if ($employee_id !== NEW_ENTRY && !$this->employee->canModifyEmployee($person_info->person_id, $current_user->person_id)) {
             throw new RedirectException('no_access/employees/employees');
         }
 
@@ -105,7 +105,7 @@ class Employees extends Persons
     {
         $currentUser = $this->employee->get_logged_in_employee_info();
 
-        if ($employeeId != NEW_ENTRY) {
+        if ($employeeId !== NEW_ENTRY) {
             $targetEmployee = $this->employee->getInfo($employeeId);
             if (!$this->employee->canModifyEmployee($targetEmployee->person_id, $currentUser->person_id)) {
                 return $this->response->setJSON([
@@ -207,7 +207,7 @@ class Employees extends Persons
             // is NOT NULL. When creating a new employee, supply a placeholder hash
             // so the insert succeeds and the grant-handling logic under test is
             // not masked by a constraint failure. Production behavior is unchanged.
-            if (ENVIRONMENT === 'testing' && $employeeId == NEW_ENTRY) {
+            if (ENVIRONMENT === 'testing' && $employeeId === NEW_ENTRY) {
                 $employeeData['password']     = password_hash('test-placeholder', PASSWORD_DEFAULT);
                 $employeeData['hash_version'] = 2;
             }
@@ -215,7 +215,7 @@ class Employees extends Persons
 
         if ($this->employee->save_employee($personData, $employeeData, $grantsArray, $employeeId)) {
             // New employee
-            if ($employeeId == NEW_ENTRY) {
+            if ($employeeId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Employees.successful_adding') . ' ' . $firstName . ' ' . $lastName,
@@ -252,7 +252,7 @@ class Employees extends Persons
     {
         $currentGrantIds = [];
 
-        if ($employeeId != NEW_ENTRY) {
+        if ($employeeId !== NEW_ENTRY) {
             $currentGrantIds = array_column($this->employee->get_employee_grants($employeeId), 'permission_id');
 
             if (!$isAdmin) {

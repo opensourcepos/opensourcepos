@@ -73,7 +73,7 @@ class Tax_categories extends Secure_Controller
 
         if ($this->tax_category->save_value($tax_category_data, $tax_category_id)) {
             // New tax_category_id
-            if ($tax_category_id == NEW_ENTRY) {
+            if ($tax_category_id === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_categories.successful_adding'),

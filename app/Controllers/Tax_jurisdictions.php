@@ -74,7 +74,7 @@ class Tax_jurisdictions extends Secure_Controller
         ];
 
         if ($this->tax_jurisdiction->save_value($taxJurisdictionData)) {
-            if ($jurisdictionId == NEW_ENTRY) {
+            if ($jurisdictionId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_jurisdictions.successful_adding'),

@@ -38,17 +38,17 @@ class Taxes extends Secure_Controller
     public function getIndex(): string
     {
         $data['tax_codes'] = $this->tax_code->get_all()->getResultArray();
-        if (count($data['tax_codes']) == 0) {
+        if (count($data['tax_codes']) === 0) {
             $data['tax_codes'] = $this->tax_code->get_empty_row();
         }
 
         $data['tax_categories'] = $this->tax_category->get_all()->getResultArray();
-        if (count($data['tax_categories']) == 0) {
+        if (count($data['tax_categories']) === 0) {
             $data['tax_categories'] = $this->tax_category->get_empty_row();
         }
 
         $data['tax_jurisdictions'] = $this->tax_jurisdiction->get_all()->getResultArray();
-        if (count($data['tax_jurisdictions']) == 0) {
+        if (count($data['tax_jurisdictions']) === 0) {
             $data['tax_jurisdictions'] = $this->tax_jurisdiction->get_empty_row();
         }
 
@@ -136,7 +136,7 @@ class Taxes extends Secure_Controller
         $data['rounding_options'] = Rounding_mode::get_rounding_options();
         $data['html_rounding_options'] = static::get_html_rounding_options();
 
-        if ($tax_code == NEW_ENTRY) {
+        if ($tax_code === NEW_ENTRY) {
             $data['tax_code'] = '';
             $data['tax_code_name'] = '';
             $data['tax_code_type'] = '0';
@@ -190,7 +190,7 @@ class Taxes extends Secure_Controller
         $data['tax_category_options'] = $this->tax_lib->get_tax_category_options();
         $data['tax_jurisdiction_options'] = $this->tax_lib->get_tax_jurisdiction_options();
 
-        if ($tax_rate_id == NEW_ENTRY) {
+        if ($tax_rate_id === NEW_ENTRY) {
             $data['rate_tax_code_id'] = $this->config['default_tax_code'];
             $data['rate_tax_category_id'] = $this->config['default_tax_category'];
             $data['rate_jurisdiction_id'] = $this->config['default_tax_jurisdiction'];
@@ -224,7 +224,7 @@ class Taxes extends Secure_Controller
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_EXCLUDED;
         }
 
-        if ($tax_code == NEW_ENTRY) {
+        if ($tax_code === NEW_ENTRY) {
             $data['tax_code'] = '';
             $data['tax_code_name'] = '';
             $data['tax_code_type'] = '0';
@@ -282,7 +282,7 @@ class Taxes extends Secure_Controller
             $data['default_tax_type'] = Tax_lib::TAX_TYPE_EXCLUDED;
         }
 
-        if ($tax_code == NEW_ENTRY) {
+        if ($tax_code === NEW_ENTRY) {
             $data['tax_code'] = '';
             $data['tax_code_name'] = '';
             $data['tax_code_type'] = '0';
@@ -351,7 +351,7 @@ class Taxes extends Secure_Controller
         ];
 
         if ($this->tax->save_value($tax_rate_data, $tax_rate_id)) {
-            if ($tax_rate_id == NEW_ENTRY) {
+            if ($tax_rate_id === NEW_ENTRY) {
                 return $this->response->setJSON(['success' => true, 'message' => lang('Taxes.tax_rate_successfully_added')]);
             }
 

@@ -74,7 +74,7 @@ class Attributes extends Secure_Controller
             $this->request->getPost('attribute_id', FILTER_SANITIZE_NUMBER_INT) ?? false
         );
 
-        return $this->response->setJSON(['success' => $success != 0]);
+        return $this->response->setJSON(['success' => $success !== 0]);
     }
 
     /**
@@ -138,7 +138,7 @@ class Attributes extends Secure_Controller
 
         $definition_name = $definition_data['definition_name'];
 
-        if ($definition_id == NO_DEFINITION_ID) {
+        if ($definition_id === NO_DEFINITION_ID) {
             try {
                 $definition_values = json_decode($this->request->getPost('definition_values') ?? '', false, 512, JSON_THROW_ON_ERROR);
             } catch (JsonException) {
@@ -156,7 +156,7 @@ class Attributes extends Secure_Controller
 
         if ($this->attribute->saveDefinition($definition_data, $definition_id)) {
             // New definition
-            if ($definition_id == NO_DEFINITION_ID) {
+            if ($definition_id === NO_DEFINITION_ID) {
                 foreach ($definition_values as $definition_value) {
                     $this->attribute->saveAttributeValue($definition_value, $definition_data['definition_id']);
                 }

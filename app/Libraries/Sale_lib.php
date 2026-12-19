@@ -643,7 +643,7 @@ class Sale_lib
         // 0 decimal -> 1 / 2 = 0.5, 1 decimals -> 0.1 / 2 = 0.05, 2 decimals -> 0.01 / 2 = 0.005
         $threshold = bcpow('10', (string)-totals_decimals()) / 2;
 
-        if ($this->get_mode() == 'return') {
+        if ($this->get_mode() === 'return') {
             $totals['payments_cover_total'] = $current_due > -$threshold;
         } else {
             $totals['payments_cover_total'] = $current_due < $threshold;
@@ -673,7 +673,7 @@ class Sale_lib
         $rounded_due = bccomp((string)round((float)$amount_due, $precision, PHP_ROUND_HALF_UP), '0', $precision);
 
         // Take care of rounding error introduced by round tripping payment amount to the browser
-        return $rounded_due == 0 ? '0' : $amount_due;
+        return $rounded_due === 0 ? '0' : $amount_due;
     }
 
     public function get_customer(): int
@@ -841,10 +841,10 @@ class Sale_lib
             $price = $price_override;
         }
 
-        if ($price_mode == PRICE_MODE_KIT) {
+        if ($price_mode === PRICE_MODE_KIT) {
             if (!($kitPriceOption == PRICE_OPTION_ALL
-                || $kitPriceOption == PRICE_OPTION_KIT  && $item_type == ITEM_KIT
-                || $kitPriceOption == PRICE_OPTION_KIT_STOCK && $stock_type == HAS_STOCK))
+                || $kitPriceOption === PRICE_OPTION_KIT  && $item_type == ITEM_KIT
+                || $kitPriceOption === PRICE_OPTION_KIT_STOCK && $stock_type == HAS_STOCK))
             {
                 $price = '0.00';
                 $applied_discount = '0.00';
@@ -856,7 +856,7 @@ class Sale_lib
             }
 
             // If fixed discount then apply no more than the item price
-            if ($discountType == FIXED) {
+            if ($discountType === FIXED) {
                 if ($applied_discount > $price) {
                     $applied_discount = $price;
                     $discount -= $applied_discount;
@@ -901,12 +901,12 @@ class Sale_lib
         $insertkey = $maxkey + 1;
         // Array/cart records are identified by $insertkey and item_id is just another field.
 
-        if ($price_mode == PRICE_MODE_KIT) {
+        if ($price_mode === PRICE_MODE_KIT) {
             if ($kitPrintOption == PRINT_ALL) {
                 $print_option_selected = PRINT_YES;
-            } elseif ($kitPrintOption == PRINT_KIT && $item_type == ITEM_KIT) {
+            } elseif ($kitPrintOption === PRINT_KIT && $item_type == ITEM_KIT) {
                 $print_option_selected = PRINT_YES;
-            } elseif ($kitPrintOption == PRINT_PRICED && $price > 0) {
+            } elseif ($kitPrintOption === PRINT_PRICED && $price > 0) {
                 $print_option_selected = PRINT_YES;
             } else {
                 $print_option_selected = PRINT_NO;
@@ -977,7 +977,7 @@ class Sale_lib
     public function out_of_stock(int $item_id, int $itemLocation): string
     {
         // Make sure item exists
-        if ($item_id != -1) {
+        if ($item_id !== -1) {
             $item_info = $this->item->get_info_by_id_or_number($item_id);
 
             if ($item_info->stock_type == HAS_STOCK) {
@@ -1217,7 +1217,7 @@ class Sale_lib
         $customer = $this->customer->getInfo($customerId);
 
         // Do not charge sales tax if we have a customer that is not taxable
-        return $customer->taxable or $customerId == -1;
+        return $customer->taxable || $customerId === -1;
     }
 
     public function apply_customer_discount(string $discount, int $discountType): void
@@ -1318,7 +1318,7 @@ class Sale_lib
     public function get_item_discount(string $quantity, string $price, string $discount, int $discountType): string
     {
         $total = bcmul($quantity, $price);
-        if ($discountType == PERCENT) {
+        if ($discountType === PERCENT) {
             $discount = bcmul($total, bcdiv($discount, '100'));
         } else {
             $discount = bcmul($quantity, $discount);
