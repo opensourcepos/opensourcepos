@@ -18,7 +18,7 @@ class Expense_category extends Model
     protected $allowedFields = [
         'category_name',
         'category_description',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -29,7 +29,7 @@ class Expense_category extends Model
         $builder = $this->db->table('expense_categories');
         $builder->where('expense_category_id', $expense_category_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -61,7 +61,7 @@ class Expense_category extends Model
 
             // Get all the fields from items table
             foreach ($this->db->getFieldNames('expense_categories') as $field) {
-                $expense_obj->$field = '';
+                $expense_obj->{$field} = '';
             }
 
             return $expense_obj;

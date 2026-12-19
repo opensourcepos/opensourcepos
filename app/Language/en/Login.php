@@ -24,6 +24,7 @@ return [
     'migration_required'            => 'Database Migration Required',
     'migration_running'             => 'Running database migrations...',
     'password'                      => 'Password',
+    'required_password'             => 'The password field is required.',
     'required_username'             => 'The username field is required.',
     'too_many_attempts'             => 'Too many attempts. Please wait a moment and try again.',
     'username'                      => 'Username',

@@ -9,8 +9,8 @@ use Config\OSPOS;
 
 class Migration_Convert_Barcode_Types extends Migration
 {
-    private Appconfig $appconfig;
-    private array $config;
+    private readonly Appconfig $appconfig;
+    private readonly array $config;
 
     public function __construct(?Forge $forge = null)
     {

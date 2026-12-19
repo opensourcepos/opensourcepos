@@ -51,17 +51,11 @@ class Barcode_lib
         'PHARMA2T' => 'Pharma Code Two Tracks',
     ];
 
-    /**
-     * @return array
-     */
     public function get_list_barcodes(): array
     {
         return $this->supported_barcodes;
     }
 
-    /**
-     * @return array
-     */
     public function get_barcode_config(): array
     {
         $config = config(OSPOS::class)->settings;
@@ -99,11 +93,6 @@ class Barcode_lib
             : $item['item_id'];
     }
 
-    /**
-     * @param array $item
-     * @param array $barcodeConfig
-     * @return string
-     */
     private function generate_barcode(array $item, array $barcodeConfig): string
     {
         try {
@@ -119,10 +108,6 @@ class Barcode_lib
         }
     }
 
-    /**
-     * @param $barcodeContent
-     * @return string
-     */
     public function generate_receipt_barcode($barcodeContent): string
     {
         try {
@@ -136,10 +121,6 @@ class Barcode_lib
 
     /**
      * Displays the barcode.  Called in a View.
-     *
-     * @param array $item
-     * @param array $barcodeConfig
-     * @return string
      */
     public function display_barcode(array $item, array $barcodeConfig): string
     {
@@ -155,15 +136,9 @@ class Barcode_lib
             return $display_table;
         }
 
-        return "Item number or Item ID not found in the item array.";
+        return 'Item number or Item ID not found in the item array.';
     }
 
-    /**
-     * @param string $layoutType
-     * @param array $item
-     * @param array $barcodeConfig
-     * @return string
-     */
     private function manageDisplayLayout(string $layoutType, array $item, array $barcodeConfig): string
     {
         $result = '';
@@ -172,15 +147,15 @@ class Barcode_lib
         if ($layoutType == 'name') {
             $result = esc($item['name']);
         } elseif ($layoutType == 'category' && isset($item['category'])) {
-            $result = lang('Items.category') . " " . esc($item['category']);
+            $result = lang('Items.category') . ' ' . esc($item['category']);
         } elseif ($layoutType == 'cost_price' && isset($item['cost_price'])) {
-            $result = lang('Items.cost_price') . " " . to_currency($item['cost_price']);
+            $result = lang('Items.cost_price') . ' ' . to_currency($item['cost_price']);
         } elseif ($layoutType == 'unit_price' && isset($item['unit_price'])) {
-            $result = lang('Items.unit_price') . " " . to_currency($item['unit_price']);
+            $result = lang('Items.unit_price') . ' ' . to_currency($item['unit_price']);
         } elseif ($layoutType == 'company_name') {
             $result = esc($barcodeConfig['company']);
         } elseif ($layoutType == 'item_code') {
-            $result = $barcodeConfig['barcode_content'] !== "id" && isset($item['item_number'])
+            $result = $barcodeConfig['barcode_content'] !== 'id' && isset($item['item_number'])
                 ? esc($item['item_number'])
                 : esc($item['item_id']);
         }
@@ -190,9 +165,6 @@ class Barcode_lib
 
     /**
      * Finds all acceptable fonts to be used. Called in a View.
-     *
-     * @param string $folder
-     * @return array
      */
     public function listfonts(string $folder): array
     {
@@ -215,9 +187,6 @@ class Barcode_lib
 
     /**
      * Returns the name of the font from the file name.  Called in a View.
-     *
-     * @param string $font_file_name
-     * @return string
      */
     public function get_font_name(string $font_file_name): string
     {

@@ -2,7 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Libraries\MY_Migration;
 use App\Models\Employee;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -21,12 +20,8 @@ class Home extends Secure_Controller
         parent::__construct('home', null, 'home');
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
-        $logged_in = $this->employee->is_logged_in();
         return view('home/home');
     }
 
@@ -38,9 +33,6 @@ class Home extends Secure_Controller
 
     /**
      * Load the "change employee password" form
-     *
-     * @param int $employeeId
-     * @return ResponseInterface|string
      */
     public function getChangePassword(int $employeeId = NEW_ENTRY): ResponseInterface|string
     {
@@ -55,7 +47,7 @@ class Home extends Secure_Controller
 
         $person_info = $this->employee->getInfo($employeeId);
         foreach (get_object_vars($person_info) as $property => $value) {
-            $person_info->$property = $value;
+            $person_info->{$property} = $value;
         }
         $data['person_info'] = $person_info;
 
@@ -64,8 +56,6 @@ class Home extends Secure_Controller
 
     /**
      * Change employee password
-     *
-     * @return ResponseInterface
      */
     public function postSave(int $employeeId = NEW_ENTRY): ResponseInterface
     {
@@ -77,7 +67,7 @@ class Home extends Secure_Controller
         if (!$this->employee->isAdmin($currentPersonId) && $employeeId !== $currentPersonId) {
             return $this->response->setStatusCode(403)->setJSON([
                 'success' => false,
-                'message' => lang('Employees.unauthorized_modify')
+                'message' => lang('Employees.unauthorized_modify'),
             ]);
         }
 
@@ -92,40 +82,40 @@ class Home extends Secure_Controller
                     return $this->response->setJSON([
                         'success' => false,
                         'message' => lang('Employees.password_minlength'),
-                        'id'      => NEW_ENTRY
+                        'id'      => NEW_ENTRY,
                     ]);
                 }
 
                 $employeeData = [
                     'password'     => password_hash($newPassword, PASSWORD_DEFAULT),
-                    'hash_version' => 2
+                    'hash_version' => 2,
                 ];
 
                 if ($this->employee->change_password($employeeData, $employeeId)) {
                     return $this->response->setJSON([
                         'success' => true,
                         'message' => lang('Employees.successful_change_password'),
-                        'id'      => $employeeId
+                        'id'      => $employeeId,
                     ]);
                 } else {
                     return $this->response->setJSON([
                         'success' => false,
                         'message' => lang('Employees.unsuccessful_change_password'),
-                        'id'      => NEW_ENTRY
+                        'id'      => NEW_ENTRY,
                     ]);
                 }
             } else {
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => lang('Employees.current_password_invalid'),
-                    'id'      => NEW_ENTRY
+                    'id'      => NEW_ENTRY,
                 ]);
             }
         } else {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Employees.current_password_invalid'),
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
     }

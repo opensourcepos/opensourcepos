@@ -2,15 +2,15 @@
 
 namespace app\Libraries;
 
+use App\Libraries\Sale_lib;
 use App\Models\Customer;
-use App\Models\Item_taxes;
 use App\Models\Enums\Rounding_mode;
+use App\Models\Item_taxes;
 use App\Models\Sale;
 use App\Models\Tax;
 use App\Models\Tax_category;
 use App\Models\Tax_code;
 use App\Models\Tax_jurisdiction;
-use App\Libraries\Sale_lib;
 use Config\OSPOS;
 
 /**
@@ -22,15 +22,15 @@ class Tax_lib
 {
     public const TAX_TYPE_EXCLUDED = '1';
     public const TAX_TYPE_INCLUDED = '0';
-    private Sale_lib $sale_lib;
-    private Customer $customer;
-    private Item_taxes $itemTaxes;
-    private Sale $sale;
-    private Tax $tax;
-    private Tax_category $tax_category;
-    private Tax_code $tax_code;
-    private Tax_jurisdiction $tax_jurisdiction;
-    private array $config;
+    private readonly Sale_lib $sale_lib;
+    private readonly Customer $customer;
+    private readonly Item_taxes $itemTaxes;
+    private readonly Sale $sale;
+    private readonly Tax $tax;
+    private readonly Tax_category $tax_category;
+    private readonly Tax_code $tax_code;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
+    private readonly array $config;
 
     public function __construct()
     {
@@ -46,14 +46,11 @@ class Tax_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_types(): array
     {
         return [
             Tax_lib::TAX_TYPE_EXCLUDED => lang('Taxes.tax_excluded'),
-            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included')
+            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included'),
         ];
     }
 
@@ -113,7 +110,6 @@ class Tax_lib
                     foreach ($taxInfo as $tax) {
                         // This computes tax for each line item and adds it to the tax type total
                         $taxBasis = $this->sale_lib->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], true);
-                        $taxAmount = '0.0';
 
                         if ($this->config['tax_included']) {
                             $taxType = Tax_lib::TAX_TYPE_INCLUDED;
@@ -170,16 +166,6 @@ class Tax_lib
         return $taxDetails;
     }
 
-    /**
-     * @param string $quantity
-     * @param string $price
-     * @param string $discount_percentage
-     * @param int $discount_type
-     * @param string $tax_percentage
-     * @param $tax_decimal
-     * @param $roundingCode
-     * @return string
-     */
     public function get_included_tax(string $quantity, string $price, string $discount_percentage, int $discount_type, string $tax_percentage, $tax_decimal, $roundingCode): string
     {
         $item_total = $this->sale_lib->get_item_total($quantity, $price, $discount_percentage, $discount_type, true);
@@ -211,8 +197,8 @@ class Tax_lib
                     'sales_tax_code_id' => $taxCodeId,
                     'jurisdiction_id'   => $jurisdiction_id,
                     'tax_category_id'   => $tax_category_id,
-                    'rounding_code'     => $roundingCode
-                ]
+                    'rounding_code'     => $roundingCode,
+                ],
             ];
 
             // Add to existing array
@@ -363,13 +349,6 @@ class Tax_lib
         return $taxed;
     }
 
-    /**
-     * @param string $registerMode
-     * @param string $city
-     * @param string $state
-     * @param int $salesTaxCodeId
-     * @return int
-     */
     public function get_applicable_tax_code(string $registerMode, string $city, string $state, int $salesTaxCodeId): int
     {
         if ($registerMode == 'sale') {
@@ -387,10 +366,6 @@ class Tax_lib
         return $salesTaxCodeId;
     }
 
-    /**
-     * @param string $string
-     * @return string
-     */
     public function clean(string $string): string
     {
         $string = str_replace(' ', '-', $string); // Replaces all spaces with hyphens.
@@ -398,9 +373,6 @@ class Tax_lib
         return preg_replace('/[^A-Za-z0-9\-]/', '', $string); // Removes special chars.
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_code_options(): array
     {
         $tax_codes = $this->tax_code->get_all()->getResultArray();
@@ -416,9 +388,6 @@ class Tax_lib
         return $tax_code_options;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_jurisdiction_options(): array
     {
         $tax_jurisdictions = $this->tax_jurisdiction->get_all()->getResultArray();
@@ -434,9 +403,6 @@ class Tax_lib
         return $tax_jurisdiction_options;
     }
 
-    /**
-     * @return array
-     */
     public function get_tax_category_options(): array
     {
         $tax_categories = $this->tax_category->get_all()->getResultArray();
@@ -453,10 +419,6 @@ class Tax_lib
         return $tax_category_options;
     }
 
-    /**
-     * @param string $selectedTaxType
-     * @return string
-     */
     public function get_tax_type_options(string $selectedTaxType): string
     {
         $selected = 'selected=\"selected\" ';

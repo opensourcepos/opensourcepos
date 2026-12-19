@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use App\Models\Stock_location;
@@ -64,7 +66,7 @@ class ConfigControllerTest extends CIUnitTestCase
 
         $response = $this->post('/config/saveEmail', [
             'protocol' => 'sendmail',
-            'mailpath' => '/usr/sbin/sendmail'
+            'mailpath' => '/usr/sbin/sendmail',
         ]);
 
         $response->assertStatus(200);
@@ -78,7 +80,7 @@ class ConfigControllerTest extends CIUnitTestCase
 
         $response = $this->post('/config/saveEmail', [
             'protocol' => 'sendmail',
-            'mailpath' => '/usr/local/bin/sendmail.local'
+            'mailpath' => '/usr/local/bin/sendmail.local',
         ]);
 
         $response->assertStatus(200);
@@ -92,7 +94,7 @@ class ConfigControllerTest extends CIUnitTestCase
 
         $response = $this->post('/config/saveEmail', [
             'protocol' => 'mail',
-            'mailpath' => ''
+            'mailpath' => '',
         ]);
 
         $response->assertStatus(200);
@@ -106,7 +108,7 @@ class ConfigControllerTest extends CIUnitTestCase
 
         $response = $this->post('/config/saveEmail', [
             'protocol' => 'sendmail',
-            'mailpath' => ''
+            'mailpath' => '',
         ]);
 
         $response->assertStatus(200);
@@ -121,7 +123,7 @@ class ConfigControllerTest extends CIUnitTestCase
 
         $response = $this->post('/config/saveEmail', [
             'protocol' => 'smtp',
-            'mailpath' => '/usr/sbin/sendmail; cat /etc/passwd'
+            'mailpath' => '/usr/sbin/sendmail; cat /etc/passwd',
         ]);
 
         $response->assertStatus(200);
@@ -138,7 +140,7 @@ class ConfigControllerTest extends CIUnitTestCase
 
         $response = $this->post('/config/saveEmail', [
             'protocol' => 'sendmail',
-            'mailpath' => '/usr/sbin/sendmail; cat /etc/passwd'
+            'mailpath' => '/usr/sbin/sendmail; cat /etc/passwd',
         ]);
 
         $response->assertStatus(200);
@@ -153,7 +155,7 @@ class ConfigControllerTest extends CIUnitTestCase
 
         $response = $this->post('/config/saveEmail', [
             'protocol' => 'sendmail',
-            'mailpath' => '/usr/sbin/sendmail -t -i'
+            'mailpath' => '/usr/sbin/sendmail -t -i',
         ]);
 
         $response->assertStatus(200);

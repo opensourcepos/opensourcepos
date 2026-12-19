@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'לא ניתן למחוק את משתמש המנהל ההדגמה.',
     'error_grant_change_disallowed'         => 'שינויים בהרשאות מבוטלים בדמו זה.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'שינויים בסיסמה מבוטלים בדמו זה.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'לא ניתן לשנות את משתמש המנהל ההדגמה.',

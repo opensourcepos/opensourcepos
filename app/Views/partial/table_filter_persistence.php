@@ -11,7 +11,7 @@
  *   - 'additional_params': Array of additional parameter names to track (e.g., ['stock_location'])
  *   - 'filter_select_id': Filter multiselect element ID (default: 'filters')
  */
-$options = $options ?? [];
+$options ??= [];
 $additional_params = $options['additional_params'] ?? [];
 $filter_select_id = $options['filter_select_id'] ?? 'filters';
 ?>

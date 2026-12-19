@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => 'U kunt een beheerder niet verwijderen.',
     'error_deleting_demo_admin'             => 'Kan de demo admin gebruiker niet verwijderen.',
     'error_grant_change_disallowed'         => 'Machtigingswijzigingen zijn uitgeschakeld in deze demo.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Wachtwoordwijzigingen zijn uitgeschakeld in deze demo.',
     'error_updating_admin'                  => 'U kunt een beheerder niet wijzigen.',
     'error_updating_demo_admin'             => 'Kan de demo admin gebruiker niet wijzigen.',

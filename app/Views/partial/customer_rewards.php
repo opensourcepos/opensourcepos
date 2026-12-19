@@ -7,7 +7,7 @@
 <?php
 $i = 0;
 
-foreach ($customer_rewards as $reward_key => $reward_category) {
+foreach ($customer_rewards as $reward_category) {
     $customer_reward_id = $reward_category['package_id'];
     $customer_reward_name = $reward_category['package_name'];
     $customer_points_percent = $reward_category['points_percent'];

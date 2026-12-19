@@ -9,7 +9,6 @@ use CodeIgniter\Model;
  * Inventory class
  *
  * @property employee employee
- *
  */
 class Inventory extends Model
 {
@@ -23,14 +22,9 @@ class Inventory extends Model
         'trans_date',
         'trans_comment',
         'trans_inventory',
-        'trans_location'
+        'trans_location',
     ];
 
-    /**
-     * @param $comment
-     * @param $inventory_data
-     * @return bool
-     */
     public function update($comment = null, $inventory_data = null): bool
     {
         $builder = $this->db->table('inventory');
@@ -41,12 +35,8 @@ class Inventory extends Model
 
     /**
      * Retrieves inventory data given an item_id.
-     *
-     * @param int $itemId
-     * @param bool $location_id
-     * @return ResultInterface
      */
-    public function get_inventory_data_for_item(int $itemId, bool $location_id = false): ResultInterface
+    public function get_inventory_data_for_item(int $itemId, int|false $location_id = false): ResultInterface
     {
         $builder = $this->db->table('inventory');
         $builder->where('trans_items', $itemId);
@@ -58,6 +48,38 @@ class Inventory extends Model
         $builder->orderBy('trans_date', 'desc');
 
         return $builder->get();
+    }
+
+    /**
+     * Retrieves the earliest transaction date (date added) for an item.
+     *
+     * @return string|null The earliest trans_date in Y-m-d H:i:s format, or null if no transactions exist
+     */
+    public function getDateAdded(int $itemId): ?string
+    {
+        $result = $this->db->table('inventory')
+            ->selectMin('trans_date', 'date_added')
+            ->where('trans_items', $itemId)
+            ->get()
+            ->getRowArray();
+
+        return $result['date_added'] ?? null;
+    }
+
+    public function getDatesAdded(array $itemIds): array
+    {
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $results = $this->db->table('inventory')
+            ->select('trans_items, MIN(trans_date) AS date_added')
+            ->whereIn('trans_items', $itemIds)
+            ->groupBy('trans_items')
+            ->get()
+            ->getResultArray();
+
+        return array_column($results, 'date_added', 'trans_items');
     }
 
     /**
@@ -76,7 +98,7 @@ class Inventory extends Model
                     'trans_items'     => $itemId,
                     'trans_location'  => $inventorySum['location_id'],
                     'trans_comment'   => lang('Items.is_deleted'),
-                    'trans_user'      => $employee->get_logged_in_employee_info()->person_id
+                    'trans_user'      => $employee->get_logged_in_employee_info()->person_id,
                 ]);
             }
         }
@@ -84,10 +106,6 @@ class Inventory extends Model
         return true;
     }
 
-    /**
-     * @param int $itemId
-     * @return array
-     */
     public function get_inventory_sum(int $itemId): array
     {
         $builder = $this->db->table('inventory');

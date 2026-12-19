@@ -19,13 +19,13 @@ use Config\OSPOS;
  */
 class Receiving_lib
 {
-    private Attribute $attribute;
-    private Item $item;
-    private Item_kit_items $item_kit_items;
-    private Item_quantity $item_quantity;
-    private Receiving $receiving;
-    private Stock_location $stock_location;
-    private Session $session;
+    private readonly Attribute $attribute;
+    private readonly Item $item;
+    private readonly Item_kit_items $item_kit_items;
+    private readonly Item_quantity $item_quantity;
+    private readonly Receiving $receiving;
+    private readonly Stock_location $stock_location;
+    private readonly Session $session;
 
     public function __construct()
     {
@@ -39,9 +39,6 @@ class Receiving_lib
         $this->session = session();
     }
 
-    /**
-     * @return array
-     */
     public function get_cart(): array
     {
         if (!$this->session->get('recv_cart')) {
@@ -51,26 +48,16 @@ class Receiving_lib
         return $this->session->get('recv_cart');
     }
 
-    /**
-     * @param array $cart_data
-     * @return void
-     */
     public function set_cart(array $cart_data): void
     {
         $this->session->set('recv_cart', $cart_data);
     }
 
-    /**
-     * @return void
-     */
     public function empty_cart(): void
     {
         $this->session->remove('recv_cart');
     }
 
-    /**
-     * @return int
-     */
     public function get_supplier(): int
     {
         if (!$this->session->get('recv_supplier')) {
@@ -80,26 +67,16 @@ class Receiving_lib
         return $this->session->get('recv_supplier');
     }
 
-    /**
-     * @param int $supplier_id
-     * @return void
-     */
     public function set_supplier(int $supplier_id): void
     {
         $this->session->set('recv_supplier', $supplier_id);
     }
 
-    /**
-     * @return void
-     */
     public function remove_supplier(): void
     {
         $this->session->remove('recv_supplier');
     }
 
-    /**
-     * @return string
-     */
     public function get_mode(): string
     {
         if (!$this->session->get('recv_mode')) {
@@ -109,26 +86,16 @@ class Receiving_lib
         return $this->session->get('recv_mode');
     }
 
-    /**
-     * @param string $mode
-     * @return void
-     */
     public function set_mode(string $mode): void
     {
         $this->session->set('recv_mode', $mode);
     }
 
-    /**
-     * @return void
-     */
     public function clear_mode(): void
     {
         $this->session->remove('recv_mode');
     }
 
-    /**
-     * @return ?int
-     */
     public function get_stock_source(): ?int
     {
         if (!$this->session->get('recv_stock_source')) {
@@ -141,9 +108,6 @@ class Receiving_lib
         return $this->session->get('recv_stock_source');
     }
 
-    /**
-     * @return string
-     */
     public function get_comment(): string
     {
         $comment = $this->session->get('recv_comment');
@@ -151,86 +115,52 @@ class Receiving_lib
         return empty($comment) ? '' : $comment;
     }
 
-    /**
-     * @param string $comment
-     * @return void
-     */
     public function set_comment(string $comment): void
     {
         $this->session->set('recv_comment', $comment);
     }
 
-    /**
-     * @return void
-     */
     public function clear_comment(): void
     {
         $this->session->remove('recv_comment');
     }
 
-    /**
-     * @return string
-     */
     public function get_reference(): string
     {
         return $this->session->get('recv_reference') ?? '';
     }
 
-    /**
-     * @param string $reference
-     * @return void
-     */
     public function set_reference(string $reference): void
     {
         $this->session->set('recv_reference', $reference);
     }
 
-    /**
-     * @return void
-     */
     public function clear_reference(): void
     {
         $this->session->remove('recv_reference');
     }
 
-    /**
-     * @return bool
-     */
     public function is_print_after_sale(): bool
     {
         return $this->session->get('recv_print_after_sale') == 'true'
             || $this->session->get('recv_print_after_sale') == '1';
     }
 
-    /**
-     * @param bool $print_after_sale
-     * @return void
-     */
     public function set_print_after_sale(bool $print_after_sale): void
     {
         $this->session->set('recv_print_after_sale', $print_after_sale);
     }
 
-    /**
-     * @param int $stockSource
-     * @return void
-     */
     public function set_stock_source(int $stockSource): void
     {
         $this->session->set('recv_stock_source', $stockSource);
     }
 
-    /**
-     * @return void
-     */
     public function clear_stock_source(): void
     {
         $this->session->remove('recv_stock_source');
     }
 
-    /**
-     * @return ?string
-     */
     public function get_stock_destination(): ?string
     {
         if (!$this->session->get('recv_stock_destination')) {
@@ -245,35 +175,17 @@ class Receiving_lib
 
     /**
      * @param string $stockDestination
-     * @return void
      */
     public function set_stock_destination(?string $stockDestination): void
     {
         $this->session->set('recv_stock_destination', $stockDestination);
     }
 
-    /**
-     * @return void
-     */
     public function clear_stock_destination(): void
     {
         $this->session->remove('recv_stock_destination');
     }
 
-    /**
-     * @param string $itemId
-     * @param int $quantity
-     * @param int|null $itemLocation
-     * @param float $discount
-     * @param int $discountType
-     * @param float|null $price
-     * @param string|null $description
-     * @param string|null $serialNumber
-     * @param float|null $receivingQuantity
-     * @param int|null $receivingId
-     * @param bool $includeDeleted
-     * @return bool
-     */
     public function add_item(string $itemId, int $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
     {
         $config = config(OSPOS::class)->settings;
@@ -315,13 +227,11 @@ class Receiving_lib
         } else {
             $receivingQuantityChoices = [
                 to_quantity_decimals($itemInfo->receiving_quantity) => 'x' . to_quantity_decimals($itemInfo->receiving_quantity),
-                1 => 'x1'
+                1 => 'x1',
             ];
         }
 
-        if (is_null($receivingQuantity)) {
-            $receivingQuantity = $itemInfo->receiving_quantity;
-        }
+        $receivingQuantity ??= $itemInfo->receiving_quantity;
 
         $attributeLinks = $this->attribute->get_link_values((int) $itemId, 'receiving_id', $receivingId, Attribute::SHOW_IN_RECEIVINGS)->getRowObject();
 
@@ -346,8 +256,8 @@ class Receiving_lib
                 'price'                      => $price,
                 'receiving_quantity'         => $receivingQuantity,
                 'receiving_quantity_choices' => $receivingQuantityChoices,
-                'total'                      => $this->get_item_total($quantity, $price, $discount, $discountType, $receivingQuantity)
-            ]
+                'total'                      => $this->get_item_total($quantity, $price, $discount, $discountType, $receivingQuantity),
+            ],
         ];
 
         if ($itemAlreadyInSale) {
@@ -362,17 +272,6 @@ class Receiving_lib
         return true;
     }
 
-    /**
-     * @param $line
-     * @param string $description
-     * @param string $serialnumber
-     * @param float $quantity
-     * @param float $discount
-     * @param int|null $discountType
-     * @param float $price
-     * @param float $receivingQuantity
-     * @return bool
-     */
     public function edit_item($line, string $description, string $serialnumber, float $quantity, float $discount, ?int $discountType, float $price, float $receivingQuantity): bool
     {
         $items = $this->get_cart();
@@ -406,16 +305,12 @@ class Receiving_lib
         $this->set_cart($items);
     }
 
-    /**
-     * @param int $receiptReceivingId
-     * @return void
-     */
     public function return_entire_receiving(int $receiptReceivingId): void
     {
         // RECV #
         $pieces = explode(' ', $receiptReceivingId);
 
-        if (preg_match("/(RECV|KIT)/", $pieces[0])) {
+        if (preg_match('/(RECV|KIT)/', $pieces[0])) {
             $receivingId = $pieces[1];
         } else {
             $receivingId = $this->receiving->get_receiving_by_reference($receiptReceivingId)->getRow()->receiving_id;
@@ -432,13 +327,6 @@ class Receiving_lib
         $this->set_supplier($this->receiving->get_supplier($receivingId)->person_id);
     }
 
-    /**
-     * @param string $external_item_kit_id
-     * @param int $item_location
-     * @param float $discount
-     * @param int $discountType
-     * @return void
-     */
     public function add_item_kit(string $external_item_kit_id, int $item_location, float $discount, int $discountType): void
     {
         // KIT #
@@ -450,10 +338,6 @@ class Receiving_lib
         }
     }
 
-    /**
-     * @param int $receivingId
-     * @return void
-     */
     public function copy_entire_receiving(int $receivingId): void
     {
         $this->empty_cart();
@@ -467,9 +351,6 @@ class Receiving_lib
         // $this->set_reference($this->receiving->get_info($receivingId)->getRow()->reference);
     }
 
-    /**
-     * @return void
-     */
     public function clear_all(): void
     {
         $this->clear_mode();
@@ -479,14 +360,6 @@ class Receiving_lib
         $this->clear_reference();
     }
 
-    /**
-     * @param float $quantity
-     * @param float $price
-     * @param float $discount
-     * @param int|null $discountType
-     * @param float $receivingQuantity
-     * @return string
-     */
     public function get_item_total(float $quantity, float $price, float $discount, ?int $discountType, float $receivingQuantity): string
     {
         $extended_quantity = bcmul($quantity, $receivingQuantity);
@@ -501,9 +374,6 @@ class Receiving_lib
         return bcsub($total, $discount_amount);
     }
 
-    /**
-     * @return string
-     */
     public function get_total(): string
     {
         $total = 0;

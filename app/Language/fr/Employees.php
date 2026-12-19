@@ -18,6 +18,7 @@ return [
     'error_deleting_admin'                  => 'Vous ne pouvez pas supprimer un utilisateur administrateur.',
     'error_deleting_demo_admin'             => 'Vous ne pouvez pas supprimer l\'utilisateur de démonstration admin.',
     'error_grant_change_disallowed'         => 'Les modifications de permissions sont désactivées dans cette démo.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Les modifications de mot de passe sont désactivées dans cette démo.',
     'error_updating_admin'                  => 'Vous ne pouvez pas modifier un utilisateur administrateur.',
     'error_updating_demo_admin'             => 'Vous ne pouvez pas modifier l\'utilisateur de démonstration admin.',

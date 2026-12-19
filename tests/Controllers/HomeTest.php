@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use App\Models\Employee;
@@ -78,8 +80,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test password validation rejects passwords shorter than 8 characters
-     *
-     * @return void
      */
     public function testPasswordMinLength_Rejects7Characters(): void
     {
@@ -90,7 +90,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => '1234567' // 7 characters
+            'password' => '1234567', // 7 characters
         ]);
 
         // Assert failure response
@@ -108,8 +108,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test password validation accepts passwords with exactly 8 characters
-     *
-     * @return void
      */
     public function testPasswordMinLength_Accepts8Characters(): void
     {
@@ -120,7 +118,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => 'pa$$w0rd' // Exactly 8 characters including special chars
+            'password' => 'pa$$w0rd', // Exactly 8 characters including special chars
         ]);
 
         // Assert success response
@@ -139,14 +137,12 @@ class HomeTest extends CIUnitTestCase
         $employee->change_password([
             'username' => 'admin',
             'password' => password_hash('pointofsale', PASSWORD_DEFAULT),
-            'hash_version' => 2
+            'hash_version' => 2,
         ], 1);
     }
 
     /**
      * Test password validation rejects empty password
-     *
-     * @return void
      */
     public function testPasswordMinLength_RejectsEmptyString(): void
     {
@@ -157,7 +153,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => '' // Empty string
+            'password' => '', // Empty string
         ]);
 
         $response->assertStatus(200);
@@ -170,8 +166,6 @@ class HomeTest extends CIUnitTestCase
      * Password validation is a raw strlen() check with no whitespace
      * handling, so a password consisting entirely of spaces still counts
      * toward the length minimum.
-     *
-     * @return void
      */
     public function testPasswordMinLength_WhitespaceOnlyPasswordCountsTowardLength(): void
     {
@@ -182,7 +176,7 @@ class HomeTest extends CIUnitTestCase
                 'employee_id' => 1,
                 'username' => 'admin',
                 'current_password' => 'pointofsale',
-                'password' => '        ' // 8 spaces: exactly meets the byte-length minimum
+                'password' => '        ', // 8 spaces: exactly meets the byte-length minimum
             ]);
 
             $response->assertStatus(200);
@@ -194,7 +188,7 @@ class HomeTest extends CIUnitTestCase
             $employee->change_password([
                 'username' => 'admin',
                 'password' => password_hash('pointofsale', PASSWORD_DEFAULT),
-                'hash_version' => 2
+                'hash_version' => 2,
             ], 1);
         }
     }
@@ -202,8 +196,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test password validation accepts passwords with special characters
      * as long as they meet minimum length
-     *
-     * @return void
      */
     public function testPasswordMinLength_AcceptsSpecialCharacters(): void
     {
@@ -215,7 +207,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => $specialPassword
+            'password' => $specialPassword,
         ]);
 
         $response->assertStatus(200);
@@ -232,7 +224,7 @@ class HomeTest extends CIUnitTestCase
         $employee->change_password([
             'username' => 'admin',
             'password' => password_hash('pointofsale', PASSWORD_DEFAULT),
-            'hash_version' => 2
+            'hash_version' => 2,
         ], 1);
     }
 
@@ -242,8 +234,6 @@ class HomeTest extends CIUnitTestCase
      * Before fix: 1-character passwords like "a" were accepted because
      * code checked len(hashed_password) which is always 60 for bcrypt
      * After fix: Raw password is validated before hashing
-     *
-     * @return void
      */
     public function testPasswordMinLength_RejectsPreviousBehavior(): void
     {
@@ -254,7 +244,7 @@ class HomeTest extends CIUnitTestCase
             'employee_id' => 1,
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => 'a' // Previously allowed due to bug
+            'password' => 'a', // Previously allowed due to bug
         ]);
 
         // This should now fail
@@ -276,8 +266,8 @@ class HomeTest extends CIUnitTestCase
             'grants' => [
                 ['permission_id' => 'home', 'menu_group' => 'office'],
                 ['permission_id' => 'office', 'menu_group' => 'office'],
-                ['permission_id' => 'config', 'menu_group' => 'office']
-            ]
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+            ],
         ]);
 
         $this->loginAs($employeeId);
@@ -294,7 +284,7 @@ class HomeTest extends CIUnitTestCase
             'grants' => [
                 ['permission_id' => 'home', 'menu_group' => 'office'],
                 ['permission_id' => 'config', 'menu_group' => 'office'],
-            ]
+            ],
         ]);
 
         $this->loginAs($employeeId);
@@ -311,8 +301,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Helper method to reset session
-     *
-     * @return void
      */
     protected function resetSession(): void
     {
@@ -353,9 +341,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Login as a specific user
-     *
-     * @param int $personId
-     * @return void
      */
     protected function loginAs(int $personId): void
     {
@@ -370,8 +355,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot view admin password change form
      * BOLA vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotViewAdminPasswordForm(): void
     {
@@ -386,8 +369,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot change admin password
      * BOLA vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotChangeAdminPassword(): void
     {
@@ -397,7 +378,7 @@ class HomeTest extends CIUnitTestCase
         $response = $this->post('/home/save/1', [
             'username' => 'admin',
             'current_password' => 'pointofsale',
-            'password' => 'hacked123'
+            'password' => 'hacked123',
         ]);
 
         $response->assertStatus(403);
@@ -413,8 +394,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test user can view their own password change form
-     *
-     * @return void
      */
     public function testUserCanViewOwnPasswordForm(): void
     {
@@ -429,8 +408,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test user can change their own password
-     *
-     * @return void
      */
     public function testUserCanChangeOwnPassword(): void
     {
@@ -440,7 +417,7 @@ class HomeTest extends CIUnitTestCase
         $response = $this->post('/home/save/' . $nonAdminId, [
             'username' => 'nonadminchangeown',
             'current_password' => 'password123',
-            'password' => 'newpassword123'
+            'password' => 'newpassword123',
         ]);
 
         $response->assertStatus(200);
@@ -455,8 +432,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test admin can view any user's password form
-     *
-     * @return void
      */
     public function testAdminCanViewAnyPasswordForm(): void
     {
@@ -471,8 +446,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test admin can change any user's password
-     *
-     * @return void
      */
     public function testAdminCanChangeAnyPassword(): void
     {
@@ -544,8 +517,6 @@ class HomeTest extends CIUnitTestCase
 
     /**
      * Test default employee_id parameter uses current user
-     *
-     * @return void
      */
     public function testDefaultEmployeeIdUsesCurrentUser(): void
     {
@@ -562,8 +533,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot view another non-admin's password form
      * IDOR vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotViewOtherNonAdminPasswordForm(): void
     {
@@ -573,7 +542,7 @@ class HomeTest extends CIUnitTestCase
         $otherUserId = $this->createNonAdminEmployee([
             'username' => 'otheruser',
             'email' => 'other@test.com',
-            'password' => 'password456'
+            'password' => 'password456',
         ]);
 
         $response = $this->get('/home/changePassword/' . $otherUserId);
@@ -584,8 +553,6 @@ class HomeTest extends CIUnitTestCase
     /**
      * Test non-admin cannot change another non-admin's password
      * IDOR vulnerability fix.
-     *
-     * @return void
      */
     public function testNonAdminCannotChangeOtherNonAdminPassword(): void
     {
@@ -595,13 +562,13 @@ class HomeTest extends CIUnitTestCase
         $victimId = $this->createNonAdminEmployee([
             'username' => 'victimuser',
             'email' => 'victim@test.com',
-            'password' => 'victimpass123'
+            'password' => 'victimpass123',
         ]);
 
         $response = $this->post('/home/save/' . $victimId, [
             'username' => 'victimuser',
             'current_password' => 'victimpass123',
-            'password' => 'hacked123456'
+            'password' => 'hacked123456',
         ]);
 
         $response->assertStatus(403);
@@ -622,8 +589,6 @@ class HomeTest extends CIUnitTestCase
      * double-decoded method name resolves to 'logout' must still be treated
      * as logout consistently - using the router's fully-resolved method name
      * removes any single-vs-double-decode mismatch as an attack surface.
-     *
-     * @return void
      */
     public function testLogoutStillBypassesGrantCheckAfterFix(): void
     {
@@ -631,7 +596,7 @@ class HomeTest extends CIUnitTestCase
         $nonAdminId = $this->createNonAdminEmployee([
             'username' => 'logoutnograntuser',
             'email' => 'logoutnograntuser@test.com',
-            'grants' => []
+            'grants' => [],
         ]);
         $this->loginAs($nonAdminId);
 
@@ -793,15 +758,13 @@ class HomeTest extends CIUnitTestCase
      * A non-'logout' Home method must still enforce Secure_Controller's
      * module-grant check (i.e. parent::__construct() is not skipped) for a
      * logged-in employee with no 'home' grant.
-     *
-     * @return void
      */
     public function testNonLogoutMethodStillEnforcesModuleGrantCheck(): void
     {
         $nonAdminId = $this->createNonAdminEmployee([
             'username' => 'nogranthome',
             'email' => 'nogranthome@test.com',
-            'grants' => []
+            'grants' => [],
         ]);
         $this->loginAs($nonAdminId);
 

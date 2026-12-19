@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Config;
 
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
+use CodeIgniter\Filters\Filters as FilterService;
 use CodeIgniter\Security\Exceptions\SecurityException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -55,8 +58,8 @@ class FiltersTest extends CIUnitTestCase
         $defaultProperties = (new ReflectionClass(Filters::class))->getDefaultProperties();
         $before = $defaultProperties['globals']['before'];
 
-        $this->assertSame(['login', 'migrate'], $before['isLoggedIn']['except']);
-        $this->assertSame(['login', 'migrate'], $before['csrf']['except']);
+        $this->assertSame(['login', 'migrate', 'plugins/*/webhook'], $before['isLoggedIn']['except']);
+        $this->assertSame(['login', 'migrate', 'plugins/*/webhook'], $before['csrf']['except']);
     }
 
     public function testBeforeFilters_AllowsLoginAndMigrateWithoutAuthOrCsrfToken(): void
@@ -100,5 +103,28 @@ class FiltersTest extends CIUnitTestCase
             'current_password' => 'pointofsale',
             'password'         => 'newpassword123',
         ]);
+    }
+
+    private function beforeFiltersFor(string $uri): array
+    {
+        $defaultProperties = (new ReflectionClass(Filters::class))->getDefaultProperties();
+        $filtersConfig = new Filters();
+        $filtersConfig->globals = $defaultProperties['globals'];
+
+        $service = new FilterService($filtersConfig, Services::incomingrequest(null, false), Services::response(null, false));
+        $service->initialize($uri);
+
+        return $service->getFilters()['before'];
+    }
+
+    public function testBeforeFilters_SkipsLoginAndCsrfForPluginWebhookOnly(): void
+    {
+        $webhookFilters = $this->beforeFiltersFor('plugins/whatsapp/webhook');
+        $this->assertNotContains('isLoggedIn', $webhookFilters);
+        $this->assertNotContains('csrf', $webhookFilters);
+
+        $salesFilters = $this->beforeFiltersFor('sales');
+        $this->assertContains('isLoggedIn', $salesFilters);
+        $this->assertContains('csrf', $salesFilters);
     }
 }

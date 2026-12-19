@@ -20,7 +20,7 @@ class Tax extends Model
         'rate_tax_category_id',
         'rate_jurisdiction_id',
         'tax_rate',
-        'tax_rounding_code'
+        'tax_rounding_code',
     ];
 
     /**
@@ -31,7 +31,7 @@ class Tax extends Model
         $builder = $this->db->table('tax_rates');
         $builder->where('tax_rate_id', $tax_rate_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -150,11 +150,11 @@ class Tax extends Model
 
             // Get all the fields from tax_codes table
             foreach ($this->db->getFieldNames('tax_rates') as $field) {
-                $tax_rate_obj->$field = '';
+                $tax_rate_obj->{$field} = '';
             }
             // Get all the fields from tax_rates table
             foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_rate_obj->$field = '';
+                $tax_rate_obj->{$field} = '';
             }
 
             return $tax_rate_obj;
@@ -266,10 +266,6 @@ class Tax extends Model
         return $builder->get();
     }
 
-    /**
-     * @param string $tax_code_type
-     * @return string
-     */
     public function get_tax_code_type_name(string $tax_code_type): string
     {
         if ($tax_code_type == '0') {
@@ -279,10 +275,6 @@ class Tax extends Model
         }
     }
 
-    /**
-     * @param int $tax_category_id
-     * @return string
-     */
     public function get_tax_category(int $tax_category_id): string
     {
         $builder = $this->db->table('tax_categories');
@@ -292,9 +284,6 @@ class Tax extends Model
         return $builder->get()->getRow()->tax_category;
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_tax_categories(): ResultInterface
     {
         $builder = $this->db->table('tax_categories');
@@ -303,10 +292,6 @@ class Tax extends Model
         return $builder->get();
     }
 
-    /**
-     * @param string $taxCategory
-     * @return int
-     */
     public function get_tax_category_id(string $taxCategory): int
     {
         $builder = $this->db->table('tax_categories');

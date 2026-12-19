@@ -6,12 +6,11 @@ use App\Models\Expense;
 use App\Models\Expense_category;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 
 class Expenses extends Secure_Controller
 {
-    private Expense $expense;
-    private Expense_category $expense_category;
+    private readonly Expense $expense;
+    private readonly Expense_category $expense_category;
 
     public function __construct()
     {
@@ -21,9 +20,6 @@ class Expenses extends Secure_Controller
         $this->expense_category = model(Expense_category::class);
     }
 
-    /**
-     * @return void
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_expenses_manage_table_headers();
@@ -35,7 +31,7 @@ class Expenses extends Secure_Controller
             'only_check'  => lang('Expenses.check_filter'),
             'only_credit' => lang('Expenses.credit_filter'),
             'only_debit'  => lang('Expenses.debit_filter'),
-            'is_deleted'  => lang('Expenses.is_deleted')
+            'is_deleted'  => lang('Expenses.is_deleted'),
         ];
 
         // Restore filters from URL
@@ -44,9 +40,6 @@ class Expenses extends Secure_Controller
         return view('expenses/manage', $data);
     }
 
-    /**
-     * @return void
-     */
     public function getSearch(): ResponseInterface
     {
         $search   = $this->request->getGet('search');
@@ -62,7 +55,7 @@ class Expenses extends Secure_Controller
             'only_check'  => false,
             'only_credit' => false,
             'only_debit'  => false,
-            'is_deleted'  => false
+            'is_deleted'  => false,
         ];
 
         // Check if any filter is set in the multiselect dropdown
@@ -85,10 +78,6 @@ class Expenses extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows, 'payment_summary' => $payment_summary]);
     }
 
-    /**
-     * @param int $expense_id
-     * @return void
-     */
     public function getView(int $expense_id = NEW_ENTRY): string
     {
         $data = [];
@@ -125,7 +114,7 @@ class Expenses extends Secure_Controller
         $data['payments'] = [];
         foreach ($this->expense->get_expense_payment($expense_id)->getResult() as $payment) {
             foreach (get_object_vars($payment) as $property => $value) {
-                $payment->$property = $value;
+                $payment->{$property} = $value;
             }
 
             $data['payments'][] = $payment;
@@ -134,13 +123,9 @@ class Expenses extends Secure_Controller
         // Don't allow gift card to be a payment option in a sale transaction edit because it's a complex change
         $data['payment_options'] = $this->expense->get_payment_options();
 
-        return view("expenses/form", $data);
+        return view('expenses/form', $data);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $expense_info = $this->expense->get_info($row_id);
@@ -149,10 +134,6 @@ class Expenses extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $expense_id
-     * @return ResponseInterface
-     */
     public function postSave(int $expense_id = NEW_ENTRY): ResponseInterface
     {
         $config = config(OSPOS::class)->settings;
@@ -184,7 +165,7 @@ class Expenses extends Secure_Controller
             'expense_category_id' => $this->request->getPost('expense_category_id', FILTER_SANITIZE_NUMBER_INT),
             'description'         => $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'employee_id'         => $employee_id,
-            'deleted'             => $this->request->getPost('deleted') != null
+            'deleted'             => $this->request->getPost('deleted') != null,
         ];
 
         if ($this->expense->save_value($expense_data, $expense_id)) {
@@ -199,9 +180,6 @@ class Expenses extends Secure_Controller
         }
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $expenses_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
