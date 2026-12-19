@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
@@ -19,6 +20,7 @@ return RectorConfig::configure()
     ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true)
     ->withRules([
         RemoveNullArgOnNullDefaultParamRector::class,
+        InlineIfToExplicitIfRector::class,
     ])
     ->withSkip([
         // route handlers need the leading backslash, ::class drops it
