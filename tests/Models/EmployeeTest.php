@@ -20,7 +20,7 @@ final class EmployeeTest extends CIUnitTestCase
     protected $migrateOnce = true;
     protected $seedOnce    = true;
     protected $refresh     = false;
-    protected $namespace    = 'App';
+    protected $namespace   = 'App';
 
     protected function setUp(): void
     {
@@ -110,59 +110,6 @@ final class EmployeeTest extends CIUnitTestCase
         );
 
         $this->assertTrue($employeeModel->canModifyEmployee($personId, 1));
-    }
-
-    public function testCanModifyEmployee_AcceptsEquallyPrivilegedNonAdmin(): void
-    {
-        $employeeModel = model(Employee::class);
-
-        $grants = [
-            ['permission_id' => 'sales', 'menu_group' => 'home'],
-            ['permission_id' => 'customers', 'menu_group' => 'home'],
-        ];
-
-        $currentPersonId = $this->createEmployee(grants: $grants);
-        $targetPersonId  = $this->createEmployee(grants: $grants);
-
-        $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
-    }
-
-    public function testCanModifyEmployee_AcceptsLessPrivilegedNonAdmin(): void
-    {
-        $employeeModel = model(Employee::class);
-
-        $currentPersonId = $this->createEmployee(
-            grants: [
-                ['permission_id' => 'sales', 'menu_group' => 'home'],
-                ['permission_id' => 'customers', 'menu_group' => 'home'],
-            ],
-        );
-        $targetPersonId = $this->createEmployee(
-            grants: [
-                ['permission_id' => 'sales', 'menu_group' => 'home'],
-            ],
-        );
-
-        $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
-    }
-
-    public function testCanModifyEmployee_RejectsMorePrivilegedNonAdmin(): void
-    {
-        $employeeModel = model(Employee::class);
-
-        $currentPersonId = $this->createEmployee(
-            grants: [
-                ['permission_id' => 'sales', 'menu_group' => 'home'],
-            ],
-        );
-        $targetPersonId = $this->createEmployee(
-            grants: [
-                ['permission_id' => 'sales', 'menu_group' => 'home'],
-                ['permission_id' => 'customers', 'menu_group' => 'home'],
-            ],
-        );
-
-        $this->assertFalse($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
     }
 
     public function testCanModifyEmployee_AcceptsEquallyPrivilegedNonAdmin(): void
