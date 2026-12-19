@@ -29,19 +29,19 @@ use stdClass;
 class Sales extends Secure_Controller
 {
     protected $helpers = ['file'];
-    private Barcode_lib $barcode_lib;
-    private Email_lib $email_lib;
-    private Sale_lib $sale_lib;
-    private Tax_lib $tax_lib;
-    private Token_lib $token_lib;
-    private Customer $customer;
-    private Customer_rewards $customer_rewards;
-    private Dinner_table $dinner_table;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Email_lib $email_lib;
+    private readonly Sale_lib $sale_lib;
+    private readonly Tax_lib $tax_lib;
+    private readonly Token_lib $token_lib;
+    private readonly Customer $customer;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Dinner_table $dinner_table;
     protected Employee $employee;
-    private Item $item;
-    private Item_kit $item_kit;
-    private Sale $sale;
-    private Stock_location $stock_location;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Sale $sale;
+    private readonly Stock_location $stock_location;
     private array $config;
 
     public function __construct()
@@ -348,7 +348,6 @@ class Sales extends Secure_Controller
     /**
      * Sets PrintAfterSale flag. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface|string
      * @noinspection PhpUnused
      */
     public function postSetPrintAfterSale(): ResponseInterface
@@ -653,6 +652,17 @@ class Sales extends Secure_Controller
                 : parse_decimals($this->request->getPost('discount'));
             $discount = $discount ?: 0;
 
+            // The register only posts discount_type when the toggle changes, so fall back to the cart line's type
+            $effectiveDiscountType = $discount_type !== null && $discount_type !== ''
+                ? (int) $discount_type
+                : (int) ($this->sale_lib->get_cart()[$line]['discount_type'] ?? PERCENT);
+            // Check the posted value itself, since (int) turns any non-numeric string into PERCENT
+            $postedTypeIsValid = $discount_type === null || $discount_type === '' || in_array($discount_type, [(string) PERCENT, (string) FIXED], true);
+            if (!$postedTypeIsValid || !in_array($effectiveDiscountType, [PERCENT, FIXED], true)) {
+                $data['error'] = lang('Sales.error_editing_item');
+                return $this->reload($data);
+            }
+
             // Return mode legitimately uses negative quantities for refunds
             if ($this->sale_lib->get_mode() != 'return' && $quantity < 0) {
                 $data['error'] = lang('Sales.negative_quantity_invalid');
@@ -660,13 +670,17 @@ class Sales extends Secure_Controller
             }
 
             // Business logic: discount bounds depend on discount_type and item values
-            if ($discount_type == PERCENT && $discount > 100) {
+            if ($effectiveDiscountType === PERCENT && $discount > 100) {
                 $data['error'] = lang('Sales.discount_percent_exceeds_100');
                 return $this->reload($data);
             }
 
             $precision = totals_decimals();
-            if ($discount_type == FIXED && bccomp((string)$discount, bcmul((string)abs($quantity), (string)$price, $precision), $precision) > 0) {
+            // Compare at the discount's own scale (PHP_FLOAT_DIG significant digits) so digits beyond the currency decimals still count;
+            // number_format() because a string cast can give exponent notation (1.0E+14), which bcmath rejects
+            $discountScale  = max($precision, PHP_FLOAT_DIG - strlen((string) (int) $discount));
+            $discountString = number_format((float) $discount, $discountScale, '.', '');
+            if ($effectiveDiscountType === FIXED && bccomp($discountString, (string) $price, $discountScale) > 0) {
                 $data['error'] = lang('Sales.discount_exceeds_item_total');
                 return $this->reload($data);
             }
@@ -1045,7 +1059,15 @@ class Sales extends Secure_Controller
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 
-        $saleData = $this->_load_sale_data($saleId);
+        if (!in_array($type, SALE_DOCUMENT_TYPES, true)) {
+            return $this->response->setStatusCode(400)->setJSON(['success' => false, 'message' => lang('Sales.invoice_unsent'), 'id' => $saleId]);
+        }
+
+        try {
+            $saleData = $this->_load_sale_data($saleId);
+        } finally {
+            $this->sale_lib->clear_all();
+        }
 
         $result = false;
         $message = lang('Sales.invoice_no_email');
@@ -1059,7 +1081,7 @@ class Sales extends Secure_Controller
             $tokens = [
                 new Token_invoice_sequence($number),
                 new Token_invoice_count('POS ' . $saleData['sale_id']),
-                new Token_customer((array)$saleData),
+                new Token_customer($saleData),
             ];
             $text = $this->token_lib->render($text, $tokens);
             $saleData['mimetype'] = $this->email_lib->getLogoMimeType();
@@ -1080,8 +1102,6 @@ class Sales extends Secure_Controller
 
             $message = lang($result ? 'Sales.' . $type . '_sent' : 'Sales.' . $type . '_unsent') . ' ' . $to;
         }
-
-        $this->sale_lib->clear_all();
 
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
@@ -1124,7 +1144,7 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
-    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
+    private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): string|stdClass
     {
         $customer_info = '';
 
@@ -1186,7 +1206,7 @@ class Sales extends Secure_Controller
         return $customer_info;
     }
 
-    private function _load_sale_data($saleId): array
+    private function _load_sale_data(int $saleId): array
     {
         $this->sale_lib->clear_all();
         $cash_rounding = $this->sale_lib->reset_cash_rounding();
@@ -1657,7 +1677,7 @@ class Sales extends Secure_Controller
             }
 
             // Non-cash positive refund amounts
-            if (empty(strstr($refundType, lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
+            if (empty(strstr($refundType, (string) lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
                 $paymentAmount = $paymentAmount - $cashRefund;
@@ -1727,7 +1747,10 @@ class Sales extends Secure_Controller
     public function postCancel(): ResponseInterface|string
     {
         $saleId = $this->sale_lib->get_sale_id();
-        if ($saleId != NEW_ENTRY && $saleId != '') {
+
+        if ($saleId == NEW_ENTRY || $saleId == '') {
+            $this->sale_lib->remove_temp_items();
+        } elseif ($this->sale->cancelSuspendedSale($saleId)) {
             $sale_type = $this->sale_lib->getSaleType();
 
             if ($this->config['dinner_table_enable']) {
@@ -1735,14 +1758,9 @@ class Sales extends Secure_Controller
                 $this->dinner_table->release($dinner_table);
             }
 
-            if ($sale_type == SALE_TYPE_WORK_ORDER) {
-                $this->sale->update_sale_status($saleId, CANCELED);
-            } else {
-                $this->sale->delete($saleId);
+            if ($sale_type != SALE_TYPE_WORK_ORDER) {
                 $this->session->set('sale_id', NEW_ENTRY);
             }
-        } else {
-            $this->sale_lib->remove_temp_items();
         }
 
         $this->sale_lib->clear_all();

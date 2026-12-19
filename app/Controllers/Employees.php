@@ -256,7 +256,7 @@ class Employees extends Persons
             if (!$isAdmin) {
                 $currentGrantIds = array_values(array_filter(
                     $currentGrantIds,
-                    fn ($permissionId) => $this->employee->has_grant($permissionId, $currentUser->person_id)
+                    fn ($permissionId): bool => $this->employee->has_grant($permissionId, $currentUser->person_id)
                 ));
             }
         }

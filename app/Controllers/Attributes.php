@@ -13,7 +13,7 @@ require_once('Secure_Controller.php');
  */
 class Attributes extends Secure_Controller
 {
-    private Attribute $attribute;
+    private readonly Attribute $attribute;
 
     public function __construct()
     {
@@ -145,7 +145,7 @@ class Attributes extends Secure_Controller
                 $definition_values = null;
             }
 
-            if (!is_array($definition_values) || array_filter($definition_values, static fn ($value) => !is_string($value)) !== []) {
+            if (!is_array($definition_values) || array_filter($definition_values, static fn ($value): bool => !is_string($value)) !== []) {
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),

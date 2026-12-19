@@ -53,7 +53,7 @@ class ConvertToCI4 extends Migration
         } else {
             // No key at all: provision a fresh one (single atomic write), then
             // drop the incidental pre-write backup left behind by the rotation.
-            rotateEncryptionKey(null);
+            rotateEncryptionKey();
             removeBackup();
         }
     }

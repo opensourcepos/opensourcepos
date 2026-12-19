@@ -15,8 +15,8 @@ use stdClass;
  */
 class MailchimpLibrary
 {
-    private MailchimpConnector $connector;
-    private array $settings;
+    private readonly MailchimpConnector $connector;
+    private readonly array $settings;
 
     public function __construct(array $settings = [])
     {

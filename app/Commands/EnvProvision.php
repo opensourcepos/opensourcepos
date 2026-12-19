@@ -136,7 +136,7 @@ class EnvProvision extends BaseCommand
     {
         try {
             $appConfig = model('Appconfig');
-        } catch (Exception $e) {
+        } catch (Exception) {
             return false;
         }
 
@@ -145,7 +145,7 @@ class EnvProvision extends BaseCommand
                 if ($appConfig->get_value($col) !== '') {
                     return true;
                 }
-            } catch (Exception $e) {
+            } catch (Exception) {
                 return false;
             }
         }

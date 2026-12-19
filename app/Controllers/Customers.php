@@ -13,9 +13,9 @@ use stdClass;
 
 class Customers extends Persons
 {
-    private Customer_rewards $customer_rewards;
-    private Customer $customer;
-    private Tax_code $tax_code;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Customer $customer;
+    private readonly Tax_code $tax_code;
     private array $config;
 
     public function __construct()

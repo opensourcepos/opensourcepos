@@ -22,7 +22,7 @@ use Throwable;
  */
 class WebhookController extends BaseController
 {
-    private WhatsAppPlugin $plugin;
+    private readonly WhatsAppPlugin $plugin;
 
     public function __construct()
     {

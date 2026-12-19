@@ -330,7 +330,7 @@ class Item extends Model
         $hasTransDateRange = !empty($filters['start_date']) && !empty($filters['end_date']);
         $rangeStart = $hasTransDateRange ? ($dateFormatEnabled ? $filters['start_date'] : rawurldecode($filters['start_date'])) : null;
         $rangeEnd = $hasTransDateRange ? ($dateFormatEnabled ? $filters['end_date'] : rawurldecode($filters['end_date'])) : null;
-        $applyTransDateRange = function ($builder) use ($hasTransDateRange, $dateFormatEnabled, $rangeStart, $rangeEnd) {
+        $applyTransDateRange = function ($builder) use ($hasTransDateRange, $dateFormatEnabled, $rangeStart, $rangeEnd): void {
             if (!$hasTransDateRange) {
                 return;
             }
@@ -341,7 +341,7 @@ class Item extends Model
             $builder->groupEnd();
         };
 
-        $definitionIds = array_map('intval', $filters['definition_ids']);
+        $definitionIds = array_map(intval(...), $filters['definition_ids']);
         $attributesEnabled = count($filters['definition_ids']) > 0;
         $customAttributeSearch = $attributesEnabled && $filters['search_custom'] && !empty($search);
 
@@ -417,7 +417,7 @@ class Item extends Model
         $idBuilder->where('items.deleted', $filters['is_deleted']);
 
         if ($filters['empty_upc']) {
-            $idBuilder->where('item_number', null);
+            $idBuilder->where('item_number');
         }
         if ($filters['low_inventory'] && $filters['stock_location_id'] > -1) {
             $idBuilder->where('item_quantities.quantity <=', new RawSql('items.reorder_level'));
@@ -1107,9 +1107,7 @@ class Item extends Model
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
 
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
@@ -1208,9 +1206,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $this->get_search_suggestion_label($row)];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }
@@ -1303,9 +1299,7 @@ class Item extends Model
 
             foreach ($builder->get()->getResult() as $row) {
                 $entry = ['value' => $row->item_id, 'label' => $row->name];
-                if (!array_walk($suggestions, function ($value, $label) use ($entry) {
-                    return $entry['label'] != $label;
-                })) {
+                if (!array_walk($suggestions, fn ($value, $label): bool => $entry['label'] != $label)) {
                     $suggestions[] = $entry;
                 }
             }

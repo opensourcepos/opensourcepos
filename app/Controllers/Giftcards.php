@@ -8,7 +8,7 @@ use Config\OSPOS;
 
 class Giftcards extends Secure_Controller
 {
-    private Giftcard $giftcard;
+    private readonly Giftcard $giftcard;
 
     public function __construct()
     {

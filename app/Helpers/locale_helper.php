@@ -452,7 +452,7 @@ function parse_decimals(string $number, ?int $decimals = null): mixed
         }
 
         return (float) $localeSafeNumber;
-    } catch (Exception $e) {
+    } catch (Exception) {
         return false;
     }
 }
@@ -604,7 +604,7 @@ function valid_decimal(string $decimal): bool
 
 function encode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurlencode($value);
     });
 
@@ -613,7 +613,7 @@ function encode_array(array $data): array
 
 function decode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurldecode($value);
     });
 

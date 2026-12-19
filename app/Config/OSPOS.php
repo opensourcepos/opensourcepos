@@ -16,7 +16,7 @@ class OSPOS extends BaseConfig
 {
     public array $settings = [];
     public string $commit_sha1 = 'dev';
-    private CacheInterface $cache;
+    private readonly CacheInterface $cache;
 
     public function __construct()
     {
@@ -48,7 +48,7 @@ class OSPOS extends BaseConfig
                 $this->settings[$app_config->key] = $app_config->value;
             }
             $this->cache->save('settings', encode_array($this->settings));
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             $this->settings = $this->getDefaultSettings();
         }
     }

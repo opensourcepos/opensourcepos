@@ -7,7 +7,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Expenses_categories extends Secure_Controller
 {
-    private Expense_category $expense_category;
+    private readonly Expense_category $expense_category;
 
     public function __construct()
     {

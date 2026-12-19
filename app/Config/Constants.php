@@ -146,6 +146,8 @@ const SALE_TYPE_WORK_ORDER = 2;
 const SALE_TYPE_QUOTE = 3;
 const SALE_TYPE_RETURN = 4;
 
+const SALE_DOCUMENT_TYPES = ['invoice', 'quote', 'work_order', 'receipt'];
+
 const PERCENT = 0;
 const FIXED = 1;
 

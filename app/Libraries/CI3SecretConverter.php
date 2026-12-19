@@ -37,11 +37,9 @@ class CI3SecretConverter
         'smtp_pass',
     ];
 
-    private ?Appconfig $model;
-
-    public function __construct(?Appconfig $model = null)
-    {
-        $this->model = $model;
+    public function __construct(
+        private ?Appconfig $model = null,
+    ) {
     }
 
     /**
@@ -58,7 +56,7 @@ class CI3SecretConverter
 
         $result = [];
         foreach (self::LEGACY_KEYS as $col) {
-            $value = (string) $appConfig->get_value($col);
+            $value = $appConfig->get_value($col);
             $result[$col] = $value === '' ? '' : $encrypter->decrypt($value);
         }
 
@@ -155,9 +153,7 @@ class CI3SecretConverter
 
     private function resolveModel(): Appconfig
     {
-        if ($this->model === null) {
-            $this->model = model(Appconfig::class);
-        }
+        $this->model ??= model(Appconfig::class);
 
         return $this->model;
     }

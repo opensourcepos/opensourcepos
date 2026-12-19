@@ -93,7 +93,7 @@ class Token_lib
 
         return preg_replace_callback(
             '/%([a-zA-Z%])/',
-            function ($match) use ($formatter, $dateTime) {
+            function (array $match) use ($formatter, $dateTime): string {
                 $formatChar = $match[1];
 
                 if ($formatChar === '%') {
@@ -176,8 +176,7 @@ class Token_lib
             foreach ($barcodeFormats as $barcodeFormat) {
                 $parsedResults = $this->parse($itemIdOrNumberOrItemKitOrReceipt, $barcodeFormat, $barcodeTokens);
                 $quantity = (isset($parsedResults['W'])) ? (int) $parsedResults['W'] / 1000 : 1;
-                $itemIdOrNumberOrItemKitOrReceipt = (isset($parsedResults['I'])) ?
-                    $parsedResults['I'] : $itemIdOrNumberOrItemKitOrReceipt;
+                $itemIdOrNumberOrItemKitOrReceipt = $parsedResults['I'] ?? $itemIdOrNumberOrItemKitOrReceipt;
                 $price = (isset($parsedResults['P'])) ? (float) $parsedResults['P'] : null;
             }
         } else {
@@ -230,7 +229,7 @@ class Token_lib
         }
     }
 
-    private function resolve_token($token_code, array $tokens = [], bool $save = true): string
+    private function resolve_token(int|string $token_code, array $tokens = [], bool $save = true): string
     {
         foreach (array_merge($tokens, Token::get_tokens()) as $token) {
             if ($token->token_id() == $token_code) {

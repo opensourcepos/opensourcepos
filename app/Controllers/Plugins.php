@@ -10,7 +10,7 @@ use Throwable;
 
 class Plugins extends Secure_Controller
 {
-    private PluginManager $pluginManager;
+    private readonly PluginManager $pluginManager;
 
     public function __construct()
     {
@@ -39,11 +39,9 @@ class Plugins extends Secure_Controller
         $pluginData = $this->buildPluginDataArray();
 
         if ($search !== '') {
-            $pluginData = array_values(array_filter($pluginData, static function (array $p) use ($search): bool {
-                return str_contains(strtolower($p['name']), $search)
-                    || str_contains(strtolower($p['description']), $search)
-                    || str_contains(strtolower($p['id']), $search);
-            }));
+            $pluginData = array_values(array_filter($pluginData, static fn (array $p): bool => str_contains(strtolower($p['name']), $search)
+                || str_contains(strtolower($p['description']), $search)
+                || str_contains(strtolower($p['id']), $search)));
         }
 
         $total = count($pluginData);
@@ -56,7 +54,7 @@ class Plugins extends Secure_Controller
 
         $pluginData = $limit > 0 ? array_slice($pluginData, $offset, $limit) : array_slice($pluginData, $offset);
 
-        return $this->response->setJSON(['total' => $total, 'rows' => array_map('getPluginDataRow', $pluginData)]);
+        return $this->response->setJSON(['total' => $total, 'rows' => array_map(getPluginDataRow(...), $pluginData)]);
     }
 
     public function getRow(string $pluginId): ResponseInterface
