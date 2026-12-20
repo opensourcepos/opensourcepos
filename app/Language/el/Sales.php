@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Λογαριασμός #',
     'add_payment'                       => 'Προσθήκη Πληρωμής',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Έκπτωση',
     'customer_email'                    => 'Διεύθυνση ηλεκτρονικού ταχυδρομείου',
     'customer_location'                 => 'Τοποθεσία',
-    'customer_mailchimp_status'         => 'Κατάσταση Mailchimp',
     'customer_optional'                 => '(Απαραίτητο για πληρωμές επί Πιστώσει)',
     'customer_required'                 => '(Απαραίτητο)',
     'customer_total'                    => 'Σύνολο',

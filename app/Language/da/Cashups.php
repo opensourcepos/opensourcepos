@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Beløb',
     'amount_number'              => 'Beløbet skal være et tal',

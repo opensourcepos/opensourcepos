@@ -117,7 +117,7 @@ if (isset($error_message)) {
             <?php
             $invoice_columns = 6;
             if ($include_hsn) {
-                $invoice_columns += 1;    // TODO: $invoice_columns++; ?
+                $invoice_columns += 1;
             ?>
                 <th><?= lang('Sales.hsn') ?></th>
             <?php } ?>
@@ -127,7 +127,7 @@ if (isset($error_message)) {
             <th><?= lang('Sales.discount') ?></th>
             <?php
             if ($discount > 0) {
-                $invoice_columns += 1;    // TODO: $invoice_columns++; ?
+                $invoice_columns += 1;
             ?>
                 <th><?= lang('Sales.customer_discount') ?></th>
             <?php } ?>
@@ -135,8 +135,8 @@ if (isset($error_message)) {
         </tr>
 
         <?php
-        foreach ($cart as $line => $item) {
-            if ($item['print_option'] == PRINT_YES) {    // TODO: === ?
+        foreach ($cart as $item) {
+            if ($item['print_option'] == PRINT_YES) {
         ?>
                 <tr class="item-row">
                     <td><?= esc($item['item_number']) ?></td>
@@ -158,7 +158,7 @@ if (isset($error_message)) {
                         <td class="item-description" colspan="<?= $invoice_columns - 2 ?>">
                             <?= esc($item['description']) ?>
                         </td>
-                        <td style="text-align: center;"><?= esc($item['serialnumber'])    // TODO: serialnumber does not meet naming conventions for this project ?></td>
+                        <td style="text-align: center;"><?= esc($item['serialnumber']) ?></td>
                     </tr>
         <?php
                 }
@@ -176,7 +176,7 @@ if (isset($error_message)) {
             <td class="total-value" id="subtotal"><?= to_currency($subtotal) ?></td>
         </tr>
 
-        <?php foreach ($taxes as $tax_group_index => $tax) { ?>
+        <?php foreach ($taxes as $tax) { ?>
             <tr>
                 <td colspan="<?= $invoice_columns - 3 ?>" class="blank"> </td>
                 <td colspan="2" class="total-line"><?= (float)$tax['tax_rate'] . '% ' . esc($tax['tax_group']) ?></td>
@@ -193,7 +193,7 @@ if (isset($error_message)) {
         <?php
         $only_sale_check = false;
         $show_giftcard_remainder = false;
-        foreach ($payments as $payment_id => $payment) {
+        foreach ($payments as $payment) {
             $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
             $splitpayment = explode(':', $payment['payment_type']);
             $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');

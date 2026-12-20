@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Адрес на компанията',
     'address_required'                          => 'Адресът на компанията е задължително поле.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => '',
     'info_configuration'                        => '',
     'input_groups'                              => '',
-    'integrations'                              => '',
-    'integrations_configuration'                => '',
     'invoice'                                   => '',
     'invoice_configuration'                     => '',
     'invoice_default_comments'                  => '',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => '',
     'login_form'                                => '',
     'logout'                                    => '',
-    'mailchimp'                                 => 'Mailchimp',
-    'mailchimp_api_key'                         => '',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => '',
-    'mailchimp_key_successfully'                => '',
-    'mailchimp_key_unsuccessfully'              => '',
-    'mailchimp_lists'                           => '',
-    'mailchimp_tooltip'                         => '',
     'mailpath_invalid'                          => 'Невалиден път до sendmail. Разрешени са само букви, цифри, тирета, долни черти, наклонени черти, обратни наклонени черти, двоеточия, интервали и точки.',
     'message'                                   => '',
     'message_configuration'                     => '',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => '',
     'receipt'                                   => '',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => '',
     'receipt_default'                           => '',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all_time'                         => 'За все время',
     'apply'                            => 'Применить',

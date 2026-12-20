@@ -43,11 +43,11 @@ body:
       description: What version are you currently running?
       options:
         - development (unreleased)
+        - OpenSourcePOS 3.4.4
         - OpenSourcePOS 3.4.3
         - OpenSourcePOS 3.4.2
         - OpenSourcePOS 3.4.1
         - OpenSourcePOS 3.4.0
-        - OpenSourcePOS 3.3.9
         - Older version (specify in description)
       default: 0
     validations:

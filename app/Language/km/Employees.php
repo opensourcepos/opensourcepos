@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'ព៌តមាន',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'អ្នកមិនអាចលុប គណនីសាកល្បង បានទេ។',
     'error_grant_change_disallowed'         => 'ការផ្លាស់ប្តូរលក្ខណៈប្រadministrative ត្រូវបានគ្របដណ្តប់ក្នុងលក្ខណៈពិសេស។',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'ការផ្លាស់ប្តូរលេខសម្ងាត់ត្រូវបានគ្របដណ្តប់ក្នុងលក្ខណៈពិសេស។',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'អ្នកមិនអាចកែប្រែ គណនីសាកល្បងបានទេ។',

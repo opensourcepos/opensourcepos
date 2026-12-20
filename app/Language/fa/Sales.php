@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'حساب #',
     'add_payment'                       => 'افزودن پرداخت',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'تخفیف',
     'customer_email'                    => 'پست الکترونیک',
     'customer_location'                 => 'محل',
-    'customer_mailchimp_status'         => 'وضعیت Mailchimp',
     'customer_optional'                 => '(مورد نیاز برای پرداخت مقررات)',
     'customer_required'                 => '(ضروری)',
     'customer_total'                    => 'جمع',

@@ -1,14 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
+use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use App\Models\Employee;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class EmployeeTest extends CIUnitTestCase
+final class EmployeeTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -18,7 +20,7 @@ class EmployeeTest extends CIUnitTestCase
     protected $migrateOnce = true;
     protected $seedOnce    = true;
     protected $refresh     = false;
-    protected $namespace    = 'App';
+    protected $namespace   = 'App';
 
     protected function setUp(): void
     {
@@ -57,103 +59,110 @@ class EmployeeTest extends CIUnitTestCase
             ->getMock();
 
         $employeeModel->method('has_grant')
-            ->willReturnCallback(function($permissionId, $personId) {
-                return $permissionId !== 'config';
-            });
+            ->willReturnCallback(fn(?string $permissionId, ?int $personId): bool => $permissionId !== 'config');
 
         $result = $employeeModel->isAdmin(3);
 
         $this->assertFalse($result);
     }
 
-    public function testCanModifyEmployeeReturnsTrueForOwnAccount(): void
+    public function testCanModifyEmployee_AcceptsOwnAccount(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturn(false);
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(1, 1);
-
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee($personId, $personId));
     }
 
-    public function testCanModifyEmployeeReturnsTrueForOwnAdminAccount(): void
+    public function testCanModifyEmployee_AcceptsOwnAdminAccount(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturn(true);
-
-        $result = $employeeModel->canModifyEmployee(1, 1);
-
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee(1, 1));
     }
 
-    public function testCanModifyEmployeeReturnsFalseWhenNonAdminModifiesAdmin(): void
+    public function testCanModifyEmployee_RejectsNonAdminModifyingAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturnCallback(function($personId) {
-                return $personId === 1;
-            });
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(1, 2);
-
-        $this->assertFalse($result);
+        $this->assertFalse($employeeModel->canModifyEmployee(1, $personId));
     }
 
-    public function testCanModifyEmployeeReturnsTrueWhenAdminModifiesNonAdmin(): void
+    public function testCanModifyEmployee_AcceptsAdminModifyingNonAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturnCallback(function($personId) {
-                return $personId === 1;
-            });
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(2, 1);
-
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee($personId, 1));
     }
 
-    public function testCanModifyEmployeeReturnsTrueWhenNonAdminModifiesNonAdmin(): void
+    public function testCanModifyEmployee_AcceptsEquallyPrivilegedNonAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturn(false);
+        $grants = [
+            ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ['permission_id' => 'customers', 'menu_group' => 'home'],
+        ];
 
-        $result = $employeeModel->canModifyEmployee(2, 3);
+        $currentPersonId = $this->createEmployee(grants: $grants);
+        $targetPersonId  = $this->createEmployee(grants: $grants);
 
-        $this->assertTrue($result);
+        $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
     }
 
-    public function testCanModifyEmployeeReturnsFalseForNonAdminEditingAdmin(): void
+    public function testCanModifyEmployee_AcceptsLessPrivilegedNonAdmin(): void
     {
-        $employeeModel = $this->getMockBuilder(Employee::class)
-            ->onlyMethods(['isAdmin'])
-            ->getMock();
+        $employeeModel = model(Employee::class);
 
-        $employeeModel->method('isAdmin')
-            ->willReturnCallback(function($personId) {
-                return $personId === 1;
-            });
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
 
-        $result = $employeeModel->canModifyEmployee(1, 2);
+        $this->assertTrue($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
+    }
 
-        $this->assertFalse($result);
+    public function testCanModifyEmployee_RejectsMorePrivilegedNonAdmin(): void
+    {
+        $employeeModel = model(Employee::class);
+
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+
+        $this->assertFalse($employeeModel->canModifyEmployee($targetPersonId, $currentPersonId));
     }
 
     public function testHasGrantReturnsTrueForActualGrant(): void
@@ -180,7 +189,7 @@ class EmployeeTest extends CIUnitTestCase
             first_name: 'Grant',
             last_name:  'Tester',
             grants: [
-                ['permission_id' => 'customers', 'menu_group' => 'home']
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
             ],
         );
 
@@ -215,7 +224,7 @@ class EmployeeTest extends CIUnitTestCase
                 first_name: 'Rejected',
                 last_name:  'Tester',
                 grants: [
-                    ['permission_id' => 'customers', 'menu_group' => 'home']
+                    ['permission_id' => 'customers', 'menu_group' => 'home'],
                 ],
             );
 
@@ -233,7 +242,7 @@ class EmployeeTest extends CIUnitTestCase
             first_name: 'Grant',
             last_name:  'Tester',
             grants: [
-                ['permission_id' => 'customers', 'menu_group' => 'home']
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
             ],
         );
 
@@ -254,10 +263,10 @@ class EmployeeTest extends CIUnitTestCase
             first_name: 'Granted',
             last_name:  'Tester',
             grants: [
-                ['permission_id' => 'customers', 'menu_group' => 'home']
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
             ],
         );
 
-        $this->assertTrue((bool) $result);
+        $this->assertTrue($result);
     }
 }

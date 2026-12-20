@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => '',
     'add_payment'                       => 'Dodaj plaćanje',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Popust',
     'customer_email'                    => 'e-mail kupca',
     'customer_location'                 => 'Mjesto kupca',
-    'customer_mailchimp_status'         => '',
     'customer_optional'                 => '',
     'customer_required'                 => '',
     'customer_total'                    => '',

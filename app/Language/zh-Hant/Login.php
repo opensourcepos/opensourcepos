@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => '我不是機器人。',
     'go'                            => '登入',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => '密碼',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => '嘗試次數過多。請稍候片刻後再試一次。',
     'username'                      => '帳號',

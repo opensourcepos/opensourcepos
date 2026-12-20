@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'su'        => 'Du',
     'mo'        => 'Lu',
@@ -32,7 +34,7 @@ return [
     'aug'       => 'Aug',
     'sep'       => 'Sep',
     'oct'       => 'Oct',
-    'nov'       => 'Nov',
+    'nov'       => 'Noi',
     'dec'       => 'Dec',
     'january'   => 'Ianuarie',
     'february'  => 'Februarie',

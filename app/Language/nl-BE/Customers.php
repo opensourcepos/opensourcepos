@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Btwnummer',
     'account_number_duplicate'      => 'Deze VAT nummer is reeds aanwezig in de database.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Werknemer',
     'error_adding_updating'         => 'Fout bij het toevoegen/bewerken van een klant.',
     'import_items_csv'              => 'Importeer klanten vanuit een CSV bestand',
-    'mailchimp_activity_click'      => 'Email klik',
-    'mailchimp_activity_lastopen'   => 'Laatst geopende email',
-    'mailchimp_activity_open'       => '',
-    'mailchimp_activity_total'      => 'Email verstuurd',
-    'mailchimp_activity_unopen'     => 'Email ongeopend',
-    'mailchimp_email_client'        => '',
-    'mailchimp_info'                => '',
-    'mailchimp_member_rating'       => 'Waardering',
-    'mailchimp_status'              => '',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Max. uitgegeven',
     'min'                           => 'Min. uitgegeven',
     'new'                           => 'Nieuwe Klant',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'Информация',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Не може да изтриете Пробният Администратор.',
     'error_grant_change_disallowed'         => 'Промените на правата са заключени в това демо.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Промените на пароли са заключени в това демо.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Не може да промените Пробният Администратор.',

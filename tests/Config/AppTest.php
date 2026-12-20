@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Config;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\App;
 
-class AppTest extends CIUnitTestCase
+final class AppTest extends CIUnitTestCase
 {
     protected function setUp(): void
     {
@@ -39,7 +41,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'example.com';
         $host = $method->invoke($app);
@@ -60,7 +61,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
         $host = $method->invoke($app);
@@ -84,7 +84,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
         $host = $method->invoke($app);
@@ -111,7 +110,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
         $method->invoke($app);
@@ -127,7 +125,6 @@ class AppTest extends CIUnitTestCase
 
         $reflection = new \ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
-        $method->setAccessible(true);
 
         unset($_SERVER['HTTP_HOST']);
         $host = $method->invoke($app);

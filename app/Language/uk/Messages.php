@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'first_name'            => 'Ім\'я',
     'last_name'             => 'Прізвище',

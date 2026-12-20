@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'Nusu Chini',
     'half_even'  => 'Nusu Shufwa',

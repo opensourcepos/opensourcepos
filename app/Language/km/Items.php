@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => "ស្តុក\u{200b} សំរាប់បន្ថែម រឺក៏ដកទំនិញ។",
     'allow_alt_description'              => 'យល់ព្រម ចំពោះការពិព៌ណនា ផ្សេងទៀត',

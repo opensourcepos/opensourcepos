@@ -56,6 +56,7 @@ if (isset($error_message)) {
 <?= view('partial/print_receipt', ['print_after_sale' => $print_after_sale, 'selected_printer' => 'invoice_printer']) ?>
 
 <div class="print_hide" id="control_buttons" style="text-align: right;">
+    <?= pluginContent('sales_invoice_buttons', ['saleId' => $sale_id_num]) ?>
     <a href="javascript:printdoc();">
         <div class="btn btn-info btn-sm" id="show_print_button"><?= '<span class="glyphicon glyphicon-print">&nbsp;</span>' . lang('Common.print') ?></div>
     </a>
@@ -135,7 +136,7 @@ if ($include_hsn) {
         </tr>
 
         <?php
-        foreach ($cart as $line => $item) {
+        foreach ($cart as $item) {
             if ($item['print_option'] == PRINT_YES) {
                 ?>
                 <tr class="item-row">
@@ -155,7 +156,7 @@ if ($include_hsn) {
                 <?php if ($item['is_serialized']) { ?>
                     <tr class="item-row">
                         <td class="item-description" colspan="<?= $invoice_columns - 1 ?>"></td>
-                        <td style="text-align: center;"><?= esc($item['serialnumber'])    // TODO: `serialnumber` does not match variable naming conventions for this project.  Should be `serialNumber`?></td>
+                        <td style="text-align: center;"><?= esc($item['serialnumber']) ?></td>
                     </tr>
         <?php
                 }
@@ -173,7 +174,7 @@ if ($include_hsn) {
             <td class="total-value" id="subtotal"><?= to_currency($subtotal) ?></td>
         </tr>
 
-        <?php foreach ($taxes as $tax_group_index => $tax) { ?>
+        <?php foreach ($taxes as $tax) { ?>
             <tr>
                 <td colspan="<?= $invoice_columns - 3 ?>" class="blank"> </td>
                 <td colspan="2" class="total-line"><?= (float)$tax['tax_rate'] . '% ' . esc($tax['tax_group']) ?></td>
@@ -190,9 +191,9 @@ if ($include_hsn) {
         <?php
 $only_sale_check = false;
 $show_giftcard_remainder = false;
-foreach ($payments as $payment_id => $payment) {
+foreach ($payments as $payment) {
     $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
-    $splitpayment = explode(':', $payment['payment_type']);    // TODO: $splitpayment does not meet variable naming standards for this project
+    $splitpayment = explode(':', $payment['payment_type']);
     $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');
     ?>
             <tr>

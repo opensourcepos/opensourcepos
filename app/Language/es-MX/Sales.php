@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Cuenta #',
     'add_payment'                       => 'Agregar Pago',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Descuento',
     'customer_email'                    => 'Correo electrónico',
     'customer_location'                 => 'Ubicación',
-    'customer_mailchimp_status'         => 'Estado de MailChimp',
     'customer_optional'                 => '(Obligatorio para pagos vencidos)',
     'customer_required'                 => '(Obligatorio)',
     'customer_total'                    => '',

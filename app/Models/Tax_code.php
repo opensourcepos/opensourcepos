@@ -21,7 +21,7 @@ class Tax_code extends Model
         'tax_code_name',
         'city',
         'state',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -32,7 +32,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
         $builder->where('tax_code', $tax_code);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: this should be === since getNumRows returns an int
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -61,22 +61,21 @@ class Tax_code extends Model
 
         if ($tax_code_id != null && $query->getNumRows() === 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object
-            $tax_code_obj = new stdClass();
-
-            // Get all the fields from the table
-            foreach ($this->db->getFieldNames('tax_codes') as $field) {
-                $tax_code_obj->$field = null;
-            }
-            return $tax_code_obj;
         }
+        // Get empty base parent object
+        $tax_code_obj = new stdClass();
+
+        // Get all the fields from the table
+        foreach ($this->db->getFieldNames('tax_codes') as $field) {
+            $tax_code_obj->{$field} = null;
+        }
+        return $tax_code_obj;
     }
 
     /**
      *  Returns all rows from the table
      */
-    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface    // TODO: $no_deleted should be something like $is_deleted and flip the logic.
+    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface
     {
         $builder = $this->db->table('tax_codes');
         if ($no_deleted) {
@@ -112,7 +111,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
 
         if (!$this->exists($tax_code_data['tax_code'])) {
-            if ($builder->insert($tax_code_data)) {    // TODO: this should be refactored to return $builder->insert($tax_code_data); in the same way that $builder->update() below is the return.  Look for this in the other save functions as well.
+            if ($builder->insert($tax_code_data)) {
                 return true;
             }
             return false;
@@ -126,20 +125,20 @@ class Tax_code extends Model
     /**
      * Saves changes to the tax codes table
      */
-    public function save_tax_codes(array $array_save): bool    // TODO: Need to rename $array_save to probably $tax_codes
+    public function save_tax_codes(array $array_save): bool
     {
         $this->db->transStart();
 
         $not_to_delete = [];
 
-        foreach ($array_save as $key => $value) {
+        foreach ($array_save as $value) {
             // Save or update
             $tax_code_data = [
                 'tax_code'      => $value['tax_code'],
                 'tax_code_name' => $value['tax_code_name'],
                 'city'          => $value['city'],
                 'state'         => $value['state'],
-                'deleted'       => '0'
+                'deleted'       => '0',
             ];
             $this->save($tax_code_data);
             $not_to_delete[] = $tax_code_data['tax_code'];
@@ -148,7 +147,7 @@ class Tax_code extends Model
         // All entries not available in post will be deleted now
         $deleted_tax_codes = $this->get_all()->getResultArray();
 
-        foreach ($deleted_tax_codes as $key => $tax_code_data) {
+        foreach ($deleted_tax_codes as $tax_code_data) {
             if (!in_array($tax_code_data['tax_code'], $not_to_delete)) {
                 $this->delete($tax_code_data['tax_code']);
             }
@@ -244,7 +243,7 @@ class Tax_code extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow()->tax_code_id;
         }
 
@@ -255,18 +254,12 @@ class Tax_code extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: this should be ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow()->tax_code_id;
-        } else {
-            return $config['default_tax_code'];
         }
+        return $config['default_tax_code'];
     }
 
-    /**
-     * @param string $search
-     * @param int $limit
-     * @return array
-     */
     public function get_tax_codes_search_suggestions(string $search, int $limit = 25): array
     {
         $suggestions = [];
@@ -305,8 +298,8 @@ class Tax_code extends Model
                 'tax_code_name' => '',
                 'city'          => '',
                 'state'         => '',
-                'deleted'       => 0
-            ]
+                'deleted'       => 0,
+            ],
         ];
     }
 }

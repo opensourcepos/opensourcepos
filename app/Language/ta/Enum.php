@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'பாதி வரை குறைத்து தோரயமாக்கு',
     'half_even'  => 'பாதியை இரட்டைப்படை நோக்கி தோரயமாக்கு',

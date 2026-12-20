@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'میزان',
     'amount_number'              => 'مقدار باید یک عدد باشد',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => '',
     'go'                            => '',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => '',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => '',
     'username'                      => '',

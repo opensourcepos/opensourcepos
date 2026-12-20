@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'No soy un robot.',
     'go'                            => 'Ir',
@@ -8,7 +10,7 @@ return [
     'initialize'                    => 'Inicializar',
     'invalid_gcaptcha'              => 'Por favor verifique si usted no es un robot.',
     'invalid_installation'          => 'La instalación no es correcta, comprueba el fichero php.ini.',
-    'invalid_username_and_password' => 'Usuario y/o Contraseña no validos.',
+    'invalid_username_and_password' => 'Usuario y/o contraseña no válidos.',
     'login'                         => 'Iniciar Sesión',
     'logout'                        => 'Cerrar sesión',
     'migrating_database'            => 'Migrando base de datos',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => 'Migración de base de datos requerida',
     'migration_running'             => 'Ejecutando migraciones de base de datos...',
     'password'                      => 'Contraseña',
+    'required_password'             => '',
     'required_username'             => 'El campo de nombre de usuario es obligatorio.',
     'too_many_attempts'             => 'Demasiados intentos. Por favor, espere un momento e inténtelo de nuevo.',
     'username'                      => 'Usuario',

@@ -9,7 +9,7 @@ class Summary_payments extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function _get_data_columns(): array
     {
         return [
             ['trans_group'    => lang('Reports.trans_group')],
@@ -18,17 +18,12 @@ class Summary_payments extends Summary_report
             ['trans_amount'   => lang('Reports.trans_amount')],
             ['trans_payments' => lang('Reports.trans_payments')],
             ['trans_refunded' => lang('Reports.trans_refunded')],
-            ['trans_due'      => lang('Reports.trans_due')]
+            ['trans_due'      => lang('Reports.trans_due')],
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
-        $cash_payment = lang('Sales.cash');    // TODO: This is never used.  Should it be?
         $config = config(OSPOS::class)->settings;
 
         $separator[] = [
@@ -38,12 +33,11 @@ class Summary_payments extends Summary_report
             'trans_amount'   => '',
             'trans_payments' => '',
             'trans_refunded' => '',
-            'trans_due'      => ''
+            'trans_due'      => '',
         ];
 
-        $where = '';    // TODO: Duplicated code
+        $where = '';
 
-        // TODO: this needs to be converted to ternary notation
         if (empty($config['date_or_time_format'])) {
             $where .= 'DATE(sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']);
         } else {
@@ -52,11 +46,11 @@ class Summary_payments extends Summary_report
 
         $this->create_summary_payments_temp_tables($where);
 
-        $select = '\'' . lang('Reports.trans_sales') . '\' AS trans_group, ';
-        $select .= '(CASE sale_type WHEN ' . SALE_TYPE_POS . ' THEN \'' . lang('Reports.code_pos')
-            . '\' WHEN ' . SALE_TYPE_INVOICE . ' THEN \'' . lang('Sales.invoice')
-            . '\' WHEN ' . SALE_TYPE_RETURN . ' THEN \'' . lang('Sales.return')
-            . '\' END) AS trans_type, ';
+        $select = "'" . lang('Reports.trans_sales') . "' AS trans_group, ";
+        $select .= '(CASE sale_type WHEN ' . SALE_TYPE_POS . " THEN '" . lang('Reports.code_pos')
+            . "' WHEN " . SALE_TYPE_INVOICE . " THEN '" . lang('Sales.invoice')
+            . "' WHEN " . SALE_TYPE_RETURN . " THEN '" . lang('Sales.return')
+            . "' END) AS trans_type, ";
         $select .= 'COUNT(sales.sale_id) AS trans_sales, ';
         $select .= 'SUM(sumpay_items.trans_amount) AS trans_amount, ';
         $select .= 'IFNULL(SUM(sumpay_payments.total_payments),0) AS trans_payments, ';
@@ -75,14 +69,14 @@ class Summary_payments extends Summary_report
         $sales = $builder->get()->getResultArray();
 
         // At this point in time refunds are assumed to be cash refunds.
-        $total_cash_refund = 0;
-        foreach ($sales as $key => $sale_summary) {
-            if ($sale_summary['trans_refunded'] <> 0) {
-                $total_cash_refund += $sale_summary['trans_refunded'];
+        $totalCashRefund = 0;
+        foreach ($sales as $key => $saleSummary) {
+            if ($saleSummary['trans_refunded'] <> 0) {
+                $totalCashRefund += $saleSummary['trans_refunded'];
             }
         }
 
-        $select = '\'' . lang('Reports.trans_payments') . '\' AS trans_group, ';
+        $select = "'" . lang('Reports.trans_payments') . "' AS trans_group, ";
         $select .= 'sales_payments.payment_type as trans_type, ';
         $select .= 'COUNT(sales.sale_id) AS trans_sales, ';
         $select .= 'SUM(payment_amount - cash_refund) AS trans_amount,';
@@ -101,44 +95,39 @@ class Summary_payments extends Summary_report
         $payments = $builder->get()->getResultArray();
 
         // Consider Gift Card as only one type of payment and do not show "Gift Card: 1, Gift Card: 2, etc." in the total
-        $gift_card_count = 0;
-        $gift_card_amount = 0;
+        $giftCardCount = 0;
+        $giftCardAmount = 0;
         foreach ($payments as $key => $payment) {
             if (str_contains($payment['trans_type'], lang('Sales.giftcard'))) {
-                $gift_card_count += $payment['trans_sales'];
-                $gift_card_amount += $payment['trans_amount'];
+                $giftCardCount += $payment['trans_sales'];
+                $giftCardAmount += $payment['trans_amount'];
 
                 // Remove the "Gift Card: 1", "Gift Card: 2", etc. payment string
                 unset($payments[$key]);
             }
         }
 
-        if ($gift_card_count > 0) {
+        if ($giftCardCount > 0) {
             $payments[] = [
                 'trans_group'    => lang('Reports.trans_payments'),
                 'trans_type'     => lang('Sales.giftcard'),
-                'trans_sales'    => $gift_card_count,
-                'trans_amount'   => $gift_card_amount,
-                'trans_payments' => $gift_card_amount,
+                'trans_sales'    => $giftCardCount,
+                'trans_amount'   => $giftCardAmount,
+                'trans_payments' => $giftCardAmount,
                 'trans_refunded' => 0,
-                'trans_due'      => 0
+                'trans_due'      => 0,
             ];
         }
 
         return array_merge($sales, $separator, $payments);
     }
 
-    /**
-     * @param string $where
-     * @return void
-     */
     protected function create_summary_payments_temp_tables(string $where): void
     {
-        // TODO: convert to using QueryBuilder. Use App/Models/Reports/Summary_taxes.php getData() as a reference template
         $decimals = totals_decimals();
 
         $trans_amount = 'SUM(CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
+            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
             . ' ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END) AS trans_amount';
 
         $this->db->query(

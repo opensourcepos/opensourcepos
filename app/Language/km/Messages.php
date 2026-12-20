@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'first_name'            => 'នាមត្រកូល',
     'last_name'             => 'ឈ្មោះ',

@@ -6,10 +6,8 @@ use App\Models\Employee;
 use App\Models\Module;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
-use CodeIgniter\Model;
 use CodeIgniter\Session\Session;
 use Config\OSPOS;
-use Config\Services;
 
 /**
  * Controllers that are considered secure extend Secure_Controller, optionally a $module_id can
@@ -19,7 +17,6 @@ use Config\Services;
  * @property module module
  * @property array global_view_data
  * @property session session
- *
  */
 class Secure_Controller extends BaseController
 {
@@ -33,14 +30,12 @@ class Secure_Controller extends BaseController
         $this->employee = model(Employee::class);
         $this->module = model(Module::class);
         $config = config(OSPOS::class)->settings;
-        $validation = Services::validation();
-
         $loggedInEmployeeInfo = $this->employee->get_logged_in_employee_info();
         if (
             !$this->employee->has_module_grant($module_id, $loggedInEmployeeInfo->person_id)
             || (isset($submodule_id) && !$this->employee->has_module_grant($submodule_id, $loggedInEmployeeInfo->person_id))
         ) {
-            throw new RedirectException("no_access/$module_id/$submodule_id");
+            throw new RedirectException("no_access/{$module_id}/{$submodule_id}");
         }
 
         // Load up global global_view_data visible to all the loaded views
@@ -58,13 +53,13 @@ class Secure_Controller extends BaseController
         );
 
         $this->global_view_data = [
-            'allowed_modules' => $allowedModules
+            'allowed_modules' => $allowedModules,
         ];
 
         $this->global_view_data += [
             'user_info'       => $loggedInEmployeeInfo,
             'controller_name' => $module_id,
-            'config'          => $config
+            'config'          => $config,
         ];
         view('viewData', $this->global_view_data);
     }
@@ -87,10 +82,7 @@ class Secure_Controller extends BaseController
     /**
      * Validates the given rules and, on failure, returns a JSON error response.
      *
-     * @param array $rules
-     * @param array $messages
      * @param mixed $id
-     * @return ResponseInterface|null
      */
     protected function validateFields(array $rules, array $messages, $id = NEW_ENTRY): ?ResponseInterface
     {
@@ -105,7 +97,6 @@ class Secure_Controller extends BaseController
 
     /**
      * AJAX function used to confirm whether values sent in the request are numeric
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getCheckNumeric(): ResponseInterface
@@ -116,17 +107,6 @@ class Secure_Controller extends BaseController
             }
         }
         return $this->response->setJSON('true');
-    }
-
-    /**
-     * @param $key
-     * @return mixed|void
-     */
-    public function getConfig($key)
-    {
-        if (isset($config[$key])) {
-            return $config[$key];
-        }
     }
 
     /**
@@ -154,7 +134,6 @@ class Secure_Controller extends BaseController
     }
 
     /**
-     * @param int $data_item_id
      * @return false
      */
     public function getView(int $data_item_id = -1)
@@ -162,10 +141,6 @@ class Secure_Controller extends BaseController
         return false;
     }
 
-    /**
-     * @param int $data_item_id
-     * @return ResponseInterface|false
-     */
     public function postSave(int $data_item_id = -1): ResponseInterface|false
     {
         return false;

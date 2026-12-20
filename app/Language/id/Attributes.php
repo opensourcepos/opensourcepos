@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Nilai Atribut tidak boleh mengandung karakter \'_\' atau \'|\'',
     'confirm_delete'                   => 'Apakah Anda yakin ingin menghapus atribut tersebut?',

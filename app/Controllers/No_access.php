@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Employee;
 use App\Models\Module;
-use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
 
 /**
@@ -15,8 +14,8 @@ use Config\OSPOS;
  */
 class No_access extends BaseController
 {
-    private Employee $employee;
-    private Module $module;
+    private readonly Employee $employee;
+    private readonly Module $module;
 
     public function __construct()
     {

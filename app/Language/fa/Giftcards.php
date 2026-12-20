@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'موجودی برای اضافه یا تفریق.',
     'allow_alt_description'              => 'اجازه توضیحات جایگزین',

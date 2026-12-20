@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address_1'                      => 'Dirección 1',
     'address_2'                      => 'Dirección 2',
@@ -19,10 +21,10 @@ return [
     'det'                            => 'detalles',
     'download_import_template'       => 'Descargar Plantilla de Importación de CSV (CSV)',
     'edit'                           => 'editar',
-    'email'                          => '',
+    'email'                          => 'Correo electrónico',
     'email_invalid_format'           => 'El correo-e no está en el formato requerido.',
     'export_csv'                     => 'Reporte en CSV',
-    'export_csv_no'                  => '',
+    'export_csv_no'                  => 'No',
     'export_csv_yes'                 => 'Si',
     'fields_required_message'        => 'Los campos en rojo son requeridos',
     'fields_required_message_unique' => 'Los campos en rojo son obligatorios y deben ser únicos',
@@ -30,8 +32,8 @@ return [
     'first_name_required'            => 'Nombre es un campo requerido.',
     'first_page'                     => 'Primera',
     'gender'                         => 'Género',
-    'gender_female'                  => '',
-    'gender_male'                    => '',
+    'gender_female'                  => 'F',
+    'gender_male'                    => 'M',
     'gender_undefined'               => '',
     'icon'                           => 'Icono',
     'id'                             => 'Identificación',
@@ -51,7 +53,7 @@ return [
     'logo_mark'                      => 'Marca',
     'manager'                        => 'Administrador',
     'new'                            => 'Nuevo',
-    'no'                             => '',
+    'no'                             => 'No',
     'no_persons_to_display'          => 'No hay nadie que mostrar.',
     'none_selected_text'             => '[Seleccionar]',
     'or'                             => 'Ó',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Tulajdonság értéke nem tartalmazhat \'_\' vagy \'|\' karaktert',
     'confirm_delete'                   => 'Biztosan törli szeretné a kijelölt tulajdonságokat?',

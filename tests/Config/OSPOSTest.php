@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Config;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\OSPOS;
 use ReflectionMethod;
 
-class OSPOSTest extends CIUnitTestCase
+final class OSPOSTest extends CIUnitTestCase
 {
     public function testGetDefaultSettings_ProvidesSaleTypeOptionKeys(): void
     {
@@ -15,7 +17,6 @@ class OSPOSTest extends CIUnitTestCase
         };
 
         $method = new ReflectionMethod(OSPOS::class, 'getDefaultSettings');
-        $method->setAccessible(true);
         $settings = $method->invoke($config);
 
         $this->assertArrayHasKey('invoice_enable', $settings);

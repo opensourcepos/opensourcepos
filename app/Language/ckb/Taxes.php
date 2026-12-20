@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_exception'                          => 'ئاوارتە زیاد بکە',
     'cascade'                                => 'یەک لە دوای یەک',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Mimi si roboti.',
     'go'                            => 'Nenda',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Nenosiri',
+    'required_password'             => '',
     'required_username'             => 'Jina la mtumiaji ni lazima.',
     'too_many_attempts'             => 'Majaribio mengi mno. Tafadhali subiri kidogo kisha ujaribu tena.',
     'username'                      => 'Jina la Mtumiaji',
