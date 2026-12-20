@@ -588,9 +588,9 @@ class Sales extends Secure_Controller
 
             $item_kit_id = (count($pieces) > 1) ? $pieces[1] : $item_id_or_number_or_item_kit_or_receipt;
             $item_kit_info = $this->item_kit->get_info($item_kit_id);
-            $kit_item_id = $item_kit_info->kit_item_id;
-            $kit_price_option = $item_kit_info->price_option;
-            $kit_print_option = $item_kit_info->print_option; // 0-all, 1-priced, 2-kit-only
+            $kit_item_id = (string) $item_kit_info->kit_item_id;
+            $kit_price_option = (int) $item_kit_info->price_option;
+            $kit_print_option = (int) $item_kit_info->print_option; // 0-all, 1-priced, 2-kit-only
 
             if ($discount_type == $item_kit_info->kit_discount_type) {
                 if ($item_kit_info->kit_discount > $discount) {
@@ -612,7 +612,7 @@ class Sales extends Secure_Controller
                     // Show the Item Kit name on the receipt, not only the linked item's name.
                     $cart = $this->sale_lib->get_cart();
                     foreach ($cart as $line => $cart_item) {
-                        if ((string)$cart_item['item_id'] === $kit_item_id) {
+                        if ((string) $cart_item['item_id'] === $kit_item_id) {
                             $cart[$line]['name'] = $item_kit_info->name;
                             if ((int)$kit_print_option === PRINT_KIT) {
                                 $cart[$line]['print_option'] = PRINT_YES;
@@ -626,7 +626,7 @@ class Sales extends Secure_Controller
 
             // Add item kit items to order
             $stock_warning = null;
-            if (!$this->sale_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discount_type, (int)$kit_price_option, (int)$kit_print_option, $stock_warning)) {
+            if (!$this->sale_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discount_type, $kit_price_option, $kit_print_option, $stock_warning)) {
                 $data['error'] = lang('Sales.unable_to_add_item');
             } elseif ($stock_warning != null) {
                 $data['warning'] = $stock_warning;
