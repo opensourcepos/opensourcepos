@@ -1421,13 +1421,13 @@ class Item extends Model
 
         $totalQuantity = (float) ($oldTotalQuantity ?? 0) + $itemsReceived;
 
-        if ($oldTotalQuantity === null || (float) $oldTotalQuantity < 0 || $items_received <= 0 || $totalQuantity <= 0) {
-            $data = ['cost_price' => $new_price];
+        if ($oldTotalQuantity === null || (float) $oldTotalQuantity < 0 || $itemsReceived <= 0 || $totalQuantity <= 0) {
+            $data = ['cost_price' => $newPrice];
 
-            return $this->save_value($data, $item_id);
+            return $this->save_value($data, $itemId);
         }
 
-        $averagePrice = bcdiv(bcadd(bcmul((string)$itemsReceived, (string)$newPrice), bcmul((string)$oldTotalQuantity, (string)$oldPrice)), (string)$totalQuantity);
+        $averagePrice = bcdiv(bcadd(bcmul((string) $itemsReceived, (string) $newPrice), bcmul((string) $oldTotalQuantity, (string) $oldPrice)), (string) $totalQuantity);
 
         $data = ['cost_price' => $averagePrice];
 
