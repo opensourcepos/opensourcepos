@@ -605,7 +605,7 @@ class Sales extends Secure_Controller
 
             if (!empty($kit_item_id)) {
                 // Kit Only print must force the linked kit item line printable (item_type may not be ITEM_KIT).
-                $kit_line_print = ((int)$kit_print_option === PRINT_KIT) ? PRINT_YES : null;
+                $kit_line_print = ($kit_print_option === PRINT_KIT) ? PRINT_YES : null;
                 if (!$this->sale_lib->add_item($kit_item_id, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option, $price, null, null, null, false, $kit_line_print)) {
                     $data['error'] = lang('Sales.unable_to_add_item');
                 } else {
