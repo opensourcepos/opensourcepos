@@ -6,7 +6,6 @@ namespace Tests\Controllers;
 
 use App\Models\Employee;
 use CodeIgniter\Config\Services;
-use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -674,15 +673,14 @@ final class SalesControllerTest extends CIUnitTestCase
     {
         $cashierId  = $this->createCashierEmployee();
         $saleId     = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
-        $saleItemId = (int) Database::connect()->table('sales_items')->where('sale_id', $saleId)->get()->getRow()->item_id;
+        $db         = Database::connect();
+        $saleItemId = (int) $db->table('sales_items')->where('sale_id', $saleId)->get()->getRow()->item_id;
+        // An earlier Sale::search() can leave a sales_items_temp table on the shared connection without the columns Customer::get_stats() needs to render the register.
+        $db->query('DROP TEMPORARY TABLE IF EXISTS ' . $db->prefixTable('sales_items_temp'));
         $this->loginAs($cashierId);
         $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
 
-        try {
-            $this->post('/sales/add', ['item' => str_pad((string) $saleId, 13, '0', STR_PAD_LEFT)]);
-        } catch (DatabaseException) {
-            // Re-rendering the register can trip over the sales_items_temp table left by an earlier test.
-        }
+        $this->post('/sales/add', ['item' => str_pad((string) $saleId, 13, '0', STR_PAD_LEFT)])->assertStatus(200);
 
         $cart = Services::session()->get('sales_cart');
         $this->assertCount(1, $cart);
