@@ -516,7 +516,7 @@ final class ConfigControllerTest extends CIUnitTestCase
             $response->assertStatus(200);
             $result = json_decode($response->getJSON(), true);
             $this->assertTrue($result['success']);
-            $this->assertEqual(19, (float) $appconfig->get_value('default_tax_1_rate'));
+            $this->assertEquals(19, (float) $appconfig->get_value('default_tax_1_rate'));
             $this->assertSame(7.5, (float) $appconfig->get_value('default_tax_2_rate'));
         } finally {
             $appconfig->save(['number_locale' => 'en_US']);
