@@ -614,7 +614,7 @@ class Sales extends Secure_Controller
                     foreach ($cart as $line => $cart_item) {
                         if ((string) $cart_item['item_id'] === $kit_item_id) {
                             $cart[$line]['name'] = $item_kit_info->name;
-                            if ((int)$kit_print_option === PRINT_KIT) {
+                            if ($kit_print_option === PRINT_KIT) {
                                 $cart[$line]['print_option'] = PRINT_YES;
                             }
                         }
