@@ -832,11 +832,11 @@ class Config extends Secure_Controller
      */
     public function postSaveTax(): ResponseInterface
     {
-        $defaultTax1Rate = parse_tax(filter_var($this->request->getPost('default_tax_1_rate'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION));
-        $defaultTax2Rate = parse_tax(filter_var($this->request->getPost('default_tax_2_rate'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION));
+        $defaultTax1Rate = parse_tax((string) $this->request->getPost('default_tax_1_rate'));
+        $defaultTax2Rate = parse_tax((string) $this->request->getPost('default_tax_2_rate'));
 
-        if ((is_numeric($defaultTax1Rate) && $defaultTax1Rate < 0) || (is_numeric($defaultTax2Rate) && $defaultTax2Rate < 0)) {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Config.default_tax_rate_non_negative')]);
+        if ($defaultTax1Rate === false || $defaultTax2Rate === false) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Config.default_tax_rate_number')]);
         }
 
         $batchSaveData = [
