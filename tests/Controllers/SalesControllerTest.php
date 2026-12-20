@@ -6,6 +6,7 @@ namespace Tests\Controllers;
 
 use App\Models\Employee;
 use CodeIgniter\Config\Services;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -16,7 +17,6 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
-use Throwable;
 
 /**
  * Regression tests for the Sales per-endpoint access-control bypass.
@@ -634,19 +634,60 @@ final class SalesControllerTest extends CIUnitTestCase
         $this->assertNull(Services::session()->get('return_original_sale_id'));
     }
 
-    public function testPostAdd_ReturnModeLoadsSaleWhenNumberMatchesNoItem(): void
+    public function testPostAdd_ReturnModeAddsItemWhoseBarcodeMatchesAnInvoiceNumber(): void
     {
         $cashierId = $this->createCashierEmployee();
         $saleId    = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
+        $itemId    = $this->createTestItem(HAS_NO_STOCK);
+        $barcode   = str_pad((string) $saleId, 13, '0', STR_PAD_LEFT);
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['item_number' => $barcode]);
+        Database::connect()->table('sales')->where('sale_id', $saleId)->update(['invoice_number' => $barcode]);
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => $barcode])->assertStatus(200);
+
+        $cart = Services::session()->get('sales_cart');
+        $this->assertCount(1, $cart);
+        $this->assertSame($itemId, (int) array_values($cart)[0]['item_id']);
+        $this->assertNull(Services::session()->get('return_original_sale_id'));
+    }
+
+    public function testPostAdd_ReturnModeAddsItemNumberWithSurroundingSpaces(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId    = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
+        $itemId    = $this->createTestItem(HAS_NO_STOCK);
+        $barcode   = str_pad((string) $saleId, 13, '0', STR_PAD_LEFT);
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['item_number' => $barcode]);
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => " {$barcode} "])->assertStatus(200);
+
+        $cart = Services::session()->get('sales_cart');
+        $this->assertCount(1, $cart);
+        $this->assertSame($itemId, (int) array_values($cart)[0]['item_id']);
+    }
+
+    public function testPostAdd_ReturnModeLoadsSaleWhenNumberMatchesNoItem(): void
+    {
+        $cashierId  = $this->createCashierEmployee();
+        $saleId     = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
+        $saleItemId = (int) Database::connect()->table('sales_items')->where('sale_id', $saleId)->get()->getRow()->item_id;
         $this->loginAs($cashierId);
         $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
 
         try {
             $this->post('/sales/add', ['item' => str_pad((string) $saleId, 13, '0', STR_PAD_LEFT)]);
-        } catch (Throwable) {
-            // Only the loaded return matters here, not the re-rendered register.
+        } catch (DatabaseException) {
+            // Re-rendering the register can trip over the sales_items_temp table left by an earlier test.
         }
 
+        $cart = Services::session()->get('sales_cart');
+        $this->assertCount(1, $cart);
+        $this->assertSame($saleItemId, (int) array_values($cart)[0]['item_id']);
+        $this->assertSame('-1', array_values($cart)[0]['quantity']);
         $this->assertSame($saleId, Services::session()->get('return_original_sale_id'));
     }
 
