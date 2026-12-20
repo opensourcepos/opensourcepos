@@ -839,6 +839,10 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => lang('Config.default_tax_rate_number')]);
         }
 
+        if ((is_numeric($defaultTax1Rate) && $defaultTax1Rate < 0) || (is_numeric($defaultTax2Rate) && $defaultTax2Rate < 0)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Config.default_tax_rate_non_negative')]);
+        }
+        
         $batchSaveData = [
             'default_tax_1_rate'        => $defaultTax1Rate,
             'default_tax_1_name'        => $this->request->getPost('default_tax_1_name'),
