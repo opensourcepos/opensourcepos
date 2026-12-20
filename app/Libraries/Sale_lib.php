@@ -888,7 +888,7 @@ class Sale_lib
                 $maxkey = $item['line'];
             }
 
-            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {
+            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation && $item['price'] == $price) {
                 $itemalreadyinsale = true;
                 $updatekey = $item['line'];
                 if (!$item_info->is_serialized) {
