@@ -10,7 +10,7 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
-use Tests\Controllers\stdClass;
+use stdClass;
 
 final class EmployeesControllerTest extends CIUnitTestCase
 {
