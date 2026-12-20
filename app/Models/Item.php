@@ -1417,10 +1417,17 @@ class Item extends Model
         $builder->where('item_id', $itemId);
         $builder->join('stock_locations', 'stock_locations.location_id=item_quantities.location_id');
         $builder->where('stock_locations.deleted', 0);
-        $oldTotalQuantity = $builder->get()->getRow()->quantity;
+        $oldTotalQuantity = $builder->get()->getRow()?->quantity;
 
-        $totalQuantity = $oldTotalQuantity + $itemsReceived;
-        $averagePrice = bcdiv(bcadd(bcmul((string)$itemsReceived, (string)$newPrice), bcmul((string)$oldTotalQuantity, (string)$oldPrice)), (string)$totalQuantity);
+        $totalQuantity = (float) ($oldTotalQuantity ?? 0) + $itemsReceived;
+
+        if ($oldTotalQuantity === null || (float) $oldTotalQuantity < 0 || $itemsReceived <= 0 || $totalQuantity <= 0) {
+            $data = ['cost_price' => $newPrice];
+
+            return $this->save_value($data, $itemId);
+        }
+
+        $averagePrice = bcdiv(bcadd(bcmul((string) $itemsReceived, (string) $newPrice), bcmul((string) $oldTotalQuantity, (string) $oldPrice)), (string) $totalQuantity);
 
         $data = ['cost_price' => $averagePrice];
 
