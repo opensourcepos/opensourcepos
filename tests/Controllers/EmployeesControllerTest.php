@@ -254,8 +254,8 @@ final class EmployeesControllerTest extends CIUnitTestCase
             ->where('person_id', $targetPersonId)
             ->get()
             ->getRow();
-        $this->assertNotNull($employeeRow, 'More-privileged employee must not be deleted');
-        $this->assertEquals(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
+        $this->assertInstanceOf(stdClass::class, $employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
 
         $grantRows = $this->db->table('grants')
             ->where('person_id', $targetPersonId)
@@ -283,7 +283,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $response = $this->get('/employees/view/' . $targetPersonId);
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testModify_AcceptsNonAdminModifyingLessPrivilegedAccount(): void
