@@ -819,7 +819,6 @@ class Sale_lib
         $this->session->remove('sales_rewards_remainder');
     }
 
-
     public function add_item(string &$item_id, int $itemLocation, string $quantity = '1', string &$discount = '0.0', int $discountType = 0, int $price_mode = PRICE_MODE_STANDARD, ?int $kitPriceOption = null, ?int $kitPrintOption = null, ?string $price_override = null, ?string $description = null, ?string $serialnumber = null, ?int $sale_id = null, bool $include_deleted = false, ?bool $print_option = null, ?bool $line = null): bool
     {
         $item_info = $this->item->get_info_by_id_or_number($item_id, $include_deleted);
@@ -1086,7 +1085,7 @@ class Sale_lib
     /**
      * @param string $stockWarning
      */
-    public function add_item_kit(string $externalItemKitId, int $itemLocation, float $discount, string $discountType, bool $kitPriceOption, bool $kitPrintOption, ?string &$stockWarning): bool
+    public function add_item_kit(string $externalItemKitId, int $itemLocation, float $discount, string $discountType, int $kitPriceOption, int $kitPrintOption, ?string &$stockWarning): bool
     {
         // KIT #
         $pieces = explode(' ', $externalItemKitId);
@@ -1265,7 +1264,6 @@ class Sale_lib
 
         return $item_total;
     }
-
 
     public function get_extended_total_tax_exclusive(int $item_id, string $discounted_extended_amount, string $quantity, string $price, string $discount = '0.0', int $discountType = 0): string
     {
