@@ -16,6 +16,7 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
+use Throwable;
 
 /**
  * Regression tests for the Sales per-endpoint access-control bypass.
@@ -612,6 +613,41 @@ final class SalesControllerTest extends CIUnitTestCase
         $session = Services::session();
         $cart = $session->get('sales_cart');
         $this->assertSame('0', $cart[1]['discount']);
+    }
+
+    public function testPostAdd_ReturnModeAddsItemWhoseBarcodeMatchesASaleNumber(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId    = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
+        $itemId    = $this->createTestItem(HAS_NO_STOCK);
+        $barcode   = str_pad((string) $saleId, 13, '0', STR_PAD_LEFT);
+        Database::connect()->table('items')->where('item_id', $itemId)->update(['item_number' => $barcode]);
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => $barcode])->assertStatus(200);
+
+        $cart = Services::session()->get('sales_cart');
+        $this->assertCount(1, $cart);
+        $this->assertSame($itemId, (int) array_values($cart)[0]['item_id']);
+        $this->assertSame('-1', array_values($cart)[0]['quantity']);
+        $this->assertNull(Services::session()->get('return_original_sale_id'));
+    }
+
+    public function testPostAdd_ReturnModeLoadsSaleWhenNumberMatchesNoItem(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId    = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        try {
+            $this->post('/sales/add', ['item' => str_pad((string) $saleId, 13, '0', STR_PAD_LEFT)]);
+        } catch (Throwable) {
+            // Only the loaded return matters here, not the re-rendered register.
+        }
+
+        $this->assertSame($saleId, Services::session()->get('return_original_sale_id'));
     }
 
     public function testPostAddPaymentRejectsNegativeAmountTendered(): void

@@ -571,8 +571,14 @@ class Sales extends Secure_Controller
         $quantity = ($mode === 'return') ? -$quantity : $quantity;
         $item_location = $this->sale_lib->get_sale_location();
 
-        if ($mode === 'return' && ctype_digit(trim($item_id_or_number_or_item_kit_or_receipt))) {
-            $item_id_or_number_or_item_kit_or_receipt = 'POS ' . trim($item_id_or_number_or_item_kit_or_receipt);
+        $itemOrReceipt = trim($item_id_or_number_or_item_kit_or_receipt);
+
+        if ($mode === 'return'
+            && ctype_digit($itemOrReceipt)
+            && $this->item->get_info_by_id_or_number($itemOrReceipt, false) === ''
+            && !$this->item_kit->is_valid_item_kit($itemOrReceipt)
+        ) {
+            $item_id_or_number_or_item_kit_or_receipt = 'POS ' . $itemOrReceipt;
         }
 
         if ($mode === 'return' && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
