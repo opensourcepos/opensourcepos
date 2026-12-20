@@ -7,7 +7,7 @@ class Summary_categories extends Summary_report
     /**
      * @return array[]
      */
-    protected function _get_data_columns(): array    // TODO: Hungarian notation
+    protected function _get_data_columns(): array
     {
         return [
             ['category' => lang('Reports.category')],
@@ -16,18 +16,13 @@ class Summary_categories extends Summary_report
             ['tax'      => lang('Reports.tax'), 'sorter' => 'number_sorter'],
             ['total'    => lang('Reports.total'), 'sorter' => 'number_sorter'],
             ['cost'     => lang('Reports.cost'), 'sorter' => 'number_sorter'],
-            ['profit'   => lang('Reports.profit'), 'sorter' => 'number_sorter']
+            ['profit'   => lang('Reports.profit'), 'sorter' => 'number_sorter'],
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @param $builder
-     * @return void
-     */
-    protected function _select(array $inputs, &$builder): void    // TODO: Hungarian notation
+    protected function _select(array $inputs, &$builder): void
     {
-        parent::_select($inputs, $builder);    // TODO: hungarian notation
+        parent::_select($inputs, $builder);
 
         $builder->select('
             items.category AS category,
@@ -35,22 +30,14 @@ class Summary_categories extends Summary_report
         ');
     }
 
-    /**
-     * @param $builder
-     * @return void
-     */
-    protected function _from(&$builder): void    // TODO: hungarian notation
+    protected function _from(&$builder): void
     {
         parent::_from($builder);
 
         $builder->join('items AS items', 'sales_items.item_id = items.item_id', 'inner');
     }
 
-    /**
-     * @param $builder
-     * @return void
-     */
-    protected function _group_order(&$builder): void    // TODO: hungarian notation
+    protected function _group_order(&$builder): void
     {
         $builder->groupBy('category');
         $builder->orderBy('category');

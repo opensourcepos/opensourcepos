@@ -27,7 +27,7 @@ class Person extends Model
         'zip',
         'country',
         'comments',
-        'gender'
+        'gender',
     ];
 
     /**
@@ -42,7 +42,7 @@ class Person extends Model
         $builder = $this->db->table('people');
         $builder->where('people.person_id', $person_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -88,16 +88,13 @@ class Person extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            return $this->getEmptyObject('people');
         }
+        return $this->getEmptyObject('people');
     }
 
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -109,9 +106,9 @@ class Person extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -122,7 +119,6 @@ class Person extends Model
      * Gets information about people as an array of rows
      *
      * @param array $person_ids array of people identifiers
-     *
      */
     public function get_multiple_info(array $person_ids): ResultInterface
     {
@@ -144,7 +140,7 @@ class Person extends Model
     {
         $builder = $this->db->table('people');
 
-        if ($person_id == NEW_ENTRY || !$this->exists($person_id)) {
+        if ($person_id === NEW_ENTRY || !$this->exists($person_id)) {
             if ($builder->insert($person_data)) {
                 $person_data['person_id'] = $this->db->insertID();
 
@@ -172,7 +168,6 @@ class Person extends Model
 
         $builder = $this->db->table('people');
 
-        // TODO: If this won't be added back into the code later, we should delete this commented section of code
         // $builder->select('person_id');
         // $builder->where('deleted', 0);
         // $builder->where('person_id', $search);

@@ -53,7 +53,7 @@
             <th style="width:25%;"><?= lang('Sales.quantity') ?></th>
             <th colspan="4" style="width:25%;" class="total-value"><?= lang('Sales.total') ?></th>
         </tr>
-        <?php foreach ($cart as $line => $item) { ?>
+        <?php foreach ($cart as $item) { ?>
             <tr>
                 <td><?= esc(ucfirst($item['name'] . ' ' . $item['attribute_values'])) ?></td>
                 <td><?= to_quantity_decimals($item['quantity']) ?></td>
@@ -97,7 +97,7 @@
                 <td colspan="2" style="text-align: right; border-top: 2px solid #000000;"><?= lang('Sales.sub_total') ?></td>
                 <td style="text-align: right; border-top: 2px solid #000000;"><?= to_currency($subtotal) ?></td>
             </tr>
-            <?php foreach ($taxes as $tax_group_index => $tax) { ?>
+            <?php foreach ($taxes as $tax) { ?>
                 <tr>
                     <td colspan="2" class="total-value"><?= (float)$tax['tax_rate'] . '% ' . esc($tax['tax_group']) ?>:</td>
                     <td class="total-value"><?= to_currency_tax($tax['sale_tax_amount']) ?></td>
@@ -120,7 +120,7 @@
         <?php
         $only_sale_check = false;
         $show_giftcard_remainder = false;
-        foreach ($payments as $payment_id => $payment) {
+        foreach ($payments as $payment) {
             $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
             $splitpayment = explode(':', $payment['payment_type']);
             $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');

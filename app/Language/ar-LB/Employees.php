@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'المعلومات الأساسية للموظف',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'لايمكن حذف المستخدم admin الخاص بنسخة العرض.',
     'error_grant_change_disallowed'         => 'تم تعطيل تغييرات المنح في هذه النسخة التجريبية.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'تم تعطيل تغييرات كلمة المرور في هذه النسخة التجريبية.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'لايمكن تغيير بيانات المستخدم admin الخاص بنسخة العرض.',

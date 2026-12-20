@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => 'Administrador',
     'basic_information'                     => 'Informações do Funcionário',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => 'Você não pode excluir um usuário administrador.',
     'error_deleting_demo_admin'             => 'Você não pode excluir o usuário administrador de demonstração.',
     'error_grant_change_disallowed'         => 'As alterações de permissão são desabilitadas nesta demonstração.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'As alterações de senha são desabilitadas nesta demonstração.',
     'error_updating_admin'                  => 'Você não pode modificar um usuário administrador.',
     'error_updating_demo_admin'             => 'Você não pode alterar o usuário de demonstração de administração.',

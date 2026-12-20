@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'encryption_key_not_provisioned'   => '',
     'no_permission_module'             => 'Vous n\'avez pas d\'autorisation d\'accès pour le module',

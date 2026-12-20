@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
 use App\Models\Item;
@@ -13,7 +15,7 @@ use Tests\Support\DatabaseBootstrapTrait;
  * Item::update_multiple() writes through the Query Builder, which bypasses the
  * model's $allowedFields, so these assertions go straight to the items table.
  */
-class ItemBulkUpdateTest extends CIUnitTestCase
+final class ItemBulkUpdateTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -24,7 +26,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
     protected $refresh     = false;
     protected $namespace   = 'App';
 
-    protected Item $item;
+    private Item $item;
 
     /** @var list<int> */
     private array $createdItemIds = [];
@@ -74,7 +76,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'deleted'               => 0,
             'item_type'             => 0,
             'stock_type'            => 0,
-            'hsn_code'              => ''
+            'hsn_code'              => '',
         ], $overrides);
 
         $this->item->save_value($itemData);
@@ -102,7 +104,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'state'        => 'TS',
             'zip'          => '00000',
             'country'      => 'US',
-            'comments'     => 'fixture'
+            'comments'     => 'fixture',
         ]);
 
         $personId = (int)$this->db->insertID();
@@ -111,7 +113,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'person_id'    => $personId,
             'company_name' => 'Bulk Edit Supplies',
             'agency_name'  => '',
-            'category'     => 0
+            'category'     => 0,
         ]);
 
         $this->createdSupplierPersonIds[] = $personId;
@@ -135,17 +137,17 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'unit_price' => 25.00,   // legitimate
             'deleted'    => 1,       // injected — would hide the item
             'item_type'  => 2,       // injected — would change item semantics
-            'stock_type' => 1        // injected
+            'stock_type' => 1,        // injected
         ], (string)$itemId);
 
         $this->assertTrue($result, 'The legitimate field should still be applied');
 
         $row = $this->fetchItem($itemId);
 
-        $this->assertEquals(25.00, (float)$row['unit_price'], 'Whitelisted field should be updated');
-        $this->assertEquals(0, (int)$row['deleted'], 'Injected deleted must be ignored');
-        $this->assertEquals(0, (int)$row['item_type'], 'Injected item_type must be ignored');
-        $this->assertEquals(0, (int)$row['stock_type'], 'Injected stock_type must be ignored');
+        $this->assertSame(25.00, (float)$row['unit_price'], 'Whitelisted field should be updated');
+        $this->assertSame(0, (int)$row['deleted'], 'Injected deleted must be ignored');
+        $this->assertSame(0, (int)$row['item_type'], 'Injected item_type must be ignored');
+        $this->assertSame(0, (int)$row['stock_type'], 'Injected stock_type must be ignored');
     }
 
     public function testUpdateMultipleWithOnlyNonWhitelistedColumnsIsNoOp(): void
@@ -155,7 +157,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $result = $this->item->updateMultiple(['deleted' => 1], (string)$itemId);
 
         $this->assertFalse($result, 'An update of only disallowed columns should not run');
-        $this->assertEquals(0, (int)$this->fetchItem($itemId)['deleted'], 'Item must not be soft deleted');
+        $this->assertSame(0, (int)$this->fetchItem($itemId)['deleted'], 'Item must not be soft deleted');
     }
 
     public function testUpdateMultipleAppliesToEveryColonSeparatedId(): void
@@ -163,7 +165,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $first  = $this->createItem();
         $second = $this->createItem();
 
-        $this->item->updateMultiple(['category' => 'Regrouped'], "$first:$second");
+        $this->item->updateMultiple(['category' => 'Regrouped'], "{$first}:{$second}");
 
         $this->assertEquals('Regrouped', $this->fetchItem($first)['category']);
         $this->assertEquals('Regrouped', $this->fetchItem($second)['category']);
@@ -174,7 +176,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $supplierId = $this->createSupplier();
         $itemId     = $this->createItem(['supplier_id' => $supplierId]);
 
-        $this->assertEquals(
+        $this->assertSame(
             $supplierId,
             (int)$this->fetchItem($itemId)['supplier_id'],
             'precondition: the item must start with a supplier'
@@ -192,7 +194,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             $this->assertNotContains(
                 $column,
                 Item::ALLOWED_BULK_EDIT_FIELDS,
-                "Sensitive column should not be bulk editable: $column"
+                "Sensitive column should not be bulk editable: {$column}"
             );
         }
     }
@@ -203,7 +205,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             $this->assertContains(
                 $field,
                 $this->db->getFieldNames('items'),
-                "Whitelisted bulk edit field must exist on the items table: $field"
+                "Whitelisted bulk edit field must exist on the items table: {$field}"
             );
         }
     }
@@ -217,7 +219,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'unit_price' => '25.00',
             'deleted'    => '1',
             'item_type'  => '2',
-            'stock_type' => '1'
+            'stock_type' => '1',
         ]);
 
         $this->assertSame(['unit_price' => 25.0], $filtered);
@@ -274,7 +276,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'reorder_level'         => '3',
             'description'           => 'described',
             'allow_alt_description' => '1',
-            'is_serialized'         => '1'
+            'is_serialized'         => '1',
         ];
 
         $this->assertSame(
@@ -297,7 +299,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
             'cost_price'    => 'abc',
             'unit_price'    => 'DROP TABLE',
             'reorder_level' => 'lots',
-            'name'          => 'Renamed'
+            'name'          => 'Renamed',
         ]);
 
         $this->assertSame(['name' => 'Renamed'], $filtered, 'Unparseable numbers must be omitted');
@@ -307,7 +309,7 @@ class ItemBulkUpdateTest extends CIUnitTestCase
     {
         $filtered = Item::filterBulkEditFields([
             'allow_alt_description' => '2',
-            'is_serialized'         => 'yes'
+            'is_serialized'         => 'yes',
         ]);
 
         $this->assertSame([], $filtered, 'Booleans other than 0/1 must be omitted');
@@ -334,20 +336,20 @@ class ItemBulkUpdateTest extends CIUnitTestCase
         $filtered = Item::filterBulkEditFields([
             'item_ids' => (string)$itemId,
             'deleted'  => '1',
-            'name'     => 'Renamed'
+            'name'     => 'Renamed',
         ]);
 
         $this->item->updateMultiple($filtered, (string)$itemId);
 
         $row = $this->fetchItem($itemId);
         $this->assertEquals('Renamed', $row['name']);
-        $this->assertEquals(0, (int)$row['deleted'], 'Injected deleted must never reach the table');
+        $this->assertSame(0, (int)$row['deleted'], 'Injected deleted must never reach the table');
     }
 
     public function testClearSupplierSentinelCannotCollideWithAPersonId(): void
     {
-        $this->assertFalse(
-            is_numeric(Item::CLEAR_SUPPLIER_OPTION),
+        $this->assertIsNotNumeric(
+            Item::CLEAR_SUPPLIER_OPTION,
             'The clear-supplier sentinel must be non-numeric so it cannot match a person_id'
         );
     }

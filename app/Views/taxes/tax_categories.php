@@ -115,7 +115,7 @@
 
         <?php
             $i = 0;
-            foreach ($tax_categories as $tax_category => $tax_category_data) {
+            foreach ($tax_categories as $tax_category_data) {
         ?>
             $('<?= '#tax_category_' . ++$i ?>').rules("add", {
                 requireTaxCategory: true,

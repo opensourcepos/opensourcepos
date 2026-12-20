@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'הוספה או החסרה של מלאי.',
     'allow_alt_description'              => 'אפשר תיאור חלופי',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'وصف کے اندراج میں \':\' یا \'|\' ممنوع ہیں',
     'confirm_delete'                   => 'کیا آپ منتخب شدہ کو حذف کرنا چاہتے ہیں ؟',

@@ -1,14 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
+use App\Models\Item_taxes;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use App\Models\Item_taxes;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemSearchFixtureTrait;
 
-class ItemTaxesMultipleTest extends CIUnitTestCase
+final class ItemTaxesMultipleTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -21,7 +23,7 @@ class ItemTaxesMultipleTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected $item_taxes;
+    private $item_taxes;
 
     protected function setUp(): void
     {

@@ -10,14 +10,14 @@ function create_pdf(string $html, string $filename = ''): string
     // Only local files referenced in HTML are allowed
     $dompdf = new Dompdf\Dompdf([
         'isRemoteEnabled' => false,
-        'isPhpEnabled' => false
+        'isPhpEnabled' => false,
     ]);
     $dompdf->loadHtml(str_replace(['\n', '\r'], '', $html));
     $dompdf->render();
 
-    if ($filename != '') {
+    if ($filename !== '') {
         $dompdf->stream($filename . '.pdf');
-    } else {    // TODO: Not all paths return a value.
+    } else {
         return $dompdf->output();
     }
 

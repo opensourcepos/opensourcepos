@@ -9,7 +9,6 @@ use stdClass;
 /**
  * Tax Category class
  */
-
 class Tax_category extends Model
 {
     protected $table = 'tax_categories';
@@ -19,7 +18,7 @@ class Tax_category extends Model
     protected $allowedFields = [
         'tax_category',
         'tax_group_sequence',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -30,7 +29,7 @@ class Tax_category extends Model
         $builder = $this->db->table('tax_categories');
         $builder->where('tax_category_id', $tax_category_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: probably should be ===
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -54,25 +53,23 @@ class Tax_category extends Model
         $builder->where('deleted', 0);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: probably should be === since getNumRows returns an int
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object
-            $tax_category_obj = new stdClass();
-
-            // Get all the fields from the table
-            foreach ($this->db->getFieldNames('tax_categories') as $field) {
-                $tax_category_obj->$field = '';    // TODO: This logic doesn't make sense to me... it appears that each field is being assigned to '' rather than the result.  Shouldn't this be $tax_category_obj->field = $field;?
-            }
-            return $tax_category_obj;
         }
+        // Get empty base parent object
+        $tax_category_obj = new stdClass();
+
+        // Get all the fields from the table
+        foreach ($this->db->getFieldNames('tax_categories') as $field) {
+            $tax_category_obj->{$field} = '';
+        }
+        return $tax_category_obj;
     }
 
     /**
      *  Returns all rows from the table
      */
-    // TODO: I think we should work toward having all these get_all functions with the same signature.  It makes it easier to use them.  This signature is different from the others.
-    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface    // TODO: $no_deleted needs a new name.  $not_deleted is the correct grammar, but it's a bit confusing by naming the variable a negative.  Probably better to name it is_deleted and flip the logic
+    public function get_all(int $rows = 0, int $limit_from = 0, bool $no_deleted = true): ResultInterface
     {
         $builder = $this->db->table('tax_categories');
         if ($no_deleted) {
@@ -108,7 +105,7 @@ class Tax_category extends Model
     {
         $builder = $this->db->table('tax_categories');
 
-        if ($tax_category_id == NEW_ENTRY || !$this->exists($tax_category_id)) {
+        if ($tax_category_id === NEW_ENTRY || !$this->exists($tax_category_id)) {
             if ($builder->insert($tax_category_data)) {
                 $tax_category_data['tax_category_id'] = $this->db->insertID();
 
@@ -126,18 +123,18 @@ class Tax_category extends Model
     /**
      * Saves changes to the tax categories table
      */
-    public function save_categories(array $array_save): bool    // TODO: $array_save probably needs to be renamed here to $categories or something similar.  Datatype in the variable name is a code smell.
+    public function save_categories(array $array_save): bool
     {
         $this->db->transStart();
 
         $not_to_delete = [];
 
-        foreach ($array_save as $key => $value) {
+        foreach ($array_save as $value) {
             // Save or update
             $tax_category_data = [
                 'tax_category'       => $value['tax_category'],
                 'tax_group_sequence' => $value['tax_group_sequence'],
-                'deleted'            => '0'
+                'deleted'            => '0',
             ];
 
             $this->save_value($tax_category_data, $value['tax_category_id']);
@@ -152,7 +149,7 @@ class Tax_category extends Model
         // All entries not available in post will be deleted now
         $deleted_tax_categories = $this->get_all()->getResultArray();
 
-        foreach ($deleted_tax_categories as $key => $tax_category_data) {
+        foreach ($deleted_tax_categories as $tax_category_data) {
             if (!in_array($tax_category_data['tax_category_id'], $not_to_delete)) {
                 $this->delete($tax_category_data['tax_category_id']);
             }
@@ -228,10 +225,6 @@ class Tax_category extends Model
         return $builder->get();
     }
 
-    /**
-     * @param string $search
-     * @return array
-     */
     public function get_tax_category_suggestions(string $search): array
     {
         $suggestions = [];
@@ -262,8 +255,8 @@ class Tax_category extends Model
                 'tax_category_id'    => NEW_ENTRY,
                 'tax_category'       => '',
                 'tax_group_sequence' => '',
-                'deleted'            => ''
-            ]
+                'deleted'            => '',
+            ],
         ];
     }
 }

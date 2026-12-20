@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Сметка #',
     'account_number_duplicate'      => 'Номерът на сметката вече е в базата данни.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Служител',
     'error_adding_updating'         => 'Добавянето или актуализирането на клиента е неуспешно.',
     'import_items_csv'              => 'Импортиране на клиент от CSV',
-    'mailchimp_activity_click'      => '',
-    'mailchimp_activity_lastopen'   => 'Последно отворен Имейл',
-    'mailchimp_activity_open'       => 'Имейлът е отворен',
-    'mailchimp_activity_total'      => 'Имейлът е изпратен',
-    'mailchimp_activity_unopen'     => 'Имейлът е неотворен',
-    'mailchimp_email_client'        => 'Имейл клиент',
-    'mailchimp_info'                => 'Mailchimp (Услуга)',
-    'mailchimp_member_rating'       => 'Оценка',
-    'mailchimp_status'              => 'Статус',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Максимално похарчени',
     'min'                           => 'Минимално похарчено',
     'new'                           => 'Нов клиент',

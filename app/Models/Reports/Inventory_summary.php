@@ -5,10 +5,7 @@ namespace App\Models\Reports;
 use App\Models\Item;
 
 /**
- *
- *
  * @property item item
- *
  */
 class Inventory_summary extends Report
 {
@@ -27,14 +24,10 @@ class Inventory_summary extends Report
             ['location_name'     => lang('Reports.stock_location')],
             ['cost_price'        => lang('Reports.cost_price'), 'sorter' => 'number_sorter'],
             ['unit_price'        => lang('Reports.unit_price'), 'sorter' => 'number_sorter'],
-            ['subtotal'          => lang('Reports.sub_total_value'), 'sorter' => 'number_sorter']
+            ['subtotal'          => lang('Reports.sub_total_value'), 'sorter' => 'number_sorter'],
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $item = model(Item::class);
@@ -79,16 +72,14 @@ class Inventory_summary extends Report
      * calculates the total value of the given inventory summary by summing all sub_total_values (see Inventory_summary::getData())
      *
      * @param array $inputs expects the reports-data-array which Inventory_summary::getData() returns
-     *
-     * @return array
      */
     public function getSummaryData(array $inputs): array
     {
-        $return = [    // TODO: This variable name should be refactored to reflect what it is... perhaps summary_data
+        $return = [
             'total_inventory_value'   => 0,
             'total_quantity'          => 0,
             'total_low_sell_quantity' => 0,
-            'total_retail'            => 0
+            'total_retail'            => 0,
         ];
 
         foreach ($inputs as $input) {
@@ -103,15 +94,13 @@ class Inventory_summary extends Report
 
     /**
      * returns the array for the dropdown-element item-count in the form for the inventory summary-report
-     *
-     * @return array
      */
     public function getItemCountDropdownArray(): array
     {
         return [
             'all'            => lang('Reports.all'),
             'zero_and_less'  => lang('Reports.zero_and_less'),
-            'more_than_zero' => lang('Reports.more_than_zero')
+            'more_than_zero' => lang('Reports.more_than_zero'),
         ];
     }
 }

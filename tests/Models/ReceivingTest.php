@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
 use App\Models\Receiving;
@@ -14,7 +16,7 @@ use Tests\Support\ItemFixtureTrait;
  * Item_quantity::changeQuantity(), using the same atomic upsert as the
  * sale-checkout and sale-cancel paths.
  */
-class ReceivingTest extends CIUnitTestCase
+final class ReceivingTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use EmployeeFixtureTrait;
@@ -26,11 +28,6 @@ class ReceivingTest extends CIUnitTestCase
     protected $namespace   = 'App';
 
     private const LOCATION_ID = 1;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-    }
 
     protected function createSupplier(): int
     {

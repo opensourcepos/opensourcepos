@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => '公司地址',
     'address_required'                          => '公司地址为必填',
@@ -168,8 +170,6 @@ return [
     'info'                                      => '儲存組態',
     'info_configuration'                        => '儲存組態',
     'input_groups'                              => '',
-    'integrations'                              => '',
-    'integrations_configuration'                => '',
     'invoice'                                   => '',
     'invoice_configuration'                     => '',
     'invoice_default_comments'                  => '',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => '',
     'login_form'                                => '',
     'logout'                                    => '',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => '',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => '',
-    'mailchimp_key_successfully'                => '',
-    'mailchimp_key_unsuccessfully'              => '',
-    'mailchimp_lists'                           => '',
-    'mailchimp_tooltip'                         => '',
     'mailpath_invalid'                          => '无效的 sendmail 路径。仅允许字母、数字、连字符、下划线、正斜杠、反斜杠、冒号、空格和点号。',
     'message'                                   => '',
     'message_configuration'                     => '',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => '',
     'receipt'                                   => '收据',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => '收据打印设置',
     'receipt_default'                           => '默认',

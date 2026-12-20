@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Hesap Numarası',
     'add_payment'                       => 'Ödeme Ekle',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'İskonto',
     'customer_email'                    => 'E-Posta',
     'customer_location'                 => 'Konum',
-    'customer_mailchimp_status'         => 'MailChimp durumu',
     'customer_optional'                 => '(Geciken Ödemeler İçin Gerekli)',
     'customer_required'                 => '(Gerekli)',
     'customer_total'                    => '',

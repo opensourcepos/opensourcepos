@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
 use App\Models\Giftcard;
@@ -14,7 +16,7 @@ use Tests\Support\DatabaseBootstrapTrait;
  * two concurrent decrements against the same gift card can never both read
  * the same stale balance and double-spend it.
  */
-class GiftcardTest extends CIUnitTestCase
+final class GiftcardTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

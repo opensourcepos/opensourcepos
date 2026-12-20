@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Račun #',
     'account_number_duplicate'      => 'Broj računa već postoji u bazi podataka.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Zaposlenik',
     'error_adding_updating'         => 'Dodavanje ili ažuriranje kupca nije uspjelo.',
     'import_items_csv'              => 'Uvezi kupce iz CSV datoteke',
-    'mailchimp_activity_click'      => 'Klik na e-mail',
-    'mailchimp_activity_lastopen'   => 'Zadnji otvoreni e-mail',
-    'mailchimp_activity_open'       => 'E-mail otvoren',
-    'mailchimp_activity_total'      => 'E-mail poslat',
-    'mailchimp_activity_unopen'     => 'E-mail nije otvoren',
-    'mailchimp_email_client'        => 'E-mail klijenta',
-    'mailchimp_info'                => 'MeilChimp',
-    'mailchimp_member_rating'       => 'Ocjena',
-    'mailchimp_status'              => '',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Maks. potrošeno',
     'min'                           => 'Min. potrošeno',
     'new'                           => 'Novi kupac',

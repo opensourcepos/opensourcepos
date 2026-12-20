@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'បន្ថែមប្រភេទ',
     'cannot_be_deleted'                 => 'មិនអាចលប់ប្រភេទចំណាយបាន',

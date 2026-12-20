@@ -2,9 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Barcode_lib;
 use App\Libraries\Receiving_lib;
 use App\Libraries\Token_lib;
-use App\Libraries\Barcode_lib;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Item_kit;
@@ -13,21 +13,20 @@ use App\Models\Stock_location;
 use App\Models\Supplier;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 use ReflectionException;
 
 class Receivings extends Secure_Controller
 {
-    private Receiving_lib $receiving_lib;
-    private Token_lib $token_lib;
-    private Barcode_lib $barcode_lib;
-    private Inventory $inventory;
-    private Item $item;
-    private Item_kit $item_kit;
-    private Receiving $receiving;
-    private Stock_location $stock_location;
-    private Supplier $supplier;
-    private array $config;
+    private readonly Receiving_lib $receiving_lib;
+    private readonly Token_lib $token_lib;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Inventory $inventory;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Receiving $receiving;
+    private readonly Stock_location $stock_location;
+    private readonly Supplier $supplier;
+    private readonly array $config;
 
     public function __construct()
     {
@@ -46,9 +45,6 @@ class Receivings extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         return $this->_reload();
@@ -57,7 +53,6 @@ class Receivings extends Secure_Controller
     /**
      * Returns search suggestions for an item. Used in app/Views/sales/register.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getItemSearch(): ResponseInterface
@@ -72,7 +67,6 @@ class Receivings extends Secure_Controller
     /**
      * Gets search suggestions for a stock item. Used in app/Views/receivings/receiving.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getStockItemSearch(): ResponseInterface
@@ -87,7 +81,6 @@ class Receivings extends Secure_Controller
     /**
      * Set supplier if it exists in the database. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postSelectSupplier(): string
@@ -97,40 +90,38 @@ class Receivings extends Secure_Controller
             $this->receiving_lib->set_supplier($supplier_id);
         }
 
-        return $this->_reload();    // TODO: Hungarian notation
+        return $this->_reload();
     }
 
     /**
      * Change receiving mode for current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postChangeMode(): string
     {
-        $stock_destination = $this->request->getPost('stock_destination', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $stock_source = $this->request->getPost('stock_source', FILTER_SANITIZE_NUMBER_INT);
+        $stockDestination = $this->request->getPost('stock_destination', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $stockSource = $this->request->getPost('stock_source', FILTER_SANITIZE_NUMBER_INT);
 
-        if ((!$stock_source || $stock_source == $this->receiving_lib->get_stock_source()) &&
-            (!$stock_destination || $stock_destination == $this->receiving_lib->get_stock_destination())
+        if ((!$stockSource || $stockSource == $this->receiving_lib->get_stock_source()) &&
+            (!$stockDestination || $stockDestination == $this->receiving_lib->get_stock_destination())
         ) {
             $this->receiving_lib->clear_reference();
             $mode = $this->request->getPost('mode', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $this->receiving_lib->set_mode($mode);
-        } elseif ($this->stock_location->is_allowed_location($stock_source, 'receivings') &&
-            ($stock_destination === null ||
-                $this->stock_location->is_allowed_location((int) $stock_destination, 'receivings'))
+        } elseif ($this->stock_location->is_allowed_location($stockSource, 'receivings') &&
+            ($stockDestination === null ||
+                $this->stock_location->is_allowed_location((int) $stockDestination, 'receivings'))
         ) {
-            $this->receiving_lib->set_stock_source($stock_source);
-            $this->receiving_lib->set_stock_destination($stock_destination);
+            $this->receiving_lib->set_stock_source($stockSource);
+            $this->receiving_lib->set_stock_destination($stockDestination);
         }
 
-        return $this->_reload();    // TODO: Hungarian notation
+        return $this->_reload();
     }
 
     /**
      * Sets receiving comment. Used in app/Views/receivings/receiving.php
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetComment(): ResponseInterface
@@ -141,7 +132,6 @@ class Receivings extends Secure_Controller
 
     /**
      * Sets the print after sale flag for the receiving. Used in app/Views/receivings/receiving.php
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetPrintAfterSale(): ResponseInterface
@@ -152,7 +142,6 @@ class Receivings extends Secure_Controller
 
     /**
      * Sets the reference number for the receiving.  Used in app/Views/receivings/receiving.php
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSetReference(): ResponseInterface
@@ -164,7 +153,6 @@ class Receivings extends Secure_Controller
     /**
      * Add an item to the receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postAdd(): string
@@ -174,34 +162,32 @@ class Receivings extends Secure_Controller
         $mode = $this->receiving_lib->get_mode();
         $item_id_or_number_or_item_kit_or_receipt = $this->request->getPost('item', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $this->token_lib->parse_barcode($quantity, $price, $item_id_or_number_or_item_kit_or_receipt);
-        $quantity = ($mode == 'receive' || $mode == 'requisition') ? $quantity : -$quantity;
+        $quantity = ($mode === 'receive' || $mode === 'requisition') ? $quantity : -$quantity;
         $item_location = $this->receiving_lib->get_stock_source();
         $discount = $this->config['default_receivings_discount'];
-        $discount_type = $this->config['default_receivings_discount_type'];
+        $discountType = $this->config['default_receivings_discount_type'];
 
-        if ($mode == 'return' && $this->receiving->is_valid_receipt($item_id_or_number_or_item_kit_or_receipt)) {
+        if ($mode === 'return' && $this->receiving->is_valid_receipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->receiving_lib->return_entire_receiving($item_id_or_number_or_item_kit_or_receipt);
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
-            $this->receiving_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discount_type);
-        } elseif (!$this->receiving_lib->add_item($item_id_or_number_or_item_kit_or_receipt, $quantity, $item_location, $discount,  $discount_type)) {
+            $this->receiving_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discountType);
+        } elseif (!$this->receiving_lib->add_item($item_id_or_number_or_item_kit_or_receipt, $quantity, $item_location, $discount,  $discountType)) {
             $data['error'] = lang('Receivings.unable_to_add_item');
         }
 
-        return $this->_reload($data);    // TODO: Hungarian notation
+        return $this->_reload($data);
     }
 
     /**
      * Edit line item in current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @param int|string|null $item_id
-     * @return string
      * @noinspection PhpUnused
      */
-    public function postEditItem(int|string|null $item_id): string
+    public function postEditItem(int|string|null $itemId): string
     {
         $data = [];
 
-        $validation_rule = [
+        $validationRule = [
             'price'    => 'trim|required|decimal_locale',
             'quantity' => 'trim|required|decimal_locale',
             'discount' => 'trim|permit_empty|decimal_locale',
@@ -209,29 +195,28 @@ class Receivings extends Secure_Controller
 
         $price = parse_decimals($this->request->getPost('price'));
         $quantity = parse_quantity($this->request->getPost('quantity'));
-        $raw_receiving_quantity = parse_quantity($this->request->getPost('receiving_quantity'));
+        $rawReceivingQuantity = parse_quantity($this->request->getPost('receiving_quantity'));
 
-        $description = $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS);    // TODO: Duplicated code
-        $serialnumber = $this->request->getPost('serialnumber', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? '';
-        $discount_type = $this->request->getPost('discount_type', FILTER_SANITIZE_NUMBER_INT);
-        $discount = $discount_type
+        $description = $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $serialNumber = $this->request->getPost('serialnumber', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? '';
+        $discountType = $this->request->getPost('discount_type', FILTER_SANITIZE_NUMBER_INT);
+        $discount = $discountType
             ? parse_quantity(filter_var($this->request->getPost('discount'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION))
             : parse_decimals(filter_var($this->request->getPost('discount'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION));
 
-        $receiving_quantity = filter_var($raw_receiving_quantity, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+        $receivingQuantity = filter_var($rawReceivingQuantity, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 
-        if ($this->validate($validation_rule)) {
-            $this->receiving_lib->edit_item($item_id, $description, $serialnumber, $quantity, $discount, $discount_type, $price, $receiving_quantity);
+        if ($this->validate($validationRule)) {
+            $this->receiving_lib->edit_item($itemId, $description, $serialNumber, $quantity, $discount, $discountType, $price, $receivingQuantity);
         } else {
             $data['error'] = lang('Receivings.error_editing_item');
         }
 
-        return $this->_reload($data);    // TODO: Hungarian notation
+        return $this->_reload($data);
     }
 
     /**
      * Edit a receiving. Used in app/Controllers/Receivings.php
-     * @param $receiving_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -277,21 +262,16 @@ class Receivings extends Secure_Controller
     /**
      * Deletes an item from the current receiving. Used in app/Views/receivings/receiving.php
      *
-     * @param $item_number
-     * @return string
      * @noinspection PhpUnused
      */
     public function getDeleteItem($item_number): string
     {
         $this->receiving_lib->delete_item($item_number);
 
-        return $this->_reload();    // TODO: Hungarian notation
+        return $this->_reload();
     }
 
     /**
-     * @param int $receiving_id
-     * @param bool $update_inventory
-     * @return ResponseInterface
      * @throws ReflectionException
      */
     public function postDelete(int $receiving_id = -1, bool $update_inventory = true): ResponseInterface
@@ -303,23 +283,21 @@ class Receivings extends Secure_Controller
         }
 
         $employee_id = $this->employee->get_logged_in_employee_info()->person_id;
-        $receiving_ids = $receiving_id == -1 ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$receiving_id];    // TODO: Replace -1 with constant
+        $receiving_ids = $receiving_id === -1 ? $this->request->getPost('ids', FILTER_SANITIZE_NUMBER_INT) : [$receiving_id];
 
-        if ($this->receiving->delete_list($receiving_ids, $employee_id, $update_inventory)) {    // TODO: Likely need to surround this block of code in a try-catch to catch the ReflectionException
+        if ($this->receiving->delete_list($receiving_ids, $employee_id, $update_inventory)) {
             return $this->response->setJSON([
                 'success' => true,
                 'message' => lang('Receivings.successfully_deleted') . ' ' . count($receiving_ids) . ' ' . lang('Receivings.one_or_multiple'),
-                'ids'     => $receiving_ids
+                'ids'     => $receiving_ids,
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Receivings.cannot_be_deleted')]);
     }
 
     /**
      * Removes a supplier from a receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getRemoveSupplier(): string
@@ -327,13 +305,12 @@ class Receivings extends Secure_Controller
         $this->receiving_lib->clear_reference();
         $this->receiving_lib->remove_supplier();
 
-        return $this->_reload();    // TODO: Hungarian notation
+        return $this->_reload();
     }
 
     /**
      * Complete and finalize receiving.  Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -361,9 +338,9 @@ class Receivings extends Secure_Controller
         $data['employee'] = $employee_info->first_name . ' ' . $employee_info->last_name;
 
         $supplier_id = $this->receiving_lib->get_supplier();
-        if ($supplier_id != -1) {
+        if ($supplier_id !== -1) {
             $supplier_info = $this->supplier->getInfo($supplier_id);
-            $data['supplier'] = $supplier_info->company_name;    // TODO: duplicated code
+            $data['supplier'] = $supplier_info->company_name;
             $data['first_name'] = $supplier_info->first_name;
             $data['last_name'] = $supplier_info->last_name;
             $data['supplier_email'] = $supplier_info->email;
@@ -376,17 +353,20 @@ class Receivings extends Secure_Controller
         }
 
         // SAVE receiving to database
-        $data['receiving_id'] = 'RECV ' . $this->receiving->save_value($data['cart'], $supplier_id, $employee_id, $data['comment'], $data['reference'], $data['payment_type'], $data['stock_location']);
+        $receivingId = $this->receiving->save_value($data['cart'], $supplier_id, $employee_id, $data['comment'], $data['reference'], $data['payment_type'], $data['stock_location']);
+        $data['receiving_id'] = 'RECV ' . $receivingId;
 
-        if ($data['receiving_id'] == 'RECV -1') {
+        if ($receivingId === NEW_ENTRY) {
             $data['error_message'] = lang('Receivings.transaction_failed');
         } else {
             $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['receiving_id']);
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('receiving_completed', $receivingId, $data['mode'], $pluginData);
         }
 
         $data['print_after_sale'] = $this->receiving_lib->is_print_after_sale();
 
-        $view = view("receivings/receipt", $data);
+        $view = view('receivings/receipt', $data);
 
         $this->receiving_lib->clear_all();
 
@@ -396,7 +376,6 @@ class Receivings extends Secure_Controller
     /**
      * Complete a receiving requisition. Used in app/Views/receivings/receiving.php.
      *
-     * @return string
      * @throws ReflectionException
      * @noinspection PhpUnused
      */
@@ -410,17 +389,15 @@ class Receivings extends Secure_Controller
             }
 
             return $this->postComplete();
-        } else {
-            $data['error'] = lang('Receivings.error_requisition');
-
-            return $this->_reload($data);    // TODO: Hungarian notation
         }
+        $data['error'] = lang('Receivings.error_requisition');
+
+        return $this->_reload($data);
     }
 
     /**
      * Gets the receipt for a receiving. Used in app/Views/receivings/form.php
      *
-     * @param $receiving_id
      * @return string
      * @noinspection PhpUnused
      */
@@ -446,8 +423,8 @@ class Receivings extends Secure_Controller
         $employee_info = $this->employee->getInfo($receiving_info['employee_id']);
         $data['employee'] = $employee_info->first_name . ' ' . $employee_info->last_name;
 
-        $supplier_id = $this->receiving_lib->get_supplier();    // TODO: Duplicated code
-        if ($supplier_id != -1) {
+        $supplier_id = $this->receiving_lib->get_supplier();
+        if ($supplier_id !== -1) {
             $supplier_info = $this->supplier->getInfo($supplier_id);
             $data['supplier'] = $supplier_info->company_name;
             $data['first_name'] = $supplier_info->first_name;
@@ -463,18 +440,14 @@ class Receivings extends Secure_Controller
 
         $data['print_after_sale'] = false;
 
-        $view = view("receivings/receipt", $data);
+        $view = view('receivings/receipt', $data);
 
         $this->receiving_lib->clear_all();
 
         return $view;
     }
 
-    /**
-     * @param array $data
-     * @return string
-     */
-    private function _reload(array $data = []): string    // TODO: Hungarian notation
+    private function _reload(array $data = []): string
     {
         $data['cart'] = $this->receiving_lib->get_cart();
         $data['modes'] = ['receive' => lang('Receivings.receiving'), 'return' => lang('Receivings.return')];
@@ -495,7 +468,7 @@ class Receivings extends Secure_Controller
 
         $supplier_id = $this->receiving_lib->get_supplier();
 
-        if ($supplier_id != -1) {    // TODO: Duplicated Code... replace -1 with a constant
+        if ($supplier_id !== -1) {
             $supplier_info = $this->supplier->getInfo($supplier_id);
             $data['supplier'] = $supplier_info->company_name;
             $data['first_name'] = $supplier_info->first_name;
@@ -511,14 +484,13 @@ class Receivings extends Secure_Controller
 
         $data['print_after_sale'] = $this->receiving_lib->is_print_after_sale();
 
-        return view("receivings/receiving", $data);
+        return view('receivings/receiving', $data);
     }
 
     /**
-     * @return ResponseInterface
      * @throws ReflectionException
      */
-    public function postSave(int $receiving_id = -1): ResponseInterface    // TODO: Replace -1 with a constant
+    public function postSave(int $receiving_id = -1): ResponseInterface
     {
         $personId = $this->session->get('person_id');
 
@@ -526,7 +498,7 @@ class Receivings extends Secure_Controller
             return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Receivings.not_authorized')]);
         }
 
-        $newdate = $this->request->getPost('date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);    // TODO: newdate does not follow naming conventions
+        $newdate = $this->request->getPost('date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
         $date_formatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $newdate);
         $receiving_time = $date_formatter->format('Y-m-d H:i:s');
@@ -546,7 +518,7 @@ class Receivings extends Secure_Controller
             'supplier_id'    => $this->request->getPost('supplier_id') ? $this->request->getPost('supplier_id', FILTER_SANITIZE_NUMBER_INT) : null,
             'employee_id'    => $employee_id,
             'comment'        => $this->request->getPost('comment', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'reference'      => $this->request->getPost('reference') != '' ? $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null
+            'reference'      => $this->request->getPost('reference') != '' ? $this->request->getPost('reference', FILTER_SANITIZE_FULL_SPECIAL_CHARS) : null,
         ];
 
         $this->inventory->update('RECV ' . $receiving_id, ['trans_date' => $receiving_time]);
@@ -554,27 +526,25 @@ class Receivings extends Secure_Controller
             return $this->response->setJSON([
                 'success' => true,
                 'message' => lang('Receivings.successfully_updated'),
-                'id'      => $receiving_id
-            ]);
-        } else {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Receivings.unsuccessfully_updated'),
-                'id'      => $receiving_id
+                'id'      => $receiving_id,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Receivings.unsuccessfully_updated'),
+            'id'      => $receiving_id,
+        ]);
     }
 
     /**
      * Cancel an in-process receiving. Used in app/Views/receivings/receiving.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function postCancelReceiving(): string
     {
         $this->receiving_lib->clear_all();
 
-        return $this->_reload();    // TODO: Hungarian Notation
+        return $this->_reload();
     }
 }

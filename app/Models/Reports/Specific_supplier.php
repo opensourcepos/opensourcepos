@@ -5,17 +5,10 @@ namespace App\Models\Reports;
 use App\Models\Sale;
 
 /**
- *
- *
  * @property sale sale
- *
  */
 class Specific_supplier extends Report
 {
-    /**
-     * @param array $inputs
-     * @return void
-     */
     public function create(array $inputs): void
     {
         // Create our temp tables to work with the data in our report
@@ -41,26 +34,22 @@ class Specific_supplier extends Report
             ['total'       => lang('Reports.total'), 'sorter' => 'number_sorter'],
             ['cost'        => lang('Reports.cost'), 'sorter' => 'number_sorter'],
             ['profit'      => lang('Reports.profit'), 'sorter' => 'number_sorter'],
-            ['discount'    => lang('Reports.discount')]
+            ['discount'    => lang('Reports.discount')],
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');
         $builder->select('
             sale_id,
             MAX(CASE
-            WHEN sale_type = ' . SALE_TYPE_POS . ' && sale_status = ' . COMPLETED . ' THEN \'' . lang('Reports.code_pos') . '\'
-            WHEN sale_type = ' . SALE_TYPE_INVOICE . ' && sale_status = ' . COMPLETED . ' THEN \'' . lang('Reports.code_invoice') . '\'
-            WHEN sale_type = ' . SALE_TYPE_WORK_ORDER . ' && sale_status = ' . SUSPENDED . ' THEN \'' . lang('Reports.code_work_order') . '\'
-            WHEN sale_type = ' . SALE_TYPE_QUOTE . ' && sale_status = ' . SUSPENDED . ' THEN \'' . lang('Reports.code_quote') . '\'
-            WHEN sale_type = ' . SALE_TYPE_RETURN . ' && sale_status = ' . COMPLETED . ' THEN \'' . lang('Reports.code_return') . '\'
-            WHEN sale_status = ' . CANCELED . ' THEN \'' . lang('Reports.code_canceled') . '\'
+            WHEN sale_type = ' . SALE_TYPE_POS . ' && sale_status = ' . COMPLETED . " THEN '" . lang('Reports.code_pos') . '\'
+            WHEN sale_type = ' . SALE_TYPE_INVOICE . ' && sale_status = ' . COMPLETED . " THEN '" . lang('Reports.code_invoice') . '\'
+            WHEN sale_type = ' . SALE_TYPE_WORK_ORDER . ' && sale_status = ' . SUSPENDED . " THEN '" . lang('Reports.code_work_order') . '\'
+            WHEN sale_type = ' . SALE_TYPE_QUOTE . ' && sale_status = ' . SUSPENDED . " THEN '" . lang('Reports.code_quote') . '\'
+            WHEN sale_type = ' . SALE_TYPE_RETURN . ' && sale_status = ' . COMPLETED . " THEN '" . lang('Reports.code_return') . '\'
+            WHEN sale_status = ' . CANCELED . " THEN '" . lang('Reports.code_canceled') . '\'
             ELSE \'\'
             END) AS type_code,
             MAX(sale_status) as sale_status,
@@ -77,7 +66,7 @@ class Specific_supplier extends Report
             MAX(discount_type) AS discount_type,
             MAX(discount) AS discount');
 
-        $builder->where('supplier_id', $inputs['supplier_id']);    // TODO: Duplicated code
+        $builder->where('supplier_id', $inputs['supplier_id']);
 
         switch ($inputs['sale_type']) {
             case 'complete':
@@ -123,10 +112,6 @@ class Specific_supplier extends Report
         return $builder->get()->getResultArray();
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $builder = $this->db->table('sales_items_temp');

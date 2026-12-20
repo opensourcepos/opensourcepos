@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all'                  => 'ทั้งหมด',
     'columns'              => 'คอลัมน์',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Tổng số',
     'amount_number'              => 'Tổng số phải là dạng số',

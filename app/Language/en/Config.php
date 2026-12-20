@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Company Address',
     'address_required'                          => 'Company address is a required field.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Information',
     'info_configuration'                        => 'Store Information',
     'input_groups'                              => 'Input Groups',
-    'integrations'                              => 'Integrations',
-    'integrations_configuration'                => 'Third Party Integrations',
     'invoice'                                   => 'Invoice',
     'invoice_configuration'                     => 'Invoice Print Settings',
     'invoice_default_comments'                  => 'Default Invoice Comments',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Location Configuration Information',
     'login_form'                                => 'Login Form Style',
     'logout'                                    => 'Do you want to make a backup before logging out? Click [OK] to backup or [Cancel] to logout.',
-    'mailchimp'                                 => 'MailChimp',
-    'mailchimp_api_key'                         => 'MailChimp API Key',
-    'mailchimp_api_key_set'                     => 'Already set — leave blank to keep',
-    'mailchimp_configuration'                   => 'MailChimp Configuration',
-    'mailchimp_key_successfully'                => 'API Key is valid.',
-    'mailchimp_key_unsuccessfully'              => 'API Key is invalid.',
-    'mailchimp_lists'                           => 'MailChimp List(s)',
-    'mailchimp_tooltip'                         => 'Click the icon for an API Key.',
     'mailpath_invalid'                          => 'Invalid sendmail path. Only letters, numbers, dashes, underscores, slashes, backslashes, colons, spaces and dots are allowed.',
     'message'                                   => 'Message',
     'message_configuration'                     => 'Message Configuration',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Default Quote Comments',
     'receipt'                                   => 'Receipt',
+    'receipt_58mm'                              => '58 mm',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Receipt Print Settings',
     'receipt_default'                           => 'Default',

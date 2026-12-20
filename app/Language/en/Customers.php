@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Account #',
     'account_number_duplicate'      => 'Account Number is already present in the database.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Employee',
     'error_adding_updating'         => 'Customer add or update failed.',
     'import_items_csv'              => 'Customer Import from CSV',
-    'mailchimp_activity_click'      => 'Email click',
-    'mailchimp_activity_lastopen'   => 'Last open email',
-    'mailchimp_activity_open'       => 'Email open',
-    'mailchimp_activity_total'      => 'Email sent',
-    'mailchimp_activity_unopen'     => 'Email unopen',
-    'mailchimp_email_client'        => 'Email client',
-    'mailchimp_info'                => 'MailChimp',
-    'mailchimp_member_rating'       => 'Rating',
-    'mailchimp_status'              => 'Status',
-    'mailchimp_vip'                 => 'VIP',
     'max'                           => 'Max. spent',
     'min'                           => 'Min. spent',
     'new'                           => 'New Customer',

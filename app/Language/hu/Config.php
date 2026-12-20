@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Cég cím',
     'address_required'                          => 'Cég cím kötelező mező',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Információk',
     'info_configuration'                        => 'Bolt információk',
     'input_groups'                              => '',
-    'integrations'                              => '',
-    'integrations_configuration'                => '',
     'invoice'                                   => 'Számla',
     'invoice_configuration'                     => 'Nyomtatási beállitások',
     'invoice_default_comments'                  => 'Alapértelmezett számla kommentek',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Helyszin konfigurációs információk',
     'login_form'                                => '',
     'logout'                                    => 'Nem szeretne mentést csinálni kilépés előtt? Kattintson az [OK]-ra a mentéshez, [Mégsem] a kilépéshez',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => '',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => '',
-    'mailchimp_key_successfully'                => '',
-    'mailchimp_key_unsuccessfully'              => '',
-    'mailchimp_lists'                           => '',
-    'mailchimp_tooltip'                         => '',
     'mailpath_invalid'                          => 'Érvénytelen sendmail elérési út. Csak betűk, számok, kötőjelek, aláhúzások, perjelek, fordított perjelek, kettőspontok, szóközök és pontok engedélyezettek.',
     'message'                                   => 'Üzenet',
     'message_configuration'                     => 'Üzenet beállítások',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => '',
     'receipt'                                   => 'Nyugta',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Nyomtatási beállitások',
     'receipt_default'                           => 'Alapértelmezett',

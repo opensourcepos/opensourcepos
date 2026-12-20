@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Libraries;
 
 use App\Libraries\Token_lib;
 use CodeIgniter\Test\CIUnitTestCase;
 
-class Token_libTest extends CIUnitTestCase
+final class Token_libTest extends CIUnitTestCase
 {
     private Token_lib $tokenLib;
 
@@ -19,7 +21,7 @@ class Token_libTest extends CIUnitTestCase
     {
         $input = 'Hello World';
         $result = $this->tokenLib->render($input, [], false);
-        $this->assertEquals('Hello World', $result);
+        $this->assertSame('Hello World', $result);
     }
 
     public function testRenderHandlesStringWithPercentNotInDateFormat(): void
@@ -55,7 +57,7 @@ class Token_libTest extends CIUnitTestCase
     {
         $input = str_repeat('a', 10000);
         $result = $this->tokenLib->render($input, [], false);
-        $this->assertEquals(str_repeat('a', 10000), $result);
+        $this->assertSame(str_repeat('a', 10000), $result);
     }
 
     public function testRenderHandlesStringWithMultiplePercentSymbols(): void
@@ -70,7 +72,7 @@ class Token_libTest extends CIUnitTestCase
     {
         $input = '%';
         $result = $this->tokenLib->render($input, [], false);
-        $this->assertEquals('%', $result);
+        $this->assertSame('%', $result);
     }
 
     public function testRenderPreservesTextWithValidDateTokensAndNoOtherTokens(): void
@@ -84,7 +86,7 @@ class Token_libTest extends CIUnitTestCase
     {
         $input = '';
         $result = $this->tokenLib->render($input, [], false);
-        $this->assertEquals('', $result);
+        $this->assertSame('', $result);
     }
 
     public function testScanExtractsTokens(): void
@@ -123,14 +125,14 @@ class Token_libTest extends CIUnitTestCase
 
     public function testRenderHandlesUnclosedBraces(): void
     {
-        $input = "Invoice {CO Date: %Y-%m-%d";
+        $input = 'Invoice {CO Date: %Y-%m-%d';
         $result = $this->tokenLib->render($input, [], false);
         $this->assertMatchesRegularExpression('/Invoice \{CO Date: \d{4}-\d{2}-\d{2}/', $result);
     }
 
     public function testRenderHandlesUnopenedBraces(): void
     {
-        $input = "Invoice CO} Date: %Y-%m-%d";
+        $input = 'Invoice CO} Date: %Y-%m-%d';
         $result = $this->tokenLib->render($input, [], false);
         $this->assertMatchesRegularExpression('/Invoice CO\} Date: \d{4}-\d{2}-\d{2}/', $result);
     }
@@ -183,7 +185,7 @@ class Token_libTest extends CIUnitTestCase
         $result = $this->tokenLib->render($input, [], false);
         $this->assertNotEmpty($result);
         $this->assertStringContainsString('Month:', $result);
-        $this->assertNotEquals('Month: %B', $result);
+        $this->assertNotSame('Month: %B', $result);
     }
 
     public function testRenderHandlesPercentA(): void
@@ -192,7 +194,7 @@ class Token_libTest extends CIUnitTestCase
         $result = $this->tokenLib->render($input, [], false);
         $this->assertNotEmpty($result);
         $this->assertStringContainsString('Day:', $result);
-        $this->assertNotEquals('Day: %A', $result);
+        $this->assertNotSame('Day: %A', $result);
     }
 
     public function testRenderHandlesComplexPercentFormat(): void
@@ -282,14 +284,14 @@ class Token_libTest extends CIUnitTestCase
 
     public function testRenderHandlesPercentN(): void
     {
-        $input = "Line1%nLine2";
+        $input = 'Line1%nLine2';
         $result = $this->tokenLib->render($input, [], false);
         $this->assertSame("Line1\nLine2", $result);
     }
 
     public function testRenderHandlesLowercasePercentT(): void
     {
-        $input = "Col1%tCol2";
+        $input = 'Col1%tCol2';
         $result = $this->tokenLib->render($input, [], false);
         $this->assertSame("Col1\tCol2", $result);
     }

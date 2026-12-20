@@ -120,7 +120,7 @@
                         'name'    => 'price_option',
                         'type'    => 'radio',
                         'value'   => 2,
-                        'checked' => $item_kit_info->price_option == PRICE_KIT_ITEMS    // TODO: === for all of these?
+                        'checked' => $item_kit_info->price_option == PRICE_KIT_ITEMS
                     ]) ?> <?= lang('Item_kits.kit_and_stock') ?>
                 </label>
             </div>

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount_due'                   => 'Ödəniləcək Məbləğ',
     'cancel_receiving'             => 'Ləğv Et',

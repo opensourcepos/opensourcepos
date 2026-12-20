@@ -9,20 +9,14 @@ use stdClass;
 
 class MY_Migration extends MigrationRunner
 {
-    /**
-     * @return bool
-     */
     public function isLatest(): bool
     {
         $latestVersion = $this->getLatestMigration();
-        $currentVersion = $this->getCurrentVersion();
+        $currentVersion = static::getCurrentVersion();
 
         return $latestVersion === $currentVersion;
     }
 
-    /**
-     * @return int
-     */
     public function getLatestMigration(): int
     {
         $migrations = $this->findMigrations();
@@ -45,7 +39,7 @@ class MY_Migration extends MigrationRunner
                 $result = $builder->get()->getRow();
                 return $result ? (int) $result->version : 0;
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
             // Database unavailable — distinct from a confirmed empty database.
             // Catches mysqli_sql_exception which is not a DatabaseException.
             return null;
@@ -61,7 +55,6 @@ class MY_Migration extends MigrationRunner
      * while the first request is still running).
      *
      * @throws Exception If the lock cannot be acquired (another migration is in progress).
-     * @return void
      */
     public function runLocked(): void
     {
@@ -83,9 +76,6 @@ class MY_Migration extends MigrationRunner
         }
     }
 
-    /**
-     * @return void
-     */
     public function migrateToCI4(): void
     {
         $ci3_migrations_version = $this->ci3MigrationsExists();
@@ -108,7 +98,7 @@ class MY_Migration extends MigrationRunner
                 $result = $builder->get()->getRow();
                 return $result ? $result->version : false;
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
             // Database not available yet (e.g. fresh install before schema).
             // Catches mysqli_sql_exception which is not a DatabaseException.
         }
@@ -116,10 +106,6 @@ class MY_Migration extends MigrationRunner
         return false;
     }
 
-    /**
-     * @param string $ci3_migrations_version
-     * @return void
-     */
     private function migrateTable(string $ci3_migrations_version): void
     {
         $this->convertTable();
@@ -140,25 +126,14 @@ class MY_Migration extends MigrationRunner
         }
     }
 
-    /**
-     * @return void
-     */
     public function up(): void
     {
-        // TODO: Implement up() method.
     }
 
-    /**
-     * @return void
-     */
     public function down(): void
     {
-        // TODO: Implement down() method.
     }
 
-    /**
-     * @return array
-     */
     private function getAvailableMigrations(): array
     {
         $migrations = $this->findMigrations();
@@ -178,7 +153,6 @@ class MY_Migration extends MigrationRunner
 
     /**
      * Converts the CI3 migrations database to CI4
-     * @return void
      */
     public function convertTable(): void
     {

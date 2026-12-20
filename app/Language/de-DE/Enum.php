@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'Halbe abrunden',
     'half_even'  => 'Halbe symmetrisch gerade runden',

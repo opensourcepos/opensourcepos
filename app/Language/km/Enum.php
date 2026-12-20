@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'ត្រឹមពាក់កណ្ដាលចុះក្រោម',
     'half_even'  => 'ពាក់កណ្តាលគូ',

@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
-use App\Libraries\Mailchimp_lib;
 use App\Libraries\Receiving_lib;
 use App\Libraries\Sale_lib;
 use App\Libraries\Tax_lib;
@@ -11,9 +10,9 @@ use App\Models\Appconfig;
 use App\Models\Attribute;
 use App\Models\Customer_rewards;
 use App\Models\Dinner_table;
+use App\Models\Enums\Rounding_mode;
 use App\Models\Item;
 use App\Models\Module;
-use App\Models\Enums\Rounding_mode;
 use App\Models\Stock_location;
 use App\Models\Tax;
 use CodeIgniter\Database\BaseConnection;
@@ -29,20 +28,20 @@ use ReflectionException;
 class Config extends Secure_Controller
 {
     protected $helpers = ['security'];
-    private BaseConnection $db;
+    private readonly BaseConnection $db;
     private EncrypterInterface $encrypter;
-    private Barcode_lib $barcode_lib;
-    private Sale_lib $sale_lib;
+    private readonly Barcode_lib $barcode_lib;
+    private readonly Sale_lib $sale_lib;
     private Receiving_lib $receiving_lib;
-    private Tax_lib $tax_lib;
-    private Appconfig $appconfig;
-    private Attribute $attribute;
-    private Customer_rewards $customer_rewards;
-    private Dinner_table $dinner_table;
+    private readonly Tax_lib $tax_lib;
+    private readonly Appconfig $appconfig;
+    private readonly Attribute $attribute;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Dinner_table $dinner_table;
     protected Module $module;
-    private Stock_location $stock_location;
-    private Tax $tax;
-    private array $config;
+    private readonly Stock_location $stock_location;
+    private readonly Tax $tax;
+    private readonly array $config;
 
 
     public function __construct()
@@ -74,7 +73,7 @@ class Config extends Secure_Controller
     /**
      * This function loads all the licenses starting with the first one being OSPOS one
      */
-    private function _licenses(): array    // TODO: remove hungarian notation.  Super long function.  Perhaps we need to refactor out functions?
+    private function _licenses(): array
     {
         $i = 0;
         $composer = false;
@@ -92,10 +91,10 @@ class Config extends Secure_Controller
 
         $dir = new DirectoryIterator('license');    // Read all the files in the dir license
 
-        foreach ($dir as $fileinfo) {    // TODO: $fileinfo doesn't match our variable naming convention
+        foreach ($dir as $fileinfo) {
             // License files must be in couples: .version (name & version) & .license (license text)
             if ($fileinfo->isFile()) {
-                if ($fileinfo->getExtension() == 'version') {
+                if ($fileinfo->getExtension() === 'version') {
                     ++$i;
 
                     $basename = 'license/' . $fileinfo->getBasename('.version');
@@ -109,13 +108,13 @@ class Config extends Secure_Controller
                     } else {
                         $license[$i]['text'] = $license_text_file . ' file is missing';
                     }
-                } elseif ($fileinfo->getBasename() == 'composer.LICENSES') {
+                } elseif ($fileinfo->getBasename() === 'composer.LICENSES') {
                     // Set a flag to indicate that the composer.LICENSES file is available and needs to be attached at the end
                     $composer = true;
-                } elseif ($fileinfo->getBasename() == 'npm-prod.LICENSES') {
+                } elseif ($fileinfo->getBasename() === 'npm-prod.LICENSES') {
                     // Set a flag to indicate that the npm-prod.LICENSES file is available and needs to be attached at the end
                     $npmProd = true;
-                } elseif ($fileinfo->getBasename() == 'npm-dev.LICENSES') {
+                } elseif ($fileinfo->getBasename() === 'npm-dev.LICENSES') {
                     // Set a flag to indicate that the npm-dev.LICENSES file is available and needs to be attached at the end
                     $npmDev = true;
                 }
@@ -133,13 +132,13 @@ class Config extends Secure_Controller
 
             if (isset($array['dependencies'])) {
                 foreach ($array['dependencies'] as $dependency => $details) {
-                    $license[$i]['text'] .= "library: $dependency\n";
+                    $license[$i]['text'] .= "library: {$dependency}\n";
 
                     foreach ($details as $key => $value) {
                         if (is_array($value)) {
-                            $license[$i]['text'] .= "$key: " . implode(' ', $value) . "\n";
+                            $license[$i]['text'] .= "{$key}: " . implode(' ', $value) . "\n";
                         } else {
-                            $license[$i]['text'] .= "$key: $value\n";
+                            $license[$i]['text'] .= "{$key}: {$value}\n";
                         }
                     }
 
@@ -207,17 +206,16 @@ class Config extends Secure_Controller
 
     /**
      * This function loads all the available themes in the dist/bootswatch directory
-     * @return array
      */
-    private function _themes(): array    // TODO: Hungarian notation
+    private function _themes(): array
     {
         $themes = [];
 
         // Read all themes in the dist folder
         $dir = new DirectoryIterator('resources/bootswatch');
 
-        foreach ($dir as $dirinfo) {    // TODO: $dirinfo doesn't follow naming convention
-            if ($dirinfo->isDir() && !$dirinfo->isDot() && $dirinfo->getFileName() != 'fonts') {
+        foreach ($dir as $dirinfo) {
+            if ($dirinfo->isDir() && !$dirinfo->isDot() && $dirinfo->getFileName() !== 'fonts') {
                 $file = $dirinfo->getFileName();
                 $themes[$file] = ucfirst($file);
             }
@@ -228,9 +226,6 @@ class Config extends Secure_Controller
         return $themes;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['config'] = $this->config;
@@ -266,32 +261,17 @@ class Config extends Secure_Controller
         $data['selected_image_allowed_types'] = explode(',', $this->config['image_allowed_types']);
 
         // Integrations Related fields
-        $data['mailchimp']     = [];
         $data['smtp_pass_set'] = !empty($this->config['smtp_pass']);
         $data['msg_pwd_set']   = !empty($this->config['msg_pwd']);
 
-        if (checkEncryption()) {    // TODO: Hungarian notation
+        if (checkEncryption()) {
             if (!isset($this->encrypter)) {
                 helper('security');
                 $this->encrypter = Services::encrypter();
             }
 
-            $data['mailchimp']['api_key']     = '';
-            $data['mailchimp']['api_key_set'] = !empty($this->config['mailchimp_api_key']);
-
-            $data['mailchimp']['list_id'] = (isset($this->config['mailchimp_list_id']) && !empty($this->config['mailchimp_list_id']))
-                ? $this->encrypter->decrypt($this->config['mailchimp_list_id'])
-                : '';
-
-            // Remove any backup of .env created by check_encryption()
             removeBackup();
-        } else {
-            $data['mailchimp']['api_key']     = '';
-            $data['mailchimp']['api_key_set'] = false;
-            $data['mailchimp']['list_id']     = '';
         }
-
-        $data['mailchimp']['lists'] = $this->_mailchimp();
 
         return view('configs/manage', $data);
     }
@@ -300,7 +280,6 @@ class Config extends Secure_Controller
      * Saves company information. Used in app/Views/configs/info_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInfo(): ResponseInterface
@@ -308,21 +287,21 @@ class Config extends Secure_Controller
         $upload_data = $this->upload_logo();
         $upload_success = empty($upload_data['error']);
 
-        $batch_save_data = [
+        $batchSaveData = [
             'company'       => $this->request->getPost('company'),
             'address'       => $this->request->getPost('address'),
             'phone'         => $this->request->getPost('phone'),
             'email'         => strtolower($this->request->getPost('email', FILTER_SANITIZE_EMAIL)),
             'fax'           => $this->request->getPost('fax'),
             'website'       => $this->request->getPost('website', FILTER_SANITIZE_URL),
-            'return_policy' => $this->request->getPost('return_policy')
+            'return_policy' => $this->request->getPost('return_policy'),
         ];
 
         if (!empty($upload_data['orig_name']) && $upload_data['raw_name']) {
-            $batch_save_data['company_logo'] = $upload_data['raw_name'] . '.' . $upload_data['file_ext'];
+            $batchSaveData['company_logo'] = $upload_data['raw_name'] . '.' . $upload_data['file_ext'];
         }
 
-        $result = $this->appconfig->batch_save($batch_save_data);
+        $result = $this->appconfig->batch_save($batchSaveData);
         $success = $upload_success && $result;
         $message = lang('Config.saved_' . ($success ? '' : 'un') . 'successfully');
         $message = $upload_success ? $message : strip_tags($upload_data['error']);
@@ -331,9 +310,6 @@ class Config extends Secure_Controller
     }
 
 
-    /**
-     * @return array
-     */
     private function upload_logo(): array
     {
         $file = $this->request->getFile('company_logo');
@@ -342,7 +318,7 @@ class Config extends Secure_Controller
         }
 
         helper(['form']);
-        $validation_rule = [
+        $validationRule = [
             'company_logo' => [
                 'label' => 'Company logo',
                 'rules' => [
@@ -352,12 +328,12 @@ class Config extends Secure_Controller
                     'mime_in[company_logo,image/png,image/jpg,image/jpeg,image/gif]',
                     'ext_in[company_logo,png,jpg,gif]',
                     'max_dims[company_logo,800,680]',
-                ]
-            ]
+                ],
+            ],
         ];
 
-        if (!$this->validate($validation_rule)) {
-            return (['error' => $this->validator->getError('company_logo')]);
+        if (!$this->validate($validationRule)) {
+            return ['error' => $this->validator->getError('company_logo')];
         }
 
 
@@ -365,22 +341,21 @@ class Config extends Secure_Controller
         $info = pathinfo($filename);
         helper('security');
 
-        $file_info = [
+        $fileInfo = [
             'orig_name' => $filename,
             'raw_name'  => sanitize_filename($info['filename']),
-            'file_ext'  => $file->guessExtension()
+            'file_ext'  => $file->guessExtension(),
         ];
 
-        $file->move(FCPATH . 'uploads/', $file_info['raw_name'] . '.' . $file_info['file_ext'], true);
+        $file->move(FCPATH . 'uploads/', $fileInfo['raw_name'] . '.' . $fileInfo['file_ext'], true);
 
-        return ($file_info);
+        return $fileInfo;
     }
 
     /**
      * Saves general configuration. Used in app/Views/configs/general_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveGeneral(): ResponseInterface
@@ -419,7 +394,7 @@ class Config extends Secure_Controller
             'derive_sale_quantity'              => $this->request->getPost('derive_sale_quantity') != null,
             'multi_pack_enabled'                => $this->request->getPost('multi_pack_enabled') != null,
             'include_hsn'                       => $this->request->getPost('include_hsn') != null,
-            'category_dropdown'                 => $this->request->getPost('category_dropdown') != null
+            'category_dropdown'                 => $this->request->getPost('category_dropdown') != null,
         ];
 
         $this->module->set_show_office_group($this->request->getPost('show_office_group') != null);
@@ -451,7 +426,6 @@ class Config extends Secure_Controller
     /**
      * Checks a number against the currently selected locale. Used in app/Views/configs/locale_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckNumberLocale(): ResponseInterface
@@ -492,7 +466,6 @@ class Config extends Secure_Controller
      * Saves locale configuration. Used in app/Views/configs/locale_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocale(): ResponseInterface
@@ -511,9 +484,9 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid language']);
         }
 
-        $exploded = explode(":", $language);
+        $exploded = explode(':', $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
-        $batch_save_data = [
+        $batchSaveData = [
             'currency_symbol'            => htmlspecialchars($currency_symbol ?? ''),
             'currency_code'              => $this->request->getPost('currency_code'),
             'language_code'              => $exploded[0],
@@ -533,10 +506,10 @@ class Config extends Secure_Controller
             'date_or_time_format'        => $this->request->getPost('date_or_time_format') != null,
             'cash_decimals'              => $this->request->getPost('cash_decimals', FILTER_SANITIZE_NUMBER_INT),
             'cash_rounding_code'         => $this->request->getPost('cash_rounding_code'),
-            'financial_year'             => $this->request->getPost('financial_year', FILTER_SANITIZE_NUMBER_INT)
+            'financial_year'             => $this->request->getPost('financial_year', FILTER_SANITIZE_NUMBER_INT),
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -545,7 +518,6 @@ class Config extends Secure_Controller
      * Saves email configuration. Used in app/Views/configs/email_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveEmail(): ResponseInterface
@@ -564,21 +536,21 @@ class Config extends Secure_Controller
         $rules = [
             'mailpath' => [
                 'label' => lang('Config.email_mailpath'),
-                'rules' => ($protocol === 'sendmail' ? 'required' : 'permit_empty') . '|valid_path_strict'
-            ]
+                'rules' => ($protocol === 'sendmail' ? 'required' : 'permit_empty') . '|valid_path_strict',
+            ],
         ];
         $messages = [
             'mailpath' => [
                 'required'          => lang('Config.mailpath_invalid'),
-                'valid_path_strict' => lang('Config.mailpath_invalid')
-            ]
+                'valid_path_strict' => lang('Config.mailpath_invalid'),
+            ],
         ];
 
         if ($error = $this->validateFields($rules, $messages)) {
             return $error;
         }
 
-        $batch_save_data = [
+        $batchSaveData = [
             'protocol'     => $protocol,
             'mailpath'     => $mailpath,
             'smtp_host'    => $this->request->getPost('smtp_host'),
@@ -586,10 +558,10 @@ class Config extends Secure_Controller
             'smtp_pass'    => $password,
             'smtp_port'    => $this->request->getPost('smtp_port', FILTER_SANITIZE_NUMBER_INT),
             'smtp_timeout' => $this->request->getPost('smtp_timeout', FILTER_SANITIZE_NUMBER_INT),
-            'smtp_crypto'  => $this->request->getPost('smtp_crypto')
+            'smtp_crypto'  => $this->request->getPost('smtp_crypto'),
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -598,7 +570,6 @@ class Config extends Secure_Controller
      * Saves SMS message configuration. Used in app/Views/configs/message_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveMessage(): ResponseInterface
@@ -611,90 +582,14 @@ class Config extends Secure_Controller
             $password = (string) ($this->config['msg_pwd'] ?? '');
         }
 
-        $batch_save_data = [
+        $batchSaveData = [
             'msg_msg' => $this->request->getPost('msg_msg'),
             'msg_uid' => $this->request->getPost('msg_uid'),
             'msg_pwd' => $password,
-            'msg_src' => $this->request->getPost('msg_src')
+            'msg_src' => $this->request->getPost('msg_src'),
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
-
-        return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
-    }
-
-    /**
-     * This function fetches all the available lists from Mailchimp for the given API key
-     */
-    private function _mailchimp(string $api_key = ''): array    // TODO: Hungarian notation
-    {
-        $mailchimp_lib = new Mailchimp_lib(['api_key' => $api_key]);
-
-        $result = [];
-
-        $lists = $mailchimp_lib->getLists();
-        if ($lists !== false) {
-            if (is_array($lists) && !empty($lists['lists']) && is_array($lists['lists'])) {
-                foreach ($lists['lists'] as $list) {
-                    $result[$list['id']] = $list['name'] . ' [' . $list['stats']['member_count'] . ']';
-                }
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Gets Mailchimp lists when a valid API key is inserted. Used in app/Views/configs/integrations_config.php
-     *
-     * @return ResponseInterface
-     * @noinspection PhpUnused
-     */
-    public function postCheckMailchimpApiKey(): ResponseInterface
-    {
-        $lists = $this->_mailchimp($this->request->getPost('mailchimp_api_key'));
-        $success = count($lists) > 0;
-
-        return $this->response->setJSON([
-            'success'         => $success,
-            'message'         => lang('Config.mailchimp_key_' . ($success ? '' : 'un') . 'successfully'),
-            'mailchimp_lists' => $lists
-        ]);
-    }
-
-    /**
-     * Saves Mailchimp configuration. Used in app/Views/configs/integrations_config.php
-     *
-     * @throws ReflectionException
-     * @return ResponseInterface
-     * @noinspection PhpUnused
-     */
-    public function postSaveMailchimp(): ResponseInterface
-    {
-        $postedKey  = (string) $this->request->getPost('mailchimp_api_key');
-        $postedList = (string) $this->request->getPost('mailchimp_list_id');
-
-        if (checkEncryption()) {
-            $api_key = $postedKey !== ''
-                ? $this->encrypter->encrypt($postedKey)
-                : (string) ($this->config['mailchimp_api_key'] ?? '');
-
-            $list_id = $postedList !== ''
-                ? $this->encrypter->encrypt($postedList)
-                : (string) ($this->config['mailchimp_list_id'] ?? '');
-        } else {
-            $api_key = $postedKey !== ''
-                ? (string) $postedKey
-                : (string) ($this->config['mailchimp_api_key'] ?? '');
-
-            $list_id = $postedList !== ''
-                ? (string) $postedList
-                : (string) ($this->config['mailchimp_list_id'] ?? '');
-        }
-
-        $batch_save_data = ['mailchimp_api_key' => $api_key, 'mailchimp_list_id' => $list_id];
-
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -702,7 +597,6 @@ class Config extends Secure_Controller
     /**
      * Gets all stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getStockLocations(): string
@@ -712,9 +606,6 @@ class Config extends Secure_Controller
         return view('partial/stock_locations', ['stock_locations' => $stock_locations]);
     }
 
-    /**
-     * @return string
-     */
     public function getDinnerTables(): string
     {
         $dinner_tables = $this->dinner_table->get_all()->getResultArray();
@@ -725,10 +616,8 @@ class Config extends Secure_Controller
 
     /**
      * Gets all tax categories.
-     *
-     * @return string
      */
-    public function ajax_tax_categories(): string    // TODO: Is this function called anywhere in the code?
+    public function ajax_tax_categories(): string
     {
         $tax_categories = $this->tax->get_all_tax_categories()->getResultArray();
 
@@ -738,7 +627,6 @@ class Config extends Secure_Controller
     /**
      * Gets all customer rewards. Used in app/Views/configs/reward_config.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCustomerRewards(): string
@@ -748,10 +636,7 @@ class Config extends Secure_Controller
         return view('partial/customer_rewards', ['customer_rewards' => $customer_rewards]);
     }
 
-    /**
-     * @return void
-     */
-    private function _clear_session_state(): void    // TODO: Hungarian notation
+    private function _clear_session_state(): void
     {
         $this->sale_lib->clear_sale_location();
         $this->sale_lib->clear_table();
@@ -765,7 +650,6 @@ class Config extends Secure_Controller
     /**
      * Saves stock locations. Used in app/Views/configs/stock_config.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveLocations(): ResponseInterface
@@ -807,12 +691,12 @@ class Config extends Secure_Controller
     {
         $submittedLocations = array_filter(
             $submittedLocations,
-            fn ($locationId) => is_numeric($locationId),
+            is_numeric(...),
             ARRAY_FILTER_USE_KEY
         );
 
         return array_map(
-            fn ($locationName) => is_string($locationName) ? trim($locationName) : '',
+            fn ($locationName): string => is_string($locationName) ? trim($locationName) : '',
             $submittedLocations
         );
     }
@@ -875,7 +759,7 @@ class Config extends Secure_Controller
 
         // 'new-<n>' tokens resolve to real inserted ids in submission order.
         $submittedOrderIds = array_map(
-            function ($token) use (&$newlyInsertedIds) {
+            function (string $token) use (&$newlyInsertedIds) {
                 return str_starts_with($token, 'new-') ? array_shift($newlyInsertedIds) : (int) $token;
             },
             $submittedOrderTokens
@@ -889,7 +773,7 @@ class Config extends Secure_Controller
         }
 
         $defaultLocationId = $this->request->getPost('stock_location_default', FILTER_SANITIZE_NUMBER_INT);
-        if ($defaultLocationId && in_array((int) $defaultLocationId, array_map('intval', $notToDelete), true)) {
+        if ($defaultLocationId && in_array((int) $defaultLocationId, array_map(intval(...), $notToDelete), true)) {
             $this->stock_location->setDefaultLocation((int) $defaultLocationId);
         }
     }
@@ -898,7 +782,6 @@ class Config extends Secure_Controller
      * Saves all dinner tables. Used in app/Views/configs/table_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTables(): ResponseInterface
@@ -911,15 +794,15 @@ class Config extends Secure_Controller
 
         if ($dinner_table_enable) {
             $not_to_delete = [];
-            foreach ($this->request->getPost() as $key => $value) {    // TODO: Not sure if this is the best way to filter the array
+            foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'dinner_table') && $key != 'dinner_table_enable') {
-                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $dinner_table_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $dinner_table_id;
 
                     // Save or update
                     $table_data = ['name' => $value];
                     if ($this->dinner_table->save_value($table_data, $dinner_table_id)) {
-                        $this->_clear_session_state();    // TODO: Remove hungarian notation.
+                        $this->_clear_session_state();
                     }
                 }
             }
@@ -927,7 +810,7 @@ class Config extends Secure_Controller
             // All tables not available in post will be deleted now
             $deleted_tables = $this->dinner_table->get_all()->getResultArray();
 
-            foreach ($deleted_tables as $dinner_tables => $table) {
+            foreach ($deleted_tables as $table) {
                 if (!in_array($table['dinner_table_id'], $not_to_delete)) {
                     $this->dinner_table->delete($table['dinner_table_id']);
                 }
@@ -945,36 +828,31 @@ class Config extends Secure_Controller
      * Saves tax configuration. Used in app/Views/configs/tax_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveTax(): ResponseInterface
     {
-        $default_tax_1_rate = parse_tax((string) $this->request->getPost('default_tax_1_rate'));
-        $default_tax_2_rate = parse_tax((string) $this->request->getPost('default_tax_2_rate'));
+        $defaultTax1Rate = parse_tax(filter_var($this->request->getPost('default_tax_1_rate'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION));
+        $defaultTax2Rate = parse_tax(filter_var($this->request->getPost('default_tax_2_rate'), FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION));
 
-        if ($default_tax_1_rate === false || $default_tax_2_rate === false) {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Config.default_tax_rate_number')]);
-        }
-
-        if ((is_numeric($default_tax_1_rate) && $default_tax_1_rate < 0) || (is_numeric($default_tax_2_rate) && $default_tax_2_rate < 0)) {
+        if ((is_numeric($defaultTax1Rate) && $defaultTax1Rate < 0) || (is_numeric($defaultTax2Rate) && $defaultTax2Rate < 0)) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Config.default_tax_rate_non_negative')]);
         }
 
-        $batch_save_data = [
-            'default_tax_1_rate'        => $default_tax_1_rate,
+        $batchSaveData = [
+            'default_tax_1_rate'        => $defaultTax1Rate,
             'default_tax_1_name'        => $this->request->getPost('default_tax_1_name'),
-            'default_tax_2_rate'        => $default_tax_2_rate,
+            'default_tax_2_rate'        => $defaultTax2Rate,
             'default_tax_2_name'        => $this->request->getPost('default_tax_2_name'),
             'tax_included'              => $this->request->getPost('tax_included') != null,
             'use_destination_based_tax' => $this->request->getPost('use_destination_based_tax') != null,
             'default_tax_code'          => $this->request->getPost('default_tax_code'),
             'default_tax_category'      => $this->request->getPost('default_tax_category'),
             'default_tax_jurisdiction'  => $this->request->getPost('default_tax_jurisdiction'),
-            'tax_id'                    => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT)
+            'tax_id'                    => $this->request->getPost('tax_id', FILTER_SANITIZE_NUMBER_INT),
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         $message = lang('Config.saved_' . ($success ? '' : 'un') . 'successfully');
 
@@ -985,7 +863,6 @@ class Config extends Secure_Controller
      * Saves customer rewards configuration. Used in app/Views/configs/reward_config.php
      *
       * @throws ReflectionException
-      * @return ResponseInterface
       * @noinspection PhpUnused
       */
     public function postSaveRewards(): ResponseInterface
@@ -1001,27 +878,25 @@ class Config extends Secure_Controller
             $array_save = [];
             foreach ($this->request->getPost() as $key => $value) {
                 if (strstr($key, 'customer_reward') && $key != 'customer_reward_enable') {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $not_to_delete[] = $customer_reward_id;
                     $array_save[$customer_reward_id]['package_name'] = $value;
                 } elseif (str_contains($key, 'reward_points')) {
-                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", "$1", $key);
+                    $customer_reward_id = preg_replace("/.*?_(\d+)$/", '$1', $key);
                     $array_save[$customer_reward_id]['points_percent'] = $value;
                 }
             }
 
-            if (!empty($array_save)) {
-                foreach ($array_save as $key => $value) {
-                    // Save or update
-                    $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
-                    $this->customer_rewards->save_value($package_data, $key);    // TODO: reflection exception
-                }
+            foreach ($array_save as $key => $value) {
+                // Save or update
+                $package_data = ['package_name' => $value['package_name'], 'points_percent' => $value['points_percent']];
+                $this->customer_rewards->save_value($package_data, $key);
             }
 
             // All packages not available in post will be deleted now
             $deleted_packages = $this->customer_rewards->get_all()->getResultArray();
 
-            foreach ($deleted_packages as $customer_rewards => $reward_category) {
+            foreach ($deleted_packages as $reward_category) {
                 if (!in_array($reward_category['package_id'], $not_to_delete)) {
                     $this->customer_rewards->delete($reward_category['package_id']);
                 }
@@ -1039,12 +914,11 @@ class Config extends Secure_Controller
      * Saves barcode configuration. Used in app/Views/configs/barcode_config.php
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveBarcode(): ResponseInterface
     {
-        $batch_save_data = [
+        $batchSaveData = [
             'barcode_type'              => $this->request->getPost('barcode_type'),
             'barcode_width'             => $this->request->getPost('barcode_width', FILTER_SANITIZE_NUMBER_INT),
             'barcode_height'            => $this->request->getPost('barcode_height', FILTER_SANITIZE_NUMBER_INT),
@@ -1059,10 +933,10 @@ class Config extends Secure_Controller
             'barcode_generate_if_empty' => $this->request->getPost('barcode_generate_if_empty') != null,
             'allow_duplicate_barcodes'  => $this->request->getPost('allow_duplicate_barcodes') != null,
             'barcode_content'           => $this->request->getPost('barcode_content'),
-            'barcode_formats'           => json_encode($this->request->getPost('barcode_formats'))
+            'barcode_formats'           => json_encode($this->request->getPost('barcode_formats')),
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -1071,12 +945,11 @@ class Config extends Secure_Controller
      * Saves receipt configuration. Used in app/Views/configs/receipt_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveReceipt(): ResponseInterface
     {
-        $batch_save_data = [
+        $batchSaveData = [
             'receipt_template'              => Sale_lib::isValidReceiptTemplate($this->request->getPost('receipt_template'))
                 ? $this->request->getPost('receipt_template')
                 : 'receipt_default',
@@ -1096,10 +969,10 @@ class Config extends Secure_Controller
             'print_top_margin'              => $this->request->getPost('print_top_margin', FILTER_SANITIZE_NUMBER_INT),
             'print_left_margin'             => $this->request->getPost('print_left_margin', FILTER_SANITIZE_NUMBER_INT),
             'print_bottom_margin'           => $this->request->getPost('print_bottom_margin', FILTER_SANITIZE_NUMBER_INT),
-            'print_right_margin'            => $this->request->getPost('print_right_margin', FILTER_SANITIZE_NUMBER_INT)
+            'print_right_margin'            => $this->request->getPost('print_right_margin', FILTER_SANITIZE_NUMBER_INT),
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
     }
@@ -1107,7 +980,6 @@ class Config extends Secure_Controller
     /**
      * Saves keyboard shortcut bindings.
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveShortcuts(): ResponseInterface
@@ -1130,7 +1002,7 @@ class Config extends Secure_Controller
         if (!empty($duplicateValues)) {
             return $this->response->setJSON([
                 'success' => false,
-                'message' => lang('Config.shortcuts_duplicate_bindings')
+                'message' => lang('Config.shortcuts_duplicate_bindings'),
             ]);
         }
 
@@ -1138,7 +1010,7 @@ class Config extends Secure_Controller
 
         return $this->response->setJSON([
             'success' => $success,
-            'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')
+            'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully'),
         ]);
     }
 
@@ -1146,12 +1018,11 @@ class Config extends Secure_Controller
      * Saves invoice configuration. Used in app/Views/configs/invoice_config.php.
      *
      * @throws ReflectionException
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveInvoice(): ResponseInterface
     {
-        $batch_save_data = [
+        $batchSaveData = [
             'invoice_enable'              => $this->request->getPost('invoice_enable') != null,
             'sales_invoice_format'        => $this->request->getPost('sales_invoice_format'),
             'sales_quote_format'          => $this->request->getPost('sales_quote_format'),
@@ -1167,10 +1038,10 @@ class Config extends Secure_Controller
             'last_used_work_order_number' => $this->request->getPost('last_used_work_order_number', FILTER_SANITIZE_NUMBER_INT),
             'invoice_type'                => Sale_lib::isValidInvoiceType($this->request->getPost('invoice_type'))
                 ? $this->request->getPost('invoice_type')
-                : 'invoice'
+                : 'invoice',
         ];
 
-        $success = $this->appconfig->batch_save($batch_save_data);
+        $success = $this->appconfig->batch_save($batchSaveData);
 
         if ($success) {
             $settings = config(OSPOS::class)->settings;
@@ -1188,7 +1059,6 @@ class Config extends Secure_Controller
     /**
      * Removes the company logo from the database. Used in app/Views/configs/info_config.php.
      *
-     * @return ResponseInterface
      * @throws ReflectionException
      * @noinspection PhpUnused
      */

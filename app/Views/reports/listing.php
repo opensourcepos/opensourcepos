@@ -1,8 +1,6 @@
 <?php
 /**
- * @var int   $person_id
  * @var array $permission_ids
- * @var array $grants
  */
 
 $detailed_reports = [

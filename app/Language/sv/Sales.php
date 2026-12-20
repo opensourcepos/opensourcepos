@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Konto #',
     'add_payment'                       => 'Lägg till betalning',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Rabatt',
     'customer_email'                    => 'E-mail',
     'customer_location'                 => 'Plats',
-    'customer_mailchimp_status'         => '',
     'customer_optional'                 => '(Krävs för förfallna betalningar)',
     'customer_required'                 => '(Nödvändig)',
     'customer_total'                    => 'Totalt',

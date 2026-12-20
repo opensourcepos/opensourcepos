@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'افزودن دسته',
     'cannot_be_deleted'                 => 'نمی توان هزینه های رده را حذف کرد',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => '0,5 làm tròn xuống',
     'half_even'  => '0,5 dương làm tròn lên, âm xuống',

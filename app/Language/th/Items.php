@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'เพิ่ม/ลบ จำนวนสินค้าคงคลัง',
     'allow_alt_description'              => 'แสดงข้อมูลเพิ่มเติม',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adres',
     'address_required'                          => 'Het adres van het bedrijf moet ingevuld worden.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Instellingen',
     'info_configuration'                        => 'Instellingen',
     'input_groups'                              => 'Invoer Groepen',
-    'integrations'                              => 'Integraties',
-    'integrations_configuration'                => 'Integraties',
     'invoice'                                   => 'Factuur',
     'invoice_configuration'                     => 'Print Instellingen',
     'invoice_default_comments'                  => 'Factuur Mededeling',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Instellingen Locatie',
     'login_form'                                => 'Inlogformulier Stijl',
     'logout'                                    => 'Wilt u een backup maken alvorens uit te loggen? Klik [OK] voor backup of [Annuleer] om uit te loggen.',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => 'MailChimp API Sleutel',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => 'MailChimp Configuratie',
-    'mailchimp_key_successfully'                => 'API sleutel is geldig.',
-    'mailchimp_key_unsuccessfully'              => 'API sleutel is ongeldig.',
-    'mailchimp_lists'                           => 'MailChimp Lijst(en)',
-    'mailchimp_tooltip'                         => 'Klik op het icoon voor een API sleutel.',
     'mailpath_invalid'                          => 'Ongeldig sendmail-pad. Enkel letters, cijfers, streepjes, onderstrepingstekens, schuine strepen, omgekeerde schuine strepen, dubbele punten, spaties en punten zijn toegelaten.',
     'message'                                   => '',
     'message_configuration'                     => '',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Standaard Offerte Commentaar',
     'receipt'                                   => 'Ontvangst',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Print Instellingen',
     'receipt_default'                           => '',
