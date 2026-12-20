@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => '',
     'admin_cashups_desc'         => '',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => 'កែប្រែ OSPOS ទិន្នយ័យ។',
     'office'                     => 'ការិយាល័យ',
     'office_desc'                => 'បញ្ជីការិយាល័យ។',
+    'plugins'                    => 'កម្មវិធីជំនួយ',
     'receivings'                 => 'ការទទួល',
     'receivings_desc'            => 'ដាក់បញ្ជារ ការទិញុ។',
     'reports'                    => 'របាយការណ៍',

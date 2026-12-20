@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address_1'                      => 'ທີ່ຢູ່ 1',
     'address_2'                      => 'ທີ່ຢູ່ 2',

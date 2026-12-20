@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'هەژمار #',
     'account_number_duplicate'      => 'ژمارەی هەژمار لە بنکەدراودا هەیە.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'فەرمانبەر',
     'error_adding_updating'         => 'زیادکردن یان نوێکردنەوەی کڕیار سەرکەوتوو نەبوو.',
     'import_items_csv'              => 'هاوردەکردنی کڕیار لەڕێگایCSV',
-    'mailchimp_activity_click'      => 'کرتەی ئیمەیل',
-    'mailchimp_activity_lastopen'   => 'دوایین ئیمەیڵی کراوە',
-    'mailchimp_activity_open'       => 'ئیمەیڵ کرایەوە',
-    'mailchimp_activity_total'      => 'ئیمەیڵ نێردرا',
-    'mailchimp_activity_unopen'     => 'ئیمەیڵ نەکراوە',
-    'mailchimp_email_client'        => 'کڕیاری ئیمەیل',
-    'mailchimp_info'                => 'مەیڵچیمپ',
-    'mailchimp_member_rating'       => 'پلەپێدان',
-    'mailchimp_status'              => 'دۆخ',
-    'mailchimp_vip'                 => 'ڤی ئای پی',
     'max'                           => 'زۆرترین. خەرجکراو',
     'min'                           => 'کەمترین. خەرجکراو',
     'new'                           => 'کڕیاری نوێ',

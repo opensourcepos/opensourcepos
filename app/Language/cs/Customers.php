@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Účet č. #',
     'account_number_duplicate'      => 'Číslo účtu již existuje v databázi.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Zaměstnanec',
     'error_adding_updating'         => 'Chyba při vytváření nebo aktualizaci zákazníka.',
     'import_items_csv'              => 'Import zákazníků z CSV',
-    'mailchimp_activity_click'      => '',
-    'mailchimp_activity_lastopen'   => 'Poslední otevřený email',
-    'mailchimp_activity_open'       => '',
-    'mailchimp_activity_total'      => '',
-    'mailchimp_activity_unopen'     => '',
-    'mailchimp_email_client'        => '',
-    'mailchimp_info'                => '',
-    'mailchimp_member_rating'       => 'Hodnocení',
-    'mailchimp_status'              => '',
-    'mailchimp_vip'                 => '',
     'max'                           => '',
     'min'                           => '',
     'new'                           => '',

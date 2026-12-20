@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => '員工基本資料',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => '您不能刪除admin用戶',
     'error_grant_change_disallowed'         => '演示中禁用了权限更改。',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => '演示中禁用了密码更改。',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => '您不能更改admin用戶',

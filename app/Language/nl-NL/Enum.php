@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'Halveren naar beneden',
     'half_even'  => 'Halveren even',

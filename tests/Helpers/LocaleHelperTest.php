@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Helpers;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class LocaleHelperTest extends CIUnitTestCase
+final class LocaleHelperTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 

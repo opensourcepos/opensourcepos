@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'ערך השדה אינו יכול להכיל \':\' או \'|\'',
     'confirm_delete'                   => 'האם אתה בטוח שברצונך למחוק את המאפיינים שנבחרו?',

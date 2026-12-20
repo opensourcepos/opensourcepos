@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Ongeza Kategoria',
     'cannot_be_deleted'                 => 'Haiwezekani kufuta Kategoria ya Matumizi',

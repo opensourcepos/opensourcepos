@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => '',
     'admin_cashups_desc'         => '',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => '',
     'office'                     => '',
     'office_desc'                => '',
+    'plugins'                    => 'Wtyczki',
     'receivings'                 => '',
     'receivings_desc'            => '',
     'reports'                    => '',

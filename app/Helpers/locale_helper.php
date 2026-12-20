@@ -25,10 +25,6 @@ function current_language_code(bool $load_system_language = false): string
     return $config['language_code'] ?? DEFAULT_LANGUAGE_CODE;
 }
 
-/**
- * @param bool $load_system_language
- * @return string
- */
 function current_language(bool $load_system_language = false): string
 {
     $employee = model(Employee::class);
@@ -200,8 +196,8 @@ function get_timezones(): array
         'Pacific/Auckland'               => '(GMT+12:00) Auckland, Wellington',
         'Etc/GMT-12'                     => '(GMT+12:00) Fiji, Kamchatka, Marshall Is.',
         'Pacific/Chatham'                => '(GMT+12:45) Chatham Islands',
-        'Pacific/Tongatapu'              => '(GMT+13:00) Nuku\'alofa',
-        'Pacific/Kiritimati'             => '(GMT+14:00) Kiritimati'
+        'Pacific/Tongatapu'              => "(GMT+13:00) Nuku'alofa",
+        'Pacific/Kiritimati'             => '(GMT+14:00) Kiritimati',
     ];
 }
 
@@ -217,7 +213,7 @@ function get_dateformats(): array
         'Y/m/d' => 'yyyy/mm/dd',
         'd/m/y' => 'dd/mm/yy',
         'm/d/y' => 'mm/dd/yy',
-        'y/m/d' => 'yy/mm/dd'
+        'y/m/d' => 'yy/mm/dd',
     ];
 }
 
@@ -229,7 +225,7 @@ function get_timeformats(): array
     return [
         'H:i:s'   => 'hh:mm:ss (24h)',
         'h:i:s a' => 'hh:mm:ss am/pm',
-        'h:i:s A' => 'hh:mm:ss AM/PM'
+        'h:i:s A' => 'hh:mm:ss AM/PM',
     ];
 }
 
@@ -242,20 +238,19 @@ function get_payment_options(): array
     $payments = [];
     $config = config(OSPOS::class)->settings;
 
-    // TODO: This needs to be switched to a switch statement
-    if ($config['payment_options_order'] == 'debitcreditcash') {    // TODO: ===
+    if ($config['payment_options_order'] == 'debitcreditcash') {
         $payments[lang('Sales.debit')] = lang('Sales.debit');
         $payments[lang('Sales.credit')] = lang('Sales.credit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
-    } elseif ($config['payment_options_order'] == 'debitcashcredit') {    // TODO: ===
+    } elseif ($config['payment_options_order'] == 'debitcashcredit') {
         $payments[lang('Sales.debit')] = lang('Sales.debit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
         $payments[lang('Sales.credit')] = lang('Sales.credit');
-    } elseif ($config['payment_options_order'] == 'creditdebitcash') {    // TODO: ===
+    } elseif ($config['payment_options_order'] == 'creditdebitcash') {
         $payments[lang('Sales.credit')] = lang('Sales.credit');
         $payments[lang('Sales.debit')] = lang('Sales.debit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
-    } elseif ($config['payment_options_order'] == 'creditcashdebit') {    // TODO: ===
+    } elseif ($config['payment_options_order'] == 'creditcashdebit') {
         $payments[lang('Sales.credit')] = lang('Sales.credit');
         $payments[lang('Sales.cash')] = lang('Sales.cash');
         $payments[lang('Sales.debit')] = lang('Sales.debit');
@@ -316,96 +311,58 @@ function quantity_decimals(): int
     return $config['quantity_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function totals_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['currency_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function cash_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['cash_decimals'] ?? 0;
 }
 
-/**
- * @return int
- */
 function tax_decimals(): int
 {
     $config = config(OSPOS::class)->settings;
     return $config['tax_decimals'] ?? 0;
 }
 
-/**
- * @param int $date
- * @return string
- */
 function to_date(int $date = DEFAULT_DATE): string
 {
     $config = config(OSPOS::class)->settings;
     return date($config['dateformat'], $date);
 }
 
-/**
- * @param int $datetime
- * @return string
- */
 function to_datetime(int $datetime = DEFAULT_DATETIME): string
 {
     $config = config(OSPOS::class)->settings;
     return date($config['dateformat'] . ' ' . $config['timeformat'], $datetime);
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_currency(?string $number): string
 {
     return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_currency_no_money(?string $number): string
 {
     return to_decimals($number, 'currency_decimals');
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_currency_tax(?string $number): string
 {
     $config = config(OSPOS::class)->settings;
 
-    if ($config['tax_included']) {    // TODO: ternary notation
+    if ($config['tax_included']) {
         return to_decimals($number, 'tax_decimals', NumberFormatter::CURRENCY);
-    } else {
-        return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
     }
+    return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
 }
 
-/**
- * @param $number
- * @return string
- */
 function to_tax_decimals($number): string
 {
-    // TODO: When the tax array is empty the value passed in is an empty string,  For now I "untyped" it to get past
-    // the issue because I don't understand why an empty string is being passed in when I know the array is empty.
-    // It looks like it must be creating a String value on the fly because the form is referring to the index 0 when
-    // there IS no index[0] row in the table
 
     // Taxes that are null, '' or 0 don't need to be displayed
     // NOTE: do not remove this line otherwise the items edit form will show a tax with 0, and it will save it
@@ -416,10 +373,6 @@ function to_tax_decimals($number): string
     return to_decimals($number, 'tax_decimals');
 }
 
-/**
- * @param string|null $number
- * @return string
- */
 function to_quantity_decimals(?string $number): string
 {
     return to_decimals($number, 'quantity_decimals');
@@ -427,10 +380,6 @@ function to_quantity_decimals(?string $number): string
 
 /**
  * Converts a string to locale-specific number format for display.
- *
- * @param string|null $decimals
- * @param int $type
- * @return string
  */
 function to_decimals(?string $number, ?string $decimals = null, int $type = NumberFormatter::DECIMAL): string
 {
@@ -452,7 +401,6 @@ function to_decimals(?string $number, ?string $decimals = null, int $type = Numb
 }
 
 /**
- * @param string $number
  * @return false|float|int|mixed|string
  */
 function parse_quantity(string $number): mixed
@@ -461,7 +409,6 @@ function parse_quantity(string $number): mixed
 }
 
 /**
- * @param string $number
  * @return false|float|int|mixed|string
  */
 function parse_tax(string $number): mixed
@@ -470,8 +417,6 @@ function parse_tax(string $number): mixed
 }
 
 /**
- * @param string $number
- * @param int|null $decimals
  * @return false|float|int|mixed|string
  */
 function parse_decimals(string $number, ?int $decimals = null): mixed
@@ -495,18 +440,18 @@ function parse_decimals(string $number, ?int $decimals = null): mixed
     }
 
     try {
-        $locale_safe_number = $fmt->parse($number);
+        $localeSafeNumber = $fmt->parse($number);
 
         if (
-            $locale_safe_number === false
-            || $locale_safe_number > MAX_PRECISION
-            || $locale_safe_number > 1.e14
+            $localeSafeNumber === false
+            || $localeSafeNumber > MAX_PRECISION
+            || $localeSafeNumber > 1.e14
         ) {
             return false;
         }
 
-        return (float) $locale_safe_number;
-    } catch (Exception $e) {
+        return (float) $localeSafeNumber;
+    } catch (Exception) {
         return false;
     }
 }
@@ -553,15 +498,12 @@ function dateformat_momentjs(string $php_format): string
         'Z' => '', // No equivalent
         'c' => '', // No equivalent
         'r' => '', // No equivalent
-        'U' => 'X'
+        'U' => 'X',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @return string
- */
 function dateformat_mysql(): string
 {
     $config = config(OSPOS::class)->settings;
@@ -600,16 +542,12 @@ function dateformat_mysql(): string
         'H' => '%k',
         'i' => '%i',
         's' => '%S',
-        'u' => '%f'
+        'u' => '%f',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @param string $php_format
- * @return string
- */
 function dateformat_bootstrap(string $php_format): string
 {
     $SYMBOLS_MATCHING = [
@@ -645,16 +583,12 @@ function dateformat_bootstrap(string $php_format): string
         'H' => 'hh',
         'i' => 'ii',
         's' => 'ss',
-        'u' => ''
+        'u' => '',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
 }
 
-/**
- * @param string $candidate
- * @return bool
- */
 function isValidDate(string $candidate): bool
 {
     $config = config(OSPOS::class)->settings;
@@ -662,35 +596,23 @@ function isValidDate(string $candidate): bool
     return $parsed !== false && $parsed->format($config['dateformat']) === $candidate;
 }
 
-/**
- * @param string $decimal
- * @return bool
- */
-function valid_decimal(string $decimal): bool    // TODO: need a better name for $decimal.  Perhaps $candidate. Also the function name would be better as is_valid_decimal()
+function valid_decimal(string $decimal): bool
 {
-    return (preg_match('/^(\d*\.)?\d+$/', $decimal) === 1);
+    return preg_match('/^(\d*\.)?\d+$/', $decimal) === 1;
 }
 
-/**
- * @param array $data
- * @return array
- */
 function encode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurlencode($value);
     });
 
     return $data;
 }
 
-/**
- * @param array $data
- * @return array
- */
 function decode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurldecode($value);
     });
 

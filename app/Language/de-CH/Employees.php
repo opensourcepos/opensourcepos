@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'Mitarbeiter-Information',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Sie können den Admin nicht löschen',
     'error_grant_change_disallowed'         => 'Berechtigungsänderungen sind in dieser Demo deaktiviert.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Passwortänderungen sind in dieser Demo deaktiviert.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Sie können den Admin nicht ändern',

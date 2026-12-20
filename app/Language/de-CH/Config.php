@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresse',
     'address_required'                          => 'Adresse ist erforderlich',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Instellungen',
     'info_configuration'                        => 'Instellungen',
     'input_groups'                              => '',
-    'integrations'                              => '',
-    'integrations_configuration'                => '',
     'invoice'                                   => 'Rechnungs',
     'invoice_configuration'                     => 'Druckereinstellungen',
     'invoice_default_comments'                  => 'Rechnungskommentar',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Lagerort-Information',
     'login_form'                                => '',
     'logout'                                    => 'Wollen Sie eine Sicherung machen vor dem Beenden? Klicke [OK] für Sicherung',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => '',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => '',
-    'mailchimp_key_successfully'                => '',
-    'mailchimp_key_unsuccessfully'              => '',
-    'mailchimp_lists'                           => '',
-    'mailchimp_tooltip'                         => '',
     'mailpath_invalid'                          => 'Ungültiger Sendmail-Pfad. Nur Buchstaben, Zahlen, Bindestriche, Unterstriche, Schrägstriche, Rückwärtsschrägstriche, Doppelpunkte, Leerzeichen und Punkte sind erlaubt.',
     'message'                                   => '',
     'message_configuration'                     => '',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => '',
     'receipt'                                   => 'Eingang',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Druckereinstellungen',
     'receipt_default'                           => '',

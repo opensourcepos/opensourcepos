@@ -2,19 +2,18 @@
 
 namespace App\Controllers;
 
-use App\TransferObjects\Cashups\CashupAmounts;
 use App\Models\Cashup;
 use App\Models\Expense;
 use App\Models\Reports\Summary_payments;
+use App\TransferObjects\Cashups\CashupAmounts;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 
 class Cashups extends Secure_Controller
 {
-    private Cashup $cashup;
-    private Expense $expense;
-    private Summary_payments $summary_payments;
+    private readonly Cashup $cashup;
+    private readonly Expense $expense;
+    private readonly Summary_payments $summary_payments;
     private array $config;
 
     public function __construct()
@@ -27,9 +26,6 @@ class Cashups extends Secure_Controller
         $this->config = config(OSPOS::class)->settings;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_cashups_manage_table_headers();
@@ -43,9 +39,6 @@ class Cashups extends Secure_Controller
         return view('cashups/manage', $data);
     }
 
-    /**
-     * @return void
-     */
     public function getSearch(): ResponseInterface
     {
         $search = $this->request->getGet('search');
@@ -56,7 +49,7 @@ class Cashups extends Secure_Controller
         $filters = [
             'start_date' => $this->request->getGet('start_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'end_date'   => $this->request->getGet('end_date', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'is_deleted' => false
+            'is_deleted' => false,
         ];
 
         // Check if any filter is set in the multiselect dropdown
@@ -72,10 +65,6 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON(['total' => $totalRows, 'rows' => $dataRows]);
     }
 
-    /**
-     * @param int $cashupId
-     * @return string
-     */
     public function getView(int $cashupId = NEW_ENTRY): string
     {
         $data = [];
@@ -94,18 +83,15 @@ class Cashups extends Secure_Controller
 
         $data['cash_ups_info'] = $cashUpsInfo;
 
-        return view("cashups/form", $data);
+        return view('cashups/form', $data);
     }
 
-    /**
-     * @return array
-     */
     private function buildEmployeeLookup(): array
     {
         $employees = [];
         foreach ($this->employee->get_all()->getResult() as $employee) {
             foreach (get_object_vars($employee) as $property => $value) {
-                $employee->$property = $value;
+                $employee->{$property} = $value;
             }
 
             $employees[$employee->person_id] = $employee->first_name . ' ' . $employee->last_name;
@@ -114,25 +100,17 @@ class Cashups extends Secure_Controller
         return $employees;
     }
 
-    /**
-     * @param int $cashupId
-     * @return object
-     */
     private function normalizeCashupInfo(int $cashupId): object
     {
         $cashUpsInfo = $this->cashup->get_info($cashupId);
 
         foreach (get_object_vars($cashUpsInfo) as $property => $value) {
-            $cashUpsInfo->$property = $value;
+            $cashUpsInfo->{$property} = $value;
         }
 
         return $cashUpsInfo;
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return void
-     */
     private function initializeNewCashup(object $cashUpsInfo): void
     {
         $cashUpsInfo->open_date = date('Y-m-d H:i:s');
@@ -141,10 +119,6 @@ class Cashups extends Secure_Controller
         $cashUpsInfo->close_employee_id = $this->employee->get_logged_in_employee_info()->person_id;
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return bool
-     */
     private function isPendingClose(object $cashUpsInfo): bool
     {
         return floatval($cashUpsInfo->closed_amount_cash) == 0
@@ -153,10 +127,6 @@ class Cashups extends Secure_Controller
             && floatval($cashUpsInfo->closed_amount_check) == 0;
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return void
-     */
     private function closeCashup(object $cashUpsInfo): void
     {
         // Set the close date and time to the actual as this is a close session
@@ -183,10 +153,6 @@ class Cashups extends Secure_Controller
         ));
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @return array
-     */
     private function buildReportDateRangeInputs(object $cashUpsInfo): array
     {
         // If it's date mode only and not date & time, truncate the open and end date to date only
@@ -211,15 +177,10 @@ class Cashups extends Secure_Controller
             'start_date'  => $startDate,
             'end_date'    => $endDate,
             'sale_type'   => 'complete',
-            'location_id' => 'all'
+            'location_id' => 'all',
         ];
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @param array $reportsData
-     * @return void
-     */
     private function applyPaymentTotals(object $cashUpsInfo, array $reportsData): void
     {
         foreach ($reportsData as $row) {
@@ -240,11 +201,6 @@ class Cashups extends Secure_Controller
         }
     }
 
-    /**
-     * @param object $cashUpsInfo
-     * @param array $inputs
-     * @return void
-     */
     private function subtractCashExpenses(object $cashUpsInfo, array $inputs): void
     {
         // Lookup expenses paid in cash
@@ -254,7 +210,7 @@ class Cashups extends Secure_Controller
             'only_check'  => false,
             'only_credit' => false,
             'only_debit'  => false,
-            'is_deleted'  => false
+            'is_deleted'  => false,
         ];
 
         $payments = $this->expense->get_payments_summary('', array_merge($inputs, $filters));
@@ -264,10 +220,6 @@ class Cashups extends Secure_Controller
         }
     }
 
-    /**
-     * @param int $rowId
-     * @return ResponseInterface
-     */
     public function getRow(int $rowId): ResponseInterface
     {
         $cashUpsInfo = $this->cashup->get_info($rowId);
@@ -276,10 +228,6 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON($dataRow);
     }
 
-    /**
-     * @param int $cashupId
-     * @return ResponseInterface
-     */
     public function postSave(int $cashupId = NEW_ENTRY): ResponseInterface
     {
         $openDate = $this->parseCashupDate($this->request->getPost('open_date'));
@@ -292,21 +240,11 @@ class Cashups extends Secure_Controller
         return $this->buildSaveResponse($wasSaved, $cashupId, $cashUpData);
     }
 
-    /**
-     * @param string $rawDate
-     * @return \DateTime|false
-     */
     private function parseCashupDate(string $rawDate): \DateTime|false
     {
         return date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $rawDate);
     }
 
-    /**
-     * @param CashupAmounts $amounts
-     * @param \DateTime $openDate
-     * @param \DateTime $closeDate
-     * @return array
-     */
     private function buildCashupSaveData(CashupAmounts $amounts, \DateTime $openDate, \DateTime $closeDate): array
     {
         $loggedInEmployee = $this->employee->get_logged_in_employee_info();
@@ -325,16 +263,10 @@ class Cashups extends Secure_Controller
             'description'          => $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'open_employee_id'     => $loggedInEmployee->person_id,
             'close_employee_id'    => $loggedInEmployee->person_id,
-            'deleted'              => $this->request->getPost('deleted') != null
+            'deleted'              => $this->request->getPost('deleted') != null,
         ];
     }
 
-    /**
-     * @param bool $wasSaved
-     * @param int $cashupId
-     * @param array $cashUpData
-     * @return ResponseInterface
-     */
     private function buildSaveResponse(bool $wasSaved, int $cashupId, array $cashUpData): ResponseInterface
     {
         if (!$wasSaved) { // Failure
@@ -342,7 +274,7 @@ class Cashups extends Secure_Controller
         }
 
         // New cashup_id
-        if ($cashupId == NEW_ENTRY) {
+        if ($cashupId === NEW_ENTRY) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Cashups.successful_adding'), 'id' => $cashUpData['cashup_id']]);
         }
 
@@ -350,24 +282,19 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON(['success' => true, 'message' => lang('Cashups.successful_updating'), 'id' => $cashupId]);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $cashUpsToDelete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
         if ($this->cashup->delete_list($cashUpsToDelete)) {
             return $this->response->setJSON(['success' => true, 'message' => lang('Cashups.successful_deleted') . ' ' . count($cashUpsToDelete) . ' ' . lang('Cashups.one_or_multiple'), 'ids' => $cashUpsToDelete]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Cashups.cannot_be_deleted'), 'ids' => $cashUpsToDelete]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Cashups.cannot_be_deleted'), 'ids' => $cashUpsToDelete]);
     }
 
     /**
      * Calculate the total for cashups. Used in app\Views\cashups\form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postAjax_cashup_total(): ResponseInterface
@@ -377,17 +304,11 @@ class Cashups extends Secure_Controller
         return $this->response->setJSON(['total' => to_currency_no_money($total)]);
     }
 
-    /**
-     * Calculate total
-     */
     private function calculateTotal(CashupAmounts $amounts): float
     {
-        return ($amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck);
+        return $amounts->closedAmountCash - $amounts->openAmountCash - $amounts->transferAmountCash + $amounts->closedAmountDue + $amounts->closedAmountCard + $amounts->closedAmountCheck;
     }
 
-    /**
-     * @return CashupAmounts
-     */
     private function getCashupAmountsFromPost(): CashupAmounts
     {
         return new CashupAmounts(

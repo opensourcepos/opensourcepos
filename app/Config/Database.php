@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Config;
 
 use CodeIgniter\Database\Config;
@@ -35,7 +37,7 @@ class Database extends Config
         'pConnect'     => false,
         'DBDebug'      => (ENVIRONMENT !== 'production'),
         'charset'      => 'utf8mb4',
-        'DBCollat'     => 'utf8mb4_general_ci',
+        'DBCollat'     => 'utf8mb4_unicode_520_ci',
         'swapPre'      => '',
         'encrypt'      => false,
         'compress'     => false,
@@ -67,7 +69,7 @@ class Database extends Config
         'pConnect'    => false,
         'DBDebug'     => (ENVIRONMENT !== 'production'),
         'charset'     => 'utf8mb4',
-        'DBCollat'    => 'utf8mb4_general_ci',
+        'DBCollat'    => 'utf8mb4_unicode_520_ci',
         'swapPre'     => '',
         'encrypt'     => false,
         'compress'    => false,
@@ -100,7 +102,7 @@ class Database extends Config
         'pConnect'     => false,
         'DBDebug'      => (ENVIRONMENT !== 'production'),
         'charset'      => 'utf8mb4',
-        'DBCollat'     => 'utf8mb4_general_ci',
+        'DBCollat'     => 'utf8mb4_unicode_520_ci',
         'swapPre'      => '',
         'encrypt'      => false,
         'compress'     => false,

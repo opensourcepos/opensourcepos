@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => '',
     'admin_cashups_desc'         => '',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => 'پایگاه داده OSPOS را به روز کنید.',
     'office'                     => 'دفتر',
     'office_desc'                => 'لیست ماژول های منوی دفتر.',
+    'plugins'                    => 'افزونه ها',
     'receivings'                 => 'دریافت',
     'receivings_desc'            => 'فرآیند خرید سفارشات.',
     'reports'                    => 'گزارش ها',

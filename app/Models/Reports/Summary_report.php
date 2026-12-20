@@ -2,19 +2,18 @@
 
 namespace App\Models\Reports;
 
-use Config\OSPOS;
 use CodeIgniter\Database\BaseBuilder;
+use Config\OSPOS;
 
 abstract class Summary_report extends Report
 {
     /**
      * Private interface implementing the core basic functionality for all reports
      */
-    private function __common_select(array $inputs, &$builder): void    // TODO: Hungarian notation
+    private function __common_select(array $inputs, &$builder): void
     {
         $config = config(OSPOS::class)->settings;
-        // TODO: convert to using QueryBuilder. Use App/Models/Reports/Summary_taxes.php getData() as a reference template
-        $where = '';    // TODO: Duplicated code
+        $where = '';
 
         if (empty($config['date_or_time_format'])) {
             $where .= 'DATE(sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']);
@@ -25,20 +24,20 @@ abstract class Summary_report extends Report
         $decimals = totals_decimals();
 
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
+            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
             . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
 
         $sale_cost = 'SUM(sales_items.item_cost_price * sales_items.quantity_purchased)';
-        $sales_tax = "IFNULL(SUM(sales_items_taxes.tax), 0)";
+        $sales_tax = 'IFNULL(SUM(sales_items_taxes.tax), 0)';
 
         $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
 
         if ($config['tax_included']) {
-            $sale_total = "ROUND(SUM($sale_price), $decimals) + $cash_adjustment";
-            $sale_subtotal = "$sale_total - $sales_tax";
+            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}";
+            $sale_subtotal = "{$sale_total} - {$sales_tax}";
         } else {
-            $sale_subtotal = "ROUND(SUM($sale_price), $decimals) + $cash_adjustment";
-            $sale_total = "ROUND(SUM($sale_price), $decimals) + $sales_tax + $cash_adjustment";
+            $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}";
+            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
         }
 
         // Create a temporary table to contain all the sum of taxes per sale item
@@ -81,19 +80,15 @@ abstract class Summary_report extends Report
         );
 
         $builder->select("
-                IFNULL($sale_subtotal, $sale_total) AS subtotal,
-                $sales_tax AS tax,
-                IFNULL($sale_total, $sale_subtotal) AS total,
-                $sale_cost AS cost,
-                (IFNULL($sale_subtotal, $sale_total) - $sale_cost) AS profit
+                IFNULL({$sale_subtotal}, {$sale_total}) AS subtotal,
+                {$sales_tax} AS tax,
+                IFNULL({$sale_total}, {$sale_subtotal}) AS total,
+                {$sale_cost} AS cost,
+                (IFNULL({$sale_subtotal}, {$sale_total}) - {$sale_cost}) AS profit
         ");
     }
 
-    /**
-     * @param BaseBuilder $builder
-     * @return void
-     */
-    private function __common_from(BaseBuilder &$builder): void    // TODO: hungarian notation
+    private function __common_from(BaseBuilder &$builder): void
     {
         $builder->join('sales AS sales', 'sales_items.sale_id = sales.sale_id', 'inner');
         $builder->join(
@@ -104,17 +99,11 @@ abstract class Summary_report extends Report
         $builder->join('sales_report_payments_temp AS payments', 'sales.sale_id = payments.sale_id', 'LEFT OUTER');
     }
 
-    /**
-     * @param array $inputs
-     * @param $builder
-     * @return void
-     */
-    private function __common_where(array $inputs, &$builder): void
+    private function __common_where(array $inputs, BaseBuilder &$builder): void
     {
         $config = config(OSPOS::class)->settings;
 
-        // TODO: Probably going to need to rework these since you can't reference $builder without it's instantiation.
-        if (empty($config['date_or_time_format'])) {    // TODO: Duplicated code
+        if (empty($config['date_or_time_format'])) {
             $builder->where('DATE(sales.sale_time) BETWEEN ' . $this->db->escape($inputs['start_date']) . ' AND ' . $this->db->escape($inputs['end_date']));
         } else {
             $builder->where('sales.sale_time BETWEEN ' . $this->db->escape(rawurldecode($inputs['start_date'])) . ' AND ' . $this->db->escape(rawurldecode($inputs['end_date'])));
@@ -154,58 +143,35 @@ abstract class Summary_report extends Report
     /**
      * Protected class interface implemented by derived classes where required
      */
-    abstract protected function _get_data_columns(): array;    // TODO: hungarian notation
+    abstract protected function _get_data_columns(): array;
 
-    /**
-     * @param array $inputs
-     * @param BaseBuilder $builder
-     * @return void
-     */
     protected function _select(array $inputs, BaseBuilder &$builder): void
     {
         $this->__common_select($inputs, $builder);
-    }    // TODO: hungarian notation
+    }
 
-    /**
-     * @param BaseBuilder $builder
-     * @return void
-     */
     protected function _from(BaseBuilder &$builder): void
     {
         $this->__common_from($builder);
-    }    // TODO: hungarian notation TODO: Do we need to pass &$builder to the __common_from()?
+    }
 
-    /**
-     * @param array $inputs
-     * @param BaseBuilder $builder
-     * @return void
-     */
     protected function _where(array $inputs, BaseBuilder &$builder): void
     {
         $this->__common_where($inputs, $builder);
-    }    // TODO: hungarian notation
+    }
 
-    /**
-     * @param BaseBuilder $builder
-     * @return void
-     */
-    protected function _group_order(BaseBuilder &$builder): void {}    // TODO: hungarian notation
+    protected function _group_order(BaseBuilder &$builder): void {}
 
     /**
      * Public interface implementing the base abstract class,
      * in general it should not be extended unless there is a valid reason
      * like a non sale report (e.g. expenses)
      */
-
     public function getDataColumns(): array
     {
         return $this->_get_data_columns();
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getData(array $inputs): array
     {
         $builder = $this->db->table('sales_items AS sales_items');
@@ -218,10 +184,6 @@ abstract class Summary_report extends Report
         return $builder->get()->getResultArray();
     }
 
-    /**
-     * @param array $inputs
-     * @return array
-     */
     public function getSummaryData(array $inputs): array
     {
         $builder = $this->db->table('sales_items AS sales_items');

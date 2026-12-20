@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Helpers;
 
 use PHPUnit\Framework\TestCase;
 
-class UrlHelperTest extends TestCase
+final class UrlHelperTest extends TestCase
 {
     protected function setUp(): void
     {

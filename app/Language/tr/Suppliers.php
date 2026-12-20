@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'        => 'Hesap No',
     'agency_name'           => 'Ajans Adı',

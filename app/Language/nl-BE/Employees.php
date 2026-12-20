@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'Informatie',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Je kan de demo gebruilker niet verwijderen.',
     'error_grant_change_disallowed'         => 'Machtigingswijzigingen zijn uitgeschakeld in deze demo.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Wachtwoordwijzigingen zijn uitgeschakeld in deze demo.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Jij kan de demo gebruiker niet veranderen.',

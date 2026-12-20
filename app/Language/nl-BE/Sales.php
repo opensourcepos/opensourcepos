@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Btw-nummer',
     'add_payment'                       => 'Betaal',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Korting',
     'customer_email'                    => '',
     'customer_location'                 => '',
-    'customer_mailchimp_status'         => 'MailChimp staat',
     'customer_optional'                 => '(Optioneel)',
     'customer_required'                 => '(Vereist)',
     'customer_total'                    => 'Totaal',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Endereço da empresa',
     'address_required'                          => 'Endereço da empresa é um campo obrigatório.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Informações',
     'info_configuration'                        => 'Informações da loja',
     'input_groups'                              => '',
-    'integrations'                              => 'Integrações',
-    'integrations_configuration'                => 'Integrações de terceiros',
     'invoice'                                   => 'Fatura',
     'invoice_configuration'                     => 'Configuração de Impressão',
     'invoice_default_comments'                  => 'Comentário',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Informações da localização',
     'login_form'                                => '',
     'logout'                                    => 'Você não quer fazer uma cópia de segurança antes de sair? Clique [OK] para fazer a cópia de segurança.',
-    'mailchimp'                                 => 'Configuração Mailchimp',
-    'mailchimp_api_key'                         => 'Mailchimp chave API',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => 'Configuração Mailchimp',
-    'mailchimp_key_successfully'                => 'API chave válida.',
-    'mailchimp_key_unsuccessfully'              => 'API chave inválida.',
-    'mailchimp_lists'                           => 'Lista(s) Mailchimp',
-    'mailchimp_tooltip'                         => 'Clique no ícone de uma chave de API.',
     'mailpath_invalid'                          => 'Caminho do sendmail inválido. Apenas letras, números, traços, sublinhados, barras, barras invertidas, dois-pontos, espaços e pontos são permitidos.',
     'message'                                   => 'Mensagem',
     'message_configuration'                     => 'Configuração de Mensagens',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Comentários de cotação padrão',
     'receipt'                                   => 'Recibo',
+    'receipt_58mm'                              => 'Recibo 58 mm',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Configuração de Impressão',
     'receipt_default'                           => 'Padrão',

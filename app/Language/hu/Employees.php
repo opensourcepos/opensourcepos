@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'Munkavállaló alap információk',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Nem tudja törölni a demo admin felhasználót',
     'error_grant_change_disallowed'         => 'A jogok módosítása le van tiltva ebben a demóban.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'A jelszóváltoztatás le van tiltva ebben a demóban.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Nem tudja módosítani a demo admin felhasználót',

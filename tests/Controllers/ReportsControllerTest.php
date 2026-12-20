@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
+use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use App\Models\Employee;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 
@@ -20,7 +22,7 @@ use Tests\Support\DatabaseBootstrapTrait;
  * dispatched to the real (double-decoded) method — letting any authenticated
  * employee read reports they had no grant for.
  */
-class ReportsControllerTest extends CIUnitTestCase
+final class ReportsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -45,9 +47,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * Create a non-admin employee for testing
-     *
-     * @param array $overrides
-     * @return int
      */
     protected function createNonAdminEmployee(array $overrides = []): int
     {
@@ -57,7 +56,7 @@ class ReportsControllerTest extends CIUnitTestCase
             'first_name'   => $overrides['first_name'] ?? 'NonAdmin',
             'last_name'    => $overrides['last_name'] ?? 'User',
             'email'        => $overrides['email'] ?? "nonadmin{$uniqueSuffix}@test.com",
-            'phone_number' => $overrides['phone_number'] ?? '555-1234'
+            'phone_number' => $overrides['phone_number'] ?? '555-1234',
         ];
 
         $employeeData = [
@@ -65,12 +64,12 @@ class ReportsControllerTest extends CIUnitTestCase
             'password'      => password_hash($overrides['password'] ?? 'password123', PASSWORD_DEFAULT),
             'hash_version'  => 2,
             'language_code' => 'en',
-            'language'      => 'english'
+            'language'      => 'english',
         ];
 
         $grantsData = $overrides['grants'] ?? [
             ['permission_id' => 'customers', 'menu_group' => 'home'],
-            ['permission_id' => 'sales', 'menu_group' => 'home']
+            ['permission_id' => 'sales', 'menu_group' => 'home'],
         ];
 
         $employeeModel = model(Employee::class);
@@ -84,9 +83,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * Log in as the given employee
-     *
-     * @param int $personId
-     * @return void
      */
     protected function loginAs(int $personId): void
     {
@@ -99,8 +95,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * A non-admin employee with no reports_customers grant must be denied
      * access to the summary_customers report.
-     *
-     * @return void
      */
     public function testNonAdminWithoutReportGrantIsDeniedSummaryCustomers(): void
     {
@@ -109,23 +103,21 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'summarycustomersdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($nonAdminId);
 
         $response = $this->get('/reports/summary_customers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_customers', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_customers', (string) $response->getRedirectUrl());
     }
 
     /**
      * Regression test for the double-URL-encoding bypass itself: replacing
      * the underscore with %255F must not change the outcome versus the
      * plain request in testNonAdminWithoutReportGrantIsDeniedSummaryCustomers().
-     *
-     * @return void
      */
     public function testDoubleEncodedUnderscoreCannotBypassSummaryCustomersGrantCheck(): void
     {
@@ -134,22 +126,20 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'summarybypassdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($nonAdminId);
 
         $response = $this->get('/reports/summary%255Fcustomers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports', (string) $response->getRedirectUrl());
     }
 
     /**
      * Same bypass attempt against a different report prefix, to confirm the
      * fix isn't narrowly specific to the summary_ prefix's regex path.
-     *
-     * @return void
      */
     public function testDoubleEncodedUnderscoreCannotBypassDetailedSalesGrantCheck(): void
     {
@@ -158,22 +148,20 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'detailedbypassdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($nonAdminId);
 
         $response = $this->get('/reports/detailed%255Fsales');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports', (string) $response->getRedirectUrl());
     }
 
     /**
      * An employee with the reports_customers grant must be able to access
      * the summary_customers report.
-     *
-     * @return void
      */
     public function testEmployeeWithReportGrantCanAccessSummaryCustomers(): void
     {
@@ -182,8 +170,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'reportviewer@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -195,8 +183,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * An employee with the base reports grant plus a submodule grant must be
      * able to access the base /reports listing route (no submodule id derivable).
-     *
-     * @return void
      */
     public function testEmployeeWithReportsGrantCanAccessBaseReportsIndex(): void
     {
@@ -205,8 +191,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'reportsindexviewer@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -219,9 +205,6 @@ class ReportsControllerTest extends CIUnitTestCase
      * Seed a customer whose company_name holds an attacker-controlled XSS payload.
      * company_name is stored raw on save (not nameize()'d), mirroring what an
      * attacker with customer-management permission can persist.
-     *
-     * @param string $companyName
-     * @return int
      */
     protected function createCustomerWithCompanyName(string $companyName): int
     {
@@ -254,8 +237,6 @@ class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * The detailed sales row refresh endpoint must require reports_sales.
-     *
-     * @return void
      */
     public function testGetGet_detailed_sales_row_RequiresReportsSalesGrant(): void
     {
@@ -264,21 +245,19 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'salesrowdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
         $response = $this->get('/reports/get_detailed_sales_row/1');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_sales', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_sales', (string) $response->getRedirectUrl());
     }
 
     /**
      * The detailed receivings row refresh endpoint must require reports_receivings.
-     *
-     * @return void
      */
     public function testGetGet_detailed_receivings_row_RequiresReportsReceivingsGrant(): void
     {
@@ -287,21 +266,19 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'receivingsrowdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
         $response = $this->get('/reports/get_detailed_receivings_row/1');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_receivings', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_receivings', (string) $response->getRedirectUrl());
     }
 
     /**
      * The detailed item sales input form must require reports_sales.
-     *
-     * @return void
      */
     public function testDateInputItemSales_RequiresReportsSalesGrant(): void
     {
@@ -310,21 +287,19 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'itemsalesinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
         $response = $this->get('/reports/detailed_item_sales');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_sales', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_sales', (string) $response->getRedirectUrl());
     }
 
     /**
      * The detailed item sales input form must accept the reports_sales grant.
-     *
-     * @return void
      */
     public function testDateInputItemSales_AcceptsReportsSalesGrant(): void
     {
@@ -333,8 +308,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'itemsalesinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -347,8 +322,6 @@ class ReportsControllerTest extends CIUnitTestCase
      * A customer's company_name may hold an attacker-controlled XSS payload.
      * The Specific Customer report input page must render it as escaped text in
      * the dropdown label, never as live HTML (form_dropdown() does not escape).
-     *
-     * @return void
      */
     public function testSpecificCustomerReportEscapesCustomerCompanyName(): void
     {
@@ -360,8 +333,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificreportviewer@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -375,10 +348,31 @@ class ReportsControllerTest extends CIUnitTestCase
     }
 
     /**
+     * The specific customer report title must include the customer's company name.
+     */
+    public function testSpecificCustomerReportTitleIncludesCompanyName(): void
+    {
+        $customerId = $this->createCustomerWithCompanyName('Acme');
+
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'specificreporttitle',
+            'email'    => 'specificreporttitle@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get("/reports/specific_customers/2000-01-01/2099-12-31/{$customerId}/complete/all");
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('Mallory Attacker [ Acme ] ' . lang('Reports.report'), (string) $response->getBody());
+    }
+
+    /**
      * The specific customer input helper (explicit route /specific_customers) lists all customers and
      * must require the reports_customers grant, not just the parent reports grant.
-     *
-     * @return void
      */
     public function testSpecificCustomersInput_RequiresReportsCustomersGrant(): void
     {
@@ -387,22 +381,20 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificcustinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
         $response = $this->get('/reports/specific_customers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_customers', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_customers', (string) $response->getRedirectUrl());
     }
 
     /**
      * An employee with the reports_customers grant must be able to access
      * the specific customer input helper.
-     *
-     * @return void
      */
     public function testSpecificCustomersInput_AcceptsReportsCustomersGrant(): void
     {
@@ -411,8 +403,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificcustinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_customers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -424,8 +416,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * The specific employee input helper (explicit route /specific_employees) lists all employees and
      * must require the reports_employees grant.
-     *
-     * @return void
      */
     public function testSpecificEmployeesInput_RequiresReportsEmployeesGrant(): void
     {
@@ -434,22 +424,20 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificempinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
         $response = $this->get('/reports/specific_employees');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_employees', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_employees', (string) $response->getRedirectUrl());
     }
 
     /**
      * An employee with the reports_employees grant must be able to access
      * the specific employee input helper.
-     *
-     * @return void
      */
     public function testSpecificEmployeesInput_AcceptsReportsEmployeesGrant(): void
     {
@@ -458,8 +446,8 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificempinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_employees', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_employees', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
@@ -471,8 +459,6 @@ class ReportsControllerTest extends CIUnitTestCase
     /**
      * The specific supplier input helper (explicit route /specific_suppliers) lists all suppliers and
      * must require the reports_suppliers grant.
-     *
-     * @return void
      */
     public function testSpecificSuppliersInput_RequiresReportsSuppliersGrant(): void
     {
@@ -481,22 +467,20 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificsupinputdenied@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_sales', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
         $response = $this->get('/reports/specific_suppliers');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access/index/reports/reports_suppliers', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access/index/reports/reports_suppliers', (string) $response->getRedirectUrl());
     }
 
     /**
      * An employee with the reports_suppliers grant must be able to access
      * the specific supplier input helper.
-     *
-     * @return void
      */
     public function testSpecificSuppliersInput_AcceptsReportsSuppliersGrant(): void
     {
@@ -505,12 +489,48 @@ class ReportsControllerTest extends CIUnitTestCase
             'email'    => 'specificsupinputallowed@test.com',
             'grants'   => [
                 ['permission_id' => 'reports', 'menu_group' => 'home'],
-                ['permission_id' => 'reports_suppliers', 'menu_group' => 'home']
-            ]
+                ['permission_id' => 'reports_suppliers', 'menu_group' => 'home'],
+            ],
         ]);
         $this->loginAs($employeeId);
 
         $response = $this->get('/reports/specific_suppliers');
+
+        $response->assertStatus(200);
+    }
+
+    // ---- Report sub-permission bypass by case variation ----
+
+    public function testSummarySalesRejectsUpperCaseMethodBypass(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'capsbypassdenied',
+            'email'    => 'capsbypassdenied@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_inventory', 'menu_group' => 'home'],
+            ],
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/summary_SALES/2000-01-01/2099-12-31/all/all');
+
+        $response->assertRedirect();
+    }
+
+    public function testSummarySalesAcceptsLowerCaseMethod(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'username' => 'capsbypassallowed',
+            'email'    => 'capsbypassallowed@test.com',
+            'grants'   => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/summary_sales/2000-01-01/2099-12-31/all/all');
 
         $response->assertStatus(200);
     }

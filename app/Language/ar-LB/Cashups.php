@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'قيمة المبلغ',
     'amount_number'              => 'قيمة المبلغ يجب ان تتكون من ارقام',

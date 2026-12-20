@@ -4,17 +4,16 @@ namespace App\Controllers;
 
 use App\Models\Attribute;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 use JsonException;
 
 require_once('Secure_Controller.php');
 
 /**
  * Attributes controls the custom attributes assigned to items
- **/
+ */
 class Attributes extends Secure_Controller
 {
-    private Attribute $attribute;
+    private readonly Attribute $attribute;
 
     public function __construct()
     {
@@ -25,9 +24,7 @@ class Attributes extends Secure_Controller
 
     /**
      * Gets and sends the main view for Attributes to the browser.
-     *
-     * @return string
-     **/
+     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_attribute_definition_manage_table_headers();
@@ -60,7 +57,6 @@ class Attributes extends Secure_Controller
 
     /**
      * AJAX called function which saves the attribute value sent via POST by using the model save function.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveAttributeValue(): ResponseInterface
@@ -78,12 +74,11 @@ class Attributes extends Secure_Controller
             $this->request->getPost('attribute_id', FILTER_SANITIZE_NUMBER_INT) ?? false
         );
 
-        return $this->response->setJSON(['success' => $success != 0]);
+        return $this->response->setJSON(['success' => $success !== 0]);
     }
 
     /**
      * AJAX called function deleting an attribute value using the model delete function.
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postDeleteDropdownAttributeValue(): ResponseInterface
@@ -105,8 +100,6 @@ class Attributes extends Secure_Controller
     /**
      * AJAX called function which saves the attribute definition.
      *
-     * @param int $definition_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postSaveDefinition(int $definition_id = NO_DEFINITION_ID): ResponseInterface
@@ -127,7 +120,7 @@ class Attributes extends Secure_Controller
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Attributes.definition_invalid_group'),
-                'id'      => NEW_ENTRY
+                'id'      => NEW_ENTRY,
             ]);
         }
 
@@ -136,7 +129,7 @@ class Attributes extends Secure_Controller
             'definition_name'  => $this->request->getPost('definition_name'),
             'definition_unit'  => $this->request->getPost('definition_unit') != '' ? $this->request->getPost('definition_unit') : null,
             'definition_flags' => $definition_flags,
-            'definition_fk'    => $definition_fk
+            'definition_fk'    => $definition_fk,
         ];
 
         if ($this->request->getPost('definition_type') != null) {
@@ -145,25 +138,25 @@ class Attributes extends Secure_Controller
 
         $definition_name = $definition_data['definition_name'];
 
-        if ($definition_id == NO_DEFINITION_ID) {
+        if ($definition_id === NO_DEFINITION_ID) {
             try {
                 $definition_values = json_decode($this->request->getPost('definition_values') ?? '', false, 512, JSON_THROW_ON_ERROR);
             } catch (JsonException) {
                 $definition_values = null;
             }
 
-            if (!is_array($definition_values) || array_filter($definition_values, static fn ($value) => !is_string($value)) !== []) {
+            if (!is_array($definition_values) || array_filter($definition_values, static fn ($value): bool => !is_string($value)) !== []) {
                 return $this->response->setJSON([
                     'success' => false,
                     'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
-                    'id'      => NEW_ENTRY
+                    'id'      => NEW_ENTRY,
                 ]);
             }
         }
 
         if ($this->attribute->saveDefinition($definition_data, $definition_id)) {
             // New definition
-            if ($definition_id == NO_DEFINITION_ID) {
+            if ($definition_id === NO_DEFINITION_ID) {
                 foreach ($definition_values as $definition_value) {
                     $this->attribute->saveAttributeValue($definition_value, $definition_data['definition_id']);
                 }
@@ -171,30 +164,29 @@ class Attributes extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Attributes.definition_successful_adding') . ' ' . $definition_name,
-                    'id'      => $definition_data['definition_id']
-                ]);
-            } else { // Existing definition
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Attributes.definition_successful_updating') . ' ' . $definition_name,
-                    'id'      => $definition_id
+                    'id'      => $definition_data['definition_id'],
                 ]);
             }
-        } else { // Failure
+
+            // Existing definition
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
-                'id'      => NEW_ENTRY
+                'success' => true,
+                'message' => lang('Attributes.definition_successful_updating') . ' ' . $definition_name,
+                'id'      => $definition_id,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Attributes.definition_error_adding_updating', [$definition_name]),
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     /**
      * Validates a definition_group foreign key.
      * Returns the validated integer ID, null if empty, or false if invalid.
-     *
-     * @param mixed $definition_group_input
-     * @return int|null|false
      */
     private function validateDefinitionGroup(mixed $definition_group_input): int|null|false
     {
@@ -216,9 +208,6 @@ class Attributes extends Secure_Controller
     }
 
     /**
-     *
-     * @param int $definition_id
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function getSuggestAttribute(int $definition_id): ResponseInterface
@@ -228,10 +217,6 @@ class Attributes extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         $attribute_definition_info = $this->attribute->getAttributeInfo($row_id);
@@ -241,10 +226,6 @@ class Attributes extends Secure_Controller
         return $this->response->setJSON($data_row);
     }
 
-    /**
-     * @param int $definition_flags
-     * @return array
-     */
     private function get_attributes(int $definition_flags = 0): array
     {
         $definition_flag_names = [];
@@ -256,15 +237,11 @@ class Attributes extends Secure_Controller
         return $definition_flag_names;
     }
 
-    /**
-     * @param int $definitionId
-     * @return string
-     */
     public function getView(int $definitionId = NO_DEFINITION_ID): string
     {
         $info = $this->attribute->getAttributeInfo($definitionId);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
 
         $data['definition_id'] = $definitionId;
@@ -283,7 +260,6 @@ class Attributes extends Secure_Controller
 
     /**
      * Deletes an attribute definition
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {
@@ -292,8 +268,7 @@ class Attributes extends Secure_Controller
         if($this->attribute->deleteDefinitionList($attributes_to_delete)) {
             $message = lang('Attributes.definition_successful_deleted') . ' ' . count($attributes_to_delete) . ' ' . lang('Attributes.definition_one_or_multiple');
             return $this->response->setJSON(['success' => true, 'message' => $message]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Attributes.definition_cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Attributes.definition_cannot_be_deleted')]);
     }
 }

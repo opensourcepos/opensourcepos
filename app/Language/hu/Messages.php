@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'first_name'            => 'Keresztnév',
     'last_name'             => 'Vezetéknév',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Translates the attribute type to the corresponding database column name.
  *
@@ -21,9 +23,6 @@ function getAttributeDataType(string $input): string
 
 /**
  * Validates that the provided data type is an allowed attribute value type.
- *
- * @param string $dataType
- * @return void
  */
 function validateAttributeValueType(string $dataType): void
 {

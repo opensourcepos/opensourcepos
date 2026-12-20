@@ -26,7 +26,7 @@ class Expense extends Model
         'deleted',
         'supplier_tax_code',
         'tax_amount',
-        'supplier_id'
+        'supplier_id',
     ];
 
     /**
@@ -37,38 +37,34 @@ class Expense extends Model
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
      * Gets category info
      */
-    public function get_expense_category(int $expense_id): object    // TODO: This function is never called in the code
+    public function get_expense_category(int $expense_id): object
     {
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
         $expense_category = model(Expense_category::class);
-        return $expense_category->get_info($builder->get()->getRow()->expense_category_id);    // TODO: refactor out the nested function call.
+        return $expense_category->get_info($builder->get()->getRow()->expense_category_id);
     }
 
     /**
      * Gets employee info
      */
-    public function get_employee(int $expense_id): object    // TODO: This function is never called in the code
+    public function get_employee(int $expense_id): object
     {
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
         $employee = model(Employee::class);
 
-        return $employee->getInfo($builder->get()->getRow()->employee_id);    // TODO: refactor out the nested function call.
+        return $employee->getInfo($builder->get()->getRow()->employee_id);
     }
 
-    /**
-     * @param array $expense_ids
-     * @return ResultInterface
-     */
     public function get_multiple_info(array $expense_ids): ResultInterface
     {
         $builder = $this->db->table('expenses');
@@ -88,15 +84,6 @@ class Expense extends Model
 
     /**
      * Searches expenses
-     *
-     * @param string $search
-     * @param array $filters
-     * @param int|null $rows
-     * @param int|null $limit_from
-     * @param string|null $sort
-     * @param string|null $order
-     * @param bool|null $count_only
-     * @return ResultInterface|false|string
      */
     public function search(string $search, array $filters, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'expense_id', ?string $order = 'asc', ?bool $count_only = false): false|string|ResultInterface
     {
@@ -174,7 +161,7 @@ class Expense extends Model
             $builder->like('expenses.payment_type', lang('Expenses.check'));
         }
 
-        if ($count_only) {    // TODO: replace this with `if ($count_only)`
+        if ($count_only) {
             return $builder->get()->getRow()->count;
         }
 
@@ -220,7 +207,7 @@ class Expense extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
         }
 
@@ -234,8 +221,6 @@ class Expense extends Model
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -247,9 +232,9 @@ class Expense extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -263,7 +248,7 @@ class Expense extends Model
     {
         $builder = $this->db->table('expenses');
 
-        if ($expense_id == NEW_ENTRY || !$this->exists($expense_id)) {
+        if ($expense_id === NEW_ENTRY || !$this->exists($expense_id)) {
             if ($builder->insert($expense_data)) {
                 $expense_data['expense_id'] = $this->db->insertID();
 
@@ -298,7 +283,7 @@ class Expense extends Model
     /**
      * Gets the payment summary for the expenses (expenses/manage) view
      */
-    public function get_payments_summary(string $search, array $filters): array    // TODO: $search is passed but never used in the function
+    public function get_payments_summary(string $search, array $filters): array
     {
         $config = config(OSPOS::class)->settings;
 

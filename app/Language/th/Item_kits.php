@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                  => 'เพิ่มสินคัา',
     'all'                       => 'ทั้งหมด',

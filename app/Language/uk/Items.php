@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Додати/видалити товар.',
     'allow_alt_description'              => 'Дозволити альтернативний опис',

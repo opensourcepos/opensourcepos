@@ -7,7 +7,7 @@
 <?php
 $i = 0;
 
-foreach ($tax_categories as $key => $category) {
+foreach ($tax_categories as $category) {
     $tax_category_id = $category['tax_category_id'];
     $tax_category = $category['tax_category'];
     $tax_group_sequence = $category['tax_group_sequence'];

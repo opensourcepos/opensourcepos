@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresa tvrtke',
     'address_required'                          => 'Adresu tvrtke je potrebno unijeti',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Info',
     'info_configuration'                        => 'Info o web trgovini',
     'input_groups'                              => '',
-    'integrations'                              => '',
-    'integrations_configuration'                => '',
     'invoice'                                   => 'Račun',
     'invoice_configuration'                     => 'Postavke štamapnja',
     'invoice_default_comments'                  => 'Komentar na računu',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Info o lokaciji skladišta',
     'login_form'                                => '',
     'logout'                                    => 'Želite napraviti arhivu prije nego izađete? Pritisnite [OK] za arhivu, [Cancel] to otkazivanje.',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => '',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => '',
-    'mailchimp_key_successfully'                => '',
-    'mailchimp_key_unsuccessfully'              => '',
-    'mailchimp_lists'                           => '',
-    'mailchimp_tooltip'                         => '',
     'mailpath_invalid'                          => 'Nevažeća sendmail putanja. Dopuštena su samo slova, brojevi, crtice, podvlake, kose crte, obrnute kose crte, dvotočke, razmaci i točke.',
     'message'                                   => '',
     'message_configuration'                     => '',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => '',
     'receipt'                                   => 'Priznanica',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Postavke štamapnja',
     'receipt_default'                           => '',

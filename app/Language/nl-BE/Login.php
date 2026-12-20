@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Ik ben geen robot.',
     'go'                            => 'Verstuur',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => 'Database migratie vereist',
     'migration_running'             => 'Databasemigraties uitvoeren...',
     'password'                      => 'Paswoord',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Te veel pogingen. Wacht even en probeer het opnieuw.',
     'username'                      => 'Gebruiker',

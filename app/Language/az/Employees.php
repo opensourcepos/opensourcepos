@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => 'Administrator',
     'basic_information'                     => 'Məlumat',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => 'Siz administrator istifadəçisini silə bilməzsiniz.',
     'error_deleting_demo_admin'             => 'Demo administrator istifadəçisini silə bilməzsiniz.',
     'error_grant_change_disallowed'         => 'Bu demoda icazə dəyişiklikləri deaktivdir.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Bu demoda şifrə dəyişiklikləri deaktivdir.',
     'error_updating_admin'                  => 'Siz administrator istifadəçisini dəyişə bilməzsiniz.',
     'error_updating_demo_admin'             => 'Demo administrator istifadəçisini dəyişə bilməzsiniz.',

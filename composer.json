@@ -25,9 +25,9 @@
         "matrix": "https://matrix.to/#/#opensourcepos_Lobby:gitter.im"
     },
     "require": {
-        "php": ">=8.2.35 <8.3 || >=8.3.36 <8.4 || >=8.4.27 <8.5 || >=8.5.12 <8.6",
+        "php": ">=8.2.36 <8.3 || >=8.3.37 <8.4 || >=8.4.28 <8.5 || >=8.5.13 <8.6",
         "ext-intl": "*",
-        "codeigniter4/framework": "4.7.4",
+        "codeigniter4/framework": "4.7.6",
         "dompdf/dompdf": "^3.1.6",
         "ezyang/htmlpurifier": "^4.19",
         "picqer/php-barcode-generator": "^2.4.0",
@@ -38,7 +38,8 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "kint-php/kint": "^5.0.4",
         "nexusphp/cs-config": "^3.29",
-        "phpunit/phpunit": "^10.5.16 || ^11.2"
+        "phpunit/phpunit": "^10.5.16 || ^11.2",
+        "rector/rector": "^2.9"
     },
     "replace": {
         "psr/log": "*"
@@ -50,7 +51,8 @@
             "CodeIgniter\\": "vendor/codeigniter4/framework/system/"
         },
         "exclude-from-classmap": [
-            "**/Database/Migrations/**"
+            "**/Database/Migrations/**",
+            "**/Plugins/*/Migrations/**"
         ]
     },
     "autoload-dev": {
@@ -67,9 +69,13 @@
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "rector": "rector process",
+        "rector:check": "rector process --dry-run"
     },
     "scripts-descriptions": {
-        "test": "Run unit tests"
+        "test": "Run unit tests",
+        "rector": "Apply Rector fixes to app/",
+        "rector:check": "Report Rector changes without applying them"
     }
 }

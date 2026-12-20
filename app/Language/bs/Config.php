@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresa kompanije',
     'address_required'                          => 'Adresa kompanije je obavezno polje.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Informacije',
     'info_configuration'                        => 'Info o web trgovini',
     'input_groups'                              => 'Grupe unosa',
-    'integrations'                              => 'Integracije',
-    'integrations_configuration'                => 'Integracije trećih strana',
     'invoice'                                   => 'Faktura',
     'invoice_configuration'                     => 'Podešavanja štamapnja',
     'invoice_default_comments'                  => 'Komentar na fakturi',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Informacije o konfiguraciji lokacije',
     'login_form'                                => 'Stil formulara za prijavu',
     'logout'                                    => 'Zar ne želite da napravite rezervnu kopiju prije odjave? Kliknite [OK] za sigurnosnu kopiju, [Cancel] da biste se odjavili.',
-    'mailchimp'                                 => 'MeilChimp',
-    'mailchimp_api_key'                         => 'MailChimp API ključ',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => 'MailChimp konfiguracija',
-    'mailchimp_key_successfully'                => 'API ključ je važeći.',
-    'mailchimp_key_unsuccessfully'              => 'API ključ je nevažeći.',
-    'mailchimp_lists'                           => 'MailChimp lista(e)',
-    'mailchimp_tooltip'                         => 'Kliknite na ikonu za API ključ.',
     'mailpath_invalid'                          => 'Nevažeća sendmail putanja. Dozvoljena su samo slova, brojevi, crtice, donje crte, kose crte, obrnute kose crte, dvotačke, razmaci i tačke.',
     'message'                                   => 'Poruke',
     'message_configuration'                     => 'Konfigurisanje poruke',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Difoltni komentari citata',
     'receipt'                                   => 'Račun',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Podešavanja štamapnja',
     'receipt_default'                           => 'Podrazumijevano',

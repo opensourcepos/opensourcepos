@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'Yarımı aşağı',
     'half_even'  => 'Yarımı cütə',

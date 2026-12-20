@@ -17,18 +17,13 @@ class Summary_sales extends Summary_report
             ['tax'       => lang('Reports.tax'), 'sorter' => 'number_sorter'],
             ['total'     => lang('Reports.total'), 'sorter' => 'number_sorter'],
             ['cost'      => lang('Reports.cost'), 'sorter' => 'number_sorter'],
-            ['profit'    => lang('Reports.profit'), 'sorter' => 'number_sorter']
+            ['profit'    => lang('Reports.profit'), 'sorter' => 'number_sorter'],
         ];
     }
 
-    /**
-     * @param array $inputs
-     * @param object $builder
-     * @return void
-     */
-    protected function _select(array $inputs, object &$builder): void    // TODO: hungarian notation
+    protected function _select(array $inputs, object &$builder): void
     {
-        parent::_select($inputs, $builder);    // TODO: hungarian notation
+        parent::_select($inputs, $builder);
 
         $builder->select('
                 DATE(sales.sale_time) AS sale_date,
@@ -37,11 +32,7 @@ class Summary_sales extends Summary_report
         ');
     }
 
-    /**
-     * @param object $builder
-     * @return void
-     */
-    protected function _group_order(object &$builder): void    // TODO: hungarian notation
+    protected function _group_order(object &$builder): void
     {
         $builder->groupBy('sale_date');
         $builder->orderBy('sale_date');

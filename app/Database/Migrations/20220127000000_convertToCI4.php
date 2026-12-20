@@ -11,9 +11,6 @@ use RuntimeException;
 
 class ConvertToCI4 extends Migration
 {
-    /**
-     * Constructor.
-     */
     public function __construct(?Forge $forge = null)
     {
         parent::__construct($forge);
@@ -56,7 +53,7 @@ class ConvertToCI4 extends Migration
         } else {
             // No key at all: provision a fresh one (single atomic write), then
             // drop the incidental pre-write backup left behind by the rotation.
-            rotateEncryptionKey(null);
+            rotateEncryptionKey();
             removeBackup();
         }
     }
@@ -92,7 +89,7 @@ class ConvertToCI4 extends Migration
 
             // Verify the round trip before committing so we never lose data.
             if (array_diff_assoc($plain, $converter->verifyAll($encrypted)) !== []) {
-                throw new RedirectException('login'); // TODO: Need to figure out how to pass the error to the Login controller so that it gets displayed.
+                throw new RedirectException('login');
             }
 
             $converter->saveAll($encrypted);

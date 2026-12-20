@@ -9,7 +9,6 @@ use stdClass;
 /**
  * Tax Jurisdiction class
  */
-
 class Tax_jurisdiction extends Model
 {
     protected $table = 'tax_jurisdictions';
@@ -23,7 +22,7 @@ class Tax_jurisdiction extends Model
         'reporting_authority',
         'tax_group_sequence',
         'cascade_sequence',
-        'deleted'
+        'deleted',
     ];
 
     /**
@@ -34,7 +33,7 @@ class Tax_jurisdiction extends Model
         $builder = $this->db->table('tax_jurisdictions');
         $builder->where('jurisdiction_id', $jurisdiction_id);
 
-        return ($builder->get()->getNumRows() == 1);    // TODO: ===
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -48,7 +47,7 @@ class Tax_jurisdiction extends Model
         return $builder->countAllResults();
     }
 
-    /***
+    /*
      * Gets information about the particular record
      */
     public function get_info(int $jurisdiction_id): object
@@ -58,18 +57,17 @@ class Tax_jurisdiction extends Model
         $builder->where('deleted', 0);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {    // TODO: ===
+        if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {    // TODO: this else is not needed.  Just put everything below it without an else.
-            // Get empty base parent object
-            $tax_jurisdiction_obj = new stdClass();
-
-            // Get all the fields from the table
-            foreach ($this->db->getFieldNames('tax_jurisdictions') as $field) {
-                $tax_jurisdiction_obj->$field = '';
-            }
-            return $tax_jurisdiction_obj;
         }
+        // Get empty base parent object
+        $tax_jurisdiction_obj = new stdClass();
+
+        // Get all the fields from the table
+        foreach ($this->db->getFieldNames('tax_jurisdictions') as $field) {
+            $tax_jurisdiction_obj->{$field} = '';
+        }
+        return $tax_jurisdiction_obj;
     }
 
     /**
@@ -110,8 +108,8 @@ class Tax_jurisdiction extends Model
     public function save_value(array &$jurisdiction_data, int $jurisdiction_id = NEW_ENTRY): bool
     {
         $builder = $this->db->table('tax_jurisdictions');
-        if ($jurisdiction_id == NEW_ENTRY || !$this->exists($jurisdiction_id)) {
-            if ($builder->insert($jurisdiction_data)) {    // TODO: Replace this with simply a return of the result of insert()... see update() below.
+        if ($jurisdiction_id === NEW_ENTRY || !$this->exists($jurisdiction_id)) {
+            if ($builder->insert($jurisdiction_data)) {
                 $jurisdiction_data['jurisdiction_id'] = $this->db->insertID();
                 return true;
             }
@@ -133,7 +131,7 @@ class Tax_jurisdiction extends Model
 
         $not_to_delete = [];
 
-        foreach ($array_save as $key => $value) {
+        foreach ($array_save as $value) {
             // Save or update
             $tax_jurisdiction_data = [
                 'jurisdiction_name'   => $value['jurisdiction_name'],
@@ -142,7 +140,7 @@ class Tax_jurisdiction extends Model
                 'reporting_authority' => $value['reporting_authority'],
                 'tax_group_sequence'  => $value['tax_group_sequence'],
                 'cascade_sequence'    => $value['cascade_sequence'],
-                'deleted'             => '0'
+                'deleted'             => '0',
             ];
 
             $this->save_value($tax_jurisdiction_data, $value['jurisdiction_id']);
@@ -157,7 +155,7 @@ class Tax_jurisdiction extends Model
         // All entries not available in post will be deleted now
         $deleted_tax_jurisdictions = $this->get_all()->getResultArray();
 
-        foreach ($deleted_tax_jurisdictions as $key => $tax_jurisdiction_data) {
+        foreach ($deleted_tax_jurisdictions as $tax_jurisdiction_data) {
             if (!in_array($tax_jurisdiction_data['jurisdiction_id'], $not_to_delete)) {
                 $this->delete($tax_jurisdiction_data['jurisdiction_id']);
             }
@@ -250,8 +248,8 @@ class Tax_jurisdiction extends Model
                 'reporting_authority' => '',
                 'tax_group_sequence'  => '',
                 'cascade_sequence'    => '',
-                'deleted'             => ''
-            ]
+                'deleted'             => '',
+            ],
         ];
     }
 }

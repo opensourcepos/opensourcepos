@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Hàng tồn kho để thêm hay bớt.',
     'allow_alt_description'              => 'Cho phép Mô tả thay thế',

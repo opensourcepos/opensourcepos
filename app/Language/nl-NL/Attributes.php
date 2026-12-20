@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Kenmerkwaarde mag niet \'_\' of \'|\' bevatten',
     'confirm_delete'                   => 'Weet u zeker dat u de geselecteerde kenmerken wilt verwijderen?',

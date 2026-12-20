@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Адрес компании',
     'address_required'                          => 'Адрес компании - обязательное поле.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Информация',
     'info_configuration'                        => 'Информация о магазине',
     'input_groups'                              => 'Группы полей ввода',
-    'integrations'                              => 'Интеграции',
-    'integrations_configuration'                => 'Сторонние интеграции',
     'invoice'                                   => 'Накладная',
     'invoice_configuration'                     => 'Настройки печати накладной',
     'invoice_default_comments'                  => 'Комментарии к накладной по умолчанию',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Информация о настройках расположения',
     'login_form'                                => 'Стиль формы входа',
     'logout'                                    => 'Хотите сделать резервную копию перед выходом? Нажмите [OK] для резервного копирования или [Отмена] для выхода.',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => 'API-ключ MailChimp',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => 'Настройки MailChimp',
-    'mailchimp_key_successfully'                => 'API-ключ действителен.',
-    'mailchimp_key_unsuccessfully'              => 'API-ключ недействителен.',
-    'mailchimp_lists'                           => 'Список(и) MailChimp',
-    'mailchimp_tooltip'                         => 'Нажмите на значок, чтобы получить API-ключ.',
     'mailpath_invalid'                          => 'Неверный путь sendmail. Разрешены только буквы, цифры, дефисы, подчёркивания, слеши, обратные слеши, двоеточия, пробелы и точки.',
     'message'                                   => 'Сообщение',
     'message_configuration'                     => 'Настройки сообщений',
@@ -263,6 +255,7 @@ return [
     'quick_cash_enable'                         => '',
     'quote_default_comments'                    => 'Комментарии к предложению по умолчанию',
     'receipt'                                   => 'Чек',
+    'receipt_58mm'                              => '',
     'receipt_category'                          => '',
     'receipt_configuration'                     => 'Настройки печати чека',
     'receipt_default'                           => 'По умолчанию',

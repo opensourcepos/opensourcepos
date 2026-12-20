@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use CodeIgniter\Test\CIUnitTestCase;
@@ -8,7 +10,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
-class TaxesControllerTest extends CIUnitTestCase
+final class TaxesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -26,11 +28,6 @@ class TaxesControllerTest extends CIUnitTestCase
         $this->resetDatabaseOnce();
 
         parent::setUp();
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function createTaxesEmployee(): int
@@ -83,7 +80,7 @@ class TaxesControllerTest extends CIUnitTestCase
         $response = $this->post('/taxes/save_tax_codes', [
             'tax_code_id'   => ['-1'],
             'tax_code'      => ['TC' . uniqid()],
-            'tax_code_name' => ["Impôt, incl."],
+            'tax_code_name' => ['Impôt, incl.'],
             'city'          => [''],
             'state'         => [''],
         ]);
@@ -188,7 +185,7 @@ class TaxesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/taxes/save_tax_categories', [
             'tax_category_id'    => ['-1'],
-            'tax_category'       => ["Impôt, incl."],
+            'tax_category'       => ['Impôt, incl.'],
             'tax_group_sequence' => ['1'],
         ]);
 
@@ -250,7 +247,7 @@ class TaxesControllerTest extends CIUnitTestCase
 
         $response = $this->post('/taxes/save_tax_jurisdictions', [
             'jurisdiction_id'     => ['-1'],
-            'jurisdiction_name'   => ["Impôt, incl."],
+            'jurisdiction_name'   => ['Impôt, incl.'],
             'tax_group'           => ['1'],
             'tax_type'            => ['0'],
             'reporting_authority' => [''],

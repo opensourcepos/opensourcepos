@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use App\Models\Cashup;
@@ -13,7 +15,7 @@ use Tests\Support\ExpenseFixtureTrait;
 use Tests\Support\OsposConfigFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
 
-class CashupControllerTest extends CIUnitTestCase
+final class CashupControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -45,11 +47,6 @@ class CashupControllerTest extends CIUnitTestCase
             'currency_symbol'     => '$',
             'thousands_separator' => ',',
         ]);
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function createCashupEmployee(): int
@@ -100,7 +97,7 @@ class CashupControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $cashup = model(Cashup::class)->get_info($result['id']);
-        $this->assertEquals(60.0, (float) $cashup->closed_amount_total);
+        $this->assertSame(60.0, (float) $cashup->closed_amount_total);
     }
 
     public function testPostSave_StoresConsistentTotalAndForcesOwnerToAuthenticatedUser(): void
@@ -131,9 +128,9 @@ class CashupControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $cashup = model(Cashup::class)->get_info($result['id']);
-        $this->assertEquals(155.0, (float) $cashup->closed_amount_total);
-        $this->assertEquals($cashierId, (int) $cashup->open_employee_id);
-        $this->assertEquals($cashierId, (int) $cashup->close_employee_id);
+        $this->assertSame(155.0, (float) $cashup->closed_amount_total);
+        $this->assertSame($cashierId, (int) $cashup->open_employee_id);
+        $this->assertSame($cashierId, (int) $cashup->close_employee_id);
     }
 
     public function testPostAjaxCashupTotal_ReturnsCalculatedTotal(): void
@@ -153,6 +150,7 @@ class CashupControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
+        $this->assertArrayHasKey('total', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('155.00', $result['total']);
     }
 
@@ -174,10 +172,10 @@ class CashupControllerTest extends CIUnitTestCase
 
         $cashupId = $this->createCashup($cashierId, $cashierId, ['closed_amount_cash' => 75.00]);
 
-        $response = $this->get("/cashups/view/$cashupId");
+        $response = $this->get("/cashups/view/{$cashupId}");
 
         $response->assertStatus(200);
-        $response->assertSee(to_currency_no_money(75.00));
+        $response->assertSee(to_currency_no_money('75.00'));
     }
 
     public function testGetView_AggregatesPaymentsAndSubtractsCashExpensesOnPendingClose(): void
@@ -199,11 +197,11 @@ class CashupControllerTest extends CIUnitTestCase
         $categoryId = $this->createExpenseCategory();
         $this->createExpense($cashierId, $categoryId, ['amount' => 15]);
 
-        $response = $this->get("/cashups/view/$cashupId");
+        $response = $this->get("/cashups/view/{$cashupId}");
 
         $response->assertStatus(200);
-        $response->assertSeeInField('closed_amount_cash', to_currency_no_money(145));
-        $response->assertSeeInField('closed_amount_due', to_currency_no_money(20));
-        $response->assertSeeInField('closed_amount_total', to_currency_no_money(55));
+        $response->assertSeeInField('closed_amount_cash', to_currency_no_money('145'));
+        $response->assertSeeInField('closed_amount_due', to_currency_no_money('20'));
+        $response->assertSeeInField('closed_amount_total', to_currency_no_money('55'));
     }
 }

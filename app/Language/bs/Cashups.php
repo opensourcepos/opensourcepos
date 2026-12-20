@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Iznos',
     'amount_number'              => 'Iznos mora biti numerički',
