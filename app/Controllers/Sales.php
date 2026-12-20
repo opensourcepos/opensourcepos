@@ -612,7 +612,7 @@ class Sales extends Secure_Controller
                     // Show the Item Kit name on the receipt, not only the linked item's name.
                     $cart = $this->sale_lib->get_cart();
                     foreach ($cart as $line => $cart_item) {
-                        if ((string)$cart_item['item_id'] === (string)$kit_item_id) {
+                        if ((string)$cart_item['item_id'] === $kit_item_id) {
                             $cart[$line]['name'] = $item_kit_info->name;
                             if ((int)$kit_print_option === PRINT_KIT) {
                                 $cart[$line]['print_option'] = PRINT_YES;
