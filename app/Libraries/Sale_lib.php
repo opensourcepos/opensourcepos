@@ -819,7 +819,6 @@ class Sale_lib
         $this->session->remove('sales_rewards_remainder');
     }
 
-
     public function add_item(string &$item_id, int $itemLocation, string $quantity = '1', string &$discount = '0.0', int $discountType = 0, int $price_mode = PRICE_MODE_STANDARD, ?int $kitPriceOption = null, ?int $kitPrintOption = null, ?string $price_override = null, ?string $description = null, ?string $serialnumber = null, ?int $sale_id = null, bool $include_deleted = false, ?bool $print_option = null, ?bool $line = null): bool
     {
         $item_info = $this->item->get_info_by_id_or_number($item_id, $include_deleted);
@@ -889,7 +888,7 @@ class Sale_lib
                 $maxkey = $item['line'];
             }
 
-            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {
+            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation && $item['price'] == $price) {
                 $itemalreadyinsale = true;
                 $updatekey = $item['line'];
                 if (!$item_info->is_serialized) {
@@ -902,7 +901,10 @@ class Sale_lib
         // Array/cart records are identified by $insertkey and item_id is just another field.
 
         if ($price_mode === PRICE_MODE_KIT) {
-            if ($kitPrintOption == PRINT_ALL) {
+            // Explicit override (e.g. force kit header line printable when Print Option is Kit Only)
+            if ($print_option !== null) {
+                $print_option_selected = $print_option;
+            } elseif ($kitPrintOption == PRINT_ALL) {
                 $print_option_selected = PRINT_YES;
             } elseif ($kitPrintOption === PRINT_KIT && $item_type == ITEM_KIT) {
                 $print_option_selected = PRINT_YES;
@@ -1022,16 +1024,6 @@ class Sale_lib
         return -1;
     }
 
-    /* @param string $line
-     * @param string $description
-     * @param string $serialnumber
-     * @param string $quantity
-     * @param string $discount
-     * @param string|null $discountType
-     * @param string|null $price
-     * @param string|null $discountedTotal
-     * @return bool
-     */
     public function edit_item(string $line, string $description, string $serialnumber, string $quantity, string $discount, ?string $discountType, ?string $price, ?string $discountedTotal = null): bool
     {
         $items = $this->get_cart();
@@ -1093,7 +1085,7 @@ class Sale_lib
     /**
      * @param string $stockWarning
      */
-    public function add_item_kit(string $externalItemKitId, int $itemLocation, float $discount, string $discountType, bool $kitPriceOption, bool $kitPrintOption, ?string &$stockWarning): bool
+    public function add_item_kit(string $externalItemKitId, int $itemLocation, float $discount, string $discountType, int $kitPriceOption, int $kitPrintOption, ?string &$stockWarning): bool
     {
         // KIT #
         $pieces = explode(' ', $externalItemKitId);
@@ -1272,7 +1264,6 @@ class Sale_lib
 
         return $item_total;
     }
-
 
     public function get_extended_total_tax_exclusive(int $item_id, string $discounted_extended_amount, string $quantity, string $price, string $discount = '0.0', int $discountType = 0): string
     {

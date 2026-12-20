@@ -588,9 +588,9 @@ class Sales extends Secure_Controller
 
             $item_kit_id = (count($pieces) > 1) ? $pieces[1] : $item_id_or_number_or_item_kit_or_receipt;
             $item_kit_info = $this->item_kit->get_info($item_kit_id);
-            $kit_item_id = $item_kit_info->kit_item_id;
-            $kit_price_option = $item_kit_info->price_option;
-            $kit_print_option = $item_kit_info->print_option; // 0-all, 1-priced, 2-kit-only
+            $kit_item_id = (string) $item_kit_info->kit_item_id;
+            $kit_price_option = (int) $item_kit_info->price_option;
+            $kit_print_option = (int) $item_kit_info->print_option; // 0-all, 1-priced, 2-kit-only
 
             if ($discount_type == $item_kit_info->kit_discount_type) {
                 if ($item_kit_info->kit_discount > $discount) {
@@ -604,9 +604,22 @@ class Sales extends Secure_Controller
             $print_option = PRINT_ALL; // Always include in list of items on invoice
 
             if (!empty($kit_item_id)) {
-                if (!$this->sale_lib->add_item($kit_item_id, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option, $price)) {
+                // Kit Only print must force the linked kit item line printable (item_type may not be ITEM_KIT).
+                $kit_line_print = ($kit_print_option === PRINT_KIT) ? PRINT_YES : null;
+                if (!$this->sale_lib->add_item($kit_item_id, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option, $price, null, null, null, false, $kit_line_print)) {
                     $data['error'] = lang('Sales.unable_to_add_item');
                 } else {
+                    // Show the Item Kit name on the receipt, not only the linked item's name.
+                    $cart = $this->sale_lib->get_cart();
+                    foreach ($cart as $line => $cart_item) {
+                        if ((string) $cart_item['item_id'] === $kit_item_id) {
+                            $cart[$line]['name'] = $item_kit_info->name;
+                            if ($kit_print_option === PRINT_KIT) {
+                                $cart[$line]['print_option'] = PRINT_YES;
+                            }
+                        }
+                    }
+                    $this->sale_lib->set_cart($cart);
                     $data['warning'] = $this->sale_lib->out_of_stock($item_kit_id, $item_location);
                 }
             }
