@@ -20,7 +20,7 @@ final class EmployeeTest extends CIUnitTestCase
     protected $migrateOnce = true;
     protected $seedOnce    = true;
     protected $refresh     = false;
-    protected $namespace    = 'App';
+    protected $namespace   = 'App';
 
     protected function setUp(): void
     {
