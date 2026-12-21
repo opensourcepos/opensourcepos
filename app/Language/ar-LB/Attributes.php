@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'الميزات لا يمكن أن تحتوي على \':\' أو\'|\'',
     'confirm_delete'                   => 'هل أنت متأكد من أنك تريد حذف الميزات المحددة ؟',

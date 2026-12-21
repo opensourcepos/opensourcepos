@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  |--------------------------------------------------------------------------
  | ERROR DISPLAY
@@ -22,4 +24,6 @@ ini_set('display_errors', '0');
  | the system. It's not widely used currently, and may not survive
  | release of the framework.
  */
-defined('CI_DEBUG') || define('CI_DEBUG', false);
+if (!defined('CI_DEBUG')) {
+    define('CI_DEBUG', false);
+}

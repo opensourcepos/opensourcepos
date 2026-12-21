@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use CodeIgniter\Config\Factories;
@@ -13,7 +15,7 @@ use Tests\Support\OsposConfigFixtureTrait;
  * Test suite for the Login controller, including the CI Throttler
  * mitigation for brute-force/credential-stuffing.
  */
-class LoginTest extends CIUnitTestCase
+final class LoginTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use FeatureTestTrait;
@@ -127,6 +129,7 @@ class LoginTest extends CIUnitTestCase
         $response->assertStatus(429);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+        $this->assertArrayHasKey('message', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(lang('Login.too_many_attempts'), $result['message']);
     }
 
@@ -183,8 +186,8 @@ class LoginTest extends CIUnitTestCase
             'validation'      => $validation,
         ]);
 
-        $this->assertStringContainsString('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', $rendered);
-        $this->assertStringNotContainsString('<script>alert("xss")</script>', $rendered);
+        $this->assertStringContainsString('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', (string) $rendered);
+        $this->assertStringNotContainsString('<script>alert("xss")</script>', (string) $rendered);
     }
 
     public function testIndex_RendersUniqueInputIdsAndMatchingAriaDescribedbyInInputGroupsMode(): void
@@ -223,5 +226,55 @@ class LoginTest extends CIUnitTestCase
         ]);
 
         $response->assertStatus(200);
+    }
+
+    public function testIndex_UsernameOnlyReportsPasswordRequired(): void
+    {
+        $this->injectOsposSettings([
+            'company'    => 'OSPOS',
+            'theme'      => 'flatly',
+            'login_form' => 'default',
+        ]);
+
+        $response = $this->post('/login', ['username' => 'admin']);
+        $this->trackThrottleKeys('admin');
+
+        $this->skipIfMigrationRequired($response);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Login.required_password'));
+    }
+
+    public function testIndex_WhitespaceOnlyPasswordIsRejected(): void
+    {
+        $this->injectOsposSettings([
+            'company'    => 'OSPOS',
+            'theme'      => 'flatly',
+            'login_form' => 'default',
+        ]);
+
+        $response = $this->post('/login', ['username' => 'admin', 'password' => '   ']);
+        $this->trackThrottleKeys('admin');
+
+        $this->skipIfMigrationRequired($response);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Login.required_password'));
+    }
+
+    public function testMigrate_WhitespaceOnlyPasswordIsRejected(): void
+    {
+        $response = $this->post('/migrate', ['username' => 'admin', 'password' => '   ']);
+
+        $response->assertStatus(401);
+        $response->assertJSONFragment(['success' => false]);
+    }
+
+    public function testMigrate_UsernameOnlyIsRejectedWithoutRunningMigration(): void
+    {
+        $response = $this->post('/migrate', ['username' => 'admin']);
+
+        $response->assertStatus(401);
+        $response->assertJSONFragment(['success' => false]);
     }
 }

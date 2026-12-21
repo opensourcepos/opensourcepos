@@ -77,8 +77,8 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             'honeypot',
-            'isLoggedIn' => ['except' => ['login', 'migrate']],
-            'csrf' => ['except' => ['login', 'migrate']],
+            'isLoggedIn' => ['except' => ['login', 'migrate', 'plugins/*/webhook']],
+            'csrf' => ['except' => ['login', 'migrate', 'plugins/*/webhook']],
             'invalidchars',
         ],
         'after' => [
@@ -128,7 +128,7 @@ class Filters extends BaseFilters
         // Remove CSRF filter from globals in testing environment
         if ($isTesting) {
             // Remove the 'csrf' key from $globals['before'] while preserving array structure
-            $this->globals['before'] = array_filter($this->globals['before'], static fn($key) => $key !== 'csrf', ARRAY_FILTER_USE_KEY);
+            $this->globals['before'] = array_filter($this->globals['before'], static fn($key): bool => $key !== 'csrf', ARRAY_FILTER_USE_KEY);
         }
     }
 }

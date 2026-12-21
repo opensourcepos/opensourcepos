@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all'                  => '所有',
     'columns'              => '列',

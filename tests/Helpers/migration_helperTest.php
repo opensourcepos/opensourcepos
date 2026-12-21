@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Helpers;
 
 use CodeIgniter\Database\Exceptions\DatabaseException;
@@ -7,7 +9,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\FailedQueryConnectionTrait;
 
-class migration_helperTest extends CIUnitTestCase
+final class migration_helperTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use FailedQueryConnectionTrait;

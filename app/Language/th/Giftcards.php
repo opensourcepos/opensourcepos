@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'สินค้าคงคลัง เพิ่ม/ลด',
     'allow_alt_description'              => 'คำอธิบายสำรอง',

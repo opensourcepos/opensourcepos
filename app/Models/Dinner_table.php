@@ -17,26 +17,17 @@ class Dinner_table extends Model
     protected $allowedFields = [
         'name',
         'status',
-        'deleted'
+        'deleted',
     ];
 
-    /**
-     * @param int $dinner_table_id
-     * @return bool
-     */
     public function exists(int $dinner_table_id): bool
     {
         $builder = $this->db->table('dinner_tables');
         $builder->where('dinner_table_id', $dinner_table_id);
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
-    /**
-     * @param array $table_data
-     * @param int $dinner_table_id
-     * @return bool
-     */
     public function save_value(array $table_data, int $dinner_table_id): bool
     {
         $table_data_to_save = ['name' => $table_data['name'], 'deleted' => 0];
@@ -73,39 +64,29 @@ class Dinner_table extends Model
 
     /**
      * @param int $dinner_table_id
-     * @return string
      */
     public function get_name(?string $dinner_table_id): string
     {
         if (empty($dinner_table_id)) {
             return '';
-        } else {
-            $builder = $this->db->table('dinner_tables');
-            $builder->where('dinner_table_id', $dinner_table_id);
-
-            return $builder->get()->getRow()->name;
         }
+        $builder = $this->db->table('dinner_tables');
+        $builder->where('dinner_table_id', $dinner_table_id);
+
+        return $builder->get()->getRow()->name;
     }
 
-    /**
-     * @param int $dinner_table_id
-     * @return bool
-     */
     public function is_occupied(int $dinner_table_id): bool
     {
         if (empty($dinner_table_id)) {
             return false;
-        } else {
-            $builder = $this->db->table('dinner_tables');
-            $builder->where('dinner_table_id', $dinner_table_id);
-
-            return ($builder->get()->getRow()->status == 1);
         }
+        $builder = $this->db->table('dinner_tables');
+        $builder->where('dinner_table_id', $dinner_table_id);
+
+        return $builder->get()->getRow()->status == 1;
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all(): ResultInterface
     {
         $builder = $this->db->table('dinner_tables');
@@ -135,9 +116,8 @@ class Dinner_table extends Model
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
             return $builder->update(['status' => 1]);
-        } else {
-            return true;
         }
+        return true;
     }
 
     /**
@@ -149,9 +129,8 @@ class Dinner_table extends Model
             $builder = $this->db->table('dinner_tables');
             $builder->where('dinner_table_id', $dinner_table_id);
             return $builder->update(['status' => 0]);
-        } else {
-            return true;
         }
+        return true;
     }
 
     /**

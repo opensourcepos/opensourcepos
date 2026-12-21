@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresse',
     'address_required'                          => 'Adresse ist erforderlich.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Informationen',
     'info_configuration'                        => 'Generelle Einstellungen',
     'input_groups'                              => '',
-    'integrations'                              => 'Integrationen',
-    'integrations_configuration'                => 'Drittanbieter Integrationen',
     'invoice'                                   => 'Rechnungs',
     'invoice_configuration'                     => 'Druckereinstellungen',
     'invoice_default_comments'                  => 'Rechnungskommentar',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Lagerort-Information',
     'login_form'                                => '',
     'logout'                                    => 'Wollen Sie vor dem Beenden eine Sicherung erstellen? Klicke [OK] für Sicherung.',
-    'mailchimp'                                 => 'Mailchimp',
-    'mailchimp_api_key'                         => 'Mailchimp API Schlüssel',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => 'Mailchimp Konfiguration',
-    'mailchimp_key_successfully'                => 'API Key ist gültig.',
-    'mailchimp_key_unsuccessfully'              => 'API Key ist ungültig.',
-    'mailchimp_lists'                           => 'Mailchimp Liste(n)',
-    'mailchimp_tooltip'                         => 'Icon anklicken um API Key zu erhalten.',
     'mailpath_invalid'                          => 'Ungültiger Sendmail-Pfad. Nur Buchstaben, Zahlen, Bindestriche, Unterstriche, Schrägstriche, Rückwärtsschrägstriche, Doppelpunkte, Leerzeichen und Punkte sind erlaubt.',
     'message'                                   => 'Nachricht',
     'message_configuration'                     => 'Nachrichtenkonfiguration',

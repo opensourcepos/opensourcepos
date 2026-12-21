@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => '加/減庫存.',
     'allow_alt_description'              => '允許使用ALT描述',

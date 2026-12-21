@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
 use App\Models\Employee;
@@ -13,7 +15,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 use Config\Session as SessionConfig;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class OfficeControllerTest extends CIUnitTestCase
+final class OfficeControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

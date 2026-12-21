@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'Personel Temel Bilgileri',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Admin silinemez.',
     'error_grant_change_disallowed'         => 'İzin değişiklikleri bu demoda devre dışı bırakılmıştır.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Şifre değişiklikleri bu demoda devre dışı bırakılmıştır.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Admin güncellenemez.',

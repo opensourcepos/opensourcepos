@@ -2,47 +2,32 @@
 
 namespace App\Controllers;
 
-use App\Libraries\Mailchimp_lib;
-
 use App\Models\Customer;
 use App\Models\Customer_rewards;
 use App\Models\Tax_code;
+use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
-use Config\Services;
 use stdClass;
 
 class Customers extends Persons
 {
-    private string $_list_id;
-    private Mailchimp_lib $mailchimp_lib;
-    private Customer_rewards $customer_rewards;
-    private Customer $customer;
-    private Tax_code $tax_code;
+    private readonly Customer_rewards $customer_rewards;
+    private readonly Customer $customer;
+    private readonly Tax_code $tax_code;
     private array $config;
 
     public function __construct()
     {
         parent::__construct('customers');
-        $this->mailchimp_lib = new Mailchimp_lib();
+
         $this->customer_rewards = model(Customer_rewards::class);
         $this->customer = model(Customer::class);
         $this->tax_code = model(Tax_code::class);
         $this->config = config(OSPOS::class)->settings;
-
-        $encrypter = Services::encrypter();
-
-        if (!empty($this->config['mailchimp_list_id'])) {
-            $this->_list_id = $encrypter->decrypt($this->config['mailchimp_list_id']);
-        } else {
-            $this->_list_id = '';
-        }
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_customer_manage_table_headers();
@@ -52,7 +37,6 @@ class Customers extends Persons
 
     /**
      * Gets one row for a customer manage table. This is called using AJAX to update one row.
-     * @return ResponseInterface
      */
     public function getRow(int $row_id): ResponseInterface
     {
@@ -80,8 +64,6 @@ class Customers extends Persons
 
     /**
      * Returns customer table data rows. This will be called with AJAX.
-     *
-     * @return void
      */
     public function getSearch(): ResponseInterface
     {
@@ -118,7 +100,6 @@ class Customers extends Persons
 
     /**
      * Gives search suggestions based on what is being searched for
-     * @return ResponseInterface
      */
     public function getSuggest(): ResponseInterface
     {
@@ -128,9 +109,6 @@ class Customers extends Persons
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getGet('term');
@@ -141,16 +119,16 @@ class Customers extends Persons
 
     /**
      * Loads the customer edit form
-     * @return string
      */
-    public function getView(int $customer_id = NEW_ENTRY): string
+    public function getView(int $customerId = NEW_ENTRY): string
     {
-        // Set default values
-        if ($customer_id == null) $customer_id = NEW_ENTRY;
+        if ($customerId == null) {
+            $customerId = NEW_ENTRY;
+        }
 
-        $info = $this->customer->getInfo($customer_id);
+        $info = $this->customer->getInfo($customerId);
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
         $data['person_info'] = $info;
 
@@ -180,77 +158,35 @@ class Customers extends Persons
         $data['use_destination_based_tax'] = $this->config['use_destination_based_tax'];
 
         // Retrieve the total amount the customer spent so far together with min, max and average values
-        $stats = $this->customer->get_stats($customer_id);
+        $stats = $this->customer->get_stats($customerId);
         if (!empty($stats)) {
             foreach (get_object_vars($stats) as $property => $value) {
-                $info->$property = $value;
+                $info->{$property} = $value;
             }
             $data['stats'] = $stats;
         }
 
-        // Retrieve the info from Mailchimp only if there is an email address assigned
-        if (!empty($info->email)) {
-            // Collect Mailchimp customer info
-            if (($mailchimp_info = $this->mailchimp_lib->getMemberInfo($this->_list_id, $info->email)) !== false) {
-                $data['mailchimp_info'] = $mailchimp_info;
+        Events::trigger('customer_loaded', $customerId, []);
 
-                // Collect customer Mailchimp emails activities (stats)
-                if (($activities = $this->mailchimp_lib->getMemberActivity($this->_list_id, $info->email)) !== false) {
-                    if (array_key_exists('activity', $activities)) {
-                        $open = 0;
-                        $unopen = 0;
-                        $click = 0;
-                        $total = 0;
-                        $lastopen = '';
-
-                        foreach ($activities['activity'] as $activity) {
-                            if ($activity['action'] == 'sent') {
-                                ++$unopen;
-                            } elseif ($activity['action'] == 'open') {
-                                if (empty($lastopen)) {
-                                    $lastopen = substr($activity['timestamp'], 0, 10);
-                                }
-                                ++$open;
-                            } elseif ($activity['action'] == 'click') {
-                                if (empty($lastopen)) {
-                                    $lastopen = substr($activity['timestamp'], 0, 10);
-                                }
-                                ++$click;
-                            }
-
-                            ++$total;
-                        }
-
-                        $data['mailchimp_activity']['total'] = $total;
-                        $data['mailchimp_activity']['open'] = $open;
-                        $data['mailchimp_activity']['unopen'] = $unopen;
-                        $data['mailchimp_activity']['click'] = $click;
-                        $data['mailchimp_activity']['lastopen'] = $lastopen;
-                    }
-                }
-            }
-        }
-
-        return view("customers/form", $data);
+        return view('customers/form', $data);
     }
 
     /**
      * Inserts/updates a customer
-     * @return ResponseInterface
      */
-    public function postSave(int $customer_id = NEW_ENTRY): ResponseInterface
+    public function postSave(int $customerId = NEW_ENTRY): ResponseInterface
     {
-        $first_name = $this->request->getPost('first_name');
-        $last_name = $this->request->getPost('last_name');
+        $firstName = $this->request->getPost('first_name');
+        $lastName = $this->request->getPost('last_name');
         $email = strtolower($this->request->getPost('email', FILTER_SANITIZE_EMAIL));
 
         // Format first and last name properly
-        $first_name = $this->nameize($first_name);
-        $last_name = $this->nameize($last_name);
+        $firstName = $this->nameize($firstName);
+        $lastName = $this->nameize($lastName);
 
         $personData = [
-            'first_name'   => $first_name,
-            'last_name'    => $last_name,
+            'first_name'   => $firstName,
+            'last_name'    => $lastName,
             'gender'       => $this->request->getPost('gender', FILTER_SANITIZE_NUMBER_INT),
             'email'        => $email,
             'phone_number' => $this->request->getPost('phone_number'),
@@ -260,10 +196,10 @@ class Customers extends Persons
             'state'        => $this->request->getPost('state'),
             'zip'          => $this->request->getPost('zip'),
             'country'      => $this->request->getPost('country'),
-            'comments'     => $this->request->getPost('comments')
+            'comments'     => $this->request->getPost('comments'),
         ];
 
-        $date_formatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $this->request->getPost('date'));
+        $dateFormatter = date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $this->request->getPost('date'));
 
         $customerData = [
             'consent'           => $this->request->getPost('consent') != null,
@@ -274,50 +210,43 @@ class Customers extends Persons
             'discount_type'     => $this->request->getPost('discount_type') == null ? PERCENT : $this->request->getPost('discount_type', FILTER_SANITIZE_NUMBER_INT),
             'package_id'        => $this->request->getPost('package_id') == '' ? null : $this->request->getPost('package_id'),
             'taxable'           => $this->request->getPost('taxable') != null,
-            'date'              => $date_formatter->format('Y-m-d H:i:s'),
+            'date'              => $dateFormatter->format('Y-m-d H:i:s'),
             'employee_id'       => $this->request->getPost('employee_id', FILTER_SANITIZE_NUMBER_INT),
-            'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT)
+            'sales_tax_code_id' => $this->request->getPost('sales_tax_code_id') == '' ? null : $this->request->getPost('sales_tax_code_id', FILTER_SANITIZE_NUMBER_INT),
         ];
 
-        if ($this->customer->saveCustomer($personData, $customerData, $customer_id)) {
-            // Save customer to Mailchimp selected list
-            $mailchimp_status = $this->request->getPost('mailchimp_status');
-            $this->mailchimp_lib->addOrUpdateMember(
-                $this->_list_id,
-                $email,
-                $first_name,
-                $last_name,
-                $mailchimp_status == null ? "" : $mailchimp_status,
-                ['vip' => $this->request->getPost('mailchimp_vip') != null]
-            );
+        if ($this->customer->saveCustomer($personData, $customerData, $customerId)) {
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('customer_saved', [$customerData['person_id']], $pluginData);
 
             // New customer
-            if ($customer_id == NEW_ENTRY) {
+            if ($customerId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
-                    'message' => lang('Customers.successful_adding') . ' ' . $first_name . ' ' . $last_name,
-                    'id'      => $customerData['person_id']
-                ]);
-            } else { // Existing customer
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Customers.successful_updating') . ' ' . $first_name . ' ' . $last_name,
-                    'id'      => $customer_id
+                    'message' => lang('Customers.successful_adding') . " {$firstName} {$lastName}",
+                    'id'      => $customerData['person_id'],
                 ]);
             }
-        } else { // Failure
+
+            // Existing customer
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Customers.error_adding_updating') . ' ' . $first_name . ' ' . $last_name,
-                'id'      => NEW_ENTRY
+                'success' => true,
+                'message' => lang('Customers.successful_updating') . " {$firstName} {$lastName}",
+                'id'      => $customerId,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Customers.error_adding_updating') . " {$firstName} {$lastName}",
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     /**
      * Verifies if an email address already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckEmail(): ResponseInterface
@@ -333,7 +262,6 @@ class Customers extends Persons
     /**
      * Verifies if an account number already exists. Used in app/Views/customers/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckAccountNumber(): ResponseInterface
@@ -345,32 +273,28 @@ class Customers extends Persons
 
     /**
      * This deletes customers from the customers table
-     * @return ResponseInterface
      */
     public function postDelete(): ResponseInterface
     {
-        $customers_to_delete = $this->request->getPost('ids');
-        $customers_info = $this->customer->get_multiple_info($customers_to_delete);
+        $customersToDelete = $this->request->getPost('ids');
+        $customers = $this->customer->get_multiple_info($customersToDelete);
 
         $count = 0;
-
-        foreach ($customers_info->getResult() as $info) {
-            if ($this->customer->delete($info->person_id)) {
-                // remove customer from Mailchimp selected list
-                $this->mailchimp_lib->removeMember($this->_list_id, $info->email);
-
+        foreach ($customers->getResult() as $customer) {
+            if ($this->customer->delete($customer->person_id)) {
+                $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+                triggerPluginEvent('customer_deleted', (int)$customer->person_id, (string)$customer->email, $pluginData);
                 $count++;
             }
         }
 
-        if ($count == count($customers_to_delete)) {
+        if ($count === count($customersToDelete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Customers.successful_deleted') . ' ' . $count . ' ' . lang('Customers.one_or_multiple')
+                'message' => lang('Customers.successful_deleted') . ' ' . $count . ' ' . lang('Customers.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Customers.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Customers.cannot_be_deleted')]);
     }
 
     /**
@@ -382,14 +306,13 @@ class Customers extends Persons
     public function getCsv(): DownloadResponse
     {
         $name = 'importCustomers.csv';
-        $data = file_get_contents(WRITEPATH . "uploads/$name");
+        $data = file_get_contents(WRITEPATH . "uploads/{$name}");
         return $this->response->download($name, $data);
     }
 
     /**
      * Displays the customer CSV import modal. Used in app/Views/people/manage.php
      *
-     * @return string
      * @noinspection PhpUnused
      */
     public function getCsvImport(): string
@@ -400,94 +323,92 @@ class Customers extends Persons
     /**
      * Imports a CSV file containing customers. Used in app/Views/customers/form_csv_import.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postImportCsvFile(): ResponseInterface
     {
         if ($_FILES['file_path']['error'] != UPLOAD_ERR_OK) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Customers.csv_import_failed')]);
-        } else {
-            if (($handle = fopen($_FILES['file_path']['tmp_name'], 'r')) !== false) {
-                // Skip the first row as it's the table description
-                fgetcsv($handle);
-                $rowNumber = 1;
-
-                $failCodes = [];
-
-                while (($data = fgetcsv($handle)) !== false) {
-                    $consent = $data[3] == '' ? 0 : 1;
-
-                    if (sizeof($data) >= 16 && $consent) {
-                        $email = filter_var(strtolower($data[4]), FILTER_SANITIZE_EMAIL);
-                        
-                        // Empty email is allowed, but if provided it must be valid
-                        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                            $failCodes[] = 'Row ' . $rowNumber . ': Invalid email format';
-                            ++$rowNumber;
-                            continue;
-                        }
-                        
-                        $personData = [
-                            'first_name'   => $data[0],
-                            'last_name'    => $data[1],
-                            'gender'       => $data[2],
-                            'email'        => $email,
-                            'phone_number' => $data[5],
-                            'address_1'    => $data[6],
-                            'address_2'    => $data[7],
-                            'city'         => $data[8],
-                            'state'        => $data[9],
-                            'zip'          => $data[10],
-                            'country'      => $data[11],
-                            'comments'     => $data[12]
-                        ];
-
-                        $customerData = [
-                            'consent'       => $consent,
-                            'company_name'  => $data[13],
-                            'discount'      => $data[15],
-                            'discount_type' => $data[16],
-                            'taxable'       => $data[17] == '' ? 0 : 1,
-                            'date'          => date('Y-m-d H:i:s'),
-                            'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id
-                        ];
-                        $accountNumber = $data[14];
-
-                        // Don't duplicate people with same email
-                        $invalidated = $this->customer->check_email_exists($email);
-
-                        if ($accountNumber != '') {
-                            $customerData['account_number'] = $accountNumber;
-                            $invalidated &= $this->customer->check_account_number_exists($accountNumber);
-                        }
-                    } else {
-                        $invalidated = true;
-                    }
-
-                    if ($invalidated) {
-                        $failCodes[] = $rowNumber;
-                        log_message('error', "Row $rowNumber was not imported: Either email or account number already exist or data was invalid.");
-                    } elseif ($this->customer->saveCustomer($personData, $customerData)) {
-                        // Save customer to Mailchimp selected list
-                        $this->mailchimp_lib->addOrUpdateMember($this->_list_id, $personData['email'], $personData['first_name'], '', $personData['last_name']);
-                    } else {
-                        $failCodes[] = $rowNumber;
-                    }
-
-                    ++$rowNumber;
-                }
-
-                if (count($failCodes) > 0) {
-                    $message = lang('Customers.csv_import_partially_failed', [count($failCodes), implode(', ', $failCodes)]);
-
-                    return $this->response->setJSON(['success' => false, 'message' => $message]);
-                } else {
-                    return $this->response->setJSON(['success' => true, 'message' => lang('Customers.csv_import_success')]);
-                }
-            } else {
-                return $this->response->setJSON(['success' => false, 'message' => lang('Customers.csv_import_nodata_wrongformat')]);
-            }
         }
+        if (($handle = fopen($_FILES['file_path']['tmp_name'], 'r')) !== false) {
+            // Skip the first row as it's the table description
+            fgetcsv($handle);
+            $rowNumber = 1;
+
+            $failCodes = [];
+            $customerIds = [];
+
+            while (($data = fgetcsv($handle)) !== false) {
+                $consent = $data[3] == '' ? 0 : 1;
+
+                if (sizeof($data) >= 16 && $consent) {
+                    $email = filter_var(strtolower($data[4]), FILTER_SANITIZE_EMAIL);
+
+                    // Empty email is allowed, but if provided it must be valid
+                    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        $failCodes[] = 'Row ' . $rowNumber . ': Invalid email format';
+                        ++$rowNumber;
+                        continue;
+                    }
+
+                    $personData = [
+                        'first_name'   => $data[0],
+                        'last_name'    => $data[1],
+                        'gender'       => $data[2],
+                        'email'        => $email,
+                        'phone_number' => $data[5],
+                        'address_1'    => $data[6],
+                        'address_2'    => $data[7],
+                        'city'         => $data[8],
+                        'state'        => $data[9],
+                        'zip'          => $data[10],
+                        'country'      => $data[11],
+                        'comments'     => $data[12],
+                    ];
+
+                    $customerData = [
+                        'consent'       => $consent,
+                        'company_name'  => $data[13],
+                        'discount'      => $data[15],
+                        'discount_type' => $data[16],
+                        'taxable'       => $data[17] == '' ? 0 : 1,
+                        'date'          => date('Y-m-d H:i:s'),
+                        'employee_id'   => $this->employee->get_logged_in_employee_info()->person_id,
+                    ];
+                    $accountNumber = $data[14];
+
+                    // Don't duplicate people with same email
+                    $invalidated = $this->customer->check_email_exists($email);
+
+                    if ($accountNumber != '') {
+                        $customerData['account_number'] = $accountNumber;
+                        $invalidated &= $this->customer->check_account_number_exists($accountNumber);
+                    }
+                } else {
+                    $invalidated = true;
+                }
+
+                if ($invalidated) {
+                    $failCodes[] = $rowNumber;
+                    log_message('error', "Row {$rowNumber} was not imported: Either email or account number already exist or data was invalid.");
+                } elseif ($this->customer->saveCustomer($personData, $customerData)) {
+                    $customerIds[] = $customerData['person_id'];
+                } else {
+                    $failCodes[] = $rowNumber;
+                }
+
+                ++$rowNumber;
+            }
+
+            if (count($failCodes) > 0) {
+                $message = lang('Customers.csv_import_partially_failed', [count($failCodes), implode(', ', $failCodes)]);
+
+                return $this->response->setJSON(['success' => false, 'message' => $message]);
+            }
+            $pluginData = decodePluginData($this->request->getPost('plugin_data'));
+            triggerPluginEvent('customer_saved', $customerIds, $pluginData);
+            return $this->response->setJSON(['success' => true, 'message' => lang('Customers.csv_import_success')]);
+        }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Customers.csv_import_nodata_wrongformat')]);
     }
 }

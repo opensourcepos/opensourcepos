@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Kategorie hinzufügen',
     'cannot_be_deleted'                 => 'Kategorie konnte nicht gelöscht werden',

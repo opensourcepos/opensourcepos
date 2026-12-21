@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Attributwert darf nicht \':\' oder \'|\' enthalten',
     'confirm_delete'                   => 'Sind Sie sicher, dass Sie die ausgewählten Attribute löschen möchten?',

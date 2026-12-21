@@ -28,7 +28,7 @@
 <div id="required_fields_message"><?= lang('Common.fields_required_message') ?></div>
 <ul id="error_message_box" class="error_message_box"></ul>
 
-<?= form_open("items/save/$item_info->item_id", ['id' => 'item_form', 'enctype' => 'multipart/form-data', 'class' => 'form-horizontal']) ?>
+<?= form_open("items/save/$item_info->item_id", ['id' => 'item_form', 'enctype' => 'multipart/form-data', 'class' => 'form-horizontal', 'data-plugin-form' => 'true']) ?>
     <fieldset id="item_basic_info">
 
         <div class="form-group form-group-sm">
@@ -65,7 +65,7 @@
                     <span class="input-group-addon input-sm"><span class="glyphicon glyphicon-tag"></span></span>
                     <?php
                     if ($config['category_dropdown']) {
-                        echo form_dropdown('category', $categories, $selected_category, ['class' => 'form-control']);
+                        echo form_dropdown('category', esc($categories), $selected_category, ['class' => 'form-control']);
                     } else {
                         echo form_input([
                             'name'  => 'category',
@@ -448,8 +448,12 @@
             </div>
         </div>
 
+        <?= pluginContent('item_form_plugin_fields', ['item' => $item_info]) ?>
+
     </fieldset>
 <?= form_close() ?>
+
+<?= pluginContent('item_form_dialog_buttons', ['item' => $item_info]) ?>
 
 <script type="text/javascript">
     // Validation and submit handling
@@ -507,7 +511,7 @@
 
         $('a.fileinput-exists').click(function() {
             $.ajax({
-                type: 'GET',
+                type: 'POST',
                 url: '<?= "$controller_name/removeLogo/$item_info->item_id" ?>',
                 dataType: 'json'
             })

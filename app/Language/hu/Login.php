@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => '',
     'go'                            => 'Juhúúúúúú!',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Jelszó',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Túl sok próbálkozás. Kérjük, várjon egy kicsit, majd próbálja újra.',
     'username'                      => 'Felhasználó név',

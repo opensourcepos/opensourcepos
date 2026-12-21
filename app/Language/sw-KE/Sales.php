@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Nambari ya Akaunti',
     'add_payment'                       => 'Ongeza Malipo',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Punguzo',
     'customer_email'                    => 'Barua Pepe',
     'customer_location'                 => 'Mahali',
-    'customer_mailchimp_status'         => 'Hali ya MailChimp',
     'customer_optional'                 => '(Inahitajika kwa Malipo ya Madeni)',
     'customer_required'                 => '(Inahitajika)',
     'customer_total'                    => 'Jumla',

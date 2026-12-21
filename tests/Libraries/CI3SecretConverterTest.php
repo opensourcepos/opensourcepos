@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Libraries;
 
 use App\Libraries\CI3SecretConverter;
 use App\Models\Appconfig;
-use CodeIgniter\Encryption\EncrypterInterface;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Encryption as EncryptionConfig;
 use Config\Services;
@@ -71,7 +72,7 @@ final class CI3SecretConverterTest extends CIUnitTestCase
     private function ci3Ciphertexts(): array
     {
         return array_map(
-            fn ($v) => $v === '' ? '' : $this->ci3Encrypt($v),
+            fn ($v): string => $v === '' ? '' : $this->ci3Encrypt($v),
             $this->plain
         );
     }
@@ -80,8 +81,8 @@ final class CI3SecretConverterTest extends CIUnitTestCase
     {
         return new class($values, $saveSucceeds) extends Appconfig {
             public function __construct(
-                private array $vals,
-                private bool $ok
+                private readonly array $vals,
+                private readonly bool $ok
             ) {
                 parent::__construct();
             }
@@ -115,9 +116,12 @@ final class CI3SecretConverterTest extends CIUnitTestCase
         $ct['mailchimp_list_id'] = '';
 
         $plain = (new CI3SecretConverter($this->fake($ct)))->decryptAll($this->oldKey);
+        $this->assertArrayHasKey('clcdesq_api_key', $plain, 'Existing keys are: ' . implode(', ', array_keys($plain)));
 
         $this->assertSame('capi-1234567890abcdef', $plain['clcdesq_api_key']);
+        $this->assertArrayHasKey('mailchimp_api_key', $plain, 'Existing keys are: ' . implode(', ', array_keys($plain)));
         $this->assertSame('',                       $plain['mailchimp_api_key']);
+        $this->assertArrayHasKey('mailchimp_list_id', $plain, 'Existing keys are: ' . implode(', ', array_keys($plain)));
         $this->assertSame('',                       $plain['mailchimp_list_id']);
     }
 
@@ -140,6 +144,7 @@ final class CI3SecretConverterTest extends CIUnitTestCase
         $in['smtp_pass'] = '';
 
         $enc = $conv->encryptAll($in);
+        $this->assertArrayHasKey('smtp_pass', $enc, 'Existing keys are: ' . implode(', ', array_keys($enc)));
         $this->assertSame('', $enc['smtp_pass']);
         $this->assertNotSame('', $enc['clcdesq_api_key']);
     }

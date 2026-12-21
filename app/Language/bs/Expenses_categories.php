@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Dodaj kategoriju',
     'cannot_be_deleted'                 => 'Nije moguće izbrisati kategoriju',

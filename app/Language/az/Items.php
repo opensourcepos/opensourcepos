@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'İnventarı artırmaq və ya azaltmaq.',
     'allow_alt_description'              => 'Alternativ Təsvirə İcazə Ver',

@@ -1,13 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
+use App\Models\Stock_location;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
-use App\Models\Stock_location;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class Stock_locationTest extends CIUnitTestCase
+final class Stock_locationTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -18,7 +20,7 @@ class Stock_locationTest extends CIUnitTestCase
     protected $refresh = true;
     protected $namespace = 'App';
 
-    protected $stockLocation;
+    private $stockLocation;
 
     protected function setUp(): void
     {
@@ -29,11 +31,6 @@ class Stock_locationTest extends CIUnitTestCase
         session()->set('person_id', 1);
 
         $this->stockLocation = model(Stock_location::class);
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     private function nextSortOrder(): int
@@ -193,7 +190,7 @@ class Stock_locationTest extends CIUnitTestCase
 
     public function testDelete_ClearsSortOrder(): void
     {
-        $idA = $this->insertLocation('Xi', false, false);
+        $this->insertLocation('Xi', false, false);
         $idB = $this->insertLocation('Omicron', false, false);
 
         $result = $this->stockLocation->delete($idB);
@@ -213,7 +210,7 @@ class Stock_locationTest extends CIUnitTestCase
 
         $this->stockLocation->delete($idB);
 
-        $remainingIds = array_map('intval', array_column($this->stockLocation->getAll()->getResultArray(), 'location_id'));
+        $remainingIds = array_map(intval(...), array_column($this->stockLocation->getAll()->getResultArray(), 'location_id'));
 
         $this->assertContains($idA, $remainingIds);
         $this->assertNotContains($idB, $remainingIds);
@@ -221,9 +218,9 @@ class Stock_locationTest extends CIUnitTestCase
 
     public function testDelete_CompactsRemainingSortOrderAndAllowsSubsequentInsert(): void
     {
-        $idA = $this->insertLocation('Sigma', false, false);
+        $this->insertLocation('Sigma', false, false);
         $idB = $this->insertLocation('Tau', false, false);
-        $idC = $this->insertLocation('Upsilon', false, false);
+        $this->insertLocation('Upsilon', false, false);
 
         $this->stockLocation->delete($idB);
 
@@ -231,7 +228,7 @@ class Stock_locationTest extends CIUnitTestCase
             $this->db->table('stock_locations')->where('deleted', 0)->orderBy('sort_order', 'ASC')->get()->getResultArray(),
             'sort_order'
         );
-        $this->assertSame(range(0, count($remainingSortOrders) - 1), array_map('intval', $remainingSortOrders));
+        $this->assertSame(range(0, count($remainingSortOrders) - 1), array_map(intval(...), $remainingSortOrders));
 
         $locationData = ['location_name' => 'Phi New Location'];
 
@@ -265,8 +262,8 @@ class Stock_locationTest extends CIUnitTestCase
             ->orderBy('sort_order', 'ASC')
             ->get()
             ->getResultArray();
-        $remainingIds = array_map('intval', array_column($remainingRows, 'location_id'));
-        $remainingSortOrders = array_map('intval', array_column($remainingRows, 'sort_order'));
+        $remainingIds = array_map(intval(...), array_column($remainingRows, 'location_id'));
+        $remainingSortOrders = array_map(intval(...), array_column($remainingRows, 'sort_order'));
 
         $this->assertNotContains($idA, $remainingIds);
         $this->assertSame([$idC, $idB], array_values(array_intersect($remainingIds, [$idC, $idB])));

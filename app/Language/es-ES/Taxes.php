@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_exception' => 'Añadir excepción',
     'cascade' => 'Cascada',
@@ -26,7 +28,7 @@ return [
     'rounding_code' => 'Tipo de redondeo',
     'sales_tax' => 'Impuestos de ventas',
     'sales_tax_by_invoice' => 'Impuestos de ventas por factura',
-    'sequence' => 'Secuencia',
+    'sequence' => 'Sec.',
     'state' => 'Estado',
     'successful_deleted' => 'Se ha esborrado correctamente',
     'tax_categories' => 'Tipos de impuestos',

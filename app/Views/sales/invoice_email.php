@@ -92,7 +92,7 @@
                 </tr>
 
                 <?php
-                foreach ($cart as $line => $item) {
+                foreach ($cart as $item) {
                     if ($item['print_option'] == PRINT_YES) {
                 ?>
                         <tr class="item-row">
@@ -121,7 +121,7 @@
                     <td id="subtotal" class="total-value"><?= to_currency($subtotal) ?></td>
                 </tr>
 
-                <?php foreach ($taxes as $tax_group_index => $tax) { ?>
+                <?php foreach ($taxes as $tax) { ?>
                     <tr>
                         <td colspan="<?= $invoice_columns - 3 ?>" class="blank"> </td>
                         <td colspan="2" class="total-line"><?= (float)$tax['tax_rate'] . '% ' . esc($tax['tax_group']) ?></td>
@@ -139,7 +139,7 @@
                 $only_sale_check = false;
                 $show_giftcard_remainder = false;
 
-                foreach ($payments as $payment_id => $payment) {
+                foreach ($payments as $payment) {
                     $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
                     $splitpayment = explode(':', $payment['payment_type']);
                     $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'บัญชี #',
     'add_payment'                       => 'เพิ่มบิล',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'ส่วนลด',
     'customer_email'                    => '',
     'customer_location'                 => '',
-    'customer_mailchimp_status'         => 'สถานะของระบบส่งเมล์เมล์ชิม',
     'customer_optional'                 => '(ต้องระบุวันที่ชำระเงิน)',
     'customer_required'                 => '(ต้องระบุ)',
     'customer_total'                    => '',

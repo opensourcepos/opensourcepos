@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'Summa',
     'amount_number'              => 'Summa måste vara ett nummer',

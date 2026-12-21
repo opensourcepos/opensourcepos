@@ -206,7 +206,7 @@
             }
         });
 
-        const definition_values = <?= json_encode(array_map('esc', array_values($definition_values))) ?>;
+        const definition_values = <?= json_encode(array_map(esc(...), array_values($definition_values))) ?>;
         $.each(definition_values, function(index, element) {
             add_attribute_value(element);
         });

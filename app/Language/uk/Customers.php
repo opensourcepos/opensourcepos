@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Номер рахунку',
     'account_number_duplicate'      => 'Такий номер рахунку вже є в базі данних.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Працівник',
     'error_adding_updating'         => 'Помилка при додаванні/оновленні клієнта.',
     'import_items_csv'              => 'Імпорт клієнта з CSV',
-    'mailchimp_activity_click'      => 'Кнопка електронної пошти',
-    'mailchimp_activity_lastopen'   => 'Останній відкритий лист',
-    'mailchimp_activity_open'       => 'Лист прочитано',
-    'mailchimp_activity_total'      => 'Відправлено електронною поштою',
-    'mailchimp_activity_unopen'     => 'Лист непрочитано',
-    'mailchimp_email_client'        => 'Поштовий клієнт',
-    'mailchimp_info'                => '',
-    'mailchimp_member_rating'       => 'Рейтинг',
-    'mailchimp_status'              => 'Статус',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Макс. витрачено',
     'min'                           => 'Мін. витрачено',
     'new'                           => 'Новий клієнт',

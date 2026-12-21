@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Non sono un robot.',
     'go'                            => '',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => 'Migratione del database richiesta',
     'migration_running'             => 'Esecuzione migrazioni database...',
     'password'                      => '',
+    'required_password'             => '',
     'required_username'             => 'Il campo nome utente è obbligatorio.',
     'too_many_attempts'             => 'Troppi tentativi. Attendere un momento e riprovare.',
     'username'                      => '',

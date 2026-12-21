@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Codice Fiscale',
     'account_number_duplicate'      => 'Il numero dell\'account è già presente nel database.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Impiegato',
     'error_adding_updating'         => 'Aggiunta o modifica clienti Fallita.',
     'import_items_csv'              => 'Importazione dei clienti da CSV',
-    'mailchimp_activity_click'      => '',
-    'mailchimp_activity_lastopen'   => 'Ultima mail aperta',
-    'mailchimp_activity_open'       => '',
-    'mailchimp_activity_total'      => 'Email inviata',
-    'mailchimp_activity_unopen'     => 'Email non aperta',
-    'mailchimp_email_client'        => '',
-    'mailchimp_info'                => 'Mailchimp',
-    'mailchimp_member_rating'       => 'Valutazione',
-    'mailchimp_status'              => '',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Spesa Max',
     'min'                           => 'Spesa Min',
     'new'                           => 'Nuovo Cliente',
