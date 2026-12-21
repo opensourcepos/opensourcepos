@@ -119,6 +119,46 @@ final class SumUpPluginTest extends PluginTestCase
         $this->assertSame(PaymentTransaction::STATUS_FAILED, $this->transactionRow('sumup', 'chk_3')['status']);
     }
 
+    public function testProcessCallback_ResolvesClientTransactionIdFromPayload(): void
+    {
+        $this->plugin->initiatePayment(18.75, 'EUR', ['checkout_reference' => 'chk_5']);
+
+        $result = $this->plugin->processCallback([
+            'event_type' => 'payment.success',
+            'payload'    => ['client_transaction_id' => 'chk_5'],
+        ]);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(PaymentTransaction::STATUS_COMPLETED, $this->transactionRow('sumup', 'chk_5')['status']);
+    }
+
+    public function testProcessCallback_DuplicateSuccessDeliveryIsAcknowledged(): void
+    {
+        $this->plugin->initiatePayment(18.75, 'EUR', ['checkout_reference' => 'chk_6']);
+
+        $event = ['event_type' => 'payment.success', 'checkout_id' => 'chk_6'];
+
+        $this->plugin->processCallback($event);
+        $result = $this->plugin->processCallback($event);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(PaymentTransaction::STATUS_COMPLETED, $this->transactionRow('sumup', 'chk_6')['status']);
+    }
+
+    public function testProcessCallback_DuplicateFailureDeliveryIsAcknowledged(): void
+    {
+        $this->seedTransaction('sumup', 'chk_7', PaymentTransaction::STATUS_FAILED, 10.0);
+
+        $result = $this->plugin->processCallback([
+            'event_type'    => 'payment.failed',
+            'checkout_id'   => 'chk_7',
+            'error_message' => 'Card declined',
+        ]);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(PaymentTransaction::STATUS_FAILED, $this->transactionRow('sumup', 'chk_7')['status']);
+    }
+
     public function testRefund_UsesSharedBaseValidation(): void
     {
         $this->seedTransaction('sumup', 'chk_4', PaymentTransaction::STATUS_COMPLETED, 20.0);

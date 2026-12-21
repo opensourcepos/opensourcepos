@@ -44,6 +44,19 @@ interface PaymentPluginInterface extends PluginInterface
     public function processCallback(array $data): array;
 
     /**
+     * Verify the authenticity of an inbound webhook delivery before it is
+     * processed. The webhook controller calls this before processCallback so
+     * a forged delivery can never mutate transaction state; an enabled plugin
+     * or an existing transaction id is not authentication.
+     *
+     * Plugins whose provider supports signature verification should override
+     * this and return false when the delivery cannot be authenticated (the
+     * full request, including signature headers, is reachable via
+     * service('request')). The default accepts every delivery.
+     */
+    public function verifyWebhook(array $data): bool;
+
+    /**
      * Look up the current status of a transaction.
      *
      * @return array{success: bool, ...} result payload
@@ -51,7 +64,11 @@ interface PaymentPluginInterface extends PluginInterface
     public function getPaymentStatus(string $transactionId): array;
 
     /**
-     * Refund a completed transaction, in whole or in part.
+     * Refund a completed transaction.
+     *
+     * Only one refund is allowed per transaction: any refund, full or partial,
+     * marks the transaction as refunded and further refunds are rejected.
+     * Cumulative partial refunds are not supported.
      *
      * @return array{success: bool, ...} result payload
      */

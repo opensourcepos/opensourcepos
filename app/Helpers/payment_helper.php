@@ -64,9 +64,6 @@ if (!function_exists('get_enabled_payment_types')) {
 }
 
 if (!function_exists('get_payment_provider')) {
-    /**
-     * @return PaymentPluginInterface|null
-     */
     function get_payment_provider(string $providerId): ?PaymentPluginInterface
     {
         $plugin = service('pluginManager')->getPlugin($providerId);
@@ -78,8 +75,6 @@ if (!function_exists('get_payment_provider')) {
 if (!function_exists('get_payment_provider_for_type')) {
     /**
      * Resolve the provider that owns the given payment type key.
-     *
-     * @return PaymentPluginInterface|null
      */
     function get_payment_provider_for_type(string $paymentTypeKey): ?PaymentPluginInterface
     {

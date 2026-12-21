@@ -75,14 +75,16 @@ class SumUpPlugin extends PaymentPluginBase
     {
         $checkoutReference = $options['checkout_reference'] ?? uniqid('sumup_', true);
 
-        $this->logTransaction(
+        if (!$this->logTransaction(
             $checkoutReference,
             PaymentTransaction::STATUS_PENDING,
             $amount,
             $currency,
             $options['sale_id'] ?? null,
             []
-        );
+        )) {
+            return ['success' => false, 'error' => 'Failed to record payment transaction'];
+        }
 
         $this->fire('initiated', [
             'transaction_id' => $checkoutReference,
@@ -104,7 +106,7 @@ class SumUpPlugin extends PaymentPluginBase
     public function processCallback(array $data): array
     {
         $eventType  = $data['event_type'] ?? '';
-        $checkoutId = $data['checkout_id'] ?? $data['id'] ?? null;
+        $checkoutId = $this->resolveCheckoutId($data);
 
         if (!$checkoutId) {
             return ['success' => false, 'error' => 'Missing checkout ID'];
@@ -117,24 +119,62 @@ class SumUpPlugin extends PaymentPluginBase
 
         switch ($eventType) {
             case 'payment.success':
-                $this->updateTransactionStatus($checkoutId, PaymentTransaction::STATUS_COMPLETED, $data);
+                $result = $this->updateTransactionStatus($checkoutId, PaymentTransaction::STATUS_COMPLETED, $data);
+
+                if ($result === false) {
+                    return ['success' => false, 'error' => 'Failed to update transaction status'];
+                }
+
+                if ($result === 'duplicate') {
+                    return ['success' => true, 'status' => PaymentTransaction::STATUS_COMPLETED];
+                }
+
                 $this->fire('completed', [
                     'transaction_id' => $checkoutId,
                     'sale_id'        => $transaction['sale_id'],
                     'amount'         => $transaction['amount'],
                 ]);
+
                 return ['success' => true, 'status' => PaymentTransaction::STATUS_COMPLETED];
 
             case 'payment.failed':
-                $this->updateTransactionStatus($checkoutId, PaymentTransaction::STATUS_FAILED, $data);
+                $result = $this->updateTransactionStatus($checkoutId, PaymentTransaction::STATUS_FAILED, $data);
+
+                if ($result === false) {
+                    return ['success' => false, 'error' => 'Failed to update transaction status'];
+                }
+
+                if ($result === 'duplicate') {
+                    // The failure is already recorded; acknowledge the redelivery
+                    // instead of returning an error that would trigger retries.
+                    return ['success' => true, 'status' => PaymentTransaction::STATUS_FAILED];
+                }
+
                 $this->fire('failed', [
                     'transaction_id' => $checkoutId,
                     'error'          => $data['error_message'] ?? 'Unknown error',
                 ]);
+
                 return ['success' => false, 'status' => PaymentTransaction::STATUS_FAILED, 'error' => $data['error_message'] ?? 'Payment failed'];
 
             default:
                 return ['success' => false, 'error' => "Unknown event type: {$eventType}"];
         }
+    }
+
+    /**
+     * Resolve the checkout reference a delivery refers to.
+     *
+     * The stored transaction key is the checkout reference, which SumUp
+     * reports as client_transaction_id (top level or nested in the event
+     * payload). The event's own id identifies the delivery, not the payment,
+     * so it is never used as a transaction key.
+     */
+    private function resolveCheckoutId(array $data): ?string
+    {
+        return $data['checkout_id']
+            ?? $data['client_transaction_id']
+            ?? $data['payload']['client_transaction_id']
+            ?? null;
     }
 }

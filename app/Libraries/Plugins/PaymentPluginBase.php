@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Libraries\Plugins;
 
 use App\Models\PaymentTransaction;
+use Config\Database;
 
 /**
  * Shared base for payment gateway plugins.
@@ -19,12 +20,46 @@ use App\Models\PaymentTransaction;
 abstract class PaymentPluginBase extends BasePlugin implements PaymentPluginInterface
 {
     /**
+     * Allowed status transitions. Terminal states (failed, refunded,
+     * cancelled) are immutable: a redelivered or replayed webhook must not
+     * resurrect them or replace them with an earlier payment outcome.
+     */
+    protected const ALLOWED_TRANSITIONS = [
+        PaymentTransaction::STATUS_PENDING    => [
+            PaymentTransaction::STATUS_AUTHORIZED,
+            PaymentTransaction::STATUS_COMPLETED,
+            PaymentTransaction::STATUS_FAILED,
+            PaymentTransaction::STATUS_CANCELLED,
+        ],
+        PaymentTransaction::STATUS_AUTHORIZED => [
+            PaymentTransaction::STATUS_COMPLETED,
+            PaymentTransaction::STATUS_FAILED,
+            PaymentTransaction::STATUS_CANCELLED,
+        ],
+        PaymentTransaction::STATUS_COMPLETED  => [
+            PaymentTransaction::STATUS_REFUNDED,
+        ],
+        PaymentTransaction::STATUS_FAILED     => [],
+        PaymentTransaction::STATUS_REFUNDED   => [],
+        PaymentTransaction::STATUS_CANCELLED  => [],
+    ];
+
+    /**
      * A provider is available when it is enabled. Subclasses may narrow this
      * further (e.g. require API credentials) by overriding.
      */
     public function isAvailable(): bool
     {
         return $this->isEnabled();
+    }
+
+    /**
+     * Accept every delivery by default. Providers whose gateway supports
+     * signature verification override this (see PaymentPluginInterface).
+     */
+    public function verifyWebhook(array $data): bool
+    {
+        return true;
     }
 
     /**
@@ -80,8 +115,18 @@ abstract class PaymentPluginBase extends BasePlugin implements PaymentPluginInte
      *
      * The existing metadata is decoded defensively: a malformed or empty JSON
      * value degrades to an empty array rather than breaking the merge.
+     *
+     * Transitions are enforced against ALLOWED_TRANSITIONS and applied with a
+     * conditional write (WHERE status = the status that was read), so
+     * concurrent deliveries cannot both apply the same transition.
+     *
+     * @return string|false 'updated' when the transition was applied,
+     *                      'duplicate' when the transaction is already in the
+     *                      requested state (acknowledge without re-firing
+     *                      lifecycle events), or false when the write was
+     *                      rejected or lost a race.
      */
-    protected function updateTransactionStatus(string $transactionId, string $status, array $metadata = []): bool
+    protected function updateTransactionStatus(string $transactionId, string $status, array $metadata = []): string|false
     {
         $transactionModel = model(PaymentTransaction::class);
 
@@ -94,7 +139,31 @@ abstract class PaymentPluginBase extends BasePlugin implements PaymentPluginInte
             return false;
         }
 
-        $updateData = ['status' => $status];
+        $currentStatus = $transaction['status'];
+
+        if ($currentStatus === $status) {
+            return 'duplicate';
+        }
+
+        $allowed = static::ALLOWED_TRANSITIONS[$currentStatus] ?? [];
+
+        if (!in_array($status, $allowed, true)) {
+            $this->log('warning', sprintf(
+                'Rejected status transition %s -> %s for transaction %s',
+                $currentStatus,
+                $status,
+                $transactionId
+            ));
+
+            return false;
+        }
+
+        $db = Database::connect();
+
+        $updateData = [
+            'status'     => $status,
+            'updated_at' => date($db->dateFormat['datetime']),
+        ];
 
         if (!empty($metadata)) {
             $existing = json_decode((string) ($transaction['metadata'] ?? '{}'), true);
@@ -104,7 +173,23 @@ abstract class PaymentPluginBase extends BasePlugin implements PaymentPluginInte
             $updateData['metadata'] = json_encode(array_merge($existing, $metadata));
         }
 
-        return (bool) $transactionModel->update($transaction['id'], $updateData);
+        // Conditional write: only applies while the status is still the one we
+        // read, so a concurrent delivery that already moved the transaction on
+        // cannot be overwritten by a stale transition.
+        $updated = $transactionModel->builder()
+            ->where('id', $transaction['id'])
+            ->where('status', $currentStatus)
+            ->update($updateData);
+
+        if ($updated === false) {
+            return false;
+        }
+
+        if ($db->affectedRows() === 0) {
+            return 'duplicate';
+        }
+
+        return 'updated';
     }
 
     public function getPaymentStatus(string $transactionId): array
@@ -130,6 +215,10 @@ abstract class PaymentPluginBase extends BasePlugin implements PaymentPluginInte
      * Validates the requested amount against the original transaction amount so
      * a refund can never exceed what was captured, and rejects non-positive
      * amounts.
+     *
+     * Only one refund is allowed per transaction: any refund, full or partial,
+     * marks the transaction as refunded and further refunds are rejected.
+     * Cumulative partial refunds are not supported.
      */
     public function refund(string $transactionId, float $amount, string $reason = ''): array
     {
@@ -159,10 +248,14 @@ abstract class PaymentPluginBase extends BasePlugin implements PaymentPluginInte
             ];
         }
 
-        $this->updateTransactionStatus($transactionId, PaymentTransaction::STATUS_REFUNDED, [
+        $result = $this->updateTransactionStatus($transactionId, PaymentTransaction::STATUS_REFUNDED, [
             'refund_amount' => $amount,
             'refund_reason' => $reason,
         ]);
+
+        if ($result === false) {
+            return ['success' => false, 'error' => 'Failed to update transaction status'];
+        }
 
         $this->log('debug', sprintf(
             'Refunded transaction %s amount %s',
@@ -190,7 +283,11 @@ abstract class PaymentPluginBase extends BasePlugin implements PaymentPluginInte
             return ['success' => false, 'error' => 'Transaction cannot be cancelled'];
         }
 
-        $this->updateTransactionStatus($transactionId, PaymentTransaction::STATUS_CANCELLED);
+        $result = $this->updateTransactionStatus($transactionId, PaymentTransaction::STATUS_CANCELLED);
+
+        if ($result === false) {
+            return ['success' => false, 'error' => 'Failed to update transaction status'];
+        }
 
         return [
             'success'        => true,
