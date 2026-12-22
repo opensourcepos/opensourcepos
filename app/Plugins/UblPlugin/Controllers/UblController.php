@@ -42,6 +42,11 @@ class UblController extends Secure_Controller
             throw PageNotFoundException::forPageNotFound();
         }
 
+        $customer = $saleData['customer_object'] ?? null;
+        if (! is_object($customer)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
         $xml      = (new UblGenerator())->generate($saleData);
         $filename = 'invoice-' . $this->sanitizeFilename((string) $saleData['invoice_number']) . '.xml';
 
@@ -60,7 +65,11 @@ class UblController extends Secure_Controller
         }
 
         $customer = $saleData['customer_object'] ?? null;
-        $email    = is_object($customer) ? (string) ($customer->email ?? '') : '';
+        if (! is_object($customer)) {
+            return $this->jsonResponse(false, lang('UblPlugin.no_customer'), $saleId);
+        }
+
+        $email = (string) ($customer->email ?? '');
 
         if ($email === '') {
             return $this->jsonResponse(false, lang('UblPlugin.no_email'), $saleId);

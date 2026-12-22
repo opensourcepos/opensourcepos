@@ -12,6 +12,7 @@ return [
     'email_sent'           => 'Invoice sent to',
     'email_unsent'         => 'Invoice could not be sent to',
     'sale_not_found'       => 'Sale not found.',
+    'no_customer'          => 'The sale has no customer linked. UBL invoices require customer information.',
     'no_email'             => 'The customer has no email address on file.',
     'generate_failed'      => 'The invoice could not be generated.',
     'invoice_format'       => 'Invoice format',

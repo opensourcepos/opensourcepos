@@ -253,16 +253,18 @@ class UblGenerator
 
     private function buildMonetaryTotal(array $saleData): DOMElement
     {
-        $subtotal  = (float) ($saleData['subtotal'] ?? 0);
-        $total     = (float) ($saleData['total'] ?? 0);
-        $amountDue = (float) ($saleData['amount_due'] ?? 0);
-        $prepaid   = max(0.0, $total - $amountDue);
+        $subtotal     = (float) ($saleData['subtotal'] ?? 0);
+        $total        = (float) ($saleData['total'] ?? 0);
+        $amountDue    = (float) ($saleData['amount_due'] ?? 0);
+        $taxInclusive = (float) ($saleData['non_cash_total'] ?? $total);
+        $prepaid      = max(0.0, $total - $amountDue);
 
         $monetaryTotal       = $this->cac('LegalMonetaryTotal');
         $monetaryTotal->appendChild($this->cbc('LineExtensionAmount', $this->amount($subtotal), ['currencyID' => $this->currency]));
         $monetaryTotal->appendChild($this->cbc('TaxExclusiveAmount', $this->amount($subtotal), ['currencyID' => $this->currency]));
-        $monetaryTotal->appendChild($this->cbc('TaxInclusiveAmount', $this->amount($total), ['currencyID' => $this->currency]));
+        $monetaryTotal->appendChild($this->cbc('TaxInclusiveAmount', $this->amount($taxInclusive), ['currencyID' => $this->currency]));
         $monetaryTotal->appendChild($this->cbc('PrepaidAmount', $this->amount($prepaid), ['currencyID' => $this->currency]));
+        $monetaryTotal->appendChild($this->cbc('PayableRoundingAmount', $this->amount($total - $taxInclusive), ['currencyID' => $this->currency]));
         $monetaryTotal->appendChild($this->cbc('PayableAmount', $this->amount($amountDue), ['currencyID' => $this->currency]));
 
         return $monetaryTotal;
@@ -281,13 +283,16 @@ class UblGenerator
             $discount     = (float) ($item['discount'] ?? 0);
             $discountType = (int) ($item['discount_type'] ?? 0);
 
+            $extendedPrice = round($unitPrice * $quantity, 2);
+
             if ($discountType === PERCENT && $discount > 0) {
-                $discountPerUnit = round($unitPrice * $discount / 100, 4);
+                $discountAmount = round($extendedPrice * $discount / 100, 2);
             } else {
-                $discountPerUnit = $quantity > 0 ? round($discount / $quantity, 4) : 0.0;
+                $discountAmount = round($discount, 2);
             }
 
-            $netPricePerUnit = max(0.0, round($unitPrice - $discountPerUnit, 4));
+            $lineExtensionAmount = max(0.0, round($extendedPrice - $discountAmount, 2));
+            $pricePerUnit        = $quantity > 0 ? round($lineExtensionAmount / $quantity, 4) : 0.0;
 
             $taxRate = 0.0;
             if (isset($itemTaxes[$itemId][0])) {
@@ -295,12 +300,8 @@ class UblGenerator
             }
 
             if ($isTaxInc && $taxRate > 0) {
-                $pricePerUnit = round($netPricePerUnit / (1 + $taxRate / 100), 4);
-            } else {
-                $pricePerUnit = $netPricePerUnit;
+                $pricePerUnit = round($pricePerUnit / (1 + $taxRate / 100), 4);
             }
-
-            $lineExtensionAmount = round($pricePerUnit * $quantity, 2);
 
             $lines[] = $this->buildLine($item, $quantity, $pricePerUnit, $lineExtensionAmount, $taxRate);
         }
