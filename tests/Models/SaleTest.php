@@ -1242,6 +1242,91 @@ final class SaleTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
     }
 
+    private function saveGiftcardSale(int $saleId, int $status, int $giftcardNumber, float $amount, int $saleType = SALE_TYPE_POS): int
+    {
+        $saleStatus = (string) $status;
+        $items      = $this->buildCartLine($this->createTestItem(HAS_NO_STOCK), 1, $amount);
+        $payments   = [
+            [
+                'payment_type'    => lang('Sales.giftcard') . ':' . $giftcardNumber,
+                'payment_amount'  => $amount,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        return model(Sale::class)->save_value(
+            $saleId,
+            $saleStatus,
+            $items,
+            NEW_ENTRY,
+            $this->createEmployee(),
+            'test gift card sale',
+            null,
+            null,
+            null,
+            $saleType,
+            $payments,
+            null,
+            $salesTaxes,
+        );
+    }
+
+    public function testSaveValue_KeepsGiftcardBalanceWhenSaleIsSuspendedAndCanceled(): void
+    {
+        $giftcardNumber = $this->createGiftcard(50.00);
+
+        $saleId = $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+
+        $this->assertSame($saleId, $this->saveGiftcardSale($saleId, SUSPENDED, $giftcardNumber, 30.00));
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+
+        $this->assertTrue(model(Sale::class)->cancelSuspendedSale($saleId));
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+    }
+
+    public function testSaveValue_KeepsGiftcardBalanceForQuoteAndWorkOrder(): void
+    {
+        $giftcardNumber = $this->createGiftcard(50.00);
+
+        foreach ([SALE_TYPE_QUOTE, SALE_TYPE_WORK_ORDER] as $saleType) {
+            $this->assertGreaterThan(0, $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00, $saleType));
+            $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        }
+    }
+
+    public function testSaveValue_ChargesGiftcardOnceWhenSuspendedSaleIsCompleted(): void
+    {
+        $giftcardNumber = $this->createGiftcard(30.00);
+
+        $saleId = $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertSame($saleId, $this->saveGiftcardSale($saleId, COMPLETED, $giftcardNumber, 30.00));
+        $this->assertEqualsWithDelta(0.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        $this->assertSame(COMPLETED, model(Sale::class)->getSaleStatus($saleId));
+    }
+
+    public function testSaveValue_RejectsCompletingSuspendedSaleWhenGiftcardWasSpentElsewhere(): void
+    {
+        $giftcardNumber = $this->createGiftcard(50.00);
+        $saleModel      = model(Sale::class);
+
+        $saleId = $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertGreaterThan(0, $this->saveGiftcardSale(NEW_ENTRY, COMPLETED, $giftcardNumber, 40.00));
+        $this->assertSame(INSUFFICIENT_GIFTCARD_BALANCE, $this->saveGiftcardSale($saleId, COMPLETED, $giftcardNumber, 30.00));
+        $this->assertEqualsWithDelta(10.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        $this->assertSame(SUSPENDED, $saleModel->getSaleStatus($saleId));
+        $this->assertCount(1, $saleModel->getSalePayments($saleId)->getResultArray());
+    }
+
     public function testSaveValueReturnRejectsEmptyGiftcardNumber(): void
     {
         $employeeId = $this->createEmployee();
