@@ -407,7 +407,7 @@ helper('url');
 
             <div id="payment_details">
                 <?php if ($payments_cover_total) { // Show Complete sale button instead of Add Payment if there is no amount due left ?>
-                    <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal']) ?>
+                    <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal', 'data-plugin-form' => 'true']) ?>
                         <input type="hidden" name="payment_submission_id" value="<?= esc($paymentSubmissionId, 'attr') ?>">
                         <input type="hidden" name="complete_after_payment" value="0">
                         <table class="sales_table_100">
@@ -473,7 +473,7 @@ helper('url');
                     }
                     ?>
                 <?php } else { ?>
-                    <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal']) ?>
+                    <?= form_open("$controller_name/addPayment", ['id' => 'add_payment_form', 'class' => 'form-horizontal', 'data-plugin-form' => 'true']) ?>
                         <input type="hidden" name="payment_submission_id" value="<?= esc($paymentSubmissionId, 'attr') ?>">
                         <input type="hidden" name="complete_after_payment" value="0">
                         <table class="sales_table_100">
@@ -511,6 +511,12 @@ helper('url');
                     <div class="btn btn-sm btn-success pull-right" id="add_payment_button" tabindex="<?= ++$tabindex ?>">
                         <span class="glyphicon glyphicon-credit-card">&nbsp;</span><?= lang(ucfirst($controller_name) . '.add_payment') ?>
                     </div>
+                    
+                    <?php if (function_exists('payment_provider_content')): ?>
+                        <div id="payment_provider_actions">
+                            <?= payment_provider_content('register_payment_actions', ['amount_due' => $amount_due ?? 0, 'payments' => $payments ?? []]) ?>
+                        </div>
+                    <?php endif; ?>
                 <?php } ?>
 
                 <?php if (count($payments) > 0) { // Only show this part if there is at least one payment entered. ?>

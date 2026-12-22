@@ -517,9 +517,20 @@ class Sales extends Secure_Controller
             }
         }
 
-        if (!isset($data['error']) && is_string($paymentSubmissionId) && $paymentSubmissionId !== '' && $this->sale_lib->getPayments() !== $paymentsBefore) {
+        $paymentAdded = !isset($data['error']) && $this->sale_lib->getPayments() !== $paymentsBefore;
+
+        if ($paymentAdded && is_string($paymentSubmissionId) && $paymentSubmissionId !== '') {
             $paymentSubmissionIds[] = $paymentSubmissionId;
             $this->session->set('payment_submission_ids', array_slice($paymentSubmissionIds, -20));
+        }
+
+        if ($paymentAdded) {
+            triggerPluginEvent('payment_initiated', [
+                'payment_type' => $paymentType,
+                'amount'       => $amountTendered ?? 0,
+                'sale_id'      => $this->session->get('sale_id'),
+                'customer_id'  => $this->sale_lib->get_customer(),
+            ], decodePluginData($this->request->getPost('plugin_data')));
         }
 
         return $this->reload($data);
