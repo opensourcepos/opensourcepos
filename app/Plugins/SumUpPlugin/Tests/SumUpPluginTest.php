@@ -184,7 +184,9 @@ final class SumUpPluginTest extends PluginTestCase
         $this->assertSame('Bearer sup_sk_test_abc', $captured['options']['headers']['Authorization']);
 
         $body = json_decode((string) $captured['options']['body'], true);
-        $this->assertSame(10.0, $body['amount']);
+        // json_encode() renders 10.0 as "10", so the decoded value is an int;
+        // cast back to float to assert on the amount that was sent.
+        $this->assertSame(10.0, (float) $body['amount']);
         $this->assertSame('EUR', $body['currency']);
         $this->assertSame('ref_auth', $body['checkout_reference']);
         $this->assertTrue($body['hosted_checkout']['enabled']);
@@ -193,12 +195,18 @@ final class SumUpPluginTest extends PluginTestCase
 
     public function testInitiatePayment_FailsWithoutApiKey(): void
     {
+        // Establish the precondition explicitly rather than relying on the
+        // previous test's cleanup, so the test is deterministic on its own.
+        (new PluginConfig())->setValue('sumup', 'api_key', '');
+
+        $this->assertSame('', $this->plugin->getApiKey());
+
         $this->curlMock->expects($this->never())->method('request');
 
         $result = $this->plugin->initiatePayment(18.75, 'EUR');
 
         $this->assertFalse($result['success']);
-        $this->assertStringContainsString('API key', (string) $result['error']);
+        $this->assertSame('SumUp API key is not configured', $result['error']);
         $this->assertSame([], (new PaymentTransaction())->findAll());
     }
 
