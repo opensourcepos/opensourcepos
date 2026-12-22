@@ -29,7 +29,11 @@ final class SumUpPluginTest extends PluginTestCase
     protected $namespace   = 'App';
 
     private SumUpPlugin $plugin;
-    private CURLRequest $curlMock;
+
+    /**
+     * @var \PHPUnit\Framework\MockObject\MockObject&\CodeIgniter\HTTP\CURLRequest
+     */
+    private \PHPUnit\Framework\MockObject\MockObject $curlMock;
 
     protected function setUp(): void
     {
@@ -143,7 +147,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testInitiatePayment_CreatesHostedCheckout(): void
     {
         $this->configureApiKey();
-        $this->mockApiRequest(fn () => $this->apiResponse(200, [
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, [
             'id'                  => 'chk_1',
             'hosted_checkout_url' => 'https://checkout.sumup.com/pay/abc',
             'status'              => 'PENDING',
@@ -166,7 +170,7 @@ final class SumUpPluginTest extends PluginTestCase
     {
         $captured = null;
 
-        $this->curlMock->method('request')->willReturnCallback(function ($method, $url, $options) use (&$captured) {
+        $this->curlMock->method('request')->willReturnCallback(function ($method, $url, $options) use (&$captured): \CodeIgniter\HTTP\ResponseInterface {
             $captured = ['method' => $method, 'url' => $url, 'options' => $options];
 
             return $this->apiResponse(200, ['id' => 'chk_auth', 'hosted_checkout_url' => 'https://checkout.sumup.com/pay/x']);
@@ -184,7 +188,7 @@ final class SumUpPluginTest extends PluginTestCase
         $this->assertSame('EUR', $body['currency']);
         $this->assertSame('ref_auth', $body['checkout_reference']);
         $this->assertTrue($body['hosted_checkout']['enabled']);
-        $this->assertStringContainsString('plugins/sumup/webhook', $body['return_url']);
+        $this->assertStringContainsString('plugins/sumup/webhook', (string) $body['return_url']);
     }
 
     public function testInitiatePayment_FailsWithoutApiKey(): void
@@ -201,7 +205,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testInitiatePayment_FailsWhenCheckoutCreationFails(): void
     {
         $this->configureApiKey();
-        $this->mockApiRequest(fn () => $this->apiResponse(404, ['error_code' => 'NOT_FOUND', 'message' => 'Resource not found']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(404, ['error_code' => 'NOT_FOUND', 'message' => 'Resource not found']));
 
         $result = $this->plugin->initiatePayment(18.75, 'EUR', ['checkout_reference' => 'ref_x']);
 
@@ -220,7 +224,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testVerifyWebhook_RejectsUnknownCheckout(): void
     {
         $this->configureApiKey();
-        $this->mockApiRequest(fn () => $this->apiResponse(404, ['error_code' => 'NOT_FOUND']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(404, ['error_code' => 'NOT_FOUND']));
 
         $this->assertFalse($this->plugin->verifyWebhook(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'nope']));
     }
@@ -228,7 +232,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testVerifyWebhook_AcceptsKnownCheckout(): void
     {
         $this->configureApiKey();
-        $this->mockApiRequest(fn () => $this->apiResponse(200, ['id' => 'chk_2', 'status' => 'PAID']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, ['id' => 'chk_2', 'status' => 'PAID']));
 
         $this->assertTrue($this->plugin->verifyWebhook(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'chk_2']));
     }
@@ -236,7 +240,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testProcessCallback_CompletesOnPaidCheckout(): void
     {
         $this->seedTransaction('sumup', 'chk_2', PaymentTransaction::STATUS_PENDING, 18.75);
-        $this->mockApiRequest(fn () => $this->apiResponse(200, [
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, [
             'id'               => 'chk_2',
             'status'           => 'PAID',
             'transaction_code' => 'TEENSK4W2K',
@@ -254,7 +258,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testProcessCallback_FailsOnFailedCheckout(): void
     {
         $this->seedTransaction('sumup', 'chk_3', PaymentTransaction::STATUS_PENDING, 18.75);
-        $this->mockApiRequest(fn () => $this->apiResponse(200, ['id' => 'chk_3', 'status' => 'FAILED']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, ['id' => 'chk_3', 'status' => 'FAILED']));
 
         $result = $this->plugin->processCallback(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'chk_3']);
 
@@ -267,7 +271,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testProcessCallback_CancelsOnExpiredCheckout(): void
     {
         $this->seedTransaction('sumup', 'chk_8', PaymentTransaction::STATUS_PENDING, 18.75);
-        $this->mockApiRequest(fn () => $this->apiResponse(200, ['id' => 'chk_8', 'status' => 'EXPIRED']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, ['id' => 'chk_8', 'status' => 'EXPIRED']));
 
         $result = $this->plugin->processCallback(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'chk_8']);
 
@@ -278,7 +282,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testProcessCallback_AcknowledgesPendingCheckout(): void
     {
         $this->seedTransaction('sumup', 'chk_9', PaymentTransaction::STATUS_PENDING, 18.75);
-        $this->mockApiRequest(fn () => $this->apiResponse(200, ['id' => 'chk_9', 'status' => 'PENDING']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, ['id' => 'chk_9', 'status' => 'PENDING']));
 
         $result = $this->plugin->processCallback(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'chk_9']);
 
@@ -310,7 +314,7 @@ final class SumUpPluginTest extends PluginTestCase
 
     public function testProcessCallback_RejectsUnknownTransaction(): void
     {
-        $this->mockApiRequest(fn () => $this->apiResponse(200, ['id' => 'chk_99', 'status' => 'PAID']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, ['id' => 'chk_99', 'status' => 'PAID']));
 
         $result = $this->plugin->processCallback(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'chk_99']);
 
@@ -320,7 +324,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testProcessCallback_DuplicateSuccessDeliveryIsAcknowledged(): void
     {
         $this->seedTransaction('sumup', 'chk_6', PaymentTransaction::STATUS_COMPLETED, 18.75);
-        $this->mockApiRequest(fn () => $this->apiResponse(200, ['id' => 'chk_6', 'status' => 'PAID']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, ['id' => 'chk_6', 'status' => 'PAID']));
 
         $event = ['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'chk_6'];
 
@@ -332,7 +336,7 @@ final class SumUpPluginTest extends PluginTestCase
     public function testProcessCallback_DuplicateFailureDeliveryIsAcknowledged(): void
     {
         $this->seedTransaction('sumup', 'chk_7', PaymentTransaction::STATUS_FAILED, 10.0);
-        $this->mockApiRequest(fn () => $this->apiResponse(200, ['id' => 'chk_7', 'status' => 'FAILED']));
+        $this->mockApiRequest(fn (): \CodeIgniter\HTTP\ResponseInterface => $this->apiResponse(200, ['id' => 'chk_7', 'status' => 'FAILED']));
 
         $result = $this->plugin->processCallback(['event_type' => 'CHECKOUT_STATUS_CHANGED', 'id' => 'chk_7']);
 

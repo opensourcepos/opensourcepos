@@ -329,8 +329,6 @@ class SumUpPlugin extends PaymentPluginBase
      * body for 2xx responses, or null on transport errors and non-2xx status
      * codes (which are logged). Kept as a single seam so tests can inject a
      * mocked CURLRequest through Services::injectMock('curlrequest', ...).
-     *
-     * @return array|null
      */
     protected function apiRequest(string $method, string $path, array $body = []): ?array
     {
