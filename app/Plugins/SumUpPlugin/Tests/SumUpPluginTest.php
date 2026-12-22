@@ -170,7 +170,7 @@ final class SumUpPluginTest extends PluginTestCase
     {
         $captured = null;
 
-        $this->curlMock->method('request')->willReturnCallback(function ($method, $url, $options) use (&$captured): \CodeIgniter\HTTP\ResponseInterface {
+        $this->curlMock->method('request')->willReturnCallback(function ($method, string $url, array $options) use (&$captured): \CodeIgniter\HTTP\ResponseInterface {
             $captured = ['method' => $method, 'url' => $url, 'options' => $options];
 
             return $this->apiResponse(200, ['id' => 'chk_auth', 'hosted_checkout_url' => 'https://checkout.sumup.com/pay/x']);
