@@ -132,14 +132,14 @@ class CountryMapper
             }
         }
 
+        if (preg_match('/^[A-Z]{2}$/i', $normalized)) {
+            return strtoupper($normalized);
+        }
+
         foreach (self::COUNTRY_MAP as $key => $code) {
             if (stripos($key, $normalized) !== false || stripos($normalized, $key) !== false) {
                 return $code;
             }
-        }
-
-        if (preg_match('/^[A-Z]{2}$/i', $normalized)) {
-            return strtoupper($normalized);
         }
 
         return 'BE';

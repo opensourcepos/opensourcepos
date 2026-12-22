@@ -421,7 +421,7 @@ class UblGenerator
 
     private function cac(string $name): DOMElement
     {
-        return $this->make(self::NS_CAC, 'cac:' . $name);
+        return $this->make(self::NS_CAC, 'cac:' . $name, null, []);
     }
 
     private function make(string $ns, string $qname, ?string $value, array $attrs): DOMElement

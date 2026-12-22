@@ -31,7 +31,7 @@ class Mailer
         if (!empty($smtpPass) && checkEncryption()) {
             try {
                 $smtpPass = $encrypter->decrypt($smtpPass);
-            } catch (\EncryptionException $e) {
+            } catch (\CodeIgniter\Encryption\Exceptions\EncryptionException $e) {
                 log_message('error', 'SMTP password decryption failed: ' . $e->getMessage());
                 $smtpPass = '';
             }
