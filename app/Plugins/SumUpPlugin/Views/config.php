@@ -17,6 +17,14 @@
             </div>
         </div>
 
+        <div class="form-group form-group-sm">
+            <?= form_label('API Key', 'api_key', ['class' => 'control-label col-xs-3']) ?>
+            <div class="col-xs-8">
+                <?= form_password(['name' => 'api_key', 'id' => 'api_key', 'class' => 'form-control input-sm', 'value' => '', 'placeholder' => ($settings['api_key_set'] ?? false) ? 'Leave blank to keep the stored key' : '', 'autocomplete' => 'new-password']) ?>
+                <?= form_hidden('api_key_changed', '0') ?>
+            </div>
+        </div>
+
         <?= form_submit(['name' => 'submit_sumup', 'id' => 'submit_sumup', 'value' => lang('Common.submit') ?? 'Submit', 'class' => 'btn btn-primary btn-sm pull-right']) ?>
     </fieldset>
 </div>
@@ -24,6 +32,10 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
+        $('#api_key').on('input', function() {
+            $('input[name="api_key_changed"]').val('1');
+        });
+
         $('#config_form').validate($.extend(form_support.handler, {
             submitHandler: function(form) {
                 $(form).ajaxSubmit({
