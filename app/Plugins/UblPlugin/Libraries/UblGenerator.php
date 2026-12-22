@@ -113,7 +113,7 @@ class UblGenerator
 
         $name = (string) ($customer->company_name ?? '');
         if ($name === '') {
-            $name = trim(((string) ($customer->first_name ?? '')) . ' ' . ((string) ($customer->last_name ?? '')));
+            $name = trim((($customer->first_name ?? '')) . ' ' . (($customer->last_name ?? '')));
         }
         $this->appendPartyName($party, $name);
 
@@ -365,7 +365,7 @@ class UblGenerator
 
     private function parseAddress(string $address): array
     {
-        $parts = array_values(array_filter(array_map('trim', explode("\n", $address)), static fn (string $p): bool => $p !== ''));
+        $parts = array_values(array_filter(array_map(trim(...), explode("\n", $address)), static fn (string $p): bool => $p !== ''));
 
         $result = ['street' => '', 'number' => '', 'city' => '', 'zip' => ''];
 
