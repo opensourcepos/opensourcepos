@@ -111,13 +111,13 @@ class Module extends Model
             ? $this->get_allowed_home_modules($personId)->getResult()
             : $this->get_allowed_office_modules($personId)->getResult();
 
-        if ($menuGroup != 'home' || !empty($allowedModules) || !$hasOfficeGrant) {
+        if ($menuGroup != 'home' || $allowedModules !== [] || !$hasOfficeGrant) {
             return $allowedModules;
         }
 
         $officeModules = $this->get_allowed_office_modules($personId)->getResult();
 
-        if (empty($officeModules)) {
+        if ($officeModules === []) {
             return $allowedModules;
         }
 

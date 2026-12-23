@@ -1236,9 +1236,9 @@ class Items extends Secure_Controller
                 $csvRows = getCsvFile($_FILES['file_path']['tmp_name'], $failCodes, $csvHeaders);
                 $allowedStockLocations = $this->stock_location->get_allowed_locations();
                 $attributeDefinitionNames = $this->attribute->getDefinitionNames();
-                $headerCheckRows = !empty($csvRows)
+                $headerCheckRows = $csvRows !== []
                     ? $csvRows
-                    : (!empty($failCodes) && !empty($csvHeaders) ? [array_fill_keys($csvHeaders, '')] : []);
+                    : ($failCodes !== [] && $csvHeaders !== [] ? [array_fill_keys($csvHeaders, '')] : []);
 
                 if (!csvImportHasRequiredItemHeaders($headerCheckRows, $allowedStockLocations, $attributeDefinitionNames)) {
                     return $this->response->setJSON(['success' => false, 'message' => lang('Items.csv_import_nodata_wrongformat')]);
