@@ -64,7 +64,12 @@ class Item_kit_items extends Model
 
             foreach ($item_kit_items_data as $row) {
                 $row['item_kit_id'] = $item_kit_id;
-                $success &= $builder->insert($row);
+                $insertResult = $builder->insert($row);
+                if ($insertResult === false) {
+                    log_message('error', 'Item_kit_items::save_value insert failed for kit ID ' . $item_kit_id . ', component item ID ' . $row['item_id'] . ': ' . json_encode($this->db->error()));
+                }
+
+                $success &= $insertResult;
             }
         }
 

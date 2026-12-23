@@ -983,6 +983,19 @@ class Sales extends Secure_Controller
             if ($data['sale_id_num'] == NEW_ENTRY) {
                 $data['error_message'] = lang('Sales.transaction_failed');
                 return $this->reload($data);
+            } else {
+                $data['barcode'] = $this->barcode_lib->generate_receipt_barcode($data['sale_id']);
+
+                // Validate receipt template to prevent path traversal
+                $receiptTemplate = $this->config['receipt_template'] ?? '';
+                if (!Sale_lib::isValidReceiptTemplate($receiptTemplate)) {
+                    $receiptTemplate = 'receipt_default';
+                }
+                $data['receipt_template_view'] = $receiptTemplate;
+                $data['page_title'] = 'Receipt-' . date('Ymd-His', time()) . '-IM4x4-POS' . $data['sale_id_num'];
+
+                $this->sale_lib->clear_all();
+                return view('sales/receipt', $data);
             }
             $this->sale_lib->set_suspended_id($data['sale_id_num']);
             $data['cart'] = $this->sale_lib->sortAndFilterCart($data['cart']);
@@ -1442,6 +1455,7 @@ class Sales extends Secure_Controller
         }
 
         $data = $this->_load_sale_data($saleId);
+        $data['page_title'] = 'Receipt-' . date('Ymd-His', time()) . 'IM4x4-POS' . $saleId;
         $this->sale_lib->clear_all();
 
         return view('sales/receipt', $data);
