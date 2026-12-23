@@ -506,7 +506,7 @@ class Sales extends Secure_Controller
                 $amountTendered = parse_decimals($this->request->getPost('amount_tendered'));
                 $this->sale_lib->addPayment($paymentType, $amountTendered);
                 $cashAdjustmentAmount = $amountDue - $salesTotal;
-                if ($cashAdjustmentAmount <> 0) {
+                if ($cashAdjustmentAmount != 0) {
                     $this->session->set('cash_mode', CASH_MODE_TRUE);
                     $this->sale_lib->addPayment(lang('Sales.cash_adjustment'), $cashAdjustmentAmount, null, CASH_ADJUSTMENT_TRUE);
                 }
