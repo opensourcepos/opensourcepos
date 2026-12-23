@@ -83,6 +83,9 @@ final class MailchimpControllerTest extends PluginTestCase
         return $controller->postCheckMailchimpApiKey();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function decode(ResponseInterface $response): array
     {
         return json_decode($response->getBody(), true);

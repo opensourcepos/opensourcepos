@@ -162,6 +162,9 @@ final class WhatsAppControllerTest extends PluginTestCase
         $this->fail('No media upload was made.');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function decode(ResponseInterface $response): array
     {
         return json_decode($response->getBody(), true);
