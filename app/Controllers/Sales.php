@@ -192,9 +192,10 @@ class Sales extends Secure_Controller
     public function getItemSearch(): ResponseInterface
     {
         $suggestions = [];
-        $receipt = $search = $this->request->getGet('term') != ''
+        $receipt = $this->request->getGet('term') != ''
             ? $this->request->getGet('term')
             : null;
+        $search = $receipt;
 
         if ($this->sale_lib->get_mode() === 'return') {
             if (ctype_digit(trim($receipt))) {
