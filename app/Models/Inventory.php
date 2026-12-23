@@ -68,7 +68,7 @@ class Inventory extends Model
 
     public function getDatesAdded(array $itemIds): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 

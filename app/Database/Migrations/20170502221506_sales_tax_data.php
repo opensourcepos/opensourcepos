@@ -260,7 +260,7 @@ class Migration_Sales_Tax_Data extends Migration
 
     public function apply_invoice_taxing(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {
+        if ($sales_taxes !== []) {
             $sort = [];
 
             foreach ($sales_taxes as $key => $value) {
@@ -279,7 +279,7 @@ class Migration_Sales_Tax_Data extends Migration
 
     public function round_sales_taxes(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {
+        if ($sales_taxes !== []) {
             $sort = [];
             foreach ($sales_taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -295,10 +295,7 @@ class Migration_Sales_Tax_Data extends Migration
             $rounded_sale_tax_amount = $sale_tax_amount;
 
             if (
-                $rounding_code == PHP_ROUND_HALF_UP
-                || $rounding_code == PHP_ROUND_HALF_DOWN
-                || $rounding_code == PHP_ROUND_HALF_EVEN
-                || $rounding_code == PHP_ROUND_HALF_ODD
+                in_array($rounding_code, [PHP_ROUND_HALF_UP, PHP_ROUND_HALF_DOWN, PHP_ROUND_HALF_EVEN, PHP_ROUND_HALF_ODD])
             ) {
                 $rounded_sale_tax_amount = round($sale_tax_amount, $decimals, $rounding_code);
             } elseif ($rounding_code == Migration_Sales_Tax_Data::ROUND_UP) {

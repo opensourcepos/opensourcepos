@@ -465,7 +465,7 @@ class Item extends Model
 
         $itemIds = array_column($idBuilder->get()->getResultArray(), 'item_id');
 
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return $this->db->table('items AS items')->where('1 = 0')->get();
         }
 
@@ -590,7 +590,7 @@ class Item extends Model
 
     public function getPicFilenamesBulk(array $itemIds): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
@@ -604,7 +604,7 @@ class Item extends Model
      */
     public function getExportDataBulk(array $itemIds): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
@@ -775,12 +775,12 @@ class Item extends Model
 
     public function getItems(array $itemIds, array $columns = []): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
         $builder = $this->db->table($this->table)->whereIn('item_id', $itemIds);
-        if (!empty($columns)) {
+        if ($columns !== []) {
             $builder->select(implode(', ', $columns));
         }
         return $builder->get()->getResultArray();
@@ -873,7 +873,7 @@ class Item extends Model
         // Query Builder bypasses $allowedFields, so the whitelist is enforced here
         $itemData = array_intersect_key($itemData, array_flip(self::ALLOWED_BULK_EDIT_FIELDS));
 
-        if (empty($itemData)) {
+        if ($itemData === []) {
             return false;
         }
 
@@ -1471,11 +1471,9 @@ class Item extends Model
         }
 
         if ($config['multi_pack_enabled']) {
-            $item_name = "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
-        } else {
-            $item_name = 'items.name' . $as_name;
+            return "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
         }
 
-        return $item_name;
+        return 'items.name' . $as_name;
     }
 }

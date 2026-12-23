@@ -44,7 +44,7 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
             'field'      => array_key_first($element),
             'title'      => current($element),
             'switchable' => $element['switchable'] ?? !preg_match('(^$|&nbsp)', current($element)),
-            'escape'     => !preg_match('/(edit|email|messages|item_pic)/', key($element)) && !(isset($element['escape']) && !$element['escape']),
+            'escape'     => !preg_match('/(edit|email|messages|item_pic)/', key($element)) && (!isset($element['escape']) || $element['escape']),
             'sortable'   => $element['sortable'] ?? current($element) != '',
             'checkbox'   => $element['checkbox'] ?? false,
             'class'      => isset($element['checkbox']) || preg_match('(^$|&nbsp)', current($element)) ? 'print_hide' : '',
@@ -467,11 +467,11 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
     if (!empty($item->pic_filename)) {
         $ext = pathinfo($item->pic_filename, PATHINFO_EXTENSION);
 
-        $images = $ext == ''
+        $images = $ext === ''
             ? glob("./uploads/item_pics/{$item->pic_filename}.*")
             : glob("./uploads/item_pics/{$item->pic_filename}");
 
-        if (sizeof($images) > 0) {
+        if (count($images) > 0) {
             $imagePath = ltrim($images[0], './');
             $image .= '<a class="rollover" href="' . base_url(implode('/', array_map(rawurlencode(...), explode('/', $imagePath)))) . '"><img alt="Image thumbnail" src="' . site_url('items/PicThumb/' . rawurlencode(pathinfo($images[0], PATHINFO_BASENAME))) . '"></a>';
         }
@@ -638,7 +638,7 @@ function expand_attribute_values(array $definitionNames, array $row): array
     $indexedValues = [];
     foreach ($values as $attributeValue) {
         $explodedValue = explode('_', $attributeValue);
-        if (sizeof($explodedValue) > 1) {
+        if (count($explodedValue) > 1) {
             $indexedValues[$explodedValue[0]] = $explodedValue[1];
         }
     }

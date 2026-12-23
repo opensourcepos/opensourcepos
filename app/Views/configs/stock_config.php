@@ -36,7 +36,7 @@
 <script type="text/javascript">
     // Validation and submit handling
     $(document).ready(function() {
-        let location_count = <?= sizeof($stock_locations) ?>;
+        let location_count = <?= count($stock_locations) ?>;
         let new_location_counter = 0;
 
         const hide_show_remove = function() {

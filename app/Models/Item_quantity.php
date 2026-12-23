@@ -73,7 +73,7 @@ class Item_quantity extends Model
      */
     public function getBulkItemQuantities(array $itemIds, bool $getDeleted = false): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 

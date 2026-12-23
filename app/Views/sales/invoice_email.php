@@ -84,7 +84,7 @@
                     <?php
                     $invoice_columns = 6;
                     if ($discount > 0) {
-                        $invoice_columns = $invoice_columns + 1;
+                        $invoice_columns += 1;
                     ?>
                         <th><?= lang('Sales.customer_discount') ?></th>
                     <?php } ?>

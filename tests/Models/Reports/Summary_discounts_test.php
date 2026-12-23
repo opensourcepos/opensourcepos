@@ -41,7 +41,7 @@ class Summary_discounts_test extends CIUnitTestCase
 
     private function escapeCurrencySymbol(string $symbol): string
     {
-        if (strlen($symbol) === 0) {
+        if ($symbol === '') {
             return "''";
         }
         

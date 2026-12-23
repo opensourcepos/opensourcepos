@@ -131,7 +131,7 @@ class Employee extends Person
         // Run these queries as a transaction, we want to make sure we do all or nothing
         $this->db->transStart();
 
-        if ($grantChangeDisallowed && $isNewEmployee && !empty($grants_data)) {
+        if ($grantChangeDisallowed && $isNewEmployee && $grants_data !== []) {
             $this->db->transComplete();
 
             return false;
@@ -158,7 +158,7 @@ class Employee extends Person
         // Grants update is gated only by the DISALLOW_GRANT_CHANGE flag, not by
         // whether person/employee data was actually written (a 0-row affected
         // update on existing data is a no-op, not a failure).
-        if (!$grantChangeDisallowed && !empty($grants_data)) {
+        if (!$grantChangeDisallowed && $grants_data !== []) {
             $success = $success && $this->db->table('grants')->delete(['person_id' => $employee_id]);
 
             foreach ($grants_data as $grant) {

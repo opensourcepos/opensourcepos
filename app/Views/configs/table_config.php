@@ -56,7 +56,7 @@
 
         $("#dinner_table_enable").change(enable_disable_dinner_table_enable);
 
-        let table_count = <?= sizeof($dinner_tables) ?>;
+        let table_count = <?= count($dinner_tables) ?>;
 
         const hide_show_remove = function() {
             if ($("input[name*='dinner_tables']:enabled").length > 1) {
