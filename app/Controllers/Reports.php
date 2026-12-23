@@ -1156,6 +1156,9 @@ class Reports extends Secure_Controller
         return view('reports/specific_customer_input', $data);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function get_payment_type(): array
     {
         return [
@@ -2022,6 +2025,7 @@ class Reports extends Secure_Controller
 
     /**
      * Returns subtitle for the reports
+     * @param array<string, string> $inputs
      */
     private function _get_subtitle_report(array $inputs): string
     {
