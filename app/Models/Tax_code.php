@@ -111,10 +111,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
 
         if (!$this->exists($tax_code_data['tax_code'])) {
-            if ($builder->insert($tax_code_data)) {
-                return true;
-            }
-            return false;
+            return (bool) $builder->insert($tax_code_data);
         }
 
         $builder->where('tax_code', $tax_code_data['tax_code']);
