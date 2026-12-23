@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Номер рахунку',
     'add_payment'                       => 'Додати платіж',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Знижка',
     'customer_email'                    => 'Електронна пошта клієнта',
     'customer_location'                 => 'Місцезнаходження клієнта',
-    'customer_mailchimp_status'         => 'Статус клієнта mailchimp',
     'customer_optional'                 => '(Потрібно для належних платежів)',
     'customer_required'                 => '(Обов\'язково)',
     'customer_total'                    => 'Всього',

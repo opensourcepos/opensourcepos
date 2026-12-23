@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Şirket Adresi',
     'address_required'                          => 'Şirket Adresi zorunlu alandır.',
@@ -168,8 +170,6 @@ return [
     'info'                                      => 'Bilgi',
     'info_configuration'                        => 'Mağaza Bilgisi',
     'input_groups'                              => 'Girdi Kümeleri',
-    'integrations'                              => 'Tümleşimler',
-    'integrations_configuration'                => 'Üçüncü Taraf Tümleşimler',
     'invoice'                                   => 'Fatura',
     'invoice_configuration'                     => 'Fatura Yazdırma Ayarları',
     'invoice_default_comments'                  => 'Ön Tanımlı Fatura Yorumları',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => 'Konum Yapılandırma Bilgisi',
     'login_form'                                => 'Giriş Form Biçimi',
     'logout'                                    => 'Çıkış yapmadan önce bir yedekleme yapmak ister misiniz? Yedeklemek için [Tamam] \'a veya oturumu kapatmak için [İptal]\' e tıklayın.',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => 'MailChimp API Anahtarı',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => 'MailChimp Yapılandırması',
-    'mailchimp_key_successfully'                => 'API Anahtarı geçerlidir.',
-    'mailchimp_key_unsuccessfully'              => 'API Anahtarı geçersiz.',
-    'mailchimp_lists'                           => 'MailChimp Listeleri',
-    'mailchimp_tooltip'                         => 'API Anahtarı için simgeye tıklayın.',
     'mailpath_invalid'                          => 'Geçersiz sendmail yolu. Yalnızca harflere, rakamlara, tirelere, alt çizgilere, eğik çizgilere, ters eğik çizgilere, iki noktalara, boşluklara ve noktalara izin verilir.',
     'message'                                   => 'Mesaj',
     'message_configuration'                     => 'İleti Yapılandırması',

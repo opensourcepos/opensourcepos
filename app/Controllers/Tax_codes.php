@@ -4,14 +4,13 @@ namespace App\Controllers;
 
 use App\Models\Tax_code;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
  * @property tax_code tax_code
  */
 class Tax_codes extends Secure_Controller
 {
-    private Tax_code $tax_code;
+    private readonly Tax_code $tax_code;
 
     public function __construct()
     {
@@ -68,7 +67,7 @@ class Tax_codes extends Secure_Controller
     {
         $data['tax_code_info'] = $this->tax_code->get_info($taxCodeId);
 
-        return view("taxes/tax_code_form", $data);
+        return view('taxes/tax_code_form', $data);
     }
 
 
@@ -78,30 +77,28 @@ class Tax_codes extends Secure_Controller
             'tax_code'      => $this->request->getPost('tax_code', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'tax_code_name' => $this->request->getPost('tax_code_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'city'          => $this->request->getPost('city', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'state'         => $this->request->getPost('state', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'state'         => $this->request->getPost('state', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         if ($this->tax_code->save($taxCodeData)) {
-            if ($taxCodeId == NEW_ENTRY) {
+            if ($taxCodeId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_codes.successful_adding'),
-                    'id'      => $taxCodeData['tax_code_id']
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Tax_codes.successful_updating'),
-                    'id'      => $taxCodeId
+                    'id'      => $taxCodeData['tax_code_id'],
                 ]);
             }
-        } else {
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Tax_codes.error_adding_updating') . ' ' . $taxCodeData['tax_code_id'],
-                'id'      => NEW_ENTRY
+                'success' => true,
+                'message' => lang('Tax_codes.successful_updating'),
+                'id'      => $taxCodeId,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Tax_codes.error_adding_updating') . ' ' . $taxCodeData['tax_code_id'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -111,10 +108,9 @@ class Tax_codes extends Secure_Controller
         if ($this->tax_code->delete_list($tax_codes_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Tax_codes.successful_deleted') . ' ' . count($tax_codes_to_delete) . ' ' . lang('Tax_codes.one_or_multiple')
+                'message' => lang('Tax_codes.successful_deleted') . ' ' . count($tax_codes_to_delete) . ' ' . lang('Tax_codes.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Tax_codes.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Tax_codes.cannot_be_deleted')]);
     }
 }

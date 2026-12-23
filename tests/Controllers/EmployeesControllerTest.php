@@ -1,17 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
+use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use CodeIgniter\Config\Services;
-use App\Models\Employee;
-use App\Models\Module;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
+use stdClass;
 
-class EmployeesControllerTest extends CIUnitTestCase
+final class EmployeesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -23,7 +24,7 @@ class EmployeesControllerTest extends CIUnitTestCase
     protected $refresh     = false;
     protected $namespace   = 'App';
 
-    protected $priorDisallowGrantChange;
+    private string|bool $priorDisallowGrantChange;
 
     protected function setUp(): void
     {
@@ -86,7 +87,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $response = $this->get('/employees/view/1');
         
         $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
     }
 
     public function testNonAdminCannotModifyAdminAccount(): void
@@ -98,7 +99,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'first_name' => 'Hacked',
             'last_name' => 'Admin',
             'email' => 'hacked@evil.com',
-            'username' => 'admin'
+            'username' => 'admin',
         ]);
         
         $response->assertStatus(200);
@@ -113,7 +114,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->loginAsNonAdmin($nonAdminId);
         
         $response = $this->post('/employees/delete', [
-            'ids' => ['1']
+            'ids' => ['1'],
         ]);
         
         $response->assertStatus(200);
@@ -129,14 +130,14 @@ class EmployeesControllerTest extends CIUnitTestCase
 
         $targetEmployeeId = $this->createEmployee(email: 'test@test.com', username: 'testuser');
 
-        $response = $this->post('/employees/save/' . $targetEmployeeId, [
+        $this->post('/employees/save/' . $targetEmployeeId, [
             'first_name' => 'Test',
             'last_name' => 'Employee',
             'email' => 'test@test.com',
             'username' => 'testuser',
             'language' => 'en:english',
             'grant_config' => 'config',
-            'grant_giftcards' => 'giftcards'
+            'grant_giftcards' => 'giftcards',
         ]);
 
         $employeeModel = model(Employee::class);
@@ -157,7 +158,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name' => 'User',
             'email' => 'modified@test.com',
             'username' => 'modified',
-            'language' => 'en:english'
+            'language' => 'en:english',
         ]);
 
         $response->assertStatus(200);
@@ -171,7 +172,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->loginAsAdmin();
         
         $response = $this->post('/employees/delete', [
-            'ids' => [(string)$nonAdminId]
+            'ids' => [(string)$nonAdminId],
         ]);
         
         $response->assertStatus(200);
@@ -189,9 +190,152 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name' => 'OwnAccount',
             'email' => 'own@test.com',
             'username' => 'owned',
-            'language' => 'en:english'
+            'language' => 'en:english',
         ]);
         
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
+    public function testModify_RejectsNonAdminModifyingMorePrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/save/' . $targetPersonId, [
+            'first_name' => 'Taken',
+            'last_name'  => 'Over',
+            'email'      => 'takeover@test.com',
+            'username'   => 'takeover_' . uniqid(),
+            'language'   => 'en:english',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testDelete_RejectsNonAdminDeletingMorePrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/delete', [
+            'ids' => [(string) $targetPersonId]
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $employeeRow = $this->db->table('employees')
+            ->where('person_id', $targetPersonId)
+            ->get()
+            ->getRow();
+        $this->assertInstanceOf(stdClass::class, $employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
+
+        $grantRows = $this->db->table('grants')
+            ->where('person_id', $targetPersonId)
+            ->get()
+            ->getResult();
+        $this->assertNotEmpty($grantRows, 'More-privileged employee must retain their grants');
+    }
+
+    public function testView_RejectsNonAdminViewingMorePrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->get('/employees/view/' . $targetPersonId);
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
+    }
+
+    public function testModify_AcceptsNonAdminModifyingLessPrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/save/' . $targetPersonId, [
+            'first_name' => 'Managed',
+            'last_name'  => 'Employee',
+            'email'      => 'managed' . uniqid() . '@test.com',
+            'username'   => 'managed_' . uniqid(),
+            'language'   => 'en:english',
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
+    public function testDelete_AcceptsNonAdminDeletingLessPrivilegedAccount(): void
+    {
+        $currentPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $targetPersonId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($currentPersonId);
+
+        $response = $this->post('/employees/delete', [
+            'ids' => [(string) $targetPersonId]
+        ]);
+
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
         $this->assertTrue($result['success']);
@@ -201,11 +345,10 @@ class EmployeesControllerTest extends CIUnitTestCase
     {
         $permissionsRequested = ['customers', 'employees', 'sales', 'config'];
         $userPermissions = ['customers', 'sales'];
-        $isAdmin = false;
         
         $granted = [];
         foreach ($permissionsRequested as $perm) {
-            if ($isAdmin || in_array($perm, $userPermissions)) {
+            if (in_array($perm, $userPermissions)) {
                 $granted[] = $perm;
             }
         }
@@ -227,7 +370,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name'  => 'User',
             'email'      => 'nonadmin@test.com',
             'username'   => 'grantany' . uniqid(),
-            'language'   => 'en:english'
+            'language'   => 'en:english',
         ];
         foreach ($permissionsRequested as $perm) {
             $postData['grant_' . $perm] = $perm;
@@ -269,7 +412,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'           => "disallow{$unique}@test.com",
             'username'        => "disallow{$unique}",
             'language'        => 'en:english',
-            'grant_employees' => 'employees'
+            'grant_employees' => 'employees',
         ]);
 
         $response->assertStatus(200);
@@ -294,7 +437,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'           => 'brandnew@test.com',
             'username'        => 'brandnew',
             'password'        => 'password123',
-            'grant_customers' => 'customers'
+            'grant_customers' => 'customers',
         ]);
 
         $response->assertStatus(200);
@@ -318,7 +461,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'           => 'nonadmin@test.com',
             'username'        => 'grantsucc',
             'language'        => 'en:english',
-            'grant_employees' => 'employees'
+            'grant_employees' => 'employees',
         ]);
 
         $response->assertStatus(200);
@@ -352,7 +495,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'username'        => 'brandnew2',
             'password'        => 'password123',
             'language'        => 'en:english',
-            'grant_customers' => 'customers'
+            'grant_customers' => 'customers',
         ]);
 
         $response->assertStatus(200);
@@ -360,7 +503,7 @@ class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $createdEmployee = $this->db->table('employees')->where('username', 'brandnew2')->get()->getRow();
-        $this->assertNotNull($createdEmployee);
+        $this->assertInstanceOf(\stdClass::class, $createdEmployee);
 
         $employeeModel = model(Employee::class);
         $this->assertTrue($employeeModel->has_grant('customers', (int) $createdEmployee->person_id));
@@ -393,7 +536,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'email'      => 'target5c7f@test.com',
             'username'   => 'target5c7f',
             'password'   => 'PwnedByCaller123!',
-            'language'   => 'en:english'
+            'language'   => 'en:english',
         ]);
 
         $response->assertStatus(200);
@@ -456,7 +599,7 @@ class EmployeesControllerTest extends CIUnitTestCase
             'last_name'  => 'User',
             'email'      => 'targetsubset@test.com',
             'username'   => 'targetsubset',
-            'language'   => 'en:english'
+            'language'   => 'en:english',
         ]);
 
         $response->assertStatus(200);
@@ -543,6 +686,81 @@ class EmployeesControllerTest extends CIUnitTestCase
         $db = \Config\Database::connect();
         $deleted = $db->table('employees')->where('person_id', $targetId)->get()->getRowArray();
         $this->assertNotNull($deleted, 'Target should still exist in DB');
+        $this->assertArrayHasKey('deleted', $deleted, 'Existing keys are: ' . implode(', ', array_keys($deleted)));
         $this->assertSame('1', $deleted['deleted'], 'Target should be soft-deleted');
+    }
+
+    public function testGetView_RejectsNonAdminViewingMorePrivilegedAccount(): void
+    {
+        $callerId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $response = $this->get('/employees/view/' . $targetId);
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('no_access', (string) $response->getRedirectUrl());
+    }
+
+    public function testPostDelete_RejectsMorePrivilegedAccountAndRetainsItsGrants(): void
+    {
+        $callerId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'employees', 'menu_group' => 'home'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ],
+        );
+        $targetId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'customers', 'menu_group' => 'home'],
+            ],
+        );
+        $this->loginAsNonAdmin($callerId);
+
+        $grantsBefore = $this->fetchGrantSet($targetId);
+
+        $response = $this->post('/employees/delete', ['ids' => [(string) $targetId]]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+
+        $employeeRow = $this->db->table('employees')->where('person_id', $targetId)->get()->getRow();
+        $this->assertInstanceOf(\stdClass::class, $employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
+
+        $this->assertNotEmpty($grantsBefore, 'Fixture target must have grants before the request');
+        $this->assertSame($grantsBefore, $this->fetchGrantSet($targetId), 'More-privileged employee must retain exactly their original grants');
+    }
+
+    /**
+     * @return list<string> sorted "permission_id|menu_group" entries for the employee
+     */
+    private function fetchGrantSet(int $personId): array
+    {
+        $rows = $this->db->table('grants')
+            ->select('permission_id, menu_group')
+            ->where('person_id', $personId)
+            ->get()
+            ->getResultArray();
+
+        $set = array_map(
+            static fn(array $row): string => $row['permission_id'] . '|' . $row['menu_group'],
+            $rows
+        );
+        sort($set);
+
+        return $set;
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Database\Migrations;
 
-use CodeIgniter\Database\Migration;
 use App\Models\Attribute;
+use CodeIgniter\Database\Migration;
 
 class Migration_remove_duplicate_links extends Migration
 {
@@ -33,8 +33,8 @@ class Migration_remove_duplicate_links extends Migration
 
         $builder = $this->db->table('attribute_links');
         $builder->select('item_id, definition_id, attribute_id, COUNT(*) as count');
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         $builder->where('item_id IS NOT NULL');
         $builder->groupBy('item_id');
         $builder->groupBy('definition_id');
@@ -45,8 +45,8 @@ class Migration_remove_duplicate_links extends Migration
         $builder = $this->db->table('attribute_links');
 
         foreach ($duplicated_links->getResultArray() as $duplicated_link) {
-            $builder->where('sale_id', null);
-            $builder->where('receiving_id', null);
+            $builder->where('sale_id');
+            $builder->where('receiving_id');
             $builder->where('item_id', $duplicated_link['item_id']);
             $builder->where('definition_id', $duplicated_link['definition_id']);
             $builder->delete();

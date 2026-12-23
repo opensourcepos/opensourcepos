@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all'                  => 'Tất cả',
     'columns'              => 'Các cột',

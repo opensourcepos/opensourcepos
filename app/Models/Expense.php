@@ -26,7 +26,7 @@ class Expense extends Model
         'deleted',
         'supplier_tax_code',
         'tax_amount',
-        'supplier_id'
+        'supplier_id',
     ];
 
     /**
@@ -37,7 +37,7 @@ class Expense extends Model
         $builder = $this->db->table('expenses');
         $builder->where('expense_id', $expense_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -232,9 +232,9 @@ class Expense extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -248,7 +248,7 @@ class Expense extends Model
     {
         $builder = $this->db->table('expenses');
 
-        if ($expense_id == NEW_ENTRY || !$this->exists($expense_id)) {
+        if ($expense_id === NEW_ENTRY || !$this->exists($expense_id)) {
             if ($builder->insert($expense_data)) {
                 $expense_data['expense_id'] = $this->db->insertID();
 

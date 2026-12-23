@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'زیادکردن یان کەمکردنی جەرد.',
     'allow_alt_description'              => 'ڕێگە بدە بە دەربارەی جێگرەوە',

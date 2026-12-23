@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => '金額',
     'amount_number'              => '金額必須是數字',

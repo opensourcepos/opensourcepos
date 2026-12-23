@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'زمرہ شامل کریں',
     'cannot_be_deleted'                 => 'زمرہ کے اخراجات کو حذف نہیں کیا جا سکا',

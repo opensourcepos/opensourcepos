@@ -1,17 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
+use App\Models\Item;
+use App\Models\Item_kit;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use App\Models\Item;
-use App\Models\Item_kit;
 use Exception;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class ItemKitsControllerTest extends CIUnitTestCase
+final class ItemKitsControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -24,8 +26,8 @@ class ItemKitsControllerTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected Item $item;
-    protected Item_kit $itemKit;
+    private Item $item;
+    private Item_kit $itemKit;
 
     protected function setUp(): void
     {
@@ -55,16 +57,11 @@ class ItemKitsControllerTest extends CIUnitTestCase
         $this->itemKit = model(Item_kit::class);
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-    }
-
     protected function loginAsAdmin(): void
     {
         $this->withSession([
             'person_id'  => 1,
-            'menu_group' => 'office'
+            'menu_group' => 'office',
         ]);
     }
 
@@ -76,7 +73,7 @@ class ItemKitsControllerTest extends CIUnitTestCase
             'category' => 'Test',
             'cost_price' => 10.00,
             'unit_price' => 20.00,
-            'deleted' => 0
+            'deleted' => 0,
         ];
         $this->assertTrue($this->item->save_value($itemData));
 
@@ -87,7 +84,7 @@ class ItemKitsControllerTest extends CIUnitTestCase
             'kit_discount' => 0,
             'kit_discount_type' => 0,
             'price_option' => 0,
-            'print_option' => 0
+            'print_option' => 0,
         ];
         $this->assertTrue($this->itemKit->save_value($itemKitData));
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all_time'                         => 'គ្រប់ពេល',
     'apply'                            => 'ដាក់បញ្ជូល',

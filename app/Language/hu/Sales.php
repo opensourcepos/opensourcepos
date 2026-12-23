@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => '',
     'add_payment'                       => 'Fiz. hozzáad.',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => '',
     'customer_email'                    => 'Vevő e-mail',
     'customer_location'                 => 'Vevő hely',
-    'customer_mailchimp_status'         => '',
     'customer_optional'                 => '',
     'customer_required'                 => '',
     'customer_total'                    => '',

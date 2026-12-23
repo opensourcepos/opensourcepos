@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Dodaj Kategorię',
     'cannot_be_deleted'                 => 'Nie można usunąć Kategorię Wydatki',

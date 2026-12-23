@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'encryption_key_not_provisioned'   => 'Nu există o cheie de criptare provisionată. Rulați `php spark env:provision` înainte de a continua.',
     'no_permission_module'             => 'Nu aveți permisiunea de a accesa modulul numit',

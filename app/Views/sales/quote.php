@@ -52,6 +52,7 @@ if (isset($error_message)) {
 <?= view('partial/print_receipt', ['print_after_sale' => $print_after_sale, 'selected_printer' => 'invoice_printer']) ?>
 
 <div class="print_hide" id="control_buttons" style="text-align: right;">
+    <?= pluginContent('sales_quote_buttons', ['saleId' => $sale_id_num]) ?>
     <a href="javascript:printdoc();">
         <div class="btn btn-info btn-sm" id="show_print_button"><?= '<span class="glyphicon glyphicon-print">&nbsp;</span>' . lang('Common.print') ?></div>
     </a>
@@ -66,7 +67,9 @@ if (isset($error_message)) {
         </a>
     <?php endif; ?>
     <?= anchor('sales', '<span class="glyphicon glyphicon-shopping-cart">&nbsp;</span>' . lang('Sales.register'), ['class' => 'btn btn-info btn-sm', 'id' => 'show_sales_button']) ?>
-    <?= anchor('sales/discardsuspendedsale', '<span class="glyphicon glyphicon-remove">&nbsp;</span>' . lang('Sales.discard'), ['class' => 'btn btn-danger btn-sm', 'id' => 'discard_quote_button']) ?>
+    <?= form_open('sales/discardsuspendedsale', ['id' => 'discard_quote_form']) ?>
+    <?= form_button(['name' => 'discard_quote_button', 'type' => 'submit'], '<span class="glyphicon glyphicon-remove">&nbsp;</span>' . lang('Sales.discard'), ['class' => 'btn btn-danger btn-sm', 'id' => 'discard_quote_button']) ?>
+    <?= form_close() ?>
 </div>
 
 <div id="page-wrap">
@@ -125,7 +128,7 @@ if (isset($error_message)) {
         </tr>
 
         <?php
-        foreach ($cart as $line => $item) {
+        foreach ($cart as $item) {
             if ($item['print_option'] == PRINT_YES) {
         ?>
                 <tr class="item-row">
@@ -161,7 +164,7 @@ if (isset($error_message)) {
             <td class="total-value" id="subtotal"><?= to_currency($subtotal) ?></td>
         </tr>
 
-        <?php foreach ($taxes as $tax_group_index => $tax) { ?>
+        <?php foreach ($taxes as $tax) { ?>
             <tr>
                 <td colspan="<?= $quote_columns - 3 ?>" class="blank"> </td>
                 <td colspan="2" class="total-line"><?= (float)$tax['tax_rate'] . '% ' . esc($tax['tax_group']) ?></td>
@@ -179,7 +182,7 @@ if (isset($error_message)) {
         $only_sale_check = false;
         $show_giftcard_remainder = false;
 
-        foreach ($payments as $payment_id => $payment) {
+        foreach ($payments as $payment) {
             $only_sale_check |= $payment['payment_type'] == lang('Sales.check');
             $splitpayment = explode(':', $payment['payment_type']);
             $show_giftcard_remainder |= $splitpayment[0] == lang('Sales.giftcard');

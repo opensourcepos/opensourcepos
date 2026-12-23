@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Não sou um robô.',
     'go'                            => 'Entrar',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => 'Migração de banco de dados necessária',
     'migration_running'             => 'Executando migrações do banco de dados...',
     'password'                      => 'Senha',
+    'required_password'             => '',
     'required_username'             => 'O campo nome de usuário é obrigatório.',
     'too_many_attempts'             => 'Muitas tentativas. Aguarde um momento e tente novamente.',
     'username'                      => 'Usuário',

@@ -4,14 +4,13 @@ namespace App\Controllers;
 
 use App\Models\Tax_jurisdiction;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
  * @property tax_jurisdiction tax_jurisdiction
  */
 class Tax_jurisdictions extends Secure_Controller
 {
-    private Tax_jurisdiction $tax_jurisdiction;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
 
     public function __construct()
     {
@@ -63,7 +62,7 @@ class Tax_jurisdictions extends Secure_Controller
     {
         $data['tax_jurisdiction_info'] = $this->tax_jurisdiction->get_info($tax_jurisdiction_id);
 
-        return view("taxes/tax_jurisdiction_form", $data);
+        return view('taxes/tax_jurisdiction_form', $data);
     }
 
 
@@ -71,30 +70,28 @@ class Tax_jurisdictions extends Secure_Controller
     {
         $taxJurisdictionData = [
             'jurisdiction_name'   => $this->request->getPost('jurisdiction_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'reporting_authority' => $this->request->getPost('reporting_authority', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'reporting_authority' => $this->request->getPost('reporting_authority', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         if ($this->tax_jurisdiction->save_value($taxJurisdictionData)) {
-            if ($jurisdictionId == NEW_ENTRY) {
+            if ($jurisdictionId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_jurisdictions.successful_adding'),
-                    'id'      => $taxJurisdictionData['jurisdiction_id']
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Tax_jurisdictions.successful_updating'),
-                    'id'      => $jurisdictionId
+                    'id'      => $taxJurisdictionData['jurisdiction_id'],
                 ]);
             }
-        } else {
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Tax_jurisdictions.error_adding_updating') . ' ' . $taxJurisdictionData['jurisdiction_name'],
-                'id'      => NEW_ENTRY
+                'success' => true,
+                'message' => lang('Tax_jurisdictions.successful_updating'),
+                'id'      => $jurisdictionId,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Tax_jurisdictions.error_adding_updating') . ' ' . $taxJurisdictionData['jurisdiction_name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -104,10 +101,9 @@ class Tax_jurisdictions extends Secure_Controller
         if ($this->tax_jurisdiction->delete_list($tax_jurisdictions_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Tax_jurisdictions.successful_deleted') . ' ' . count($tax_jurisdictions_to_delete) . ' ' . lang('Tax_jurisdictions.one_or_multiple')
+                'message' => lang('Tax_jurisdictions.successful_deleted') . ' ' . count($tax_jurisdictions_to_delete) . ' ' . lang('Tax_jurisdictions.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Tax_jurisdictions.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Tax_jurisdictions.cannot_be_deleted')]);
     }
 }

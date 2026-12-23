@@ -20,7 +20,7 @@ class Giftcard extends Model
         'value',
         'deleted',
         'person_id',
-        'record_time'
+        'record_time',
     ];
 
     /**
@@ -32,7 +32,7 @@ class Giftcard extends Model
         $builder->where('giftcard_id', $giftcardId);
         $builder->where('deleted', 0);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -43,7 +43,7 @@ class Giftcard extends Model
         $builder = $this->db->table('giftcards');
         $builder->select('CAST(giftcard_number AS UNSIGNED) AS giftcard_number');
         $builder->where('giftcard_number REGEXP \'^[0-9]+$\'');
-        $builder->orderBy("giftcard_number", "desc");
+        $builder->orderBy('giftcard_number', 'desc');
         $builder->limit(1);
 
         return $builder->get()->getRow();
@@ -74,9 +74,8 @@ class Giftcard extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            return $this->getEmptyObject('giftcards');
         }
+        return $this->getEmptyObject('giftcards');
     }
 
     /**
@@ -92,9 +91,9 @@ class Giftcard extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
@@ -139,7 +138,7 @@ class Giftcard extends Model
     {
         $builder = $this->db->table('giftcards');
 
-        if ($giftcardId == NEW_ENTRY || !$this->exists($giftcardId)) {
+        if ($giftcardId === NEW_ENTRY || !$this->exists($giftcardId)) {
             if ($builder->insert($giftcardData)) {
                 $giftcardData['giftcard_number'] = $this->db->insertID();
                 $giftcardData['giftcard_id'] = $this->db->insertID();
@@ -349,7 +348,7 @@ class Giftcard extends Model
         $builder->where('giftcard_number', $giftcardName);
         $builder->where('deleted', 0);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -359,7 +358,7 @@ class Giftcard extends Model
     {
         $value = str_replace('.', 'DE', $value);
         $random = bin2hex(openssl_random_pseudo_bytes(3));
-        $giftcardName = "$random-$value";
+        $giftcardName = "{$random}-{$value}";
 
         if ($this->exists_giftcard_name($giftcardName)) {
             $this->generate_unique_giftcard_name($value);

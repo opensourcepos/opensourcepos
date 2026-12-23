@@ -11,9 +11,6 @@ use RuntimeException;
 
 class ConvertToCI4 extends Migration
 {
-    /**
-     * Constructor.
-     */
     public function __construct(?Forge $forge = null)
     {
         parent::__construct($forge);
@@ -56,7 +53,7 @@ class ConvertToCI4 extends Migration
         } else {
             // No key at all: provision a fresh one (single atomic write), then
             // drop the incidental pre-write backup left behind by the rotation.
-            rotateEncryptionKey(null);
+            rotateEncryptionKey();
             removeBackup();
         }
     }

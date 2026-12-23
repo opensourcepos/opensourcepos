@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Aggiungi categoria',
     'cannot_be_deleted'                 => 'Non puoi eliminare la Categoria Spese',

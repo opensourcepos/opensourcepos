@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Category toevoegen',
     'cannot_be_deleted'                 => 'Kan categorie onkosten niet verwijderen',

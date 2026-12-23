@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => '',
     'address_required'                          => '',
@@ -168,8 +170,6 @@ return [
     'info'                                      => '',
     'info_configuration'                        => '',
     'input_groups'                              => '',
-    'integrations'                              => '',
-    'integrations_configuration'                => '',
     'invoice'                                   => '',
     'invoice_configuration'                     => '',
     'invoice_default_comments'                  => '',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => '',
     'login_form'                                => '',
     'logout'                                    => '',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => '',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => '',
-    'mailchimp_key_successfully'                => '',
-    'mailchimp_key_unsuccessfully'              => '',
-    'mailchimp_lists'                           => '',
-    'mailchimp_tooltip'                         => '',
     'mailpath_invalid'                          => 'Ugyldig sendmail-sti. Kun bokstaver, tall, bindestreker, understreker, skråstreker, omvendte skråstreker, kolon, mellomrom og punktum er tillatt.',
     'message'                                   => '',
     'message_configuration'                     => '',

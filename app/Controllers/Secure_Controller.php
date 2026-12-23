@@ -6,10 +6,8 @@ use App\Models\Employee;
 use App\Models\Module;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
-use CodeIgniter\Model;
 use CodeIgniter\Session\Session;
 use Config\OSPOS;
-use Config\Services;
 
 /**
  * Controllers that are considered secure extend Secure_Controller, optionally a $module_id can
@@ -19,7 +17,6 @@ use Config\Services;
  * @property module module
  * @property array global_view_data
  * @property session session
- *
  */
 class Secure_Controller extends BaseController
 {
@@ -33,14 +30,12 @@ class Secure_Controller extends BaseController
         $this->employee = model(Employee::class);
         $this->module = model(Module::class);
         $config = config(OSPOS::class)->settings;
-        $validation = Services::validation();
-
         $loggedInEmployeeInfo = $this->employee->get_logged_in_employee_info();
         if (
             !$this->employee->has_module_grant($module_id, $loggedInEmployeeInfo->person_id)
             || (isset($submodule_id) && !$this->employee->has_module_grant($submodule_id, $loggedInEmployeeInfo->person_id))
         ) {
-            throw new RedirectException("no_access/$module_id/$submodule_id");
+            throw new RedirectException("no_access/{$module_id}/{$submodule_id}");
         }
 
         // Load up global global_view_data visible to all the loaded views
@@ -58,13 +53,13 @@ class Secure_Controller extends BaseController
         );
 
         $this->global_view_data = [
-            'allowed_modules' => $allowedModules
+            'allowed_modules' => $allowedModules,
         ];
 
         $this->global_view_data += [
             'user_info'       => $loggedInEmployeeInfo,
             'controller_name' => $module_id,
-            'config'          => $config
+            'config'          => $config,
         ];
         view('viewData', $this->global_view_data);
     }
@@ -112,16 +107,6 @@ class Secure_Controller extends BaseController
             }
         }
         return $this->response->setJSON('true');
-    }
-
-    /**
-     * @return mixed|void
-     */
-    public function getConfig($key)
-    {
-        if (isset($config[$key])) {
-            return $config[$key];
-        }
     }
 
     /**

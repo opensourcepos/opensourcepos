@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => '№ клиента',
     'account_number_duplicate'      => 'Номер клиента уже присутствует в базе данных.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Сотрудник',
     'error_adding_updating'         => 'Ошибка при добавлении/обновлении клиента.',
     'import_items_csv'              => 'Импорт клиентов из CSV',
-    'mailchimp_activity_click'      => 'Переход по ссылке в письме',
-    'mailchimp_activity_lastopen'   => 'Последнее открытое письмо',
-    'mailchimp_activity_open'       => 'Электронное письмо открыто',
-    'mailchimp_activity_total'      => 'Электронное письмо отправлено',
-    'mailchimp_activity_unopen'     => 'Электронное письмо не открыто',
-    'mailchimp_email_client'        => 'Почтовый клиент',
-    'mailchimp_info'                => '',
-    'mailchimp_member_rating'       => 'Рейтинг',
-    'mailchimp_status'              => 'Статус',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Макс. расходы',
     'min'                           => 'Мин. расходы',
     'new'                           => 'Новый клиент',

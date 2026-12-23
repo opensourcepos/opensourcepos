@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Cont #',
     'account_number_duplicate'      => 'Numărul de cont există deja în baza de date.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Angajat',
     'error_adding_updating'         => 'Adăugarea sau actualizarea clientului a eșuat.',
     'import_items_csv'              => 'Import clienți din CSV',
-    'mailchimp_activity_click'      => 'Click pe e-mail',
-    'mailchimp_activity_lastopen'   => 'Ultimul e-mail deschis',
-    'mailchimp_activity_open'       => 'Deschidere e-mail',
-    'mailchimp_activity_total'      => 'E-mailuri trimise',
-    'mailchimp_activity_unopen'     => 'E-mail nedeschis',
-    'mailchimp_email_client'        => 'Client de e-mail',
-    'mailchimp_info'                => 'MailChimp',
-    'mailchimp_member_rating'       => 'Evaluare',
-    'mailchimp_status'              => 'Stare',
-    'mailchimp_vip'                 => 'VIP',
     'max'                           => 'Cheltuit maxim',
     'min'                           => 'Cheltuit minim',
     'new'                           => 'Client nou',

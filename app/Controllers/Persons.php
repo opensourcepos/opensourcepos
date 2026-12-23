@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Models\Person;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 use function Tamtamchik\NameCase\str_name_case;
 
 abstract class Persons extends Secure_Controller
@@ -60,8 +59,6 @@ abstract class Persons extends Secure_Controller
     {
         $adjusted_name = str_name_case($input);
 
-        return preg_replace_callback('/&[a-zA-Z0-9#]+;/', function ($matches) {
-            return strtolower($matches[0]);
-        }, $adjusted_name);
+        return preg_replace_callback('/&[a-zA-Z0-9#]+;/', fn ($matches): string => strtolower($matches[0]), $adjusted_name);
     }
 }

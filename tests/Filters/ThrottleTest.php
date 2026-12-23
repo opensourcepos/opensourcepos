@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Filters;
 
 use App\Filters\Throttle;
@@ -7,7 +9,7 @@ use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Services;
 
-class ThrottleTest extends CIUnitTestCase
+final class ThrottleTest extends CIUnitTestCase
 {
     private Throttle $filter;
     private array $usedKeys = [];
@@ -113,6 +115,7 @@ class ThrottleTest extends CIUnitTestCase
         $body = json_decode($result->getJSON(), true);
 
         $this->assertFalse($body['success']);
+        $this->assertArrayHasKey('message', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(lang('Login.too_many_attempts'), $body['message']);
     }
 
@@ -136,10 +139,10 @@ class ThrottleTest extends CIUnitTestCase
         $ip = '203.0.113.5';
 
         for ($i = 0; $i < 5; $i++) {
-            $this->filter->before($this->makeRequest('POST', $ip, null));
+            $this->filter->before($this->makeRequest('POST', $ip));
         }
 
-        $result = $this->filter->before($this->makeRequest('POST', $ip, null));
+        $result = $this->filter->before($this->makeRequest('POST', $ip));
 
         $this->assertNotNull($result);
         $this->assertSame(429, $result->getStatusCode());

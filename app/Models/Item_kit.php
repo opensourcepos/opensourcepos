@@ -23,7 +23,7 @@ class Item_kit extends Model
         'item_id',
         'kit_discount',
         'kit_discount_type',
-        'price_option'
+        'price_option',
     ];
 
     /**
@@ -34,7 +34,7 @@ class Item_kit extends Model
         $builder = $this->db->table('item_kits');
         $builder->where('item_kit_id', $item_kit_id);
 
-        return ($builder->get()->getNumRows() == 1);
+        return $builder->get()->getNumRows() == 1;
     }
 
     /**
@@ -46,11 +46,10 @@ class Item_kit extends Model
             // KIT #
             $pieces = explode(' ', $item_kit_id);
 
-            if ((count($pieces) == 2) && preg_match('/(KIT)/i', $pieces[0])) {
+            if ((count($pieces) === 2) && preg_match('/(KIT)/i', $pieces[0])) {
                 return $this->exists($pieces[1]);
-            } else {
-                return $this->item_number_exists($item_kit_id);
             }
+            return $this->item_number_exists($item_kit_id);
         }
 
         return false;
@@ -76,7 +75,7 @@ class Item_kit extends Model
             $builder->where('item_kit_id !=', (int) $item_kit_id);
         }
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     /**
@@ -130,17 +129,16 @@ class Item_kit extends Model
 
         if ($query->getNumRows() == 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object, as $item_kit_id is NOT an item kit
-            $item_obj = new stdClass();
-
-            // Get all the fields from items table
-            foreach ($this->db->getFieldNames('item_kits') as $field) {
-                $item_obj->$field = '';
-            }
-
-            return $item_obj;
         }
+        // Get empty base parent object, as $item_kit_id is NOT an item kit
+        $item_obj = new stdClass();
+
+        // Get all the fields from items table
+        foreach ($this->db->getFieldNames('item_kits') as $field) {
+            $item_obj->{$field} = '';
+        }
+
+        return $item_obj;
     }
 
     /**
@@ -161,7 +159,7 @@ class Item_kit extends Model
     public function save_value(array &$item_kit_data, int $item_kit_id = NEW_ENTRY): bool
     {
         $builder = $this->db->table('item_kits');
-        if ($item_kit_id == NEW_ENTRY || !$this->exists($item_kit_id)) {
+        if ($item_kit_id === NEW_ENTRY || !$this->exists($item_kit_id)) {
             if ($builder->insert($item_kit_data)) {
                 $item_kit_data['item_kit_id'] = $this->db->insertID();
 

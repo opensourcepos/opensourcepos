@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_exception'                          => 'เพิ่มข้อยกเว้น',
     'cascade'                                => 'ภาษีแบบซ้ำซ้อน',

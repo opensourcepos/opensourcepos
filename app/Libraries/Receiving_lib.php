@@ -19,13 +19,13 @@ use Config\OSPOS;
  */
 class Receiving_lib
 {
-    private Attribute $attribute;
-    private Item $item;
-    private Item_kit_items $item_kit_items;
-    private Item_quantity $item_quantity;
-    private Receiving $receiving;
-    private Stock_location $stock_location;
-    private Session $session;
+    private readonly Attribute $attribute;
+    private readonly Item $item;
+    private readonly Item_kit_items $item_kit_items;
+    private readonly Item_quantity $item_quantity;
+    private readonly Receiving $receiving;
+    private readonly Stock_location $stock_location;
+    private readonly Session $session;
 
     public function __construct()
     {
@@ -227,13 +227,11 @@ class Receiving_lib
         } else {
             $receivingQuantityChoices = [
                 to_quantity_decimals($itemInfo->receiving_quantity) => 'x' . to_quantity_decimals($itemInfo->receiving_quantity),
-                1 => 'x1'
+                1 => 'x1',
             ];
         }
 
-        if (is_null($receivingQuantity)) {
-            $receivingQuantity = $itemInfo->receiving_quantity;
-        }
+        $receivingQuantity ??= $itemInfo->receiving_quantity;
 
         $attributeLinks = $this->attribute->get_link_values((int) $itemId, 'receiving_id', $receivingId, Attribute::SHOW_IN_RECEIVINGS)->getRowObject();
 
@@ -258,8 +256,8 @@ class Receiving_lib
                 'price'                      => $price,
                 'receiving_quantity'         => $receivingQuantity,
                 'receiving_quantity_choices' => $receivingQuantityChoices,
-                'total'                      => $this->get_item_total($quantity, $price, $discount, $discountType, $receivingQuantity)
-            ]
+                'total'                      => $this->get_item_total($quantity, $price, $discount, $discountType, $receivingQuantity),
+            ],
         ];
 
         if ($itemAlreadyInSale) {
@@ -312,7 +310,7 @@ class Receiving_lib
         // RECV #
         $pieces = explode(' ', $receiptReceivingId);
 
-        if (preg_match("/(RECV|KIT)/", $pieces[0])) {
+        if (preg_match('/(RECV|KIT)/', $pieces[0])) {
             $receivingId = $pieces[1];
         } else {
             $receivingId = $this->receiving->get_receiving_by_reference($receiptReceivingId)->getRow()->receiving_id;

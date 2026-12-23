@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'first_name'            => 'Jina la Kwanza',
     'last_name'             => 'Jina la Mwisho',

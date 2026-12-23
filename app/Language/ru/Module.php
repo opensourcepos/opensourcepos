@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => 'Управление кассовыми сменами',
     'admin_cashups_desc'         => 'Просмотр и управление кассовыми сменами всех сотрудников.',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => 'Обновите базу данных OSPOS.',
     'office'                     => 'Офис',
     'office_desc'                => 'Список модулей офисного меню.',
+    'plugins'                    => 'Плагины',
     'receivings'                 => 'Закупки',
     'receivings_desc'            => 'Обработка заказов на покупку.',
     'reports'                    => 'Отчеты',

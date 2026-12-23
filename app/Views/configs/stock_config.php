@@ -140,7 +140,7 @@
             errorLabelContainer: "#stock_error_message_box",
 
             rules: {
-                <?php foreach ($stock_locations as $location => $locationData) { ?>
+                <?php foreach ($stock_locations as $locationData) { ?>
                     "<?= 'stock_location[' . esc($locationData['location_id'], 'js') . ']' ?>": {
                         required: true,
                         stock_location: true,
@@ -150,7 +150,7 @@
             },
 
             messages: {
-                <?php foreach ($stock_locations as $location => $locationData) { ?>
+                <?php foreach ($stock_locations as $locationData) { ?>
                     "<?= 'stock_location[' . esc($locationData['location_id'], 'js') . ']' ?>": "<?= lang('Config.stock_location_required') ?>",
                 <?php } ?>
             }

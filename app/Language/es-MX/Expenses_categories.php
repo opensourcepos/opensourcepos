@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Agregar categoría',
     'cannot_be_deleted'                 => 'No se puede eliminar la Categoría de Gastos',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address_1'                      => 'Cím 1',
     'address_2'                      => 'Cím 2',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount'                     => 'ยอดรวม',
     'amount_number'              => 'ยอดรวม ต้องเป็นตัวเลข',

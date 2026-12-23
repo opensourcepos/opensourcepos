@@ -4,11 +4,10 @@ namespace App\Controllers;
 
 use App\Models\Expense_category;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 class Expenses_categories extends Secure_Controller
 {
-    private Expense_category $expense_category;
+    private readonly Expense_category $expense_category;
 
     public function __construct()
     {
@@ -26,7 +25,7 @@ class Expenses_categories extends Secure_Controller
 
     /**
      * Returns expense_category_manage table data rows. This will be called with AJAX.
-     **/
+     */
     public function getSearch(): ResponseInterface
     {
         $search = $this->request->getGet('search');
@@ -57,38 +56,40 @@ class Expenses_categories extends Secure_Controller
     {
         $data['category_info'] = $this->expense_category->get_info($expenseCategoryId);
 
-        return view("expenses_categories/form", $data);
+        return view('expenses_categories/form', $data);
     }
 
     public function postSave(int $expenseCategoryId = NEW_ENTRY): ResponseInterface
     {
         $expenseCategoryData = [
             'category_name'        => $this->request->getPost('category_name', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'category_description' => $this->request->getPost('category_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            'category_description' => $this->request->getPost('category_description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
         ];
 
         if ($this->expense_category->save_value($expenseCategoryData, $expenseCategoryId)) {
             // New expense_category
-            if ($expenseCategoryId == NEW_ENTRY) {
+            if ($expenseCategoryId === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Expenses_categories.successful_adding'),
-                    'id'      => $expenseCategoryData['expense_category_id']
-                ]);
-            } else { // Existing Expense Category
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Expenses_categories.successful_updating'),
-                    'id'      => $expenseCategoryId
+                    'id'      => $expenseCategoryData['expense_category_id'],
                 ]);
             }
-        } else { // Failure
+
+            // Existing Expense Category
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Expenses_categories.error_adding_updating') . ' ' . $expenseCategoryData['category_name'],
-                'id'      => NEW_ENTRY
+                'message' => lang('Expenses_categories.successful_updating'),
+                'id'      => $expenseCategoryId,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => true,
+            'message' => lang('Expenses_categories.error_adding_updating') . ' ' . $expenseCategoryData['category_name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -98,12 +99,11 @@ class Expenses_categories extends Secure_Controller
         if ($this->expense_category->delete_list($expense_category_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Expenses_categories.successful_deleted') . ' ' . count($expense_category_to_delete) . ' ' . lang('Expenses_categories.one_or_multiple')
+                'message' => lang('Expenses_categories.successful_deleted') . ' ' . count($expense_category_to_delete) . ' ' . lang('Expenses_categories.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Expenses_categories.cannot_be_deleted')]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Expenses_categories.cannot_be_deleted')]);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all_time'                         => 'Toàn bộ thời gian',
     'apply'                            => 'Áp dụng',

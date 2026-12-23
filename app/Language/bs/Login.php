@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Ja nisam robot.',
     'go'                            => 'Idi',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Lozinka',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Previše pokušaja. Molimo pričekajte trenutak i pokušajte ponovo.',
     'username'                      => 'Korisničko ime',

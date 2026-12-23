@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Akun #',
     'account_number_duplicate'      => 'Nomor akun ini telah ada di basis data.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Karyawan',
     'error_adding_updating'         => 'Kesalahan ketika menambah atau memperbaharui pelanggan.',
     'import_items_csv'              => 'Impor pelanggan dari CSV',
-    'mailchimp_activity_click'      => 'Klik Email',
-    'mailchimp_activity_lastopen'   => 'Email yang terakhir dibuka',
-    'mailchimp_activity_open'       => 'Buka email',
-    'mailchimp_activity_total'      => 'Email terkirim',
-    'mailchimp_activity_unopen'     => 'Email belum dibuka',
-    'mailchimp_email_client'        => 'Klien email',
-    'mailchimp_info'                => '',
-    'mailchimp_member_rating'       => 'Peringkat',
-    'mailchimp_status'              => '',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Max. dihabiskan',
     'min'                           => 'Min. dihabiskan',
     'new'                           => 'Pelanggan Baru',

@@ -14,21 +14,29 @@ class Summary_discounts extends Summary_report
         return [
             ['discount' => lang('Reports.discount'), 'sorter' => 'number_sorter'],
             ['count'    => lang('Reports.count')],
-            ['total'    => lang('Reports.total')]
+            ['total'    => lang('Reports.total')],
         ];
     }
 
     public function getData(array $inputs): array
     {
-        $config = config(OSPOS::class)->settings;
+        $config   = config(OSPOS::class)->settings;
+        $decimals = totals_decimals();
+        // Match Sale_lib::get_item_discount(): bcmath truncates each step to the
+        // bcscale() set in Load_config, then the line is rounded half up.
+        $scale   = max(2, totals_decimals() + tax_decimals());
         $builder = $this->db->table('sales_items AS sales_items');
 
         if ($inputs['discount_type'] == FIXED) {
             $currencySymbol = $this->db->escape($config['currency_symbol']);
-            $builder->select('SUM(sales_items.discount) AS total, MAX(CONCAT(' . $currencySymbol . ', sales_items.discount)) AS discount, count(*) AS count');
+            $lineDiscount   = 'TRUNCATE(sales_items.quantity_purchased * sales_items.discount, ' . $scale . ')';
+            $builder->select('SUM(ROUND(' . $lineDiscount . ', ' . $decimals . ')) AS total, MAX(CONCAT(' . $currencySymbol . ', sales_items.discount)) AS discount, count(*) AS count');
             $builder->where('discount_type', FIXED);
         } elseif ($inputs['discount_type'] == PERCENT) {
-            $builder->select('SUM(item_unit_price) * sales_items.discount / 100.0 AS total, MAX(CONCAT(sales_items.discount, "%")) AS discount, count(*) AS count');
+            $lineTotal    = 'TRUNCATE(sales_items.quantity_purchased * sales_items.item_unit_price, ' . $scale . ')';
+            $rate         = 'TRUNCATE(sales_items.discount / 100, ' . $scale . ')';
+            $lineDiscount = 'TRUNCATE(' . $lineTotal . ' * ' . $rate . ', ' . $scale . ')';
+            $builder->select('SUM(ROUND(' . $lineDiscount . ', ' . $decimals . ')) AS total, MAX(CONCAT(sales_items.discount, "%")) AS discount, count(*) AS count');
             $builder->where('discount_type', PERCENT);
         }
 

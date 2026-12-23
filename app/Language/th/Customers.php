@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'บัญชี #',
     'account_number_duplicate'      => '',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'พนักงาน',
     'error_adding_updating'         => 'แก้ไขข้อมูลลูกค้าผิดพลาด',
     'import_items_csv'              => '',
-    'mailchimp_activity_click'      => 'คลิ๊กอีเมล',
-    'mailchimp_activity_lastopen'   => 'อีเมลที่เปิดล่าสุด',
-    'mailchimp_activity_open'       => 'เปิดอีเมล',
-    'mailchimp_activity_total'      => 'ส่งอีเมล',
-    'mailchimp_activity_unopen'     => 'ไม่เปิดอีเมล',
-    'mailchimp_email_client'        => 'โปรแกรมรับส่งเมล',
-    'mailchimp_info'                => 'ระบบส่งอีเมล์ชิม',
-    'mailchimp_member_rating'       => 'ระดับ',
-    'mailchimp_status'              => 'สถานะ',
-    'mailchimp_vip'                 => 'วีไอพี',
     'max'                           => 'การใช้จ่ายสูงสุด',
     'min'                           => 'การใช้จ่ายน้อยที่สุด',
     'new'                           => 'ลูกค้าใหม่',

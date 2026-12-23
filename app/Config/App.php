@@ -10,7 +10,7 @@ class App extends BaseConfig
     /**
      * This is the code version of the Open Source Point of Sale you're running.
      */
-    public string $application_version = '3.4.4-dev';
+    public string $application_version = '3.4.5-dev';
 
     /**
      * This is the commit hash for the version you are currently using.
@@ -284,7 +284,7 @@ class App extends BaseConfig
 
         if ($envAllowedHostnames !== null) {
             $this->allowedHostnames = array_values(array_filter(
-                array_map('trim', explode(',', $envAllowedHostnames)),
+                array_map(trim(...), explode(',', $envAllowedHostnames)),
                 static fn (string $hostname): bool => $hostname !== ''
             ));
         }

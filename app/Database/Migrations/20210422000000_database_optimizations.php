@@ -2,10 +2,9 @@
 
 namespace App\Database\Migrations;
 
+use App\Models\Attribute;
 use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\ResultInterface;
-use App\Models\Attribute;
-use Config\Database;
 use Config\OSPOS;
 use DateTime;
 
@@ -128,9 +127,9 @@ class Migration_database_optimizations extends Migration
         $column = 'attribute_' . strtolower($attributeType);
 
         $builder = $this->db->table('attribute_values');
-        $builder->select("$column");
+        $builder->select("{$column}");
         $builder->groupBy($column);
-        $builder->having("COUNT($column) > 1");
+        $builder->having("COUNT({$column}) > 1");
         $duplicatedValues = $builder->get();
 
         foreach ($duplicatedValues->getResultArray() as $duplicatedValue) {
@@ -142,7 +141,7 @@ class Migration_database_optimizations extends Migration
             $builder = $this->db->table('attribute_values');
             $builder->select('attribute_id');
             $builder->where($column, $duplicatedValue[$column]);
-            $builder->where("attribute_id IN ($subquery)", null, false);
+            $builder->where("attribute_id IN ({$subquery})", null, false);
             $attributeIdsToFix = $builder->get();
 
             $this->reassignDuplicateAttributeValues($attributeIdsToFix);

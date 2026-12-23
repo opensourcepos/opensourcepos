@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'Додати категорію',
     'cannot_be_deleted'                 => 'Не вдалось видалити категорію витрат',

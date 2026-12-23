@@ -4,14 +4,13 @@ namespace App\Controllers;
 
 use App\Models\Tax_category;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 /**
  * @property tax_category tax_category
  */
 class Tax_categories extends Secure_Controller
 {
-    private Tax_category $tax_category;
+    private readonly Tax_category $tax_category;
 
     public function __construct()
     {
@@ -60,7 +59,7 @@ class Tax_categories extends Secure_Controller
     {
         $data['tax_category_info'] = $this->tax_category->get_info($tax_category_id);
 
-        return view("taxes/tax_category_form", $data);
+        return view('taxes/tax_category_form', $data);
     }
 
 
@@ -69,31 +68,29 @@ class Tax_categories extends Secure_Controller
         $tax_category_data = [
             'tax_category'       => $this->request->getPost('tax_category', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'tax_category_code'  => $this->request->getPost('tax_category_code', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-            'tax_group_sequence' => $this->request->getPost('tax_group_sequence', FILTER_SANITIZE_NUMBER_INT)
+            'tax_group_sequence' => $this->request->getPost('tax_group_sequence', FILTER_SANITIZE_NUMBER_INT),
         ];
 
         if ($this->tax_category->save_value($tax_category_data, $tax_category_id)) {
             // New tax_category_id
-            if ($tax_category_id == NEW_ENTRY) {
+            if ($tax_category_id === NEW_ENTRY) {
                 return $this->response->setJSON([
                     'success' => true,
                     'message' => lang('Tax_categories.successful_adding'),
-                    'id'      => $tax_category_data['tax_category_id']
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => true,
-                    'message' => lang('Tax_categories.successful_updating'),
-                    'id'      => $tax_category_id
+                    'id'      => $tax_category_data['tax_category_id'],
                 ]);
             }
-        } else {
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Tax_categories.error_adding_updating') . ' ' . $tax_category_data['tax_category'],
-                'id'      => NEW_ENTRY
+                'success' => true,
+                'message' => lang('Tax_categories.successful_updating'),
+                'id'      => $tax_category_id,
             ]);
         }
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Tax_categories.error_adding_updating') . ' ' . $tax_category_data['tax_category'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
     public function postDelete(): ResponseInterface
@@ -103,10 +100,9 @@ class Tax_categories extends Secure_Controller
         if ($this->tax_category->delete_list($tax_categories_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Tax_categories.successful_deleted') . ' ' . count($tax_categories_to_delete) . ' ' . lang('Tax_categories.one_or_multiple')
+                'message' => lang('Tax_categories.successful_deleted') . ' ' . count($tax_categories_to_delete) . ' ' . lang('Tax_categories.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Tax_categories.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Tax_categories.cannot_be_deleted')]);
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Database\Migrations;
 
-use CodeIgniter\Database\Migration;
 use App\Models\Attribute;
+use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\ResultInterface;
 
 class fix_duplicate_attributes extends Migration
@@ -23,7 +23,7 @@ class fix_duplicate_attributes extends Migration
             'ospos_attribute_links_ibfk_2',
             'ospos_attribute_links_ibfk_3',
             'ospos_attribute_links_ibfk_4',
-            'ospos_attribute_links_ibfk_5'
+            'ospos_attribute_links_ibfk_5',
         ];
 
         dropForeignKeyConstraints($foreignKeys, 'attribute_links');

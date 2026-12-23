@@ -2,14 +2,12 @@
 
 namespace App\Database\Migrations;
 
-use CodeIgniter\Database\Migration;
 use App\Libraries\Tax_lib;
 use App\Models\Appconfig;
+use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\ResultInterface;
 
 /**
- *
- *
  * @property appconfig appconfig
  * @property tax_lib tax_lib
  */
@@ -21,7 +19,7 @@ class Migration_TaxAmount extends Migration
     public const YES = '1';
     public const VAT_TAX = '0';
     public const SALES_TAX = '1';
-    private Appconfig $appconfig;
+    private readonly Appconfig $appconfig;
 
     public function __construct()
     {
@@ -35,7 +33,7 @@ class Migration_TaxAmount extends Migration
      */
     public function up(): void
     {
-        $tax_included = ($this->appconfig->get_value('tax_included', Migration_TaxAmount::YES) == Migration_TaxAmount::YES);
+        $tax_included = ($this->appconfig->get_value('tax_included', Migration_TaxAmount::YES) === Migration_TaxAmount::YES);
 
         if ($tax_included) {
             $tax_decimals = $this->appconfig->get_value('tax_decimals', 2);
@@ -48,8 +46,8 @@ class Migration_TaxAmount extends Migration
                 $this->db->query('RENAME TABLE ' . $this->db->prefixTable('sales_taxes') . ' TO ' . $this->db->prefixTable('sales_taxes_backup'));
                 $this->db->query('CREATE TABLE ' . $this->db->prefixTable('sales_taxes') . ' LIKE ' . $this->db->prefixTable('sales_taxes_backup'));
 
-                foreach ($unmigrated_invoices as $key => $unmigrated_invoice) {
-                    $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id'], $tax_decimals, true);
+                foreach ($unmigrated_invoices as $unmigrated_invoice) {
+                    $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id'], $tax_decimals);
                 }
                 $this->db->query('DROP TABLE ' . $this->db->prefixTable('sales_taxes_backup'));
             }
@@ -63,7 +61,7 @@ class Migration_TaxAmount extends Migration
      */
     public function down(): void {}
 
-    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals, bool $tax_included): void
+    private function upgrade_tax_history_for_sale(int $sale_id, string $tax_decimals): void
     {
         $customer_sales_tax_support = false;
         $tax_type = Migration_TaxAmount::VAT_TAX;
@@ -151,7 +149,7 @@ class Migration_TaxAmount extends Migration
     {
         $builder = $this->db->table('sales_taxes');
 
-        foreach ($sales_taxes as $line => $sales_tax) {
+        foreach ($sales_taxes as $sales_tax) {
             $builder->insert($sales_tax);
         }
     }
@@ -188,13 +186,13 @@ class Migration_TaxAmount extends Migration
     {
         $amount = (float)$amount;
 
-        if ($rounding_mode == Migration_TaxAmount::ROUND_UP) {
-            $fig = pow(10, $decimals);
+        if ($rounding_mode === Migration_TaxAmount::ROUND_UP) {
+            $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_TaxAmount::ROUND_DOWN) {
-            $fig = pow(10, $decimals);
+        } elseif ($rounding_mode === Migration_TaxAmount::ROUND_DOWN) {
+            $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_TaxAmount::HALF_FIVE) {
+        } elseif ($rounding_mode === Migration_TaxAmount::HALF_FIVE) {
             $rounded_total = round($amount / 5) * 5;
         } else {
             $rounded_total = round($amount, $decimals, $rounding_mode);
@@ -220,8 +218,8 @@ class Migration_TaxAmount extends Migration
                     'name'              => $name,
                     'tax_rate'          => $tax_rate,
                     'sales_tax_code_id' => $tax_code,
-                    'rounding_code'     => $rounding_code
-                ]
+                    'rounding_code'     => $rounding_code,
+                ],
             ];
 
             // Add to existing array

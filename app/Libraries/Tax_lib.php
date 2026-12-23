@@ -2,15 +2,15 @@
 
 namespace app\Libraries;
 
+use App\Libraries\Sale_lib;
 use App\Models\Customer;
-use App\Models\Item_taxes;
 use App\Models\Enums\Rounding_mode;
+use App\Models\Item_taxes;
 use App\Models\Sale;
 use App\Models\Tax;
 use App\Models\Tax_category;
 use App\Models\Tax_code;
 use App\Models\Tax_jurisdiction;
-use App\Libraries\Sale_lib;
 use Config\OSPOS;
 
 /**
@@ -22,15 +22,15 @@ class Tax_lib
 {
     public const TAX_TYPE_EXCLUDED = '1';
     public const TAX_TYPE_INCLUDED = '0';
-    private Sale_lib $sale_lib;
-    private Customer $customer;
-    private Item_taxes $itemTaxes;
-    private Sale $sale;
-    private Tax $tax;
-    private Tax_category $tax_category;
-    private Tax_code $tax_code;
-    private Tax_jurisdiction $tax_jurisdiction;
-    private array $config;
+    private readonly Sale_lib $sale_lib;
+    private readonly Customer $customer;
+    private readonly Item_taxes $itemTaxes;
+    private readonly Sale $sale;
+    private readonly Tax $tax;
+    private readonly Tax_category $tax_category;
+    private readonly Tax_code $tax_code;
+    private readonly Tax_jurisdiction $tax_jurisdiction;
+    private readonly array $config;
 
     public function __construct()
     {
@@ -50,7 +50,7 @@ class Tax_lib
     {
         return [
             Tax_lib::TAX_TYPE_EXCLUDED => lang('Taxes.tax_excluded'),
-            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included')
+            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included'),
         ];
     }
 
@@ -90,14 +90,14 @@ class Tax_lib
         $itemTaxes = [];
 
         // Charge sales tax if customer is not selected (walk-in) or customer is flagged as taxable
-        if ($customerId == -1 || $customerInfo->taxable) {
+        if ($customerId === -1 || $customerInfo->taxable) {
             foreach ($cart as $line => $item) {
                 $taxed = false;
 
                 if (!$this->config['use_destination_based_tax']) {
                     // Start of current Base System tax calculations
 
-                    if ($saleId == -1) {
+                    if ($saleId === -1) {
                         $taxInfo = $this->itemTaxes->get_info($item['item_id']);
                     } else {
                         $taxInfo = $this->sale->get_sales_item_taxes($saleId, $item['item_id']);
@@ -110,7 +110,6 @@ class Tax_lib
                     foreach ($taxInfo as $tax) {
                         // This computes tax for each line item and adds it to the tax type total
                         $taxBasis = $this->sale_lib->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], true);
-                        $taxAmount = '0.0';
 
                         if ($this->config['tax_included']) {
                             $taxType = Tax_lib::TAX_TYPE_INCLUDED;
@@ -198,8 +197,8 @@ class Tax_lib
                     'sales_tax_code_id' => $taxCodeId,
                     'jurisdiction_id'   => $jurisdiction_id,
                     'tax_category_id'   => $tax_category_id,
-                    'rounding_code'     => $roundingCode
-                ]
+                    'rounding_code'     => $roundingCode,
+                ],
             ];
 
             // Add to existing array
@@ -291,7 +290,7 @@ class Tax_lib
         $taxCodeId = $this->get_applicable_tax_code($registerMode, $city, $state, $salesTaxCodeId);
 
         // If tax code cannot be determined or the price is zero then skip this item
-        if ($taxCodeId != -1 && $item['price'] != 0) {
+        if ($taxCodeId !== -1 && $item['price'] != 0) {
             $taxDecimals = tax_decimals();
 
             $taxDefinition = $this->tax->get_taxes($taxCodeId, $item['tax_category_id']);
@@ -352,10 +351,10 @@ class Tax_lib
 
     public function get_applicable_tax_code(string $registerMode, string $city, string $state, int $salesTaxCodeId): int
     {
-        if ($registerMode == 'sale') {
+        if ($registerMode === 'sale') {
             $salesTaxCodeId = $this->config['default_tax_code']; // Overrides customer assigned code
         } else {
-            if ($salesTaxCodeId == null || $salesTaxCodeId == 0) {
+            if ($salesTaxCodeId == null || $salesTaxCodeId === 0) {
                 $salesTaxCodeId = $this->tax_code->get_sales_tax_code($city, $state);
 
                 if ($salesTaxCodeId == null || $salesTaxCodeId == 0) {

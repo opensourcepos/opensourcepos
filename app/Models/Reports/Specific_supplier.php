@@ -5,10 +5,7 @@ namespace App\Models\Reports;
 use App\Models\Sale;
 
 /**
- *
- *
  * @property sale sale
- *
  */
 class Specific_supplier extends Report
 {
@@ -37,7 +34,7 @@ class Specific_supplier extends Report
             ['total'       => lang('Reports.total'), 'sorter' => 'number_sorter'],
             ['cost'        => lang('Reports.cost'), 'sorter' => 'number_sorter'],
             ['profit'      => lang('Reports.profit'), 'sorter' => 'number_sorter'],
-            ['discount'    => lang('Reports.discount')]
+            ['discount'    => lang('Reports.discount')],
         ];
     }
 
@@ -47,12 +44,12 @@ class Specific_supplier extends Report
         $builder->select('
             sale_id,
             MAX(CASE
-            WHEN sale_type = ' . SALE_TYPE_POS . ' && sale_status = ' . COMPLETED . ' THEN \'' . lang('Reports.code_pos') . '\'
-            WHEN sale_type = ' . SALE_TYPE_INVOICE . ' && sale_status = ' . COMPLETED . ' THEN \'' . lang('Reports.code_invoice') . '\'
-            WHEN sale_type = ' . SALE_TYPE_WORK_ORDER . ' && sale_status = ' . SUSPENDED . ' THEN \'' . lang('Reports.code_work_order') . '\'
-            WHEN sale_type = ' . SALE_TYPE_QUOTE . ' && sale_status = ' . SUSPENDED . ' THEN \'' . lang('Reports.code_quote') . '\'
-            WHEN sale_type = ' . SALE_TYPE_RETURN . ' && sale_status = ' . COMPLETED . ' THEN \'' . lang('Reports.code_return') . '\'
-            WHEN sale_status = ' . CANCELED . ' THEN \'' . lang('Reports.code_canceled') . '\'
+            WHEN sale_type = ' . SALE_TYPE_POS . ' && sale_status = ' . COMPLETED . " THEN '" . lang('Reports.code_pos') . '\'
+            WHEN sale_type = ' . SALE_TYPE_INVOICE . ' && sale_status = ' . COMPLETED . " THEN '" . lang('Reports.code_invoice') . '\'
+            WHEN sale_type = ' . SALE_TYPE_WORK_ORDER . ' && sale_status = ' . SUSPENDED . " THEN '" . lang('Reports.code_work_order') . '\'
+            WHEN sale_type = ' . SALE_TYPE_QUOTE . ' && sale_status = ' . SUSPENDED . " THEN '" . lang('Reports.code_quote') . '\'
+            WHEN sale_type = ' . SALE_TYPE_RETURN . ' && sale_status = ' . COMPLETED . " THEN '" . lang('Reports.code_return') . '\'
+            WHEN sale_status = ' . CANCELED . " THEN '" . lang('Reports.code_canceled') . '\'
             ELSE \'\'
             END) AS type_code,
             MAX(sale_status) as sale_status,

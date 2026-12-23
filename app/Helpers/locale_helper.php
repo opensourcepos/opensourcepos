@@ -196,8 +196,8 @@ function get_timezones(): array
         'Pacific/Auckland'               => '(GMT+12:00) Auckland, Wellington',
         'Etc/GMT-12'                     => '(GMT+12:00) Fiji, Kamchatka, Marshall Is.',
         'Pacific/Chatham'                => '(GMT+12:45) Chatham Islands',
-        'Pacific/Tongatapu'              => '(GMT+13:00) Nuku\'alofa',
-        'Pacific/Kiritimati'             => '(GMT+14:00) Kiritimati'
+        'Pacific/Tongatapu'              => "(GMT+13:00) Nuku'alofa",
+        'Pacific/Kiritimati'             => '(GMT+14:00) Kiritimati',
     ];
 }
 
@@ -213,7 +213,7 @@ function get_dateformats(): array
         'Y/m/d' => 'yyyy/mm/dd',
         'd/m/y' => 'dd/mm/yy',
         'm/d/y' => 'mm/dd/yy',
-        'y/m/d' => 'yy/mm/dd'
+        'y/m/d' => 'yy/mm/dd',
     ];
 }
 
@@ -225,7 +225,7 @@ function get_timeformats(): array
     return [
         'H:i:s'   => 'hh:mm:ss (24h)',
         'h:i:s a' => 'hh:mm:ss am/pm',
-        'h:i:s A' => 'hh:mm:ss AM/PM'
+        'h:i:s A' => 'hh:mm:ss AM/PM',
     ];
 }
 
@@ -357,9 +357,8 @@ function to_currency_tax(?string $number): string
 
     if ($config['tax_included']) {
         return to_decimals($number, 'tax_decimals', NumberFormatter::CURRENCY);
-    } else {
-        return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
     }
+    return to_decimals($number, 'currency_decimals', NumberFormatter::CURRENCY);
 }
 
 function to_tax_decimals($number): string
@@ -452,7 +451,7 @@ function parse_decimals(string $number, ?int $decimals = null): mixed
         }
 
         return (float) $localeSafeNumber;
-    } catch (Exception $e) {
+    } catch (Exception) {
         return false;
     }
 }
@@ -499,7 +498,7 @@ function dateformat_momentjs(string $php_format): string
         'Z' => '', // No equivalent
         'c' => '', // No equivalent
         'r' => '', // No equivalent
-        'U' => 'X'
+        'U' => 'X',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
@@ -543,7 +542,7 @@ function dateformat_mysql(): string
         'H' => '%k',
         'i' => '%i',
         's' => '%S',
-        'u' => '%f'
+        'u' => '%f',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
@@ -584,7 +583,7 @@ function dateformat_bootstrap(string $php_format): string
         'H' => 'hh',
         'i' => 'ii',
         's' => 'ss',
-        'u' => ''
+        'u' => '',
     ];
 
     return strtr($php_format, $SYMBOLS_MATCHING);
@@ -599,12 +598,12 @@ function isValidDate(string $candidate): bool
 
 function valid_decimal(string $decimal): bool
 {
-    return (preg_match('/^(\d*\.)?\d+$/', $decimal) === 1);
+    return preg_match('/^(\d*\.)?\d+$/', $decimal) === 1;
 }
 
 function encode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurlencode($value);
     });
 
@@ -613,7 +612,7 @@ function encode_array(array $data): array
 
 function decode_array(array $data): array
 {
-    array_walk($data, function (&$value, $key) {
+    array_walk($data, function (&$value, $key): void {
         $value = rawurldecode($value);
     });
 

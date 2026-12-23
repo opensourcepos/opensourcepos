@@ -19,7 +19,7 @@ class Migration_Sales_Tax_Data extends Migration
     public const YES = '1';
     public const VAT_TAX = '0';
     public const SALES_TAX = '1';
-    private Appconfig $appconfig;
+    private readonly Appconfig $appconfig;
 
     public function __construct()
     {
@@ -33,12 +33,12 @@ class Migration_Sales_Tax_Data extends Migration
     public function up(): void
     {
         $number_of_unmigrated = $this->get_count_of_unmigrated();
-        log_message('info', "Migrating sales tax history. The number of sales that will be migrated is $number_of_unmigrated");
+        log_message('info', "Migrating sales tax history. The number of sales that will be migrated is {$number_of_unmigrated}");
 
         if ($number_of_unmigrated > 0) {
             $unmigrated_invoices = $this->get_unmigrated($number_of_unmigrated)->getResultArray();
 
-            foreach ($unmigrated_invoices as $key => $unmigrated_invoice) {
+            foreach ($unmigrated_invoices as $unmigrated_invoice) {
                 $this->upgrade_tax_history_for_sale($unmigrated_invoice['sale_id']);
             }
         }
@@ -54,7 +54,7 @@ class Migration_Sales_Tax_Data extends Migration
     private function upgrade_tax_history_for_sale(int $sale_id): void
     {
         $tax_decimals = $this->appconfig->get_value('tax_decimals', 2);
-        $tax_included = $this->appconfig->get_value('tax_included', Migration_Sales_Tax_Data::YES) == Migration_Sales_Tax_Data::YES;
+        $tax_included = $this->appconfig->get_value('tax_included', Migration_Sales_Tax_Data::YES) === Migration_Sales_Tax_Data::YES;
         $customer_sales_tax_support = false;
 
         if ($tax_included) {
@@ -95,7 +95,7 @@ class Migration_Sales_Tax_Data extends Migration
         $builder->select('SIT.sale_id');
         $builder->select('ST.sale_id as sales_taxes_sale_id');
         $builder->join('sales_taxes as ST', 'SIT.sale_id = ST.sale_id', 'left');
-        $builder->where('ST.sale_id', null);
+        $builder->where('ST.sale_id');
         $builder->groupBy('SIT.sale_id');
         $builder->groupBy('ST.sale_id');
         $builder->orderBy('SIT.sale_id');
@@ -151,7 +151,7 @@ class Migration_Sales_Tax_Data extends Migration
     {
         $builder = $this->db->Table('sales_taxes');
 
-        foreach ($sales_taxes as $line => $sales_tax) {
+        foreach ($sales_taxes as $sales_tax) {
             $builder->insert($sales_tax);
         }
     }
@@ -179,7 +179,7 @@ class Migration_Sales_Tax_Data extends Migration
 
     public function get_item_tax(string $quantity, string $price, string $discount_percentage, string $tax_percentage): string
     {
-        $tax_included = $this->appconfig->get_value('tax_included', Migration_Sales_Tax_Data::YES) == Migration_Sales_Tax_Data::YES;
+        $tax_included = $this->appconfig->get_value('tax_included', Migration_Sales_Tax_Data::YES) === Migration_Sales_Tax_Data::YES;
 
         $price = $this->get_item_total($quantity, $price, $discount_percentage, true);
 
@@ -207,13 +207,13 @@ class Migration_Sales_Tax_Data extends Migration
     {
         $amount = (float)$amount;
 
-        if ($rounding_mode == Migration_Sales_Tax_Data::ROUND_UP) {
-            $fig = pow(10, $decimals);
+        if ($rounding_mode === Migration_Sales_Tax_Data::ROUND_UP) {
+            $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_Sales_Tax_Data::ROUND_DOWN) {
-            $fig = pow(10, $decimals);
+        } elseif ($rounding_mode === Migration_Sales_Tax_Data::ROUND_DOWN) {
+            $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
-        } elseif ($rounding_mode == Migration_Sales_Tax_Data::HALF_FIVE) {
+        } elseif ($rounding_mode === Migration_Sales_Tax_Data::HALF_FIVE) {
             $rounded_total = round($amount / 5) * 5;
         } else {
             $rounded_total = round($amount, $decimals, $rounding_mode);
@@ -238,8 +238,8 @@ class Migration_Sales_Tax_Data extends Migration
                     'name'            => $name,
                     'tax_rate'        => $tax_rate,
                     'sales_tax_code'  => $tax_code,
-                    'rounding_code'   => $rounding_code
-                ]
+                    'rounding_code'   => $rounding_code,
+                ],
             ];
             // Add to existing array
             $sales_taxes += $sales_tax;

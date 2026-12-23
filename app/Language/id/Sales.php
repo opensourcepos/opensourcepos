@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => 'Akun #',
     'add_payment'                       => 'Terima',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Diskon',
     'customer_email'                    => '',
     'customer_location'                 => 'Lokasi',
-    'customer_mailchimp_status'         => 'Status MailChimp',
     'customer_optional'                 => '(Diperlukan untuk Pembayaran Jatuh Tempo)',
     'customer_required'                 => '(Dibutuhkan)',
     'customer_total'                    => '',
