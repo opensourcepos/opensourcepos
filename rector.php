@@ -24,7 +24,7 @@ return RectorConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withPhpSets()
-    ->withPreparedSets(deadCode: true, typeDeclarations: true, privatization: true, phpunitCodeQuality: true)
+    ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true, privatization: true, phpunitCodeQuality: true)
     ->withComposerBased(phpunit: true)
     ->withRules([
         SafeDeclareStrictTypesRector::class,
