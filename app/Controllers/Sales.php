@@ -1168,7 +1168,7 @@ class Sales extends Secure_Controller
 
             if ($stats) {
                 $cust_stats = $this->customer->get_stats($customer_id);
-                $data['customer_total'] = !$cust_stats instanceof stdClass ? 0 : $cust_stats->total;
+                $data['customer_total'] = $cust_stats instanceof stdClass ? $cust_stats->total : 0;
             }
 
             $data['customer_info'] = implode("\n", [
