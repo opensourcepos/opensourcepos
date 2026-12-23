@@ -178,7 +178,7 @@ class AlignDatabaseCollation extends Migration
                 }
             }
 
-            if ($messages) {
+            if ($messages !== []) {
                 $problemTables[] = $table;
                 log_message('error', sprintf(
                     "Cannot convert %s to %s: rows collide on unique keys.\n  - %s",
@@ -189,7 +189,7 @@ class AlignDatabaseCollation extends Migration
             }
         }
 
-        if ($problemTables) {
+        if ($problemTables !== []) {
             throw new RuntimeException(
                 'Cannot convert to ' . self::COLLATION . ': unique values collide in table(s) '
                 . implode(', ', $problemTables) . '. Details, including the affected row keys, are in the error log. '

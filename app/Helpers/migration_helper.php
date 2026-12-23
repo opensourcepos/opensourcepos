@@ -221,7 +221,7 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
 
     $deletedConstraints = array_values($deletedConstraints);
 
-    if ($deletedConstraints) {
+    if ($deletedConstraints !== []) {
         $forge = Database::forge();
         foreach ($deletedConstraints as $foreignKey) {
             $forge->dropForeignKey($foreignKey['tableName'], $foreignKey['constraintName']);
@@ -308,7 +308,7 @@ function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
 }
 
 function recreateForeignKeyConstraints(array $constraints): void {
-    if ($constraints) {
+    if ($constraints !== []) {
         $forge = Database::forge();
         foreach ($constraints as $constraint) {
             $forge->addForeignKey($constraint['columnName'], $constraint['referencedTable'], $constraint['referencedColumn'], $constraint['onUpdate'], $constraint['onDelete'], $constraint['constraintName']);
