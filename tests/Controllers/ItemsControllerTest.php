@@ -2317,4 +2317,27 @@ final class ItemsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('id="csv-hook-marker"', $html);
         $this->assertStringContainsString('id="csv_form"', $html);
     }
+
+    public function testGetIndex_EscapesMaliciousStockLocationName(): void
+    {
+        $marker   = 'Loc' . uniqid();
+        $location = ['location_name' => $marker . '<svg/onload=alert(1)>', 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($location, NEW_ENTRY));
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'items_' . $location['location_name'], 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $response = $this->get('/items');
+
+        $response->assertStatus(200);
+        $body = $response->getBody();
+        $this->assertStringNotContainsString($marker . '<svg', $body);
+        $this->assertStringContainsString(esc($location['location_name']), $body);
+    }
 }
