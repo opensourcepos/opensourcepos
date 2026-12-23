@@ -16,6 +16,9 @@ use stdClass;
 class MailchimpLibrary
 {
     private readonly MailchimpConnector $connector;
+    /**
+     * @var array<string, mixed>
+     */
     private readonly array $settings;
 
     /**
