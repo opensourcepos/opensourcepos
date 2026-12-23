@@ -28,6 +28,7 @@ return RectorConfig::configure()
     ->withComposerBased(phpunit: true)
     ->withRules([
         SafeDeclareStrictTypesRector::class,
+        \Rector\CodeQuality\Rector\If_\ArrayExplicitBoolCompareRector::class,
         UseIdenticalOverEqualWithSameTypeRector::class,
         InlineIfToExplicitIfRector::class,
         SimplifyQuoteEscapeRector::class,
