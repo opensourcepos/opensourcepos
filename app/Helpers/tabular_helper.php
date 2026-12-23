@@ -467,7 +467,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
     if (!empty($item->pic_filename)) {
         $ext = pathinfo($item->pic_filename, PATHINFO_EXTENSION);
 
-        $images = $ext == ''
+        $images = $ext === ''
             ? glob("./uploads/item_pics/{$item->pic_filename}.*")
             : glob("./uploads/item_pics/{$item->pic_filename}");
 
