@@ -62,12 +62,7 @@ abstract class Summary_report extends Report
             )'
         );
 
-        // The outer query's alias is not known to this builder, so escaping would add the table prefix to it
-        $firstLineQuery = $this->db->table('sales_items AS first_items')
-            ->selectMin('first_items.line')
-            ->where('first_items.sale_id = payments.sale_id', null, false)
-            ->getCompiledSelect();
-
+        // The first_line subquery is raw because compiling another builder here clears the table aliases that $builder relies on
         $this->db->query(
             'CREATE TEMPORARY TABLE IF NOT EXISTS ' . $this->db->prefixTable('sales_report_payments_temp') .
                 ' (PRIMARY KEY(sale_id), INDEX(sale_id))
@@ -76,7 +71,7 @@ abstract class Summary_report extends Report
                     SUM(CASE WHEN payments.cash_adjustment = 0 THEN payments.payment_amount ELSE 0 END) AS sale_payment_amount,
                     SUM(CASE WHEN payments.cash_adjustment = 1 THEN payments.payment_amount ELSE 0 END) AS sale_cash_adjustment,
                     SUM(payments.cash_refund) AS sale_cash_refund,
-                    (' . $firstLineQuery . ') AS first_line,
+                    (SELECT MIN(first_items.line) FROM ' . $this->db->prefixTable('sales_items') . ' AS first_items WHERE first_items.sale_id = payments.sale_id) AS first_line,
                     GROUP_CONCAT(CONCAT(payments.payment_type, " ", (payments.payment_amount - payments.cash_refund)) SEPARATOR ", ") AS payment_type,
                     GROUP_CONCAT(NULLIF(payments.reference_code, "") SEPARATOR ", ") AS reference_code
                 FROM ' . $this->db->prefixTable('sales_payments') . ' AS payments
