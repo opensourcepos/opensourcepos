@@ -375,6 +375,9 @@ class SaleDocument
         return $snapshot;
     }
 
+    /**
+     * @param array<string, mixed> $snapshot
+     */
     private function restoreRegister(array $snapshot): void
     {
         $session = session();

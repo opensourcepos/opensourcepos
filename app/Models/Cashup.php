@@ -77,6 +77,7 @@ class Cashup extends Model
 
     /**
      * Searches cashups
+     * @param array<string, mixed> $filters
      */
     public function search(string $search, array $filters, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'cashup_id', ?string $order = 'asc', ?bool $count_only = false)
     {
@@ -216,6 +217,7 @@ class Cashup extends Model
 
     /**
      * Inserts or updates a cashup
+     * @param array<string, mixed> $cashUpData
      */
     public function save_value(array &$cashUpData, $cashupId = NEW_ENTRY): bool
     {
