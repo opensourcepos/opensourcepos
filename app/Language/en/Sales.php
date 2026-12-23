@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Remove Customer',
     'return'                            => 'Return',
     'rewards'                           => 'Reward Points',
+    'rewards_no_amount_due'             => 'There is no amount due to pay with reward points.',
     'rewards_package'                   => 'Rewards',
     'rewards_remaining_balance'         => 'Reward Points remaining value is ',
     'sale'                              => 'Sale',

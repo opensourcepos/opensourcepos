@@ -808,6 +808,35 @@ final class SalesControllerTest extends CIUnitTestCase
         return (float) $row->value;
     }
 
+    protected function createCustomerWithRewardsPackage(int $points, int $packageId = 2): int
+    {
+        $db = Database::connect();
+
+        $db->table('people')->insert([
+            'first_name'   => 'Rewards',
+            'last_name'    => 'Customer',
+            'phone_number' => '555-0300',
+            'email'        => 'rewards-' . uniqid() . '@test.com',
+            'address_1'    => '',
+            'address_2'    => '',
+            'city'         => '',
+            'state'        => '',
+            'zip'          => '',
+            'country'      => '',
+            'comments'     => '',
+        ]);
+        $personId = (int) $db->insertID();
+
+        $db->table('customers')->insert([
+            'person_id'   => $personId,
+            'employee_id' => 1,
+            'package_id'  => $packageId,
+            'points'      => $points,
+        ]);
+
+        return $personId;
+    }
+
     public function testCashierCannotForgeGiftcardPaymentTypeWithNegativeAmount(): void
     {
         $cashierId = $this->createCashierEmployee();
@@ -911,6 +940,36 @@ final class SalesControllerTest extends CIUnitTestCase
         $payments = Services::session()->get('sales_payments');
         $this->assertNotEmpty($payments);
         $this->assertArrayHasKey(lang('Sales.cash'), $payments);
+    }
+
+    public function testPostAddPaymentRejectsRewardsWhenAmountDueIsZeroOrNegative(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $customerId = $this->createCustomerWithRewardsPackage(100);
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_customer' => $customerId]));
+        $this->seedCartLine(1, '20.00', $itemId);
+
+        $this->post('/sales/addPayment', [
+            'payment_type'    => lang('Sales.cash'),
+            'amount_tendered' => '1020.00',
+        ]);
+
+        $this->withSession(array_merge($this->session, [
+            'sales_payments' => Services::session()->get('sales_payments'),
+        ]));
+
+        $response = $this->post('/sales/addPayment', [
+            'payment_type'    => lang('Sales.rewards'),
+            'amount_tendered' => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.rewards_no_amount_due'));
+
+        $payments = Services::session()->get('sales_payments');
+        $this->assertArrayNotHasKey(lang('Sales.rewards'), (array) $payments);
     }
 
     public function testPostAddPayment_RejectsRepeatedSubmission(): void
