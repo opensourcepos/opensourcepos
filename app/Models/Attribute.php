@@ -314,6 +314,9 @@ class Attribute extends Model
         return $attribute_values;
     }
 
+    /**
+     * @param mixed[][] $results
+     */
     private function to_array(array $results, string $key, string $value = ''): array
     {
         return array_column(array_map(fn (array $result): array => [$result[$key], empty($value) ? $result : $result[$value]], $results), 1, 0);
