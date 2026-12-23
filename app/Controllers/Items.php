@@ -24,7 +24,7 @@ use Config\Services;
 use Exception;
 use ReflectionException;
 
-require_once('Secure_Controller.php');
+require_once(__DIR__ . '/Secure_Controller.php');
 
 class Items extends Secure_Controller
 {
