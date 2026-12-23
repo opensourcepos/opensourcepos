@@ -47,14 +47,14 @@ class Sale extends Model
 
         $decimals = totals_decimals();
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
-        $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
+        $cashAdjustment = 'IFNULL(MAX(payments.sale_cash_adjustment), 0)';
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
             . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
             . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
 
         $sale_total = $config['tax_included']
-            ? "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}"
-            : "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
+            ? "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}"
+            : "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
 
         $sql = 'sales.sale_id AS sale_id,
                 MAX(DATE(sales.sale_time)) AS sale_date,
@@ -142,10 +142,10 @@ class Sale extends Model
         $tax = 'IFNULL(SUM(`sales_items_taxes`.`tax`), 0)';
         $sales_tax = 'IFNULL(SUM(`sales_items_taxes`.`sales_tax`), 0)';
         $internal_tax = 'IFNULL(SUM(`sales_items_taxes`.`internal_tax`), 0)';
-        $cash_adjustment = 'IFNULL(SUM(`payments`.`sale_cash_adjustment`), 0)';
+        $cashAdjustment = 'IFNULL(MAX(`payments`.`sale_cash_adjustment`), 0)';
 
         $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax}";
-        $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
+        $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
 
         $this->create_temp_table_sales_items_taxes_data($where);
 
@@ -1124,14 +1124,15 @@ class Sale extends Model
         $tax = 'IFNULL(SUM(sales_items_taxes.tax), 0)';
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
         $internal_tax = 'IFNULL(SUM(sales_items_taxes.internal_tax), 0)';
-        $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
+        // The payments row repeats on every line of the sale, so only the first line carries the adjustment
+        $cashAdjustment = 'IFNULL(SUM(CASE WHEN sales_items.line = payments.first_line THEN payments.sale_cash_adjustment ELSE 0 END), 0)';
 
         if ($config['tax_included']) {
-            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}";
+            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}";
             $sale_subtotal = "{$sale_total} - {$internal_tax}";
         } else {
-            $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax} + {$cash_adjustment}";
-            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
+            $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax} + {$cashAdjustment}";
+            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
         }
 
         // Create a temporary table to contain all the sum of taxes per sale item
@@ -1163,6 +1164,7 @@ class Sale extends Model
                     SUM(CASE WHEN payments.cash_adjustment = 0 THEN payments.payment_amount ELSE 0 END) AS sale_payment_amount,
                     SUM(CASE WHEN payments.cash_adjustment = 1 THEN payments.payment_amount ELSE 0 END) AS sale_cash_adjustment,
                     SUM(payments.cash_refund) AS sale_cash_refund,
+                    (SELECT MIN(first_items.line) FROM ' . $this->db->prefixTable('sales_items') . ' AS first_items WHERE first_items.sale_id = payments.sale_id) AS first_line,
                     GROUP_CONCAT(CONCAT(payments.payment_type, " ", (payments.payment_amount - payments.cash_refund)) SEPARATOR ", ") AS payment_type,
                     GROUP_CONCAT(NULLIF(payments.reference_code, "") SEPARATOR ", ") AS reference_code
                 FROM ' . $this->db->prefixTable('sales_payments') . ' AS payments
