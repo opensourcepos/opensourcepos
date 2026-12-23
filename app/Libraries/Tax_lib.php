@@ -119,7 +119,7 @@ class Tax_lib
                             $taxAmount = $this->get_tax_for_amount($taxBasis, $tax['percent'], Rounding_mode::HALF_UP, $taxDecimals);
                         }
 
-                        if ($taxAmount <> 0) {
+                        if ($taxAmount != 0) {
                             $taxGroupSequence++;
                             $this->update_taxes($taxes, $taxType, $tax['name'], $tax['percent'], $taxBasis, $taxAmount, $taxGroupSequence, Rounding_mode::HALF_UP, -1, $tax['name']);
                             $taxGroupSequence += 1;
