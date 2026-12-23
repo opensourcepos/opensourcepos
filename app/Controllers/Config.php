@@ -701,6 +701,9 @@ class Config extends Secure_Controller
         );
     }
 
+    /**
+     * @param int[]|string[] $submittedLocationIds
+     */
     private function deleteRemovedLocations(array $submittedLocationIds): void
     {
         $existingLocations = $this->stock_location->getAll()->getResultArray();

@@ -77,6 +77,9 @@ final class CI3SecretConverterTest extends CIUnitTestCase
         );
     }
 
+    /**
+     * @param array<string, string> $values
+     */
     private function fake(array $values, bool $saveSucceeds = true): Appconfig
     {
         return new class($values, $saveSucceeds) extends Appconfig {

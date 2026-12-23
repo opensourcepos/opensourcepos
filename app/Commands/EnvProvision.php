@@ -121,6 +121,9 @@ class EnvProvision extends BaseCommand
         }
     }
 
+    /**
+     * @param array<string, string> $plain
+     */
     private function anyNonEmpty(array $plain): bool
     {
         foreach ($plain as $value) {
