@@ -51,6 +51,9 @@ class Barcode_lib
         'PHARMA2T' => 'Pharma Code Two Tracks',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     public function get_list_barcodes(): array
     {
         return $this->supported_barcodes;
