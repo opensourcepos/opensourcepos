@@ -14,7 +14,7 @@ use Picqer\Barcode\BarcodeGeneratorSVG;
 class Barcode_lib
 {
     /**
-     * @var array Values from Picqer\Barcode\BarcodeGenerator class. If that class changes, this array will need to be updated.
+     * @var array<string, string> Values from Picqer\Barcode\BarcodeGenerator class. If that class changes, this array will need to be updated.
      */
     private array $supported_barcodes = [
         'C32'      => 'Code 32',
