@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
 use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
+use Rector\CodeQuality\Rector\If_\ArrayExplicitBoolCompareRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\Config\RectorConfig;
@@ -77,4 +78,6 @@ return RectorConfig::configure()
         ReturnTypeFromStrictConstantReturnRector::class => [
             __DIR__ . '/app/Controllers/Secure_Controller.php',
         ],
+        // handled in own pull-request
+        ArrayExplicitBoolCompareRector::class,
     ]);
