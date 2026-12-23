@@ -30,7 +30,7 @@
 <script type="text/javascript">
     // Validation and Submit Handling
     $(document).ready(function() {
-        let tax_jurisdictions_count = <?= sizeof($tax_jurisdictions) ?>;
+        let tax_jurisdictions_count = <?= count($tax_jurisdictions) ?>;
         if (tax_jurisdictions_count == 0) {
             tax_jurisdictions_count = 1;
         }

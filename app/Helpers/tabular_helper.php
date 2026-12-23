@@ -471,7 +471,7 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
             ? glob("./uploads/item_pics/{$item->pic_filename}.*")
             : glob("./uploads/item_pics/{$item->pic_filename}");
 
-        if (sizeof($images) > 0) {
+        if (count($images) > 0) {
             $imagePath = ltrim($images[0], './');
             $image .= '<a class="rollover" href="' . base_url(implode('/', array_map(rawurlencode(...), explode('/', $imagePath)))) . '"><img alt="Image thumbnail" src="' . site_url('items/PicThumb/' . rawurlencode(pathinfo($images[0], PATHINFO_BASENAME))) . '"></a>';
         }
@@ -638,7 +638,7 @@ function expand_attribute_values(array $definitionNames, array $row): array
     $indexedValues = [];
     foreach ($values as $attributeValue) {
         $explodedValue = explode('_', $attributeValue);
-        if (sizeof($explodedValue) > 1) {
+        if (count($explodedValue) > 1) {
             $indexedValues[$explodedValue[0]] = $explodedValue[1];
         }
     }

@@ -278,11 +278,11 @@ class Items extends Secure_Controller
         $images = glob("./uploads/item_pics/{$picFilename}");
         $basePath = './uploads/item_pics/' . pathinfo($picFilename, PATHINFO_FILENAME);
 
-        if (sizeof($images) > 0) {
+        if (count($images) > 0) {
             $imagePath = $images[0];
             $thumbPath = $basePath . "_thumb.{$fileExtension}";
 
-            if (sizeof($images) < 2 && !file_exists($thumbPath)) {
+            if (count($images) < 2 && !file_exists($thumbPath)) {
                 $image = Services::image('gd2');
                 $image->withFile($imagePath)
                     ->resize(52, 32, true, 'height')
@@ -494,7 +494,7 @@ class Items extends Secure_Controller
             } else {
                 $images = glob("./uploads/item_pics/{$item_info->pic_filename}");
             }
-            $data['image_path']    = sizeof($images) > 0 ? base_url(implode('/', array_map(rawurlencode(...), explode('/', ltrim($images[0], './'))))) : '';
+            $data['image_path']    = count($images) > 0 ? base_url(implode('/', array_map(rawurlencode(...), explode('/', ltrim($images[0], './'))))) : '';
         } else {
             $data['image_path']    = '';
         }
@@ -1605,7 +1605,7 @@ class Items extends Secure_Controller
             $ext = pathinfo($item->pic_filename, PATHINFO_EXTENSION);
             if (empty($ext)) {
                 $images = glob(FCPATH . "uploads/item_pics/{$item->pic_filename}.*");
-                if (sizeof($images) > 0) {
+                if (count($images) > 0) {
                     $new_pic_filename = pathinfo($images[0], PATHINFO_BASENAME);
                     $item_data = ['pic_filename' => $new_pic_filename];
                     $this->item->save_value($item_data, $item->item_id);
