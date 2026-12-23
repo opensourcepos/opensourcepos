@@ -153,6 +153,9 @@ class Cashups extends Secure_Controller
         ));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildReportDateRangeInputs(object $cashUpsInfo): array
     {
         // If it's date mode only and not date & time, truncate the open and end date to date only
@@ -201,6 +204,9 @@ class Cashups extends Secure_Controller
         }
     }
 
+    /**
+     * @param array<string, mixed> $inputs
+     */
     private function subtractCashExpenses(object $cashUpsInfo, array $inputs): void
     {
         // Lookup expenses paid in cash
@@ -245,6 +251,9 @@ class Cashups extends Secure_Controller
         return date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $rawDate);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function buildCashupSaveData(CashupAmounts $amounts, \DateTime $openDate, \DateTime $closeDate): array
     {
         $loggedInEmployee = $this->employee->get_logged_in_employee_info();
@@ -267,6 +276,9 @@ class Cashups extends Secure_Controller
         ];
     }
 
+    /**
+     * @param array<string, mixed> $cashUpData
+     */
     private function buildSaveResponse(bool $wasSaved, int $cashupId, array $cashUpData): ResponseInterface
     {
         if (!$wasSaved) { // Failure

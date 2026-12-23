@@ -53,6 +53,9 @@ class OSPOS extends BaseConfig
         }
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getDefaultSettings(): array
     {
         return [

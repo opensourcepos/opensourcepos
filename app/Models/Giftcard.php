@@ -133,6 +133,7 @@ class Giftcard extends Model
 
     /**
      * Inserts or updates a giftcard
+     * @param array<string, mixed> $giftcardData
      */
     public function save_value(array &$giftcardData, int $giftcardId = NEW_ENTRY): bool
     {

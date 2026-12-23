@@ -101,6 +101,7 @@ class Expense_category extends Model
 
     /**
      * Inserts or updates an expense_category
+     * @param array<string, mixed> $expense_category_data
      */
     public function save_value(array &$expense_category_data, int $expense_category_id = NEW_ENTRY): bool
     {

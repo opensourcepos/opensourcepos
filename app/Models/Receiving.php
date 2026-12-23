@@ -268,6 +268,7 @@ class Receiving extends Model
 
     /**
      * Create a temp table that allows us to do easy report/receiving queries
+     * @param array<string, mixed> $inputs
      */
     public function create_temp_table(array $inputs): void
     {

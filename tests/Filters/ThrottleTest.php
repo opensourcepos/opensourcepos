@@ -12,6 +12,9 @@ use Config\Services;
 final class ThrottleTest extends CIUnitTestCase
 {
     private Throttle $filter;
+    /**
+     * @var string[]
+     */
     private array $usedKeys = [];
 
     protected function setUp(): void
@@ -224,6 +227,9 @@ final class ThrottleTest extends CIUnitTestCase
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function captureEnv(string $key): array
     {
         return [
@@ -242,6 +248,9 @@ final class ThrottleTest extends CIUnitTestCase
         $_SERVER[$key] = $value;
     }
 
+    /**
+     * @param array<string, mixed> $prev
+     */
     private function restoreEnv(string $key, array $prev): void
     {
         if ($prev['putenv'] === false) {

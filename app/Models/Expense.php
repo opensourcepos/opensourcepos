@@ -84,6 +84,7 @@ class Expense extends Model
 
     /**
      * Searches expenses
+     * @param array<string, mixed> $filters
      */
     public function search(string $search, array $filters, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'expense_id', ?string $order = 'asc', ?bool $count_only = false): false|string|ResultInterface
     {
@@ -243,6 +244,7 @@ class Expense extends Model
 
     /**
      * Inserts or updates an expense
+     * @param array<string, mixed> $expense_data
      */
     public function save_value(array &$expense_data, int $expense_id = NEW_ENTRY): bool
     {
@@ -282,6 +284,7 @@ class Expense extends Model
 
     /**
      * Gets the payment summary for the expenses (expenses/manage) view
+     * @param array<string, mixed> $filters
      */
     public function get_payments_summary(string $search, array $filters): array
     {

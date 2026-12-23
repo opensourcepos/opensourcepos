@@ -447,6 +447,9 @@ class Receivings extends Secure_Controller
         return $view;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function _reload(array $data = []): string
     {
         $data['cart'] = $this->receiving_lib->get_cart();

@@ -121,6 +121,8 @@ class Employee extends Person
 
     /**
      * Inserts or updates an employee
+     * @param array<string, mixed> $person_data
+     * @param array<string, mixed> $employee_data
      */
     public function save_employee(array &$person_data, array &$employee_data, array &$grants_data, int $employee_id = NEW_ENTRY): bool
     {

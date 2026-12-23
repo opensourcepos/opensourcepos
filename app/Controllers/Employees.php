@@ -247,6 +247,7 @@ class Employees extends Persons
     /**
      * Determines whether the submitted grants differ from the employee's current grants,
      * limited to the permissions the current user has authority over when not an admin.
+     * @param array<int, array<string, mixed>> $grantsArray
      */
     private function hasGrantsChanged(int $employeeId, bool $isAdmin, object $currentUser, array $grantsArray): bool
     {

@@ -155,6 +155,7 @@ class Item_kit extends Model
 
     /**
      * Inserts or updates an item kit
+     * @param array<string, mixed> $item_kit_data
      */
     public function save_value(array &$item_kit_data, int $item_kit_id = NEW_ENTRY): bool
     {

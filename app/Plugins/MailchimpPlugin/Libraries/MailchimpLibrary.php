@@ -16,8 +16,14 @@ use stdClass;
 class MailchimpLibrary
 {
     private readonly MailchimpConnector $connector;
+    /**
+     * @var array<string, mixed>
+     */
     private readonly array $settings;
 
+    /**
+     * @param array<string, mixed> $settings
+     */
     public function __construct(array $settings = [])
     {
         $apiKey = $settings['api_key'] ?? '';
@@ -229,6 +235,10 @@ class MailchimpLibrary
         }
     }
 
+    /**
+     * @param array<string, mixed> $personData
+     * @param array<string, mixed> $customerData
+     */
     private function subscribeCustomer(array $personData, array $customerData, string $subscriptionStatus, bool $vip = false): bool
     {
         if (!$this->isConfigured()) {

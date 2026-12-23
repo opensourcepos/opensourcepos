@@ -201,6 +201,9 @@ class Migration_TaxAmount extends Migration
         return $rounded_total;
     }
 
+    /**
+     * @param array<string, mixed> $sales_taxes
+     */
     public function update_sales_taxes(array &$sales_taxes, int $tax_type, string $tax_group, float $tax_rate, string $tax_basis, string $item_tax_amount, int $tax_group_sequence, int $rounding_code, int $sale_id, string $name = '', string $tax_code = ''): void
     {
         $tax_group_index = $this->clean('X' . $tax_group);

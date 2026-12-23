@@ -161,6 +161,7 @@ class Tax extends Model
 
     /**
      * Inserts or updates a tax_rates entry
+     * @param array<string, mixed> $tax_rate_data
      */
     public function save_value(array &$tax_rate_data, int $tax_rate_id = NEW_ENTRY): bool
     {

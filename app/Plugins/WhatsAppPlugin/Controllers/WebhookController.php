@@ -101,6 +101,7 @@ class WebhookController extends BaseController
 
     /**
      * Walks the webhook payload storing inbound messages and status updates.
+     * @param array<string, mixed> $payload
      */
     private function process(array $payload): void
     {
@@ -156,6 +157,9 @@ class WebhookController extends BaseController
         ]);
     }
 
+    /**
+     * @param array<string, mixed> $message
+     */
     private function extractInboundBody(array $message, string $type): string
     {
         return match ($type) {

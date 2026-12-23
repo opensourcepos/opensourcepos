@@ -14,7 +14,7 @@ use Picqer\Barcode\BarcodeGeneratorSVG;
 class Barcode_lib
 {
     /**
-     * @var array Values from Picqer\Barcode\BarcodeGenerator class. If that class changes, this array will need to be updated.
+     * @var array<string, string> Values from Picqer\Barcode\BarcodeGenerator class. If that class changes, this array will need to be updated.
      */
     private array $supported_barcodes = [
         'C32'      => 'Code 32',
@@ -51,6 +51,9 @@ class Barcode_lib
         'PHARMA2T' => 'Pharma Code Two Tracks',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     public function get_list_barcodes(): array
     {
         return $this->supported_barcodes;
@@ -82,8 +85,8 @@ class Barcode_lib
     /**
      * Returns the value to be used in the barcode.
      *
-     * @param array $item Contains item data
-     * @param array $barcodeConfig Contains barcode configuration
+     * @param array<string, mixed> $item Contains item data
+     * @param array<string, mixed> $barcodeConfig Contains barcode configuration
      * @return string Barcode value
      */
     private function get_barcode_value(array $item, array $barcodeConfig): string
@@ -93,6 +96,10 @@ class Barcode_lib
             : $item['item_id'];
     }
 
+    /**
+     * @param array<string, mixed> $barcodeConfig
+     * @param array<string, mixed> $item
+     */
     private function generate_barcode(array $item, array $barcodeConfig): string
     {
         try {
@@ -121,6 +128,8 @@ class Barcode_lib
 
     /**
      * Displays the barcode.  Called in a View.
+     * @param array<string, mixed> $item
+     * @param array<string, mixed> $barcodeConfig
      */
     public function display_barcode(array $item, array $barcodeConfig): string
     {
@@ -139,6 +148,10 @@ class Barcode_lib
         return 'Item number or Item ID not found in the item array.';
     }
 
+    /**
+     * @param array<string, mixed> $item
+     * @param array<string, mixed> $barcodeConfig
+     */
     private function manageDisplayLayout(string $layoutType, array $item, array $barcodeConfig): string
     {
         $result = '';

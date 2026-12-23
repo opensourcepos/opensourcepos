@@ -66,6 +66,9 @@ final class WhatsAppControllerTest extends PluginTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param string[] $permissionIds
+     */
     private function employeeWithGrants(array $permissionIds): int
     {
         $grants = array_map(
@@ -99,6 +102,9 @@ final class WhatsAppControllerTest extends PluginTestCase
         return $controller;
     }
 
+    /**
+     * @param array<string, string> $post
+     */
     private function postRequest(array $post): IncomingRequest
     {
         $config  = config(App::class);
@@ -156,6 +162,9 @@ final class WhatsAppControllerTest extends PluginTestCase
         $this->fail('No media upload was made.');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function decode(ResponseInterface $response): array
     {
         return json_decode($response->getBody(), true);

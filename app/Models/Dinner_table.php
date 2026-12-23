@@ -28,6 +28,9 @@ class Dinner_table extends Model
         return $builder->get()->getNumRows() >= 1;
     }
 
+    /**
+     * @param array<string, mixed> $table_data
+     */
     public function save_value(array $table_data, int $dinner_table_id): bool
     {
         $table_data_to_save = ['name' => $table_data['name'], 'deleted' => 0];

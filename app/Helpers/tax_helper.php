@@ -23,6 +23,7 @@ function get_tax_code_table_headers(): string
 
 /**
  * Get the html data row for the tax
+ * @return array<string, mixed>
  */
 function get_tax_code_data_row($tax_code_row): array
 {
@@ -62,6 +63,7 @@ function get_tax_categories_table_headers(): string
 
 /**
  * Get the html data row for the tax
+ * @return array<string, mixed>
  */
 function get_tax_categories_data_row($tax_categories_row): array
 {
@@ -100,6 +102,7 @@ function get_tax_jurisdictions_table_headers(): string
 
 /**
  * Get the html data row for the tax
+ * @return array<string, mixed>
  */
 function get_tax_jurisdictions_data_row($tax_jurisdiction_row): array
 {
@@ -140,6 +143,7 @@ function get_tax_rates_manage_table_headers(): string
 
 /**
  * Get the html data row for the tax
+ * @return array<string, mixed>
  */
 function get_tax_rates_data_row($tax_rates_row): array
 {
