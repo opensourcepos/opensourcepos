@@ -100,6 +100,9 @@ final class WebhookControllerTest extends PluginTestCase
         return ['entry' => [['changes' => [['value' => ['messages' => [$message]]]]]]];
     }
 
+    /**
+     * @return array<string, array<string, string>|string>
+     */
     private function textMessage(string $id = 'wamid.in1', string $body = 'Hello'): array
     {
         return ['from' => '15550001111', 'id' => $id, 'timestamp' => '1700000000', 'type' => 'text', 'text' => ['body' => $body]];
