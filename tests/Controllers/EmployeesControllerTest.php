@@ -348,12 +348,12 @@ final class EmployeesControllerTest extends CIUnitTestCase
         
         $granted = [];
         foreach ($permissionsRequested as $perm) {
-            if (in_array($perm, $userPermissions)) {
+            if (in_array($perm, $userPermissions, true)) {
                 $granted[] = $perm;
             }
         }
         
-        $this->assertEquals(['customers', 'sales'], $granted);
+        $this->assertSame(['customers', 'sales'], $granted);
     }
 
     public function testAdminCanGrantAnyPermission(): void
