@@ -37,6 +37,7 @@ class WhatsAppMessage extends Model
      * @return int The inserted message_id, or 0 on failure.
      *
      * @throws ReflectionException
+     * @param array<string, mixed> $data
      */
     public function storeWhatsAppMessage(array $data): int
     {

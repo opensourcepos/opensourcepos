@@ -207,6 +207,8 @@ class Customer extends Person
 
     /**
      * Inserts or updates a customer
+     * @param array<string, mixed> $personData
+     * @param array<string, mixed> $customerData
      */
     public function saveCustomer(array &$personData, array &$customerData, int $customerId = NEW_ENTRY): bool
     {

@@ -21,6 +21,7 @@ class Rewards extends Model
 
     /**
      * Inserts or updates a rewards
+     * @param array<string, mixed> $rewardsData
      */
     public function save_value(array &$rewardsData, bool $rewardsId = false): bool
     {

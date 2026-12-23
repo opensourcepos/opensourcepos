@@ -310,7 +310,7 @@ final class HomeTest extends CIUnitTestCase
     /**
      * Create a non-admin employee for testing
      *
-     * @param array $overrides Optional overrides for username, email, password, etc.
+     * @param array<string, mixed> $overrides Optional overrides for username, email, password, etc.
      * @return int The person_id of the created employee
      */
     protected function createNonAdminEmployee(array $overrides = []): int

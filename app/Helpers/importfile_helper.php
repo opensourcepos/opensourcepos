@@ -21,6 +21,9 @@ function generateStockLocationHeaders(array $locations): string
     return $locationHeaders;
 }
 
+/**
+ * @param array<int, mixed> $attributeNames
+ */
 function generateAttributeHeaders(array $attributeNames): string
 {
     $attributeHeaders = '';

@@ -104,6 +104,7 @@ class Tax_jurisdiction extends Model
 
     /**
      *  Inserts or updates a row
+     *  @param array<string, mixed> $jurisdiction_data
      */
     public function save_value(array &$jurisdiction_data, int $jurisdiction_id = NEW_ENTRY): bool
     {

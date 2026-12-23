@@ -100,6 +100,7 @@ class Tax_category extends Model
 
     /**
      *  Inserts or updates a row
+     *  @param array<string, mixed> $tax_category_data
      */
     public function save_value(array &$tax_category_data, int $tax_category_id = NEW_ENTRY): bool
     {

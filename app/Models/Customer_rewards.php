@@ -28,6 +28,9 @@ class Customer_rewards extends Model
         return $builder->get()->getNumRows() >= 1;
     }
 
+    /**
+     * @param array<string, mixed> $package_data
+     */
     public function save_value(array $package_data, int $package_id): bool
     {
         $package_data_to_save = [

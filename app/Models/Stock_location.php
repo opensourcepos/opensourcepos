@@ -213,6 +213,9 @@ class Stock_location extends Model
         return $builder->get()->getRow()->location_name;
     }
 
+    /**
+     * @param array<string, mixed> $locationData
+     */
     public function saveValue(array &$locationData, int $locationId): bool
     {
         $locationName = $locationData['location_name'];
