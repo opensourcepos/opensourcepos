@@ -221,7 +221,7 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
 
     $deletedConstraints = array_values($deletedConstraints);
 
-    if ($deletedConstraints) {
+    if ($deletedConstraints !== []) {
         $forge = Database::forge();
         foreach ($deletedConstraints as $foreignKey) {
             $forge->dropForeignKey($foreignKey['tableName'], $foreignKey['constraintName']);
