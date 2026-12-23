@@ -1,15 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Controllers;
 
+use App\Models\Customer;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
-use App\Models\Customer;
-use App\Models\Employee;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class CustomersCsvImportTest extends CIUnitTestCase
+final class CustomersCsvImportTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -20,8 +21,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
     protected $refresh = false;
     protected $namespace = 'App';
 
-    protected Customer $customer;
-    protected Employee $employee;
+    private Customer $customer;
 
     protected function setUp(): void
     {
@@ -36,14 +36,8 @@ class CustomersCsvImportTest extends CIUnitTestCase
         $this->db->resetTransStatus();
 
         $this->customer = model(Customer::class);
-        $this->employee = model(Employee::class);
 
         helper('test');
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
     }
 
     protected function loginAsEmployee(): void
@@ -88,7 +82,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
 
         $csvContent = [
             ['First Name', 'Last Name', 'Gender', 'Consent', 'Email', 'Phone', 'Address 1', 'Address 2', 'City', 'State', 'Zip', 'Country', 'Comments', 'Company', 'Account Number', 'Discount', 'Discount Type', 'Taxable'],
-            ['John', 'Doe', '1', '1', 'john.doe@example.com', '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', '']
+            ['John', 'Doe', '1', '1', 'john.doe@example.com', '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', ''],
         ];
 
         $tempFile = $this->createCsvFile($csvContent);
@@ -98,7 +92,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
             'type' => 'text/csv',
             'tmp_name' => $tempFile,
             'error' => UPLOAD_ERR_OK,
-            'size' => filesize($tempFile)
+            'size' => filesize($tempFile),
         ];
 
         $result = $this->post('/customers/importCsvFile');
@@ -119,7 +113,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
 
         $csvContent = [
             ['First Name', 'Last Name', 'Gender', 'Consent', 'Email', 'Phone', 'Address 1', 'Address 2', 'City', 'State', 'Zip', 'Country', 'Comments', 'Company', 'Account Number', 'Discount', 'Discount Type', 'Taxable'],
-            ['John', 'Doe', '1', '1', 'not-an-email', '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', '']
+            ['John', 'Doe', '1', '1', 'not-an-email', '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', ''],
         ];
 
         $tempFile = $this->createCsvFile($csvContent);
@@ -129,7 +123,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
             'type' => 'text/csv',
             'tmp_name' => $tempFile,
             'error' => UPLOAD_ERR_OK,
-            'size' => filesize($tempFile)
+            'size' => filesize($tempFile),
         ];
 
         $result = $this->post('/customers/importCsvFile');
@@ -138,8 +132,8 @@ class CustomersCsvImportTest extends CIUnitTestCase
         
         $resultBody = json_decode($result->getJSON(), true);
         $this->assertFalse($resultBody['success'], 'Import should fail for invalid email');
-        $this->assertStringContainsString('Row 1', $resultBody['message'], 'Error message should reference failing row');
-        $this->assertStringContainsString('Invalid email format', $resultBody['message'], 'Error message should mention email validation');
+        $this->assertStringContainsString('Row 1', (string) $resultBody['message'], 'Error message should reference failing row');
+        $this->assertStringContainsString('Invalid email format', (string) $resultBody['message'], 'Error message should mention email validation');
 
         $importedCustomer = $this->findCustomerByEmail('not-an-email');
         $this->assertNull($importedCustomer, 'Customer with invalid email should not be imported');
@@ -155,7 +149,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
 
         $csvContent = [
             ['First Name', 'Last Name', 'Gender', 'Consent', 'Email', 'Phone', 'Address 1', 'Address 2', 'City', 'State', 'Zip', 'Country', 'Comments', 'Company', 'Account Number', 'Discount', 'Discount Type', 'Taxable'],
-            ['John', 'Doe', '1', '1', $maliciousEmail, '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', '']
+            ['John', 'Doe', '1', '1', $maliciousEmail, '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', ''],
         ];
 
         $tempFile = $this->createCsvFile($csvContent);
@@ -165,7 +159,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
             'type' => 'text/csv',
             'tmp_name' => $tempFile,
             'error' => UPLOAD_ERR_OK,
-            'size' => filesize($tempFile)
+            'size' => filesize($tempFile),
         ];
 
         $result = $this->post('/customers/importCsvFile');
@@ -175,8 +169,8 @@ class CustomersCsvImportTest extends CIUnitTestCase
         $importedCustomer = $this->findCustomersByEmailLike('example.com');
         
         $this->assertNotNull($importedCustomer, 'Customer should be imported after sanitization');
-        $this->assertStringNotContainsString('<script>', $importedCustomer['email'], 'Script tags should be removed');
-        $this->assertStringNotContainsString('</script>', $importedCustomer['email'], 'Script tags should be removed');
+        $this->assertStringNotContainsString('<script>', (string) $importedCustomer['email'], 'Script tags should be removed');
+        $this->assertStringNotContainsString('</script>', (string) $importedCustomer['email'], 'Script tags should be removed');
 
         unlink($tempFile);
     }
@@ -189,7 +183,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
             ['First Name', 'Last Name', 'Gender', 'Consent', 'Email', 'Phone', 'Address 1', 'Address 2', 'City', 'State', 'Zip', 'Country', 'Comments', 'Company', 'Account Number', 'Discount', 'Discount Type', 'Taxable'],
             ['Valid', 'User', '1', '1', 'valid@example.com', '555-1111', '123 Main St', '', 'City1', 'ST', '12345', 'US', '', '', '', '', '', ''],
             ['Invalid', 'User', '1', '1', 'invalid-email', '555-2222', '456 Oak Ave', '', 'City2', 'ST', '23456', 'US', '', '', '', '', '', ''],
-            ['Another', 'Valid', '1', '1', 'another@example.com', '555-3333', '789 Pine Rd', '', 'City3', 'ST', '34567', 'US', '', '', '', '', '', '']
+            ['Another', 'Valid', '1', '1', 'another@example.com', '555-3333', '789 Pine Rd', '', 'City3', 'ST', '34567', 'US', '', '', '', '', '', ''],
         ];
 
         $tempFile = $this->createCsvFile($csvContent);
@@ -199,7 +193,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
             'type' => 'text/csv',
             'tmp_name' => $tempFile,
             'error' => UPLOAD_ERR_OK,
-            'size' => filesize($tempFile)
+            'size' => filesize($tempFile),
         ];
 
         $result = $this->post('/customers/importCsvFile');
@@ -225,7 +219,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
         $emailWithSpecialChars = 'test"user@example.com';
         $csvContent = [
             ['First Name', 'Last Name', 'Gender', 'Consent', 'Email', 'Phone', 'Address 1', 'Address 2', 'City', 'State', 'Zip', 'Country', 'Comments', 'Company', 'Account Number', 'Discount', 'Discount Type', 'Taxable'],
-            ['Test', 'User', '1', '1', $emailWithSpecialChars, '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', '']
+            ['Test', 'User', '1', '1', $emailWithSpecialChars, '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', ''],
         ];
 
         $tempFile = $this->createCsvFile($csvContent);
@@ -235,7 +229,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
             'type' => 'text/csv',
             'tmp_name' => $tempFile,
             'error' => UPLOAD_ERR_OK,
-            'size' => filesize($tempFile)
+            'size' => filesize($tempFile),
         ];
 
         $result = $this->post('/customers/importCsvFile');
@@ -245,7 +239,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
         $importedCustomer = $this->findCustomersByEmailLike('example.com');
         
         $this->assertNotNull($importedCustomer, 'Sanitized email should be imported');
-        $this->assertStringNotContainsString('"', $importedCustomer['email'], 'Quote characters should be sanitized');
+        $this->assertStringNotContainsString('"', (string) $importedCustomer['email'], 'Quote characters should be sanitized');
 
         unlink($tempFile);
     }
@@ -257,7 +251,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
         // Empty email should be allowed - customers may not have email addresses
         $csvContent = [
             ['First Name', 'Last Name', 'Gender', 'Consent', 'Email', 'Phone', 'Address 1', 'Address 2', 'City', 'State', 'Zip', 'Country', 'Comments', 'Company', 'Account Number', 'Discount', 'Discount Type', 'Taxable'],
-            ['Empty', 'Mail', '1', '1', '', '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', '']
+            ['Empty', 'Mail', '1', '1', '', '555-1234', '123 Main St', '', 'Springfield', 'IL', '62701', 'US', '', '', '', '', '', ''],
         ];
 
         $tempFile = $this->createCsvFile($csvContent);
@@ -267,7 +261,7 @@ class CustomersCsvImportTest extends CIUnitTestCase
             'type' => 'text/csv',
             'tmp_name' => $tempFile,
             'error' => UPLOAD_ERR_OK,
-            'size' => filesize($tempFile)
+            'size' => filesize($tempFile),
         ];
 
         $result = $this->post('/customers/importCsvFile');

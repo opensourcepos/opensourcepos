@@ -93,3 +93,4 @@ auth.json
 /.php-cs-fixer.cache
 /build
 /.claude
+/CLAUDE.md

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'encryption_key_not_provisioned'   => '',
     'no_permission_module'             => 'ഈ പേരിലുള്ള മൊഡ്യൂൾ ആക്‌സസ് ചെയ്യാൻ നിങ്ങൾക്ക് അനുമതിയില്ല',

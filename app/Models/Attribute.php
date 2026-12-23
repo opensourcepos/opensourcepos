@@ -2,16 +2,13 @@
 
 namespace App\Models;
 
-use CodeIgniter\Database\BaseResult;
-use CodeIgniter\Database\Query;
+use CodeIgniter\Database\RawSql;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
-use CodeIgniter\Database\RawSql;
 use Config\OSPOS;
 use DateTime;
-use InvalidArgumentException;
-use stdClass;
 use ReflectionClass;
+use stdClass;
 
 /**
  * Attribute class
@@ -35,7 +32,7 @@ class Attribute extends Model
         'receiving_id',
         'attribute_value',
         'attribute_date',
-        'attribute_decimal'
+        'attribute_decimal',
     ];
 
     public const SHOW_IN_ITEMS = 1;
@@ -58,12 +55,9 @@ class Attribute extends Model
         return $builder->delete();
     }
 
-    /**
-     * @return array
-     */
     public static function getDefinitionFlags(): array
     {
-        $class = new ReflectionClass(__CLASS__);
+        $class = new ReflectionClass(self::class);
 
         return array_flip($class->getConstants());
     }
@@ -77,7 +71,7 @@ class Attribute extends Model
         $builder->where('definition_id', $definitionId);
         $builder->where('deleted', $deleted);
 
-        return ($builder->get()->getNumRows() === 1);
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
@@ -91,14 +85,14 @@ class Attribute extends Model
     {
         $builder = $this->db->table('attribute_links');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
 
         if ($definitionId) {
             $builder->where('definition_id', $definitionId);
         } else {
             $builder->where('definition_id IS NOT NULL');
-            $builder->where('attribute_id', null);
+            $builder->where('attribute_id');
         }
         $results = $builder->countAllResults();
         return $results > 0;
@@ -131,7 +125,7 @@ class Attribute extends Model
 
         $builder = $this->db->table('attribute_values');
         $builder->select('attribute_id');
-        $builder->where("attribute_$dataType", $attributeValue);
+        $builder->where("attribute_{$dataType}", $attributeValue);
         $query = $builder->get();
 
         return $query->getNumRows() > 0
@@ -153,17 +147,16 @@ class Attribute extends Model
 
         if ($query->getNumRows() === 1) {
             return $query->getRow();
-        } else {
-            // Get empty base parent object, as $itemId is NOT an item
-            $item_obj = new stdClass();
-
-            // Get all the fields from attribute_definitions table
-            foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
-                $item_obj->$field = '';
-            }
-
-            return $item_obj;
         }
+        // Get empty base parent object, as $itemId is NOT an item
+        $item_obj = new stdClass();
+
+        // Get all the fields from attribute_definitions table
+        foreach ($this->db->getFieldNames('attribute_definitions') as $field) {
+            $item_obj->{$field} = '';
+        }
+
+        return $item_obj;
     }
 
     /**
@@ -207,8 +200,8 @@ class Attribute extends Model
         $builder = $this->db->table('attribute_definitions');
         $builder->join('attribute_links', 'attribute_links.definition_id = attribute_definitions.definition_id');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         $builder->where('deleted', 0);
         $builder->orderBy('definition_name', 'ASC');
 
@@ -217,10 +210,6 @@ class Attribute extends Model
         return $this->to_array($results, 'definition_id');
     }
 
-    /**
-     * @param array|null $definition_ids
-     * @return array
-     */
     public function get_values_by_definitions(?array $definition_ids): array
     {
         if (count($definition_ids ?: [])) {
@@ -241,11 +230,6 @@ class Attribute extends Model
         return [];
     }
 
-    /**
-     * @param string $attribute_type
-     * @param int $definitionId
-     * @return array
-     */
     public function getDefinitionsByType(string $attribute_type, int $definitionId = NO_DEFINITION_ID): array
     {
         $builder = $this->db->table('attribute_definitions');
@@ -253,7 +237,7 @@ class Attribute extends Model
         $builder->where('deleted', 0);
         $builder->where('definition_fk');
 
-        if ($definitionId != CATEGORY_DEFINITION_ID) {
+        if ($definitionId !== CATEGORY_DEFINITION_ID) {
             $builder->where('definition_id <>', $definitionId);
         }
 
@@ -263,14 +247,12 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $definitionFlags
      * @param bool $include_types If true, returns array with definition_id => ['name' => name, 'type' => type]
-     * @return array
      */
     public function getDefinitionsByFlags(int $definitionFlags, bool $include_types = false): array
     {
         $builder = $this->db->table('attribute_definitions');
-        $builder->where(new RawSql("definition_flags & $definitionFlags"));
+        $builder->where(new RawSql("definition_flags & {$definitionFlags}"));
         $builder->where('deleted', 0);
         $builder->where('definition_type <>', GROUP);
         $builder->orderBy('definition_id');
@@ -282,7 +264,7 @@ class Attribute extends Model
             foreach ($results as $result) {
                 $definitions[$result['definition_id']] = [
                     'name' => $result['definition_name'],
-                    'type' => $result['definition_type']
+                    'type' => $result['definition_type'],
                 ];
             }
             return $definitions;
@@ -313,18 +295,14 @@ class Attribute extends Model
         return $definition_name + $this->to_array($results, 'definition_id', 'definition_name');
     }
 
-    /**
-     * @param int $definitionId
-     * @return array
-     */
     public function getDefinitionValues(int $definitionId): array
     {
         $attribute_values = [];
 
-        if ($definitionId > 0 || $definitionId == CATEGORY_DEFINITION_ID) {
+        if ($definitionId > 0 || $definitionId === CATEGORY_DEFINITION_ID) {
             $builder = $this->db->table('attribute_links');
             $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
-            $builder->where('item_id', null);
+            $builder->where('item_id');
             $builder->where('definition_id', $definitionId);
             $builder->orderBy('attribute_value', 'ASC');
 
@@ -336,17 +314,9 @@ class Attribute extends Model
         return $attribute_values;
     }
 
-    /**
-     * @param array $results
-     * @param string $key
-     * @param string $value
-     * @return array
-     */
     private function to_array(array $results, string $key, string $value = ''): array
     {
-        return array_column(array_map(function ($result) use ($key, $value) {
-            return [$result[$key], empty($value) ? $result : $result[$value]];
-        }, $results), 1, 0);
+        return array_column(array_map(fn (array $result): array => [$result[$key], empty($value) ? $result : $result[$value]], $results), 1, 0);
     }
 
     /**
@@ -368,12 +338,6 @@ class Attribute extends Model
         return $this->search($search)->getNumRows();
     }
 
-    /**
-     * @param int $definitionId
-     * @param string $from
-     * @param string $to
-     * @return bool
-     */
     private function check_data_validity(int $definitionId, string $from, string $to): bool
     {
         $success = false;
@@ -400,7 +364,7 @@ class Attribute extends Model
                     $affected_items = $this->get_items_by_value($attribute->attribute_value, $definitionId);
                     $affected_item_ids = array_column($affected_items, 'item_id');
 
-                    log_message('error', "Attribute_value: '$attribute->attribute_value' cannot be converted to $to. Affected Items: " . implode(',', $affected_item_ids));
+                    log_message('error', "Attribute_value: '{$attribute->attribute_value}' cannot be converted to {$to}. Affected Items: " . implode(',', $affected_item_ids));
                     unset($affected_items, $affected_item_ids);
                 }
             }
@@ -428,11 +392,6 @@ class Attribute extends Model
 
     /**
      * Converts data in attribute_values and attribute_links tables associated with the conversion of one attribute type to another.
-     *
-     * @param int $definitionId
-     * @param string $fromType
-     * @param string $toType
-     * @return boolean
      */
     private function convert_definition_data(int $definitionId, string $fromType, string $toType): bool
     {
@@ -454,7 +413,7 @@ class Attribute extends Model
                 $query = 'UPDATE ' . $this->db->prefixTable('attribute_links') . ' links ';
                 $query .= 'JOIN ' . $this->db->prefixTable('attribute_values') . ' vals ';
                 $query .= 'ON vals.attribute_id = links.attribute_id ';
-                $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), $checkboxAttributeValues[0], $checkboxAttributeValues[1]) ";
+                $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), {$checkboxAttributeValues[0]}, {$checkboxAttributeValues[1]}) ";
                 $query .= 'WHERE definition_id = ' . $this->db->escape($definitionId);
                 $success = $this->db->query($query);
 
@@ -478,7 +437,7 @@ class Attribute extends Model
                     $query = 'UPDATE ' . $this->db->prefixTable('attribute_links') . ' links ';
                     $query .= 'JOIN ' . $this->db->prefixTable('attribute_values') . ' vals ';
                     $query .= 'ON vals.attribute_id = links.attribute_id ';
-                    $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), $checkboxAttributeValues[0], $checkboxAttributeValues[1]) ";
+                    $query .= "SET links.attribute_id = IF((attribute_value IN('false','0','') OR (attribute_value IS NULL)), {$checkboxAttributeValues[0]}, {$checkboxAttributeValues[1]}) ";
                     $query .= 'WHERE definition_id = ' . $this->db->escape($definitionId);
                     $success = $this->db->query($query);
 
@@ -500,10 +459,6 @@ class Attribute extends Model
         return $success;
     }
 
-    /**
-     * @param int $definitionId
-     * @return array
-     */
     private function checkbox_attribute_values(int $definitionId): array
     {
         $zero_attribute_id = $this->attributeValueExists('0');
@@ -594,9 +549,6 @@ class Attribute extends Model
     /**
      * Inserts or updates an attribute link
      *
-     * @param int $itemId
-     * @param int $definitionId
-     * @param int $attributeId
      * @return bool True if the attribute link was saved successfully, false otherwise.
      */
     public function saveAttributeLink(int $itemId, int $definitionId, int $attributeId): bool
@@ -618,8 +570,8 @@ class Attribute extends Model
             $builder->where('item_id', $normalizedItemId);
             $builder->where('definition_id', $definitionId);
             $builder->where('attribute_id', $normalizedAttributeId);
-            $builder->where('sale_id', null);
-            $builder->where('receiving_id', null);
+            $builder->where('sale_id');
+            $builder->where('receiving_id');
 
             $dropdownAttributeLinkExists = $builder->countAllResults(false) !== 0;
 
@@ -627,7 +579,7 @@ class Attribute extends Model
                 $data = [
                     'attribute_id'  => $normalizedAttributeId,
                     'item_id'       => $normalizedItemId,
-                    'definition_id' => $definitionId
+                    'definition_id' => $definitionId,
                 ];
                 $builder->insert($data);
             }
@@ -636,14 +588,14 @@ class Attribute extends Model
                 $builder->set(['attribute_id' => $normalizedAttributeId]);
                 $builder->where('definition_id', $definitionId);
                 $builder->where('item_id', $normalizedItemId);
-                $builder->where('sale_id', null);
-                $builder->where('receiving_id', null);
+                $builder->where('sale_id');
+                $builder->where('receiving_id');
                 $builder->update();
             } else {
                 $data = [
                     'attribute_id' => $normalizedAttributeId,
                     'item_id' => $normalizedItemId,
-                    'definition_id' => $definitionId
+                    'definition_id' => $definitionId,
                 ];
                 $builder->insert($data);
             }
@@ -669,8 +621,8 @@ class Attribute extends Model
 
         // Exclude rows where sale_id or receiving_id has a value
         $builder = $this->db->table('attribute_links');
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
 
         if (!empty($definitionId)) {
             $deleteData += ['definition_id' => $definitionId];
@@ -679,17 +631,12 @@ class Attribute extends Model
         return $builder->delete($deleteData);
     }
 
-    /**
-     * @param int $itemId
-     * @param int|null $definitionId
-     * @return object|null
-     */
     public function get_link_value(int $itemId, ?int $definitionId): ?object
     {
         $builder = $this->db->table('attribute_links');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         if ($definitionId != null) {
             $builder->where('definition_id', $definitionId);
         }
@@ -697,20 +644,13 @@ class Attribute extends Model
         return $builder->get()->getRowObject();
     }
 
-    /**
-     * @param int $itemId
-     * @param string $saleReceivingFk
-     * @param int|null $id
-     * @param int|null $definitionFlags
-     * @return ResultInterface
-     */
     public function get_link_values(int $itemId, string $saleReceivingFk, ?int $id, ?int $definitionFlags): ResultInterface
     {
         $format = $this->db->escape(dateformat_mysql());
 
         $builder = $this->db->table('attribute_links');
         $builder->select("GROUP_CONCAT(attribute_value SEPARATOR ', ') AS attribute_values");
-        $builder->select("GROUP_CONCAT(DATE_FORMAT(attribute_date, $format) SEPARATOR ', ') AS attribute_dtvalues");
+        $builder->select("GROUP_CONCAT(DATE_FORMAT(attribute_date, {$format}) SEPARATOR ', ') AS attribute_dtvalues");
         $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
         $builder->join('attribute_definitions', 'attribute_definitions.definition_id = attribute_links.definition_id');
         $builder->where('definition_type <>', GROUP);
@@ -720,28 +660,23 @@ class Attribute extends Model
         if (!empty($id)) {
             $builder->where($saleReceivingFk, $id);
         } else {
-            $builder->where('sale_id', null);
-            $builder->where('receiving_id', null);
+            $builder->where('sale_id');
+            $builder->where('receiving_id');
         }
 
         if (!empty($id)) {
-            $builder->where(new RawSql("definition_flags & $definitionFlags"));
+            $builder->where(new RawSql("definition_flags & {$definitionFlags}"));
         }
         return $builder->get();
     }
 
-    /**
-     * @param int $itemId
-     * @param int $definitionId
-     * @return object|null
-     */
     public function getAttributeValue(int $itemId, int $definitionId): ?object
     {
         $builder = $this->db->table('attribute_values');
         $builder->join('attribute_links', 'attribute_links.attribute_id = attribute_values.attribute_id');
         $builder->where('item_id', $itemId);
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         $builder->where('definition_id', $definitionId);
         $query = $builder->get();
 
@@ -774,13 +709,11 @@ class Attribute extends Model
         $builder->limit(1);
         $row = $builder->get()->getRow();
 
-        return $row ? $row->$dataType : null;
+        return $row ? $row->{$dataType} : null;
     }
 
     /**
      * Initializes an empty object based on database definitions
-     * @param string $table_name
-     * @return object
      */
     private function getEmptyObject(string $table_name): object
     {
@@ -792,21 +725,16 @@ class Attribute extends Model
             $field_name = $field->name;
 
             if (in_array($field->type, ['int', 'tinyint', 'decimal'])) {
-                $empty_obj->$field_name = ($field->primary_key == 1) ? NEW_ENTRY : 0;
+                $empty_obj->{$field_name} = ($field->primary_key == 1) ? NEW_ENTRY : 0;
             } else {
-                $empty_obj->$field_name = null;
+                $empty_obj->{$field_name} = null;
             }
         }
 
         return $empty_obj;
     }
 
-
-    /**
-     * @param int $itemId
-     * @return array
-     */
-    public function get_attribute_values(int $itemId): array
+    public function getAttributeValues(int $itemId): array
     {
         $builder = $this->db->table('attribute_links');
         $builder->select('attribute_values.attribute_value, attribute_values.attribute_decimal, attribute_values.attribute_date, attribute_links.definition_id');
@@ -819,11 +747,47 @@ class Attribute extends Model
     }
 
     /**
-     * @param int $itemId
-     * @param string $saleReceivingFk
-     * @param int $id
-     * @return void
+     * Gets all attribute values for multiple items in bulk. Used by plugins, do not remove.
+     *
+     * @param array $itemIds Array of item IDs
+     * @param array $definitionIds Optional list of definition IDs to restrict the result to. When
+     * empty, values for all definitions are returned.
+     * @return array A nested array keyed by [item_id][definition_id] with attribute value arrays
      */
+    public function getAttributeValuesBulk(array $itemIds, array $definitionIds = []): array
+    {
+        if (empty($itemIds)) {
+            return [];
+        }
+
+        $builder = $this->db->table('attribute_links');
+        $builder->select('attribute_links.item_id, attribute_links.attribute_id, attribute_values.attribute_value, attribute_values.attribute_decimal, attribute_values.attribute_date, attribute_links.definition_id');
+        $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id');
+        $builder->whereIn('attribute_links.item_id', $itemIds);
+
+        if (! empty($definitionIds)) {
+            $builder->whereIn('attribute_links.definition_id', $definitionIds);
+        }
+
+        $builder->where('attribute_links.sale_id');
+        $builder->where('attribute_links.receiving_id');
+
+        $results = $builder->get()->getResultArray();
+
+        $map = [];
+        foreach ($results as $row) {
+            $itemId = $row['item_id'];
+            $defId = $row['definition_id'];
+            $map[$itemId][$defId] = [
+                'attribute_id'      => $row['attribute_id'],
+                'attribute_value'   => $row['attribute_value'],
+                'attribute_decimal' => $row['attribute_decimal'],
+                'attribute_date'    => $row['attribute_date'],
+            ];
+        }
+        return $map;
+    }
+
     public function copy_attribute_links(int $itemId, string $saleReceivingFk, int $id): void
     {
         $query = 'SELECT ' . $this->db->escape($itemId) . ', definition_id, attribute_id, ' . $this->db->escape($id);
@@ -837,10 +801,6 @@ class Attribute extends Model
 
     /**
      * Gets search suggestions (attribute values) for a specific attribute definition given a search term and definition_id
-     *
-     * @param int $definitionId
-     * @param string $term
-     * @return array
      */
     public function get_suggestions(int $definitionId, string $term): array
     {
@@ -974,11 +934,6 @@ class Attribute extends Model
 
     /**
      * Saves the attribute_value and attribute_link in a CSV file if necessary
-     *
-     * @param string $value
-     * @param array $attributeData
-     * @param int $itemId
-     * @return bool|int
      */
     private function storeCSVAttributeValue(string $value, array $attributeData, int $itemId): bool|int
     {
@@ -1030,10 +985,6 @@ class Attribute extends Model
         return $builder->update(['deleted' => DELETED]);
     }
 
-    /**
-     * @param array $definition_ids
-     * @return bool
-     */
     public function deleteDefinitionList(array $definition_ids): bool
     {
         $this->deleteAttributeLinksByDefinitionId($definition_ids);
@@ -1044,11 +995,6 @@ class Attribute extends Model
         return $builder->update(['deleted' => DELETED]);
     }
 
-    /**
-     * Deletes attribute links by definition ID
-     *
-     * @param int|array $definitionId
-     */
     public function deleteAttributeLinksByDefinitionId(int|array $definitionId): void
     {
         if (!is_array($definitionId)) {
@@ -1063,7 +1009,6 @@ class Attribute extends Model
     /**
      * Deletes any attribute_links for a specific definition that do not have an item_id associated with them and are not DROPDOWN types
      *
-     * @param int $definitionId
      * @return boolean true is returned if the delete was successful or false if there were any failures
      */
     public function delete_orphaned_links(int $definitionId): bool
@@ -1078,7 +1023,7 @@ class Attribute extends Model
             $this->db->transStart();
 
             $builder = $this->db->table('attribute_links');
-            $builder->where('item_id', null);
+            $builder->where('item_id');
             $builder->where('definition_id', $definitionId);
             $builder->delete();
 
@@ -1124,11 +1069,8 @@ class Attribute extends Model
     }
 
     /**
-     *
      * @param array $attributes attributes that need to be fixed
-     * @param int $definitionId
      * @param string $definitionType This dictates what column should be populated in any new attribute_values that are created
-     * @return bool
      */
     public function attribute_cleanup(array $attributes, int $definitionId, string $definitionType): bool
     {
@@ -1152,7 +1094,6 @@ class Attribute extends Model
     /**
      * Returns all attribute_ids and item_ids assigned to that definition_id
      *
-     * @param int $definitionId
      * @return array All attribute_id and item_id pairs in the attribute_links table with that attribute definition_id
      */
     public function get_attributes_by_definition(int $definitionId): array
@@ -1165,10 +1106,6 @@ class Attribute extends Model
         return $builder->get()->getResultArray();
     }
 
-    /**
-     * @param string $attributeValue
-     * @return int
-     */
     private function getAttributeIdByValue(string $attributeValue): int
     {
         $builder = $this->db->table('attribute_values');
@@ -1180,16 +1117,12 @@ class Attribute extends Model
     /**
      * Deletes Attribute Links associated with a specific definition ID and attribute ID.
      * Does not delete rows where sale_id or receiving_id has a value to retain records.
-     *
-     * @param int $definitionId
-     * @param int $attributeId
-     * @return void
      */
-    private function deleteAttributeLinksByDefinitionIdAndAttributeId(int $definitionId, int $attributeId): void
+    public function deleteAttributeLinksByDefinitionIdAndAttributeId(int $definitionId, int $attributeId): void
     {
         $builder = $this->db->table('attribute_links');
-        $builder->where('sale_id', null);
-        $builder->where('receiving_id', null);
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
         $builder->where('definition_id', $definitionId);
         $builder->where('attribute_id', $attributeId);
         $builder->delete();
@@ -1198,11 +1131,6 @@ class Attribute extends Model
     /**
      * Updates the attribute_value, attribute_date, or attribute_decimal column in the attribute_values table based on
      * the provided data type for a specific attribute ID.
-     *
-     * @param int $attributeId
-     * @param string $dataType
-     * @param mixed $attributeValue
-     * @return void
      */
     private function updateAttributeValue(int $attributeId, string $dataType, mixed $attributeValue): void
     {
@@ -1230,5 +1158,24 @@ class Attribute extends Model
             $itemsBuilder->where('category', $attributeValue);
             $itemsBuilder->update();
         }
+    }
+
+    /**
+     * Given an attribute_definition gets all the items and their values associated with the attribute_definition.
+     *
+     * @param int $definition_id of the attribute to search by.
+     * @return array containing item_id => attribute_value pairs.
+     */
+    public function getAllValuesByDefinition(int $definition_id): array
+    {
+        $builder = $this->db->table('attribute_links');
+        $builder->select('attribute_links.item_id, attribute_links.attribute_id, attribute_values.attribute_value');
+        $builder->join('attribute_values', 'attribute_values.attribute_id = attribute_links.attribute_id');
+        $builder->where('definition_id', $definition_id);
+        $builder->where('item_id IS NOT NULL');
+        $builder->where('sale_id');
+        $builder->where('receiving_id');
+
+        return $builder->get()->getResultArray();
     }
 }

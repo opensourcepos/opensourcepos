@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => '',
     'admin_cashups_desc'         => '',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => 'Ažurirajte OSPOS bazu podataka.',
     'office'                     => 'Administracija',
     'office_desc'                => 'Lista modula kancelarijskog menija.',
+    'plugins'                    => 'Dodaci',
     'receivings'                 => 'Ulazi',
     'receivings_desc'            => 'Obrada narudžbenica.',
     'reports'                    => 'Izvještaji',

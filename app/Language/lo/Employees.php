@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'ຂໍ້ມູນ',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'ທ່ານບໍ່ສາມາດລຶບບັນຊີທົດລອງຜູ້ດູແລລະບົບໄດ້.',
     'error_grant_change_disallowed'         => 'ການປ່ຽນແປງສິດທິໄດ້ຖືກປິດໃນ demo ນີ້.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'ການປ່ຽນແປງລະຫັດຜ່ານໄດ້ຖືກປິດໃນ demo ນີ້.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'ທ່ານບໍ່ສາມາດປ່ຽນແປງບັນຊີທົດລອງຜູ້ດູແລລະບົບໄດ້.',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'encryption_key_not_provisioned'   => 'ยังไม่พบคีย์เข้ารหัส โปรดเรียกใช้คำสั่ง `php spark env:provision` ก่อนดำเนินการต่อ',
     'no_permission_module'             => 'คุณไม่ได้รับสิทธิ์การเข้าถึงข้อมูลในส่วนนี้',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Nejsem robot.',
     'go'                            => 'Přihlásit',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => '',
     'migration_running'             => '',
     'password'                      => 'Heslo',
+    'required_password'             => '',
     'required_username'             => '',
     'too_many_attempts'             => 'Příliš mnoho pokusů. Počkejte chvíli a zkuste to znovu.',
     'username'                      => 'Uživatelské jméno',

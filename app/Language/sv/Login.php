@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'gcaptcha'                      => 'Jag är inte en robot.',
     'go'                            => 'Logga in',
@@ -24,6 +26,7 @@ return [
     'migration_required'            => 'Databasmigration krävs',
     'migration_running'             => 'Kör databasmigrationer...',
     'password'                      => 'Lösenord',
+    'required_password'             => '',
     'required_username'             => 'Fältet för användarnamn krävs.',
     'too_many_attempts'             => 'För många försök. Vänta en stund och försök igen.',
     'username'                      => 'Användarnamn',

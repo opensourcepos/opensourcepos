@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'Arredondar para baixo',
     'half_even'  => 'Não arredondar',

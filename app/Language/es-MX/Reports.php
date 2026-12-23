@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all'                                     => 'Todas',
     'authority'                               => 'Autoridad',

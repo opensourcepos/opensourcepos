@@ -1,17 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use ParseError;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class LanguageFilesTest extends CIUnitTestCase
+final class LanguageFilesTest extends CIUnitTestCase
 {
     /**
      * @var array<string, list<string>>
      */
     private static array $englishKeysCache = [];
+
+    /**
+     * @var array<string, array>
+     */
+    private static array $parsedFileCache = [];
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function getParsedFile(string $file): array
+    {
+        return self::$parsedFileCache[$file] ??= include $file;
+    }
 
     /**
      * @return array<string, array{0: string}>
@@ -34,7 +49,7 @@ class LanguageFilesTest extends CIUnitTestCase
     public function testLanguageFile_ParsesToArray(string $file): void
     {
         try {
-            $result = include $file;
+            $result = self::getParsedFile($file);
         } catch (ParseError $parseError) {
             $this->fail("Failed to parse {$file}: {$parseError->getMessage()}");
         }
@@ -48,10 +63,10 @@ class LanguageFilesTest extends CIUnitTestCase
         $baseName = basename($file);
         if (! isset(self::$englishKeysCache[$baseName])) {
             $enFile = realpath(__DIR__ . '/../app/Language/en/' . $baseName);
-            self::$englishKeysCache[$baseName] = array_keys(include $enFile);
+            self::$englishKeysCache[$baseName] = array_keys(self::getParsedFile($enFile));
         }
 
-        $currentKeys = array_keys(include $file);
+        $currentKeys = array_keys(self::getParsedFile($file));
         $expectedKeys = self::$englishKeysCache[$baseName];
 
         $extra = array_diff($currentKeys, $expectedKeys);
@@ -70,7 +85,7 @@ class LanguageFilesTest extends CIUnitTestCase
             return;
         }
 
-        $keys = array_keys(include $file);
+        $keys = array_keys(self::getParsedFile($file));
         $sortedKeys = $keys;
         sort($sortedKeys, SORT_STRING);
 
@@ -100,9 +115,9 @@ class LanguageFilesTest extends CIUnitTestCase
 
     public function testSupportedLocales_MatchesLanguageDirectories(): void
     {
-        $appConfig = config('Config\App');
+        $appConfig = config(\Config\App::class);
         $languageRoot = realpath(__DIR__ . '/../app/Language');
-        $dirs = array_map('basename', glob($languageRoot . '/*', GLOB_ONLYDIR));
+        $dirs = array_map(basename(...), glob($languageRoot . '/*', GLOB_ONLYDIR));
 
         $missing = array_diff($dirs, $appConfig->supportedLocales);
         $this->assertEmpty($missing, 'Config\App::$supportedLocales missing directories: ' . implode(', ', $missing));
@@ -115,10 +130,10 @@ class LanguageFilesTest extends CIUnitTestCase
     {
         helper('locale');
         $languages = get_languages();
-        $registeredLocales = array_map(static fn ($key) => explode(':', $key)[0], array_keys($languages));
+        $registeredLocales = array_map(static fn (int|string $key): string => explode(':', $key)[0], array_keys($languages));
 
         $languageRoot = realpath(__DIR__ . '/../app/Language');
-        $dirs = array_map('basename', glob($languageRoot . '/*', GLOB_ONLYDIR));
+        $dirs = array_map(basename(...), glob($languageRoot . '/*', GLOB_ONLYDIR));
 
         $missing = array_diff($dirs, $registeredLocales);
         $this->assertEmpty($missing, 'locale_helper::get_languages() missing directories: ' . implode(', ', $missing));

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Models;
 
 use App\Models\Item_quantity;
@@ -17,7 +19,7 @@ use Tests\Support\ItemFixtureTrait;
  * deliberately no floor guard here (see the fix's scope note) — negative
  * stock is allowed today and this fix does not change that.
  */
-class ItemQuantityTest extends CIUnitTestCase
+final class ItemQuantityTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;

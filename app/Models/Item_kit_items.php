@@ -14,7 +14,7 @@ class Item_kit_items extends Model
     protected $useAutoIncrement = true;
     protected $useSoftDeletes = false;
     protected $allowedFields = [
-        'kit_sequence'
+        'kit_sequence',
     ];
 
     /**

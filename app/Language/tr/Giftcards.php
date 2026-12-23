@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Eklenen/Çıkarılan Adet.',
     'allow_alt_description'              => 'Dip Nota izin ver',

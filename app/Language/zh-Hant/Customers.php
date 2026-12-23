@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => '帳號 #',
     'account_number_duplicate'      => '帳號已存在於數據庫中。',
@@ -28,16 +30,6 @@ return [
     'employee'                      => '僱員',
     'error_adding_updating'         => '添加/更新客戶錯誤.',
     'import_items_csv'              => '',
-    'mailchimp_activity_click'      => '激活',
-    'mailchimp_activity_lastopen'   => '最後打開',
-    'mailchimp_activity_open'       => '閱讀電郵',
-    'mailchimp_activity_total'      => '郵件已發送',
-    'mailchimp_activity_unopen'     => '電郵未打開',
-    'mailchimp_email_client'        => '電郵客戶端',
-    'mailchimp_info'                => '邮件猩猩',
-    'mailchimp_member_rating'       => '評分',
-    'mailchimp_status'              => '狀況',
-    'mailchimp_vip'                 => '特選客戶',
     'max'                           => '最大花費',
     'min'                           => '最少花費',
     'new'                           => '新客戶',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => '',
     'admin_cashups_desc'         => '',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => 'OSPOS database bijwerken.',
     'office'                     => 'Kantoor',
     'office_desc'                => 'Kantoor menu modules weergeven.',
+    'plugins'                    => 'Plugins',
     'receivings'                 => 'Leveringen',
     'receivings_desc'            => 'Inkooporders verwerken.',
     'reports'                    => 'Rapporten',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'חשבון מס #',
     'account_number_duplicate'      => 'מספר החשבון כבר נמצא במסד הנתונים.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'עובד',
     'error_adding_updating'         => 'הוספה או עדכון לקוח נכשלו.',
     'import_items_csv'              => 'ייבוא לקוח מקובץ אקסל',
-    'mailchimp_activity_click'      => 'לחץ לאימייל',
-    'mailchimp_activity_lastopen'   => 'אימייל אחרון שנפתח',
-    'mailchimp_activity_open'       => 'אימייל פתוח',
-    'mailchimp_activity_total'      => 'אימייל נשלח',
-    'mailchimp_activity_unopen'     => 'אימייל לא פתוח',
-    'mailchimp_email_client'        => 'לקוח אימייל',
-    'mailchimp_info'                => 'Mailchimp (פלטפורמה לשליחת מיילים)',
-    'mailchimp_member_rating'       => 'דירוג',
-    'mailchimp_status'              => 'סטטוס',
-    'mailchimp_vip'                 => 'אחמ',
     'max'                           => 'מקסימום הוצאה',
     'min'                           => 'מינימום הוצאה',
     'new'                           => 'לקוח חדש',

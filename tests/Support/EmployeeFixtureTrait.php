@@ -44,11 +44,8 @@ trait EmployeeFixtureTrait
      * Create a new employee (person + employee row + grants) via the
      * application's own code path ({@see Employee::save_employee()}).
      *
-     * @param string $first_name
-     * @param string $last_name
      * @param null|string $email   unique email (auto-generated if omitted)
      * @param null|string $username unique username (auto-generated if omitted)
-     * @param null|string $phone_number
      * @param array $grants list of ['permission_id' => ..., 'menu_group' => ...]
      * @param array $employee extra ospos_employees row overrides
      *
@@ -63,15 +60,9 @@ trait EmployeeFixtureTrait
         array $grants = [],
         array $employee = []
     ): int {
-        if ($email === null) {
-            $email = 'employee.' . uniqid() . '@test.com';
-        }
-        if ($username === null) {
-            $username = 'employee_' . uniqid();
-        }
-        if ($phone_number === null) {
-            $phone_number = '';
-        }
+        $email ??= 'employee.' . uniqid() . '@test.com';
+        $username ??= 'employee_' . uniqid();
+        $phone_number ??= '';
 
         $personData = [
             'first_name'   => $first_name,
@@ -112,15 +103,9 @@ trait EmployeeFixtureTrait
         array $grants = [],
         array $employee = []
     ): bool {
-        if ($email === null) {
-            $email = 'employee.' . uniqid() . '@test.com';
-        }
-        if ($username === null) {
-            $username = 'employee_' . uniqid();
-        }
-        if ($phone_number === null) {
-            $phone_number = '';
-        }
+        $email ??= 'employee.' . uniqid() . '@test.com';
+        $username ??= 'employee_' . uniqid();
+        $phone_number ??= '';
 
         $personData = [
             'first_name'   => $first_name,

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Correctie hoeveelheid.',
     'allow_alt_description'              => 'Aanpasbare omschrijving',

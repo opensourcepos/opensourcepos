@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Config;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Database;
 
-class DatabaseTest extends CIUnitTestCase
+final class DatabaseTest extends CIUnitTestCase
 {
     public function testGroups_UseUnicode520Collation(): void
     {

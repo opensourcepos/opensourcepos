@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_exception'                          => '新增稅務例外',
     'cascade'                                => '級聯',

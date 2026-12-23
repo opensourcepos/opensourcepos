@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                    => '',
     'add_payment'                       => 'Přidat platbu',
@@ -33,7 +35,6 @@ return [
     'customer_discount'                 => 'Sleva',
     'customer_email'                    => '',
     'customer_location'                 => 'Místo',
-    'customer_mailchimp_status'         => 'Stav mailchimp',
     'customer_optional'                 => '(Volitelné)',
     'customer_required'                 => '(Vyžadováno)',
     'customer_total'                    => 'Celkem',

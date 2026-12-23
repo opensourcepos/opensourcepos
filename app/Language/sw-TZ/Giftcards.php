@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Hisa ya kuongeza au kutoa.',
     'allow_alt_description'              => 'Ruhusu Maelezo Mbadala',

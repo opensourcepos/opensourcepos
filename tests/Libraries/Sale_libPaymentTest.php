@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Libraries;
 
 use App\Libraries\Sale_lib;
@@ -16,13 +18,13 @@ use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\CIUnitTestCase;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class Sale_libPaymentTest extends CIUnitTestCase
+final class Sale_libPaymentTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 
     private Sale_lib $saleLib;
 
-    protected int $priorBcscale;
+    private int $priorBcscale;
 
     protected function setUp(): void
     {
@@ -46,7 +48,6 @@ class Sale_libPaymentTest extends CIUnitTestCase
         ]);
 
         // Inject stub models so model() calls in Sale_lib::__construct() skip DB
-        $stubMethods = ['__construct'];
         foreach ([
             Attribute::class,
             Customer::class,
@@ -58,9 +59,7 @@ class Sale_libPaymentTest extends CIUnitTestCase
             Sale::class,
             Stock_location::class,
         ] as $modelClass) {
-            $mock = $this->getMockBuilder($modelClass)
-                ->disableOriginalConstructor()
-                ->getMock();
+            $mock = $this->createMock($modelClass);
             Factories::injectMock('models', $modelClass, $mock);
         }
 
@@ -93,7 +92,7 @@ class Sale_libPaymentTest extends CIUnitTestCase
                 'cash_refund'     => 0,
                 'cash_adjustment' => CASH_ADJUSTMENT_FALSE,
                 'reference_code'  => null,
-            ]
+            ],
         ];
         $this->saleLib->setPayments($data);
         $this->assertSame($data, $this->saleLib->getPayments());

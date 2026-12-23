@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'address'                                   => 'Adresa společnosti',
     'address_required'                          => '',
@@ -168,8 +170,6 @@ return [
     'info'                                      => '',
     'info_configuration'                        => '',
     'input_groups'                              => '',
-    'integrations'                              => '',
-    'integrations_configuration'                => '',
     'invoice'                                   => '',
     'invoice_configuration'                     => '',
     'invoice_default_comments'                  => '',
@@ -200,14 +200,6 @@ return [
     'location_info'                             => '',
     'login_form'                                => '',
     'logout'                                    => '',
-    'mailchimp'                                 => '',
-    'mailchimp_api_key'                         => '',
-    'mailchimp_api_key_set'                     => '',
-    'mailchimp_configuration'                   => '',
-    'mailchimp_key_successfully'                => '',
-    'mailchimp_key_unsuccessfully'              => '',
-    'mailchimp_lists'                           => '',
-    'mailchimp_tooltip'                         => '',
     'mailpath_invalid'                          => 'Neplatná cesta k sendmailu. Povolena jsou pouze písmena, číslice, pomlčky, podtržítka, lomítka, zpětná lomítka, dvojtečky, mezery a tečky.',
     'message'                                   => '',
     'message_configuration'                     => '',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => '',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => '',
     'error_grant_change_disallowed'         => 'უფლებების ცვლილებები დეაქტივირებულია ამ დემოში.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'პაროლის ცვლილებები დეაქტივირებულია ამ დემოში.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => '',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Mennyiség hozzáadása/elvétele',
     'allow_alt_description'              => 'Alternativ leirás eng.',

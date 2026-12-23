@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'half_down'  => 'Округление половины вниз',
     'half_even'  => 'Округление половины к четному',

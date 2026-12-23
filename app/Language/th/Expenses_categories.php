@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_item'                          => 'เพิ่มหมวดหมู่',
     'cannot_be_deleted'                 => 'ไม่สามารถลบหมวดหมู่ค่าใช้จ่าย',

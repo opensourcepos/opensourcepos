@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount_due'                   => 'Сумма к оплате',
     'cancel_receiving'             => 'Отменить',

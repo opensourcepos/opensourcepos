@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'account_number'                => 'Cuenta #',
     'account_number_duplicate'      => 'El Número de Cuenta ya se encuentra en la base de datos.',
@@ -28,16 +30,6 @@ return [
     'employee'                      => 'Empleado',
     'error_adding_updating'         => 'Fallo al agregar o actualizar el Cliente.',
     'import_items_csv'              => 'Importar Cliente desde CSV',
-    'mailchimp_activity_click'      => 'Click Correo Electrónico',
-    'mailchimp_activity_lastopen'   => 'Último correo electrónico abierto',
-    'mailchimp_activity_open'       => 'Correo electrónico abierto',
-    'mailchimp_activity_total'      => 'Correo electrónico enviado',
-    'mailchimp_activity_unopen'     => 'Correo electrónico sin abrir',
-    'mailchimp_email_client'        => 'cliente de correo electrónico',
-    'mailchimp_info'                => 'Mailchimp',
-    'mailchimp_member_rating'       => 'Puntaje',
-    'mailchimp_status'              => 'Estado',
-    'mailchimp_vip'                 => '',
     'max'                           => 'Gasto Máximo',
     'min'                           => 'Gasto Mínimo',
     'new'                           => 'Nuevo Cliente',

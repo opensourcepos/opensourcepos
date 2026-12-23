@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'administrator'                         => '',
     'basic_information'                     => 'Taarifa za Msingi',
@@ -18,6 +20,7 @@ return [
     'error_deleting_admin'                  => '',
     'error_deleting_demo_admin'             => 'Huwezi kufuta mtumiaji wa admin wa majaribio.',
     'error_grant_change_disallowed'         => 'Mabadiliko ya ruhusa yamezimwa katika demo hii.',
+    'error_out_of_scope'                    => '',
     'error_password_change_disallowed'      => 'Mabadiliko ya neno la siri yamezimwa katika demo hii.',
     'error_updating_admin'                  => '',
     'error_updating_demo_admin'             => 'Huwezi kubadilisha mtumiaji wa admin wa majaribio.',

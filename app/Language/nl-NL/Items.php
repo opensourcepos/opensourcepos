@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Voorraad om toe te voegen of af te trekken.',
     'allow_alt_description'              => 'Alternatieve beschrijving toestaan',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => '',
     'admin_cashups_desc'         => '',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => 'Aktualisiere die OSPOS-Datenbank.',
     'office'                     => 'Verwaltung',
     'office_desc'                => 'Auflistung der Module für das Verwaltungs-Menü.',
+    'plugins'                    => 'Plugins',
     'receivings'                 => 'Eingänge',
     'receivings_desc'            => 'Hinzufügen, Ändern, Löschen und Suchen von Bestellungen.',
     'reports'                    => 'Berichte',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'attribute_value_invalid_chars'    => 'Egenskabens værdi kan ikke indeholde \':\' or \'|\'',
     'confirm_delete'                   => 'Er du sikker på, at du vil slette de valgte egenskaber?',

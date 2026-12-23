@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'amount_due'                   => 'Importe Adeudado',
     'cancel_receiving'             => 'Cancelar',
@@ -28,7 +30,7 @@ return [
     'item_name'                    => 'Nombre del Artículo',
     'mode'                         => 'Modo de Entradas',
     'new_supplier'                 => 'Nuevo Proveedor',
-    'not_authorized'               => '',
+    'not_authorized'               => 'Esta acción no está autorizada.',
     'one_or_multiple'              => 'Ingreso(s)',
     'print_after_sale'             => 'Imprimir recibo después de una venta',
     'quantity'                     => 'Cant.',
@@ -49,11 +51,11 @@ return [
     'successfully_deleted'         => 'Borro exitosamente',
     'successfully_updated'         => 'Recepción exitosamente actualizada',
     'supplier'                     => 'Proveedor',
-    'supplier_address'             => 'Direccion',
-    'supplier_email'               => '',
-    'supplier_location'            => 'Ubicacion',
-    'total'                        => '',
-    'transaction_failed'           => 'La(s) Transaccion(es) de Entrada Fallaron.',
+    'supplier_address'             => 'Dirección',
+    'supplier_email'               => 'Correo electrónico',
+    'supplier_location'            => 'Ubicación',
+    'total'                        => 'Total',
+    'transaction_failed'           => 'La(s) Transacción(es) de Entrada Fallaron.',
     'unable_to_add_item'           => 'No se pudo agregar el artículo.',
     'unsuccessfully_updated'       => 'Actualizacion de Recepción fallida.',
     'update'                       => 'Editar',

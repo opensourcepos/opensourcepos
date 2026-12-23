@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'first_name'            => 'Primeiro nome',
     'last_name'             => 'Último nome',

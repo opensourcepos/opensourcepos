@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'Əlavə etmək və ya çıxarmaq üçün inventar.',
     'allow_alt_description'              => 'Alternativ Təsvirə İcazə Ver',

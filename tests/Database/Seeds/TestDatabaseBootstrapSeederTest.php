@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Database\Seeds;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class TestDatabaseBootstrapSeederTest extends CIUnitTestCase
+final class TestDatabaseBootstrapSeederTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -30,8 +32,10 @@ class TestDatabaseBootstrapSeederTest extends CIUnitTestCase
             'SELECT DEFAULT_CHARACTER_SET_NAME AS charset, DEFAULT_COLLATION_NAME AS collation '
             . 'FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()'
         )->getRowArray();
+        $this->assertArrayHasKey('charset', $row, 'Existing keys are: ' . implode(', ', array_keys($row)));
 
         $this->assertSame('utf8mb4', $row['charset']);
+        $this->assertArrayHasKey('collation', $row, 'Existing keys are: ' . implode(', ', array_keys($row)));
         $this->assertSame('utf8mb4_unicode_520_ci', $row['collation']);
     }
 }

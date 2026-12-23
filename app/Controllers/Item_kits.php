@@ -8,13 +8,12 @@ use App\Models\Item;
 use App\Models\Item_kit;
 use App\Models\Item_kit_items;
 use CodeIgniter\HTTP\ResponseInterface;
-use Config\Services;
 
 class Item_kits extends Secure_Controller
 {
-    private Item $item;
-    private Item_kit $item_kit;
-    private Item_kit_items $item_kit_items;
+    private readonly Item $item;
+    private readonly Item_kit $item_kit;
+    private readonly Item_kit_items $item_kit_items;
 
     public function __construct()
     {
@@ -39,7 +38,7 @@ class Item_kits extends Secure_Controller
         foreach ($this->item_kit_items->get_info($item_kit->item_kit_id) as $item_kit_item) {
             $item_info = $this->item->getInfo($item_kit_item['item_id']);
             foreach (get_object_vars($item_info) as $property => $value) {
-                $item_info->$property = $value;
+                $item_info->{$property} = $value;
             }
 
             $item_kit->total_cost_price += $item_info->cost_price * $item_kit_item['quantity'];
@@ -59,9 +58,6 @@ class Item_kits extends Secure_Controller
         return $item_kit;
     }
 
-    /**
-     * @return string
-     */
     public function getIndex(): string
     {
         $data['table_headers'] = get_item_kits_manage_table_headers();
@@ -93,9 +89,6 @@ class Item_kits extends Secure_Controller
         return $this->response->setJSON(['total' => $total_rows, 'rows' => $data_rows]);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function suggest_search(): ResponseInterface
     {
         $search = $this->request->getPost('term');
@@ -104,10 +97,6 @@ class Item_kits extends Secure_Controller
         return $this->response->setJSON($suggestions);
     }
 
-    /**
-     * @param int $row_id
-     * @return ResponseInterface
-     */
     public function getRow(int $row_id): ResponseInterface
     {
         // Calculate the total cost and retail price of the Kit, so it can be added to the table refresh
@@ -116,15 +105,11 @@ class Item_kits extends Secure_Controller
         return $this->response->setJSON(get_item_kit_data_row($item_kit));
     }
 
-    /**
-     * @param int $item_kit_id
-     * @return string
-     */
     public function getView(int $item_kit_id = NEW_ENTRY): string
     {
         $info = $this->item_kit->get_info($item_kit_id);
 
-        if ($item_kit_id == NEW_ENTRY) {
+        if ($item_kit_id === NEW_ENTRY) {
             $info->price_option = '0';
             $info->print_option = PRINT_ALL;
             $info->kit_item_id = 0;
@@ -133,7 +118,7 @@ class Item_kits extends Secure_Controller
         }
 
         foreach (get_object_vars($info) as $property => $value) {
-            $info->$property = $value;
+            $info->{$property} = $value;
         }
 
         $data['item_kit_info']  = $info;
@@ -154,13 +139,9 @@ class Item_kits extends Secure_Controller
         $data['selected_kit_item_id'] = $info->kit_item_id;
         $data['selected_kit_item'] = ($item_kit_id > 0 && isset($info->kit_item_id)) ? $info->item_name : '';
 
-        return view("item_kits/form", $data);
+        return view('item_kits/form', $data);
     }
 
-    /**
-     * @param int $item_kit_id
-     * @return ResponseInterface
-     */
     public function postSave(int $item_kit_id = NEW_ENTRY): ResponseInterface
     {
         $item_kit_data = [
@@ -171,18 +152,18 @@ class Item_kits extends Secure_Controller
             'kit_discount_type' => $this->request->getPost('kit_discount_type') === null ? PERCENT : intval($this->request->getPost('kit_discount_type')),
             'price_option'      => $this->request->getPost('price_option') === null ? PRICE_ALL : intval($this->request->getPost('price_option')),
             'print_option'      => $this->request->getPost('print_option') === null ? PRINT_ALL : intval($this->request->getPost('print_option')),
-            'description'       => $this->request->getPost('description')
+            'description'       => $this->request->getPost('description'),
         ];
 
         if ($this->item_kit->save_value($item_kit_data, $item_kit_id)) {
             $new_item = false;
             // New item kit
-            if ($item_kit_id == NEW_ENTRY) {
+            if ($item_kit_id === NEW_ENTRY) {
                 $item_kit_id = $item_kit_data['item_kit_id'];
                 $new_item = true;
             }
 
-            $item_kit_items_array = $this->request->getPost('item_kit_qty') === null ? null : $this->request->getPost('item_kit_qty');
+            $item_kit_items_array = $this->request->getPost('item_kit_qty');
 
             if ($item_kit_items_array != null) {
                 $item_kit_items = [];
@@ -190,7 +171,7 @@ class Item_kits extends Secure_Controller
                     $item_kit_items[] = [
                         'item_id'      => $item_id,
                         'quantity'     => $item_kit_qty === null ? 0 : parse_quantity($item_kit_qty),
-                        'kit_sequence' => $this->request->getPost("item_kit_seq[$item_id]") === null ? 0 : intval($this->request->getPost("item_kit_seq[$item_id]"))
+                        'kit_sequence' => $this->request->getPost("item_kit_seq[{$item_id}]") === null ? 0 : intval($this->request->getPost("item_kit_seq[{$item_id}]")),
                     ];
                 }
             }
@@ -205,27 +186,24 @@ class Item_kits extends Secure_Controller
                 return $this->response->setJSON([
                     'success' => $success,
                     'message' => lang('Item_kits.successful_adding') . ' ' . $item_kit_data['name'],
-                    'id'      => $item_kit_id
-                ]);
-            } else {
-                return $this->response->setJSON([
-                    'success' => $success,
-                    'message' => lang('Item_kits.successful_updating') . ' ' . $item_kit_data['name'],
-                    'id'      => $item_kit_id
+                    'id'      => $item_kit_id,
                 ]);
             }
-        } else { // Failure
             return $this->response->setJSON([
-                'success' => false,
-                'message' => lang('Item_kits.error_adding_updating') . ' ' . $item_kit_data['name'],
-                'id'      => NEW_ENTRY
+                'success' => $success,
+                'message' => lang('Item_kits.successful_updating') . ' ' . $item_kit_data['name'],
+                'id'      => $item_kit_id,
             ]);
         }
+
+        // Failure
+        return $this->response->setJSON([
+            'success' => false,
+            'message' => lang('Item_kits.error_adding_updating') . ' ' . $item_kit_data['name'],
+            'id'      => NEW_ENTRY,
+        ]);
     }
 
-    /**
-     * @return ResponseInterface
-     */
     public function postDelete(): ResponseInterface
     {
         $item_kits_to_delete = $this->request->getPost('ids', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -233,17 +211,15 @@ class Item_kits extends Secure_Controller
         if ($this->item_kit->delete_list($item_kits_to_delete)) {
             return $this->response->setJSON([
                 'success' => true,
-                'message' => lang('Item_kits.successful_deleted') . ' ' . count($item_kits_to_delete) . ' ' . lang('Item_kits.one_or_multiple')
+                'message' => lang('Item_kits.successful_deleted') . ' ' . count($item_kits_to_delete) . ' ' . lang('Item_kits.one_or_multiple'),
             ]);
-        } else {
-            return $this->response->setJSON(['success' => false, 'message' => lang('Item_kits.cannot_be_deleted')]);
         }
+        return $this->response->setJSON(['success' => false, 'message' => lang('Item_kits.cannot_be_deleted')]);
     }
 
     /**
      * Checks the validity of the item kit number. Used in app/Views/item_kits/form.php
      *
-     * @return ResponseInterface
      * @noinspection PhpUnused
      */
     public function postCheckItemNumber(): ResponseInterface
@@ -256,7 +232,6 @@ class Item_kits extends Secure_Controller
      * AJAX called function that generates barcodes for selected item_kits.
      *
      * @param string $itemKitIds Colon separated list of item_kit_id values to generate barcodes for.
-     * @return string
      * @noinspection PhpUnused
      */
     public function getGenerateBarcodes(string $itemKitIds): string
@@ -276,7 +251,7 @@ class Item_kits extends Secure_Controller
                 'item_id'     => $itemKitId,
                 'item_number' => $itemKitId,
                 'cost_price'  => $itemKit->total_cost_price,
-                'unit_price'  => $itemKit->total_unit_price
+                'unit_price'  => $itemKit->total_unit_price,
             ];
         }
 
@@ -290,6 +265,6 @@ class Item_kits extends Secure_Controller
         $data['barcode_config'] = $barcodeConfig;
 
         // Display barcodes
-        return view("barcodes/barcode_sheet", $data);
+        return view('barcodes/barcode_sheet', $data);
     }
 }

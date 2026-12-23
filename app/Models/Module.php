@@ -17,13 +17,9 @@ class Module extends Model
     protected $allowedFields = [
         'name_lang_key',
         'desc_lang_key',
-        'sort'
+        'sort',
     ];
 
-    /**
-     * @param string $module_id
-     * @return string
-     */
     public function get_module_name(string $module_id): string
     {
         $builder = $this->db->table('modules');
@@ -38,10 +34,6 @@ class Module extends Model
         return lang('Error.unknown');
     }
 
-    /**
-     * @param string $module_id
-     * @return string
-     */
     public function get_module_desc(string $module_id): string
     {
         $builder = $this->db->table('modules');
@@ -56,9 +48,6 @@ class Module extends Model
         return lang('Error.unknown');
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_permissions(): ResultInterface
     {
         $builder = $this->db->table('permissions');
@@ -66,9 +55,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_subpermissions(): ResultInterface
     {
         $builder = $this->db->table('permissions');
@@ -80,9 +66,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all_modules(): ResultInterface
     {
         $builder = $this->db->table('modules');
@@ -91,10 +74,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @param int $person_id
-     * @return ResultInterface
-     */
     public function get_allowed_home_modules(int $person_id): ResultInterface
     {
         $menus = ['home', 'both'];
@@ -109,10 +88,6 @@ class Module extends Model
         return $builder->get();
     }
 
-    /**
-     * @param int $person_id
-     * @return ResultInterface
-     */
     public function get_allowed_office_modules(int $person_id): ResultInterface
     {
         $menus = ['office', 'both'];
@@ -189,5 +164,30 @@ class Module extends Model
         $builder->where('module_id', 'office');
 
         return $builder->get()->getRow()->sort;
+    }
+
+    public function registerModule(string $moduleId, int $sort): bool
+    {
+        return (bool)$this->db->table('modules')->ignore(true)->insert([
+            'module_id'     => $moduleId,
+            'name_lang_key' => 'module_' . $moduleId,
+            'desc_lang_key' => 'module_' . $moduleId . '_desc',
+            'sort'          => $sort,
+        ]);
+    }
+
+    public function unregisterModule(string $moduleId): bool
+    {
+        return (bool)$this->db->table('modules')->where('module_id', $moduleId)->delete();
+    }
+
+    public function unregisterForPlugin(string $pluginId): bool
+    {
+        return (bool)$this->db->table('modules')
+            ->groupStart()
+                ->where('module_id', $pluginId)
+                ->orWhere('LEFT(module_id, ' . strlen($pluginId . '_') . ') =', $pluginId . '_')
+            ->groupEnd()
+            ->delete();
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Config;
 
 use CodeIgniter\Config\BaseConfig;
@@ -139,7 +141,7 @@ class Session extends BaseConfig
                     $this->driver = FileHandler::class;
                     $this->savePath = WRITEPATH . 'session';
                 }
-            } catch (\Exception $e) {
+            } catch (\Exception) {
                 // Database not available yet (e.g. fresh install before migrations).
                 // Fall back to file-based sessions so the login/migration page
                 // can still be served. Catches mysqli_sql_exception which is

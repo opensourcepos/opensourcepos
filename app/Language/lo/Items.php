@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'add_minus'                          => 'ເພີ່ມຫລືຫລຸດປະລິມານສິນຄ້າໃນສາງ',
     'allow_alt_description'              => 'ອະນຸຍາດໃຫ້ມີລາຍລະອຽດເສີມ',

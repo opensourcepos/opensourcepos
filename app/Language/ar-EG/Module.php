@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'admin_cashups'              => '',
     'admin_cashups_desc'         => '',
@@ -32,6 +34,7 @@ return [
     'migrate_desc'               => 'تحديث قاعدة البيانات.',
     'office'                     => 'المكتب',
     'office_desc'                => 'اظهار الائحة المكتبية.',
+    'plugins'                    => 'الإضافات',
     'receivings'                 => 'استلام الأصناف',
     'receivings_desc'            => 'معالجة أوامر الشراء و استلام الأصناف.',
     'reports'                    => 'التقارير',

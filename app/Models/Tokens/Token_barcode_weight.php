@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models\Tokens;
 
 /**
@@ -7,17 +9,11 @@ namespace App\Models\Tokens;
  */
 class Token_barcode_weight extends Token
 {
-    /**
-     * @return string
-     */
     public function token_id(): string
     {
         return 'W';
     }
 
-    /**
-     * @return string
-     */
     public function get_value(): string
     {
         return '\d';

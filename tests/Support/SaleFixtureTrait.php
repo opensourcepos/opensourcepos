@@ -19,12 +19,12 @@ trait SaleFixtureTrait
         $db = Database::connect();
 
         $db->table('items')->insert([
-            'name'        => "Test Item $unique",
+            'name'        => "Test Item {$unique}",
             'category'    => 'Test',
             'description' => 'Test item',
             'cost_price'  => 1,
             'unit_price'  => 1,
-            'item_number' => "TEST-$unique",
+            'item_number' => "TEST-{$unique}",
         ]);
         $itemId = (int) $db->insertID();
 
