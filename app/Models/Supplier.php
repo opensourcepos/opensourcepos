@@ -92,7 +92,7 @@ class Supplier extends Person
         $builder = $this->db->table('suppliers')
             ->join('people', 'people.person_id = suppliers.person_id')
             ->whereIn('suppliers.person_id', $personIds);
-        if (!empty($columns)) {
+        if ($columns !== []) {
             $builder->select(implode(', ', $columns));
         }
         return $builder->get()->getResultArray();

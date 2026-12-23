@@ -217,7 +217,7 @@ class Items extends Secure_Controller
         if ($config['use_destination_based_tax']) {
             $taxCategoryIds = array_unique(array_filter(array_map(fn ($item) => $item->tax_category_id, $items)));
 
-            if (empty($taxCategoryIds)) {
+            if ($taxCategoryIds === []) {
                 return [];
             }
 
@@ -605,7 +605,7 @@ class Items extends Secure_Controller
 
     private function buildInventoryData(int $itemId, array $allowedLocationIds): array
     {
-        if (empty($allowedLocationIds)) {
+        if ($allowedLocationIds === []) {
             return ['inventory_data' => [], 'employee_names' => []];
         }
 
@@ -1158,7 +1158,7 @@ class Items extends Secure_Controller
         $itemData = Item::filterBulkEditFields($this->request->getPost() ?? []);
 
         // Item data could be empty if tax information is being updated
-        if (empty($itemData) || $this->item->updateMultiple($itemData, $itemsToUpdate)) {
+        if ($itemData === [] || $this->item->updateMultiple($itemData, $itemsToUpdate)) {
             $itemsTaxesData = [];
             $taxNames = $this->request->getPost('tax_names');
             $taxPercents = $this->request->getPost('tax_percents');
@@ -1471,7 +1471,7 @@ class Items extends Secure_Controller
 
         // Check stock locations
         $invalidLocations = $this->validateCSVStockLocations($row, $allowedStockLocations);
-        if (!empty($invalidLocations)) {
+        if ($invalidLocations !== []) {
             log_message('error', 'CSV import: Invalid stock location(s) found: ' . implode(', ', $invalidLocations));
             return true;
         }
@@ -1584,7 +1584,7 @@ class Items extends Secure_Controller
             $items_taxes_data[] = ['name' => $row['Tax 2 Name'], 'percent' => $row['Tax 2 Percent']];
         }
 
-        if (!empty($items_taxes_data)) {
+        if ($items_taxes_data !== []) {
             return $this->item_taxes->save_value($items_taxes_data, $item_data['item_id']);
         }
 

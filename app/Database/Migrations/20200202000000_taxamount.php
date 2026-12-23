@@ -241,7 +241,7 @@ class Migration_TaxAmount extends Migration
 
     public function apply_invoice_taxing(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {
+        if ($sales_taxes !== []) {
             $sort = [];
             foreach ($sales_taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -258,7 +258,7 @@ class Migration_TaxAmount extends Migration
 
     public function round_sales_taxes(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {
+        if ($sales_taxes !== []) {
             $sort = [];
 
             foreach ($sales_taxes as $k => $v) {

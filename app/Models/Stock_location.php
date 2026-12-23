@@ -166,7 +166,7 @@ class Stock_location extends Model
      */
     public function saveSortOrder(array $orderedLocationIds): bool
     {
-        if (empty($orderedLocationIds)) {
+        if ($orderedLocationIds === []) {
             return true;
         }
 
@@ -327,7 +327,7 @@ class Stock_location extends Model
             'location_id'
         );
 
-        if (!empty($remainingIds)) {
+        if ($remainingIds !== []) {
             $this->runSortOrderCaseUpdate($table, $remainingIds, count($remainingIds) + 1);
             $this->runSortOrderCaseUpdate($table, $remainingIds, 0);
         }

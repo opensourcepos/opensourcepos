@@ -93,7 +93,7 @@ class Summary_taxes_test extends CIUnitTestCase
         $db = \Config\Database::connect();
         $prefix = $db->DBPrefix;
 
-        if (!empty($this->seededSaleIds)) {
+        if ($this->seededSaleIds !== []) {
             $db->table($prefix . 'sales_items_taxes')
                 ->whereIn('sale_id', $this->seededSaleIds)
                 ->delete();
@@ -105,7 +105,7 @@ class Summary_taxes_test extends CIUnitTestCase
                 ->delete();
         }
 
-        if (!empty($this->seededItemIds)) {
+        if ($this->seededItemIds !== []) {
             $db->table($prefix . 'items')
                 ->whereIn('item_id', $this->seededItemIds)
                 ->delete();
