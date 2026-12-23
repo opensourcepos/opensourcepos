@@ -18,7 +18,7 @@ class Db_log
             $handle = fopen($filepath, 'a+');
             $message = $this->generate_message();
 
-            if (strlen($message) > 0) {
+            if ($message !== '') {
                 fwrite($handle, $message . "\n\n");
             }
 
