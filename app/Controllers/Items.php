@@ -444,7 +444,7 @@ class Items extends Secure_Controller
             $data['item_kit_disabled']
             && $item_info->item_type == ITEM_KIT
             && !$data['allow_temp_item']
-            && !($this->config['derive_sale_quantity'] === '1')
+            && $this->config['derive_sale_quantity'] !== '1'
         );
 
         $data['item_info'] = $item_info;
