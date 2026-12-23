@@ -46,6 +46,9 @@ class Tax_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     public function get_tax_types(): array
     {
         return [
@@ -176,6 +179,7 @@ class Tax_lib
 
     /**
      * Updates the sales_tax array which is later saved to the `sales_taxes` table and used for printing taxes on receipts and invoices
+     * @param array<string, mixed> $taxes
      */
     public function update_taxes(array &$taxes, string $taxType, string $tax_group, string $taxRate, string $taxBasis, string $item_tax_amount, int $taxGroupSequence, int $roundingCode, int $saleId, string $name = '', ?int $taxCodeId = null, ?int $jurisdiction_id = null, ?int $tax_category_id = null): void
     {

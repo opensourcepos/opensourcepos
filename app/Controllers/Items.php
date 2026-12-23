@@ -145,6 +145,9 @@ class Items extends Secure_Controller
         return (string) (int) $requestedLocation;
     }
 
+    /**
+     * @param int[]|string[] $definitionIds
+     */
     private function buildSearchFilters(array $definitionIds): array
     {
         $filters = [
@@ -208,6 +211,7 @@ class Items extends Secure_Controller
 
     /**
      * @return array item_id => formatted tax percents string
+     * @param \stdClass[] $items
      */
     private function buildTaxPercentsByItem(array $items): array
     {
@@ -215,7 +219,7 @@ class Items extends Secure_Controller
         $taxPercentsByItemId = [];
 
         if ($config['use_destination_based_tax']) {
-            $taxCategoryIds = array_unique(array_filter(array_map(fn ($item) => $item->tax_category_id, $items)));
+            $taxCategoryIds = array_unique(array_filter(array_map(fn (\stdClass $item) => $item->tax_category_id, $items)));
 
             if (empty($taxCategoryIds)) {
                 return [];
@@ -232,7 +236,7 @@ class Items extends Secure_Controller
                 }
             }
         } else {
-            $itemIds = array_map(fn ($item) => $item->item_id, $items);
+            $itemIds = array_map(fn (\stdClass $item) => $item->item_id, $items);
             $itemTaxesByItemId = $this->item_taxes->getInfoMultiple($itemIds);
 
             foreach ($itemIds as $itemId) {
@@ -603,6 +607,9 @@ class Items extends Secure_Controller
         return current($itemQuantities) ?: 0;
     }
 
+    /**
+     * @param int[]|string[] $allowedLocationIds
+     */
     private function buildInventoryData(int $itemId, array $allowedLocationIds): array
     {
         if (empty($allowedLocationIds)) {
@@ -1386,6 +1393,7 @@ class Items extends Secure_Controller
      * Validates that stock location columns in CSV row are valid locations
      *
      * @return array Returns array of invalid location names, empty if all valid
+     * @param array<string, mixed> $row
      */
     private function validateCSVStockLocations(array $row, array $allowedLocations): array
     {
@@ -1408,6 +1416,8 @@ class Items extends Secure_Controller
      * Checks the entire line of data in an import file for errors
      *
      * @return    bool    Returns false if all data checks out and true when there is an error in the data
+     * @param array<string, mixed> $itemData
+     * @param array<string, mixed> $row
      */
     private function validateCSVData(array $row, array $itemData, array $allowedStockLocations, array $definitionNames, array $attributeData): bool
     {
@@ -1521,6 +1531,8 @@ class Items extends Secure_Controller
      *
      * @return bool Returns true on success, false on failure
      * @throws ReflectionException
+     * @param array<string, mixed> $row
+     * @param array<string, mixed> $item_data
      */
     private function save_inventory_quantities(array $row, array $item_data, array $allowed_locations, int $employee_id): bool
     {
@@ -1563,6 +1575,8 @@ class Items extends Secure_Controller
      * Saves the tax data found in the line of the CSV items import file
      *
      * @return bool Returns true on success, false on failure
+     * @param array<string, mixed> $row
+     * @param array<string, mixed> $item_data
      */
     private function save_tax_data(array $row, array $item_data): bool
     {
