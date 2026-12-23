@@ -61,6 +61,9 @@ final class MailchimpControllerTest extends PluginTestCase
         $session->set('menu_group', 'home');
     }
 
+    /**
+     * @param array<string, string> $post
+     */
     private function newRequest(array $post = []): IncomingRequest
     {
         $config  = config(App::class);

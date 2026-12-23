@@ -98,6 +98,7 @@ class Barcode_lib
 
     /**
      * @param array<string, mixed> $barcodeConfig
+     * @param array<string, mixed> $item
      */
     private function generate_barcode(array $item, array $barcodeConfig): string
     {
