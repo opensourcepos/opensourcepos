@@ -766,7 +766,7 @@ class Items extends Secure_Controller
             ];
 
             $error = $this->validateFields($rules, $messages, $itemId);
-            if ($error !== null) {
+            if ($error instanceof ResponseInterface) {
                 return $error;
             }
         }
@@ -790,7 +790,7 @@ class Items extends Secure_Controller
             ];
 
             $error = $this->validateFields($rules, $messages, $itemId);
-            if ($error !== null) {
+            if ($error instanceof ResponseInterface) {
                 return $error;
             }
         }
@@ -831,7 +831,7 @@ class Items extends Secure_Controller
     {
         $validationError = $this->validateItemFields($itemId);
 
-        if ($validationError !== null) {
+        if ($validationError instanceof ResponseInterface) {
             return $validationError;
         }
 
@@ -1150,7 +1150,7 @@ class Items extends Secure_Controller
     {
         $validationError = $this->validateBulkUpdateFields();
 
-        if ($validationError !== null) {
+        if ($validationError instanceof ResponseInterface) {
             return $validationError;
         }
 

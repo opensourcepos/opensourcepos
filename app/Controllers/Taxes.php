@@ -409,7 +409,7 @@ class Taxes extends Secure_Controller
             ];
 
             $error = $this->validateFields($rules, $messages);
-            if ($error !== null) {
+            if ($error instanceof ResponseInterface) {
                 return $error;
             }
         }
@@ -460,7 +460,7 @@ class Taxes extends Secure_Controller
             ];
 
             $error = $this->validateFields($rules, $messages);
-            if ($error !== null) {
+            if ($error instanceof ResponseInterface) {
                 return $error;
             }
         }
@@ -519,7 +519,7 @@ class Taxes extends Secure_Controller
             ];
 
             $error = $this->validateFields($rules, $messages);
-            if ($error !== null) {
+            if ($error instanceof ResponseInterface) {
                 return $error;
             }
         }
