@@ -97,7 +97,7 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
             }
         }
 
-        if ($problems) {
+        if ($problems !== []) {
             throw new RuntimeException(
                 'Cannot convert to utf8mb4: the following unique column(s) contain values that '
                 . 'collide under utf8mb4_unicode_520_ci (often due to invisible Unicode characters '

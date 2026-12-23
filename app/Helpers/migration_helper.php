@@ -308,7 +308,7 @@ function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
 }
 
 function recreateForeignKeyConstraints(array $constraints): void {
-    if ($constraints) {
+    if ($constraints !== []) {
         $forge = Database::forge();
         foreach ($constraints as $constraint) {
             $forge->addForeignKey($constraint['columnName'], $constraint['referencedTable'], $constraint['referencedColumn'], $constraint['onUpdate'], $constraint['onDelete'], $constraint['constraintName']);
