@@ -1471,11 +1471,9 @@ class Item extends Model
         }
 
         if ($config['multi_pack_enabled']) {
-            $item_name = "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
-        } else {
-            $item_name = 'items.name' . $as_name;
+            return "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
         }
 
-        return $item_name;
+        return 'items.name' . $as_name;
     }
 }
