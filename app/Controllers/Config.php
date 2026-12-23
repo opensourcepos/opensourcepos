@@ -484,6 +484,16 @@ class Config extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid language']);
         }
 
+        $dateformat = $this->request->getPost('dateformat');
+        if (!in_array($dateformat, array_keys(get_dateformats()), true)) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid date format']);
+        }
+
+        $timeformat = $this->request->getPost('timeformat');
+        if (!in_array($timeformat, array_keys(get_timeformats()), true)) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Invalid time format']);
+        }
+
         $exploded = explode(':', $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
         $batchSaveData = [
@@ -492,8 +502,8 @@ class Config extends Secure_Controller
             'language_code'              => $exploded[0],
             'language'                   => $exploded[1],
             'timezone'                   => $this->request->getPost('timezone'),
-            'dateformat'                 => $this->request->getPost('dateformat'),
-            'timeformat'                 => $this->request->getPost('timeformat'),
+            'dateformat'                 => $dateformat,
+            'timeformat'                 => $timeformat,
             'thousands_separator'        => $this->request->getPost('thousands_separator') != null,
             'number_locale'              => $this->request->getPost('number_locale'),
             'currency_decimals'          => $this->request->getPost('currency_decimals', FILTER_SANITIZE_NUMBER_INT),
