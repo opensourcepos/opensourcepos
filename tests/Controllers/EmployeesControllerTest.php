@@ -353,7 +353,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
             }
         }
         
-        $this->assertEquals(['customers', 'sales'], $granted);
+        $this->assertSame(['customers', 'sales'], $granted);
     }
 
     public function testAdminCanGrantAnyPermission(): void
