@@ -16,6 +16,7 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\FailedQueryConnectionTrait;
 use Tests\Support\ItemFixtureTrait;
+use Tests\Support\SaleFixtureTrait;
 
 /**
  * Regression tests: Sale::save_value() must reject
@@ -29,6 +30,7 @@ final class SaleTest extends CIUnitTestCase
     use EmployeeFixtureTrait;
     use FailedQueryConnectionTrait;
     use ItemFixtureTrait;
+    use SaleFixtureTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = true;
@@ -45,6 +47,15 @@ final class SaleTest extends CIUnitTestCase
         parent::setUp();
 
         config(OSPOS::class)->update_settings();
+        $this->dropSaleTempTables();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->deleteSalesWithLines();
+        $this->dropSaleTempTables();
+
+        parent::tearDown();
     }
 
     protected function createGiftcard(float $value): int
@@ -1150,6 +1161,186 @@ final class SaleTest extends CIUnitTestCase
 
         $this->assertTrue($deleteResult);
         $this->assertEqualsWithDelta(10.0, $this->getItemQuantity($itemId, self::LOCATION_ID), 0.001);
+    }
+
+    public function testGetInfo_CountsCashRoundingOncePerSale(): void
+    {
+        $roundedDown = $this->createSaleRoundedDown();
+        $roundedUp   = $this->createSaleRoundedUp();
+
+        $this->assertSaleAmounts('12.30', '12.30', '0.00', $this->getSaleInfo($roundedDown));
+        $this->assertSaleAmounts('10.00', '10.00', '0.00', $this->getSaleInfo($roundedUp));
+    }
+
+    public function testGetInfo_CountsCashRoundingOnceWithSeveralPayments(): void
+    {
+        $saleId = $this->createSaleWithLines($this->saleLines(['2.50', '3.20', '6.62']), [
+            lang('Sales.cash')            => '5.00',
+            lang('Sales.credit')          => '7.30',
+            lang('Sales.cash_adjustment') => '-0.02',
+        ]);
+
+        $this->assertSaleAmounts('12.30', '12.30', '0.00', $this->getSaleInfo($saleId));
+    }
+
+    public function testGetInfo_CountsCashRoundingOnceOnReturn(): void
+    {
+        $saleId = $this->createSaleWithLines($this->saleLines(['2.50', '3.20', '6.62'], '-1'), [
+            lang('Sales.cash')            => '-12.30',
+            lang('Sales.cash_adjustment') => '0.02',
+        ], ['sale_type' => SALE_TYPE_RETURN]);
+
+        $this->assertSaleAmounts('-12.30', '-12.30', '0.00', $this->getSaleInfo($saleId));
+    }
+
+    public function testGetInfo_KeepsTotalOfSuspendedQuoteWithoutPayments(): void
+    {
+        $saleId = $this->createSaleWithLines($this->saleLines(['5.00', '2.32']), [], [
+            'sale_type'   => SALE_TYPE_QUOTE,
+            'sale_status' => SUSPENDED,
+        ]);
+
+        $info = $this->getSaleInfo($saleId);
+
+        $this->assertSame('7.32', $this->money($info['amount_due']));
+        $this->assertSame('0.00', $this->money($info['amount_tendered']));
+    }
+
+    public function testSearch_CountsCashRoundingOncePerSale(): void
+    {
+        $roundedDown = $this->createSaleRoundedDown();
+        $roundedUp   = $this->createSaleRoundedUp();
+        $cardOnly    = $this->createSaleWithLines($this->saleLines(['5.00', '2.77']), [lang('Sales.credit') => '7.77']);
+
+        $rows = array_column(model(Sale::class)->search('', [
+            'sale_type'          => 'all',
+            'location_id'        => 'all',
+            'start_date'         => '2001-01-01',
+            'end_date'           => '2001-01-31',
+            'only_cash'          => false,
+            'only_due'           => false,
+            'only_check'         => false,
+            'selected_customer'  => false,
+            'only_creditcard'    => false,
+            'only_debit'         => false,
+            'only_bank_transfer' => false,
+            'only_wallet'        => false,
+            'only_invoices'      => false,
+            'is_valid_receipt'   => false,
+        ])->getResultArray(), null, 'sale_id');
+
+        $this->assertCount(3, $rows);
+        $this->assertSaleAmounts('12.30', '12.30', '0.00', $rows[$roundedDown]);
+        $this->assertSaleAmounts('10.00', '10.00', '0.00', $rows[$roundedUp]);
+        $this->assertSaleAmounts('7.77', '7.77', '0.00', $rows[$cardOnly]);
+        // 12.30 less five items at a cost of 1.00
+        $this->assertSame('7.30', $this->money($rows[$roundedDown]['profit']));
+    }
+
+    public function testCreateTempTable_PutsCashRoundingOnFirstLineOfSale(): void
+    {
+        $roundedDown = $this->createSaleRoundedDown();
+        $roundedUp   = $this->createSaleRoundedUp();
+
+        model(Sale::class)->create_temp_table(['start_date' => '2001-01-01', 'end_date' => '2001-01-31']);
+
+        $this->assertSame(['2.48', '3.20', '1.42', '4.10', '1.10'], $this->getTempTableColumn($roundedDown, 'total'));
+        $this->assertSame(['2.48', '3.20', '1.42', '4.10', '1.10'], $this->getTempTableColumn($roundedDown, 'subtotal'));
+        $this->assertSame(['1.48', '2.20', '0.42', '3.10', '0.10'], $this->getTempTableColumn($roundedDown, 'profit'));
+        $this->assertSame(['4.01', '3.50', '2.49'], $this->getTempTableColumn($roundedUp, 'total'));
+    }
+
+    public function testCreateTempTable_PutsCashRoundingOnFirstLineWhenTaxIsIncluded(): void
+    {
+        config(OSPOS::class)->settings['tax_included'] = '1';
+        $saleId = $this->createSaleRoundedDown();
+
+        model(Sale::class)->create_temp_table(['start_date' => '2001-01-01', 'end_date' => '2001-01-31']);
+
+        $this->assertSame(['2.48', '3.20', '1.42', '4.10', '1.10'], $this->getTempTableColumn($saleId, 'total'));
+    }
+
+    /**
+     * 12.32 paid with 12.30 cash. The lines start at 3, as when the first two were removed from the cart.
+     */
+    private function createSaleRoundedDown(): int
+    {
+        return $this->createSaleWithLines($this->saleLines(['2.50', '3.20', '1.42', '4.10', '1.10'], '1', 3), [
+            lang('Sales.cash')            => '12.30',
+            lang('Sales.cash_adjustment') => '-0.02',
+        ]);
+    }
+
+    /**
+     * 9.99 paid with 10.00 cash.
+     */
+    private function createSaleRoundedUp(): int
+    {
+        return $this->createSaleWithLines($this->saleLines(['4.00', '3.50', '2.49']), [
+            lang('Sales.cash')            => '10.00',
+            lang('Sales.cash_adjustment') => '0.01',
+        ]);
+    }
+
+    /**
+     * @param list<string> $prices
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function saleLines(array $prices, string $quantity = '1', int $firstLine = 1): array
+    {
+        $lines = [];
+
+        foreach ($prices as $index => $price) {
+            $lines[$firstLine + $index] = [
+                'item_id'            => $this->createTestItem(),
+                'item_unit_price'    => $price,
+                'quantity_purchased' => $quantity,
+            ];
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getSaleInfo(int $saleId): array
+    {
+        $this->dropSaleTempTables();
+
+        return model(Sale::class)->getInfo($saleId)->getRowArray();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getTempTableColumn(int $saleId, string $column): array
+    {
+        $rows = Database::connect()->table('sales_items_temp')
+            ->select($column)
+            ->where('sale_id', $saleId)
+            ->orderBy('line')
+            ->get()
+            ->getResultArray();
+
+        return array_map($this->money(...), array_column($rows, $column));
+    }
+
+    /**
+     * @param array<string, mixed> $sale
+     */
+    private function assertSaleAmounts(string $amountDue, string $amountTendered, string $changeDue, array $sale): void
+    {
+        $this->assertSame(
+            [$amountDue, $amountTendered, $changeDue],
+            [$this->money($sale['amount_due']), $this->money($sale['amount_tendered']), $this->money($sale['change_due'])],
+        );
+    }
+
+    private function money(string $amount): string
+    {
+        return number_format((float) $amount, 2, '.', '');
     }
 
     public function testGetAllSuspended_ReturnsEmptyArrayWhenQueryFails(): void
