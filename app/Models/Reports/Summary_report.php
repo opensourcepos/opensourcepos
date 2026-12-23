@@ -34,11 +34,11 @@ abstract class Summary_report extends Report
         $cashAdjustment = 'IFNULL(SUM(CASE WHEN sales_items.line = payments.first_line THEN payments.sale_cash_adjustment ELSE 0 END), 0)';
 
         if ($config['tax_included']) {
-            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}";
-            $sale_subtotal = "{$sale_total} - {$sales_tax}";
+            $saleTotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}";
+            $saleSubtotal = "{$saleTotal} - {$sales_tax}";
         } else {
-            $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}";
-            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
+            $saleSubtotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}";
+            $saleTotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
         }
 
         // Create a temporary table to contain all the sum of taxes per sale item
@@ -62,6 +62,12 @@ abstract class Summary_report extends Report
             )'
         );
 
+        // The outer query's alias is not known to this builder, so escaping would add the table prefix to it
+        $firstLineQuery = $this->db->table('sales_items AS first_items')
+            ->selectMin('first_items.line')
+            ->where('first_items.sale_id = payments.sale_id', null, false)
+            ->getCompiledSelect();
+
         $this->db->query(
             'CREATE TEMPORARY TABLE IF NOT EXISTS ' . $this->db->prefixTable('sales_report_payments_temp') .
                 ' (PRIMARY KEY(sale_id), INDEX(sale_id))
@@ -70,7 +76,7 @@ abstract class Summary_report extends Report
                     SUM(CASE WHEN payments.cash_adjustment = 0 THEN payments.payment_amount ELSE 0 END) AS sale_payment_amount,
                     SUM(CASE WHEN payments.cash_adjustment = 1 THEN payments.payment_amount ELSE 0 END) AS sale_cash_adjustment,
                     SUM(payments.cash_refund) AS sale_cash_refund,
-                    (SELECT MIN(first_items.line) FROM ' . $this->db->prefixTable('sales_items') . ' AS first_items WHERE first_items.sale_id = payments.sale_id) AS first_line,
+                    (' . $firstLineQuery . ') AS first_line,
                     GROUP_CONCAT(CONCAT(payments.payment_type, " ", (payments.payment_amount - payments.cash_refund)) SEPARATOR ", ") AS payment_type,
                     GROUP_CONCAT(NULLIF(payments.reference_code, "") SEPARATOR ", ") AS reference_code
                 FROM ' . $this->db->prefixTable('sales_payments') . ' AS payments
@@ -82,11 +88,11 @@ abstract class Summary_report extends Report
         );
 
         $builder->select("
-                IFNULL({$sale_subtotal}, {$sale_total}) AS subtotal,
+                IFNULL({$saleSubtotal}, {$saleTotal}) AS subtotal,
                 {$sales_tax} AS tax,
-                IFNULL({$sale_total}, {$sale_subtotal}) AS total,
+                IFNULL({$saleTotal}, {$saleSubtotal}) AS total,
                 {$sale_cost} AS cost,
-                (IFNULL({$sale_subtotal}, {$sale_total}) - {$sale_cost}) AS profit
+                (IFNULL({$saleSubtotal}, {$saleTotal}) - {$sale_cost}) AS profit
         ");
     }
 
