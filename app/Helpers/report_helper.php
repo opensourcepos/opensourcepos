@@ -1,5 +1,8 @@
 <?php
 
+/**
+ * @return array<string, mixed>
+ */
 function get_report_link(string $report_name, string $report_prefix = '', string $lang_key = ''): array
 {
     $path = 'reports/';
