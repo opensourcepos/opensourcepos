@@ -82,8 +82,8 @@ class Barcode_lib
     /**
      * Returns the value to be used in the barcode.
      *
-     * @param array $item Contains item data
-     * @param array $barcodeConfig Contains barcode configuration
+     * @param array<string, mixed> $item Contains item data
+     * @param array<string, mixed> $barcodeConfig Contains barcode configuration
      * @return string Barcode value
      */
     private function get_barcode_value(array $item, array $barcodeConfig): string
@@ -93,6 +93,9 @@ class Barcode_lib
             : $item['item_id'];
     }
 
+    /**
+     * @param array<string, mixed> $barcodeConfig
+     */
     private function generate_barcode(array $item, array $barcodeConfig): string
     {
         try {
@@ -121,6 +124,8 @@ class Barcode_lib
 
     /**
      * Displays the barcode.  Called in a View.
+     * @param array<string, mixed> $item
+     * @param array<string, mixed> $barcodeConfig
      */
     public function display_barcode(array $item, array $barcodeConfig): string
     {
@@ -139,6 +144,10 @@ class Barcode_lib
         return 'Item number or Item ID not found in the item array.';
     }
 
+    /**
+     * @param array<string, mixed> $item
+     * @param array<string, mixed> $barcodeConfig
+     */
     private function manageDisplayLayout(string $layoutType, array $item, array $barcodeConfig): string
     {
         $result = '';

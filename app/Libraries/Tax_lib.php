@@ -282,6 +282,7 @@ class Tax_lib
     /**
      * Determine the applicable tax code and then determine the tax amount to be applied.
      * If a tax amount was identified then accumulate into the sales_taxes array
+     * @param array<string, mixed> $item
      */
     public function apply_destination_tax(array &$item, string $city, string $state, int $salesTaxCodeId, string $registerMode, int $saleId, array &$taxes, array &$itemTaxes, int $line): bool
     {

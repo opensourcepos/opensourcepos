@@ -931,6 +931,9 @@ function getPluginManageTableHeaders(): string
     return transform_headers(pluginHeaders(), false, true);
 }
 
+/**
+ * @param array<string, mixed> $plugin
+ */
 function getPluginDataRow(array $plugin): array
 {
     $pluginId = $plugin['id'];
