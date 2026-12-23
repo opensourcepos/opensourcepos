@@ -919,7 +919,7 @@ class Sales extends Secure_Controller
             return view('sales/' . $invoiceView, $data);
         }
         if ($this->sale_lib->is_work_order_mode()) {
-            if (!($data['price_work_orders'] == 1)) {
+            if ($data['price_work_orders'] != 1) {
                 $data['print_price_info'] = false;
             }
             $data['sales_work_order'] = lang('Sales.work_order');
