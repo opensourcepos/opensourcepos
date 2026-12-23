@@ -73,4 +73,7 @@ return RectorConfig::configure()
         ReturnTypeFromStrictConstantReturnRector::class => [
             __DIR__ . '/app/Controllers/Secure_Controller.php',
         ],
+        // handled in own pull-requests
+        \Rector\CodeQuality\Rector\If_\ArrayExplicitBoolCompareRector::class,
+        \Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector::class,
     ]);
