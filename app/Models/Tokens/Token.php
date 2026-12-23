@@ -14,6 +14,9 @@ abstract class Token extends Model
         parent::__construct();
     }
 
+    /**
+     * @return \App\Models\Tokens\Token[]
+     */
     public static function get_barcode_tokens(): array
     {
         return [
@@ -23,6 +26,9 @@ abstract class Token extends Model
         ];
     }
 
+    /**
+     * @return \App\Models\Tokens\Token[]
+     */
     public static function get_tokens(): array
     {
         return [
