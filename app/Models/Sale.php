@@ -610,7 +610,10 @@ class Sale extends Model
             $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
         }
 
-        $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        // Points are earned only on a completed sale; suspended sales carry unsettled, uncapped tenders.
+        if ((int) $saleStatus === COMPLETED) {
+            $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        }
 
         $customer = $customer->getInfo($customerId);
 

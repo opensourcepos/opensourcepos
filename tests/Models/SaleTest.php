@@ -1282,4 +1282,81 @@ final class SaleTest extends CIUnitTestCase
         $this->assertSame(INSUFFICIENT_GIFTCARD_BALANCE, $result);
         $this->assertSame($salesCountBefore, $this->countSalesRows());
     }
+
+    private function saveRewardsSale(int $saleStatus, int $customerId, float $price, float $tendered): int
+    {
+        $employeeId = $this->createEmployee();
+        $itemId     = $this->createTestItem(HAS_NO_STOCK);
+        $status     = (string) $saleStatus;
+        $items      = $this->buildCartLine($itemId, 1, $price);
+        $payments   = [
+            0 => [
+                'payment_type'    => lang('Sales.check'),
+                'payment_amount'  => $tendered,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        $settings = &config(OSPOS::class)->settings;
+        $previous = $settings['customer_reward_enable'] ?? 0;
+        $settings['customer_reward_enable'] = 1;
+
+        try {
+            return model(Sale::class)->save_value(
+                NEW_ENTRY,
+                $status,
+                $items,
+                $customerId,
+                $employeeId,
+                'rewards sale',
+                null,
+                null,
+                null,
+                SALE_TYPE_POS,
+                $payments,
+                null,
+                $salesTaxes
+            );
+        } finally {
+            $settings['customer_reward_enable'] = $previous;
+        }
+    }
+
+    private function createRewardsPackageCustomer(): int
+    {
+        $db         = \Config\Database::connect();
+        $customerId = $this->createCustomerWithPoints(0);
+
+        $db->table('customers_packages')->insert([
+            'package_name'   => 'Rewards ' . uniqid(),
+            'points_percent' => 10,
+            'deleted'        => 0,
+        ]);
+        $db->table('customers')->where('person_id', $customerId)->update(['package_id' => (int) $db->insertID()]);
+
+        return $customerId;
+    }
+
+    public function testSaveValue_SuspendedSaleDoesNotEarnRewardPoints(): void
+    {
+        $customerId = $this->createRewardsPackageCustomer();
+
+        $result = $this->saveRewardsSale(SUSPENDED, $customerId, 10.00, 100000.00);
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(0, $this->getCustomerPoints($customerId), 'suspending must not mint reward points');
+    }
+
+    public function testSaveValue_CompletedSaleEarnsRewardPoints(): void
+    {
+        $customerId = $this->createRewardsPackageCustomer();
+
+        $result = $this->saveRewardsSale(COMPLETED, $customerId, 10.00, 10.00);
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(1, $this->getCustomerPoints($customerId));
+    }
 }
