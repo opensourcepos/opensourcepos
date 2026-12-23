@@ -3,6 +3,7 @@
 namespace app\Libraries;
 
 use CodeIgniter\Email\Email;
+use CodeIgniter\Encryption\Exceptions\EncryptionException;
 use Config\OSPOS;
 use Config\Services;
 
@@ -28,7 +29,7 @@ class Email_lib
         if (!empty($smtpPass) && checkEncryption()) {
             try {
                 $smtpPass = $encrypter->decrypt($smtpPass);
-            } catch (\EncryptionException $e) {
+            } catch (EncryptionException $e) {
                 // Decryption failed, use the original value
                 log_message('error', 'SMTP password decryption failed: ' . $e->getMessage());
                 $smtpPass = '';
