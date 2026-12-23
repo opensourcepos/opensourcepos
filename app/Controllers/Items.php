@@ -956,7 +956,7 @@ class Items extends Secure_Controller
 
                     $updatedQuantity = parse_quantity((string) $rawQuantity);
 
-                    if ($updatedQuantity === false || $updatedQuantity === '' || $updatedQuantity === null) {
+                    if (in_array($updatedQuantity, [false, '', null], true)) {
                         $quantityError = lang('Items.quantity_number');
                         break;
                     }
