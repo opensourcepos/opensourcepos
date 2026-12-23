@@ -165,10 +165,18 @@ class Attribute extends Model
     public function search(string $search, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'definition.definition_name', ?string $order = 'asc'): ResultInterface
     {
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'definition.definition_name';
-        if ($order == null) $order = 'asc';
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'definition.definition_name';
+        }
+        if ($order == null) {
+            $order = 'asc';
+        }
 
         $builder = $this->db->table('attribute_definitions AS definition');
         $builder->select('parent_definition.definition_name AS definition_group, definition.*');
