@@ -204,6 +204,9 @@ class Cashups extends Secure_Controller
         }
     }
 
+    /**
+     * @param array<string, mixed> $inputs
+     */
     private function subtractCashExpenses(object $cashUpsInfo, array $inputs): void
     {
         // Lookup expenses paid in cash
