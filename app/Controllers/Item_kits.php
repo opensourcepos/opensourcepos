@@ -51,7 +51,7 @@ class Item_kits extends Secure_Controller
 
         $discount_fraction = bcdiv($item_kit->kit_discount, '100');
 
-        $item_kit->total_unit_price = $item_kit->total_unit_price - round(($item_kit->kit_discount_type == PERCENT)
+        $item_kit->total_unit_price -= round(($item_kit->kit_discount_type == PERCENT)
             ? bcmul($item_kit->total_unit_price, $discount_fraction)
             : $item_kit->kit_discount, totals_decimals(), PHP_ROUND_HALF_UP);
 

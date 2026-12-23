@@ -1659,7 +1659,7 @@ class Sales extends Secure_Controller
             if (empty(strstr($refundType, (string) lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
-                $paymentAmount = $paymentAmount - $cashRefund;
+                $paymentAmount -= $cashRefund;
                 $cashRefund = 0.00;
             }
 

@@ -88,7 +88,7 @@
                 <?php
                 $quote_columns = 6;
                 if ($discount > 0) {
-                    $quote_columns = $quote_columns + 1;
+                    $quote_columns += 1;
                 ?>
                     <th><?= lang('Sales.customer_discount') ?></th>
                 <?php } ?>
