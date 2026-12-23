@@ -217,7 +217,7 @@ class Tax_lib
      */
     public function apply_invoice_taxing(array &$taxes): void
     {
-        if (!empty($taxes)) {
+        if ($taxes !== []) {
             $sort = [];
             foreach ($taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -237,7 +237,7 @@ class Tax_lib
      */
     public function round_taxes(array &$taxes): void
     {
-        if (!empty($taxes)) {
+        if ($taxes !== []) {
             $sort = [];
             foreach ($taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];

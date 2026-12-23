@@ -46,7 +46,7 @@ class Load_config
     {
         $languageCode = $config->settings['language_code'] ?? null;
 
-        if (empty($config->settings) || $languageCode === null) {
+        if ($config->settings === [] || $languageCode === null) {
             $config->settings['language'] = 'english';
             $config->settings['language_code'] = 'en';
             return;

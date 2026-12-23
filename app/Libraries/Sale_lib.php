@@ -176,7 +176,7 @@ class Sale_lib
 
     public function sortAndFilterCart(array $cart): array
     {
-        if (empty($cart)) {
+        if ($cart === []) {
             return $cart;
         }
 
@@ -191,7 +191,7 @@ class Sale_lib
             }
         }
 
-        if (empty($filteredCart)) {
+        if ($filteredCart === []) {
             return $filteredCart;
         }
 

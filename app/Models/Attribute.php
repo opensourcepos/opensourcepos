@@ -753,7 +753,7 @@ class Attribute extends Model
      */
     public function getAttributeValuesBulk(array $itemIds, array $definitionIds = []): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
@@ -762,7 +762,7 @@ class Attribute extends Model
         $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id');
         $builder->whereIn('attribute_links.item_id', $itemIds);
 
-        if (! empty($definitionIds)) {
+        if ($definitionIds !== []) {
             $builder->whereIn('attribute_links.definition_id', $definitionIds);
         }
 

@@ -67,7 +67,7 @@ class Token_lib
 
         $token_tree = $this->scan($tokened_text);
 
-        if (empty($token_tree)) {
+        if ($token_tree === []) {
             return $tokened_text;
         }
 

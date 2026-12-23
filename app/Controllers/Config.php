@@ -657,7 +657,7 @@ class Config extends Secure_Controller
         $submittedLocations = $this->request->getPost('stock_location') ?? [];
         $submittedNewLocations = $this->request->getPost('stock_location_new') ?? [];
 
-        if (!is_array($submittedLocations) || !is_array($submittedNewLocations) || (empty($submittedLocations) && empty($submittedNewLocations))) {
+        if (!is_array($submittedLocations) || !is_array($submittedNewLocations) || ($submittedLocations === [] && $submittedNewLocations === [])) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Config.saved_unsuccessfully')]);
         }
 
@@ -1003,7 +1003,7 @@ class Config extends Secure_Controller
         }
 
         $duplicateValues = array_filter(array_count_values($batchSaveData), static fn(int $count): bool => $count > 1);
-        if (!empty($duplicateValues)) {
+        if ($duplicateValues !== []) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Config.shortcuts_duplicate_bindings'),
