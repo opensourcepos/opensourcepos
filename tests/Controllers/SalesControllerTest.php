@@ -1788,6 +1788,47 @@ final class SalesControllerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
     }
 
+    public function testPostSave_RecordsNoRefundWhenNewPaymentCoversRoundedTotal(): void
+    {
+        $managerId = $this->createReportsSalesEmployee();
+        $itemId    = $this->createTestItem(HAS_NO_STOCK);
+        // 12.32 rounded to 12.30 for cash, with 10.00 paid so far.
+        $saleId = $this->createSaleWithLines([
+            1 => ['item_id' => $itemId, 'item_unit_price' => '2.50'],
+            2 => ['item_id' => $itemId, 'item_unit_price' => '3.20'],
+            3 => ['item_id' => $itemId, 'item_unit_price' => '1.42'],
+            4 => ['item_id' => $itemId, 'item_unit_price' => '4.10'],
+            5 => ['item_id' => $itemId, 'item_unit_price' => '1.10'],
+        ], [lang('Sales.cash') => '10.00', lang('Sales.cash_adjustment') => '-0.02']);
+        $db             = Database::connect();
+        $storedPayments = $db->table('sales_payments')->where('sale_id', $saleId)->orderBy('payment_id')->get()->getResultArray();
+        $this->dropSaleTempTables();
+        $this->loginAs($managerId);
+
+        $response = $this->post("/sales/save/{$saleId}", [
+            'date'               => date('m/d/Y H:i:s', strtotime(self::SALE_FIXTURE_TIME)),
+            'number_of_payments' => '2',
+            'payment_id_0'       => $storedPayments[0]['payment_id'],
+            'payment_type_0'     => lang('Sales.cash'),
+            'payment_amount_0'   => '10.00',
+            'refund_amount_0'    => '0.00',
+            'payment_id_1'       => $storedPayments[1]['payment_id'],
+            'payment_type_1'     => lang('Sales.cash_adjustment'),
+            'payment_amount_1'   => '-0.02',
+            'refund_amount_1'    => '0.00',
+            'payment_type_new'   => lang('Sales.cash'),
+            'payment_amount_new' => '2.30',
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertTrue(json_decode($response->getJSON(), true)['success']);
+
+        $payments = $db->table('sales_payments')->where('sale_id', $saleId)->orderBy('payment_id')->get()->getResultArray();
+        $this->assertCount(3, $payments);
+        $this->assertEqualsWithDelta(2.30, (float) $payments[2]['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(0.00, (float) $payments[2]['cash_refund'], 0.001);
+    }
+
     /**
      * Test that POST endpoints work correctly after CSRF fix.
      */
