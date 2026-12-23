@@ -121,7 +121,7 @@
                         <div class="col-xs-8">
                             <?= form_dropdown(
                                 'package_id',
-                                $packages,
+                                esc($packages),
                                 $selected_package,
                                 'class="form-control input-sm"'
                             ) ?>
