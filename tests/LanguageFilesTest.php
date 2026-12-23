@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use CodeIgniter\Test\CIUnitTestCase;
+use Config\App;
 use ParseError;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -120,10 +121,10 @@ final class LanguageFilesTest extends CIUnitTestCase
         $dirs = array_map(basename(...), glob($languageRoot . '/*', GLOB_ONLYDIR));
 
         $missing = array_diff($dirs, $appConfig->supportedLocales);
-        $this->assertEmpty($missing, 'Config\App::$supportedLocales missing directories: ' . implode(', ', $missing));
+        $this->assertEmpty($missing, App::class . '::$supportedLocales missing directories: ' . implode(', ', $missing));
 
         $extra = array_diff($appConfig->supportedLocales, $dirs);
-        $this->assertEmpty($extra, 'Config\App::$supportedLocales has non-existent directories: ' . implode(', ', $extra));
+        $this->assertEmpty($extra, App::class . '::$supportedLocales has non-existent directories: ' . implode(', ', $extra));
     }
 
     public function testGetLanguages_MatchesLanguageDirectories(): void
