@@ -57,10 +57,10 @@ class Db_log
         $unit = 's';
 
         if ($time <= 0.1 && $time > 0.0001) {
-            $time = $time * 1000;
+            $time *= 1000;
             $unit = 'ms';
         } elseif ($time <= 0.0001) {
-            $time = $time * 1000000;
+            $time *= 1000000;
             $unit = 'µs';
         }
 
