@@ -94,6 +94,7 @@ class Inventory_summary extends Report
 
     /**
      * returns the array for the dropdown-element item-count in the form for the inventory summary-report
+     * @return array<string, mixed>
      */
     public function getItemCountDropdownArray(): array
     {

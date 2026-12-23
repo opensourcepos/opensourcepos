@@ -63,6 +63,9 @@ class Sale_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     public function get_line_sequence_options(): array
     {
         return [

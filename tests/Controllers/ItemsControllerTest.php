@@ -84,6 +84,9 @@ final class ItemsControllerTest extends CIUnitTestCase
         ]);
     }
 
+    /**
+     * @return array<string, string[]|string>
+     */
     protected function baseItemPostData(): array
     {
         return [

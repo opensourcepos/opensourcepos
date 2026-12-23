@@ -275,6 +275,9 @@ class Summary_taxes_test extends CIUnitTestCase
         }
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getTestInputs(): array
     {
         return [

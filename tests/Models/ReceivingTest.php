@@ -56,6 +56,9 @@ final class ReceivingTest extends CIUnitTestCase
         return $personId;
     }
 
+    /**
+     * @return array<int, array<string, float|int|string>>
+     */
     protected function buildReceivingLine(int $itemId, float $quantity, float $costPrice): array
     {
         return [
