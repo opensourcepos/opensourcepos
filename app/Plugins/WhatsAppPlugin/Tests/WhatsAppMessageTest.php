@@ -42,6 +42,9 @@ final class WhatsAppMessageTest extends PluginTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, int|string|null> $overrides
+     */
     private function store(array $overrides = []): int
     {
         return $this->model->storeWhatsAppMessage($overrides + [

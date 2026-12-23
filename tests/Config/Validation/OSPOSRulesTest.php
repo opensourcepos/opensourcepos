@@ -145,6 +145,9 @@ final class OSPOSRulesTest extends CIUnitTestCase
         ];
     }
 
+    /**
+     * @param array<string, string> $settings
+     */
     private function injectSettings(array $settings): void
     {
         $this->injectOsposSettings($settings);

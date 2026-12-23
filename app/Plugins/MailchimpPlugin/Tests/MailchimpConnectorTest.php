@@ -16,6 +16,9 @@ final class MailchimpConnectorTest extends CIUnitTestCase
         return (new ReflectionProperty(MailchimpConnector::class, 'apiEndpoint'))->getValue($connector);
     }
 
+    /**
+     * @param array<string, int|string> $args
+     */
     private function urlFor(MailchimpConnector $connector, string $method, string $verb, array $args = []): string
     {
         return (new ReflectionMethod(MailchimpConnector::class, 'buildRequestUrl'))->invoke($connector, $method, $verb, $args);
