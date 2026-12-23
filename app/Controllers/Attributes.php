@@ -6,7 +6,7 @@ use App\Models\Attribute;
 use CodeIgniter\HTTP\ResponseInterface;
 use JsonException;
 
-require_once('Secure_Controller.php');
+require_once(__DIR__ . '/Secure_Controller.php');
 
 /**
  * Attributes controls the custom attributes assigned to items
