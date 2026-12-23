@@ -1237,7 +1237,7 @@ class Items extends Secure_Controller
                 $allowedStockLocations = $this->stock_location->get_allowed_locations();
                 $attributeDefinitionNames = $this->attribute->getDefinitionNames();
                 $headerCheckRows = $csvRows;
-                if (empty($csvRows) && !empty($failCodes)) {
+                if ($csvRows === [] && $failCodes !== []) {
                     // Every data row had the wrong column count. Check the original headers
                     // so a valid template still gets the failed line numbers.
                     $headerCheckRows = [array_fill_keys($csvHeaders, '')];
