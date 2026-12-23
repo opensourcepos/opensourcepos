@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Models;
 
+use App\Models\Employee;
 use App\Models\Stock_location;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
+use Tests\Support\EmployeeFixtureTrait;
 
 final class Stock_locationTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
+    use EmployeeFixtureTrait;
 
     protected $migrate = true;
     protected $migrateOnce = true;
@@ -293,5 +296,61 @@ final class Stock_locationTest extends CIUnitTestCase
             ->getRow();
 
         $this->assertSame($countBefore, (int) $savedRow->sort_order);
+    }
+
+    private function ensureModulePermissions(array $permissionIds): void
+    {
+        // Earlier tests in this class empty the permissions table; restore the module rows the grants below need.
+        foreach ($permissionIds as $permissionId) {
+            if ($this->db->table('permissions')->where('permission_id', $permissionId)->countAllResults() === 0) {
+                $this->db->table('permissions')->insert(['permission_id' => $permissionId, 'module_id' => $permissionId]);
+            }
+        }
+    }
+
+    public function testSaveValue_NewLocationDoesNotGrantEmployeesWithoutModule(): void
+    {
+        $this->ensureModulePermissions(['home', 'customers', 'items', 'sales', 'receivings']);
+        $employee = model(Employee::class);
+        $holderId = $this->createEmployee(grants: [
+            ['permission_id' => 'items', 'menu_group' => 'home'],
+            ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ['permission_id' => 'receivings', 'menu_group' => 'home'],
+        ]);
+        $personId = $this->createEmployee(grants: [
+            ['permission_id' => 'home', 'menu_group' => 'home'],
+            ['permission_id' => 'customers', 'menu_group' => 'home'],
+        ]);
+
+        $first  = ['location_name' => 'Autogrant One'];
+        $second = ['location_name' => 'Autogrant Two'];
+        $this->assertTrue($this->stockLocation->saveValue($first, NEW_ENTRY));
+        $this->assertTrue($this->stockLocation->saveValue($second, NEW_ENTRY));
+
+        foreach (['items', 'sales', 'receivings'] as $module) {
+            $this->assertFalse($employee->has_grant($module . '_Autogrant_One', $personId));
+            $this->assertFalse($employee->has_grant($module . '_Autogrant_Two', $personId));
+            $this->assertFalse($employee->has_module_grant($module, $personId), "$module must stay locked");
+            $this->assertTrue($employee->has_grant($module . '_Autogrant_Two', $holderId), 'module holders still get the new location');
+        }
+    }
+
+    public function testSaveValue_RenameKeepsOnlyExistingGrantHolders(): void
+    {
+        $this->ensureModulePermissions(['home', 'items']);
+        $employee   = model(Employee::class);
+        $locationId = $this->insertLocation('Rename Before');
+        $personId   = $this->createEmployee(grants: [
+            ['permission_id' => 'home', 'menu_group' => 'home'],
+            ['permission_id' => 'items', 'menu_group' => 'home'],
+        ]);
+
+        $locationData = ['location_name' => 'Rename After'];
+        $this->assertTrue($this->stockLocation->saveValue($locationData, $locationId));
+
+        foreach (['items', 'sales', 'receivings'] as $module) {
+            $this->assertTrue($employee->has_grant($module . '_Rename_After', 1), 'previous holder keeps access');
+            $this->assertFalse($employee->has_grant($module . '_Rename_After', $personId), 'rename must not grant new employees');
+        }
     }
 }
