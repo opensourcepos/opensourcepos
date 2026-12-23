@@ -331,6 +331,9 @@ final class ConfigControllerTest extends CIUnitTestCase
 
     // ========== postSaveGeneral: theme validation ==========
 
+    /**
+     * @param array<string, string> $overrides
+     */
     private function baseGeneralPayload(array $overrides = []): array
     {
         return array_merge([
