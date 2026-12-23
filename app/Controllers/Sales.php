@@ -1030,6 +1030,7 @@ class Sales extends Secure_Controller
                     $receiptTemplate = 'receipt_default';
                 }
                 $data['receipt_template_view'] = $receiptTemplate;
+                $data['page_title'] = 'Receipt-' . date('Ymd-His', time()) . '-IM4x4-POS' . $data['sale_id_num'];
 
                 $this->sale_lib->clear_all();
                 return view('sales/receipt', $data);
@@ -1461,6 +1462,7 @@ class Sales extends Secure_Controller
         }
 
         $data = $this->_load_sale_data($saleId);
+        $data['page_title'] = 'Receipt-' . date('Ymd-His', time()) . 'IM4x4-POS' . $saleId;
         $this->sale_lib->clear_all();
 
         return view('sales/receipt', $data);

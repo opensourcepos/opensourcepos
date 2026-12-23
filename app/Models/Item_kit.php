@@ -168,12 +168,18 @@ class Item_kit extends Model
                 return true;
             }
 
+            log_message('error', 'Item_kit::save_value insert failed: ' . json_encode($this->db->error()));
             return false;
         }
 
         $builder->where('item_kit_id', $item_kit_id);
 
-        return $builder->update($item_kit_data);
+        $result = $builder->update($item_kit_data);
+        if ($result === false) {
+            log_message('error', 'Item_kit::save_value update failed for kit ID ' . $item_kit_id . ': ' . json_encode($this->db->error()));
+        }
+
+        return $result;
     }
 
     /**

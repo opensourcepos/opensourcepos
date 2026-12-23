@@ -64,7 +64,7 @@ return [
     'item'                                    => '',
     'item_count'                              => '',
     'item_name'                               => '',
-    'item_number'                             => '',
+    'item_number'                             => 'Part No',
     'items'                                   => '',
     'items_purchased'                         => '',
     'items_received'                          => '',

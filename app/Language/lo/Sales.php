@@ -175,7 +175,7 @@ return [
     'show_invoice'                      => '',
     'show_receipt'                      => '',
     'start_typing_customer_name'        => '',
-    'start_typing_item_name'            => '',
+    'start_typing_item_name'            => 'Start typing Item Name or Part No...',
     'stock'                             => '',
     'stock_location'                    => '',
     'sub_total'                         => '',
