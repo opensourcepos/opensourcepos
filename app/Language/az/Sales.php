@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Müştərini Sil',
     'return'                            => 'Geri Qaytar',
     'rewards'                           => 'Mükafat Balları',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Mükafatlar',
     'rewards_remaining_balance'         => 'Mükafat Ballarının qalan dəyəri ',
     'sale'                              => 'Satış',

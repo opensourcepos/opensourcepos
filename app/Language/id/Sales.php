@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Hapus Pelanggan',
     'return'                            => 'Retur',
     'rewards'                           => 'Poin Penghargaan',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Hadiah',
     'rewards_remaining_balance'         => 'Poin hadiah yang tersisa adalah ',
     'sale'                              => 'Penjualan',

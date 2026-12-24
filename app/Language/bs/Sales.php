@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Uklonite kupca',
     'return'                            => 'Povrat',
     'rewards'                           => 'Nagradni bodovi',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Nagrade',
     'rewards_remaining_balance'         => 'Preostala vrijednost nagradnih bodova je ',
     'sale'                              => 'Prodaja',

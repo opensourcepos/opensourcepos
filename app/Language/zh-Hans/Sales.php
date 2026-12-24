@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => '移除客戶',
     'return'                            => '退貨',
     'rewards'                           => '',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => '',
     'rewards_remaining_balance'         => '',
     'sale'                              => '銷售',

@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Verwijder Klant',
     'return'                            => 'Retour',
     'rewards'                           => 'Punten',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Spaarpunten',
     'rewards_remaining_balance'         => 'Saldo Spaarpunten is ',
     'sale'                              => 'Verkoop',

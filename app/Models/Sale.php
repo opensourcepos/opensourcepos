@@ -585,7 +585,16 @@ class Sale extends Model
                     return INSUFFICIENT_GIFTCARD_BALANCE;
                 }
             } elseif ($paymentPrefix === lang('Sales.rewards')) {
-                if (! $customer->adjustRewardPoints($customerId, -(float) $payment['payment_amount'])) {
+                $paymentAmount = (float) $payment['payment_amount'];
+                $isReturnCredit = $saleType === SALE_TYPE_RETURN && $paymentAmount < 0;
+
+                if ($paymentAmount < 0 && ! $isReturnCredit) {
+                    $this->db->transRollback();
+
+                    return INSUFFICIENT_REWARD_POINTS;
+                }
+
+                if (! $customer->adjustRewardPoints($customerId, -$paymentAmount)) {
                     $this->db->transRollback();
 
                     return INSUFFICIENT_REWARD_POINTS;

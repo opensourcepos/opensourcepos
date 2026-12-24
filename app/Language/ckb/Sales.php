@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'لابردنی کڕیار',
     'return'                            => 'گەڕانەوە',
     'rewards'                           => 'خاڵەکانی پاداشت',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'پاداشتەکان',
     'rewards_remaining_balance'         => 'بەهای پاداشتی خاڵە ماووەکان بریتییە لە ',
     'sale'                              => 'فرۆشتن',

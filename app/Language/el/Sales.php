@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Αφαίρεση Πελάτη',
     'return'                            => 'Επιστροφή',
     'rewards'                           => 'Πόντοι Ανταμοιβής',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Ανταμοιβές',
     'rewards_remaining_balance'         => 'Η αξία των υπολειπόμενων πόντων ανταμοιβής είναι ',
     'sale'                              => 'Πώληση',

@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'הסר לקוח',
     'return'                            => 'החזרה',
     'rewards'                           => 'נקודות פרס',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'פרסים',
     'rewards_remaining_balance'         => 'נקודות הפרס הנותרות הן ',
     'sale'                              => 'מכירה',

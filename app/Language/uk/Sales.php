@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Видалити клієнта',
     'return'                            => 'Повернути',
     'rewards'                           => 'Бонусні бали',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Винагороди',
     'rewards_remaining_balance'         => 'Залишкова цінність бонусних балів становить ',
     'sale'                              => 'Продаж',

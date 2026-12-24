@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Entferne Kunde',
     'return'                            => 'Retoure',
     'rewards'                           => 'Prämienpunkte',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Prämie',
     'rewards_remaining_balance'         => 'Verbleibende Prämienpunkte ',
     'sale'                              => 'Verkauf',

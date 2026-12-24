@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Müşteriyi Kaldır',
     'return'                            => 'İade',
     'rewards'                           => 'Ödül Puanları',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Ödüller',
     'rewards_remaining_balance'         => 'Ödül Puanı kalan değeri ',
     'sale'                              => 'Satış',
