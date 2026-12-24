@@ -61,7 +61,7 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
         $targetColumns = ['email', 'first_name', 'last_name', 'phone_number'];
 
         $indexes = $this->db->query("
-            SELECT INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS columns
+            SELECT INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS columns, COUNT(*) AS parts, MAX(NON_UNIQUE) AS non_unique
             FROM information_schema.STATISTICS
             WHERE TABLE_SCHEMA = DATABASE()
                 AND TABLE_NAME = '{$table}'
@@ -72,8 +72,9 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
             $columns = array_map(trim(...), explode(',', $index['columns']));
             sort($columns);
 
-            if ($columns === $targetColumns) {
-                $this->db->query('ALTER TABLE `' . $table . '` DROP INDEX `' . $index['INDEX_NAME'] . '`');
+            if ($columns === $targetColumns && (int) $index['parts'] === count($targetColumns) && (int) $index['non_unique'] === 1) {
+                $escapedName = str_replace('`', '``', $index['INDEX_NAME']);
+                $this->db->query('ALTER TABLE `' . $table . '` DROP INDEX `' . $escapedName . '`');
             }
         }
     }
