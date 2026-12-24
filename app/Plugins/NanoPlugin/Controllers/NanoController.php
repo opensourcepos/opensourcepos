@@ -14,7 +14,7 @@ use Config\OSPOS;
  */
 class NanoController extends Secure_Controller
 {
-    private Sale_lib $saleLib;
+    private readonly Sale_lib $saleLib;
 
     public function __construct()
     {
@@ -53,7 +53,7 @@ class NanoController extends Secure_Controller
             ? (string) $quote['order_ref']
             : bin2hex(random_bytes(16));
 
-        $result = $provider->provider()->quote($orderRef, (string) $amountDue);
+        $result = $provider->provider()->quote($orderRef, $amountDue);
         if (!$result['success']) {
             return $this->response->setStatusCode(422)->setJSON(['error' => $result['error']]);
         }
@@ -61,7 +61,7 @@ class NanoController extends Secure_Controller
         $store->set([
             'order_ref'  => $orderRef,
             'price_raw'  => (string) $result['request']['amount_raw'],
-            'amount_due' => (string) $amountDue,
+            'amount_due' => $amountDue,
         ] + ($quote !== null && $quote['order_ref'] === $orderRef && isset($quote['suspended_sale_id'])
             ? ['suspended_sale_id' => (int) $quote['suspended_sale_id']] : []));
 

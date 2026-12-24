@@ -21,16 +21,12 @@ class NanoPaymentProvider
     /** @var callable(array): PaymentGateway */
     private $gatewayFactory;
 
-    /** @var array<string, mixed> the plugin settings (nano_* keys) */
-    private array $config;
-
     /**
-     * @param array<string, mixed>                $settings       the plugin settings (nano_* keys)
+     * @param array<string, mixed> $config the plugin settings (nano_* keys)
      * @param (callable(array): PaymentGateway)?  $gatewayFactory injected in tests to fake the node
      */
-    public function __construct(array $settings, private readonly string $paymentTypeLabel, ?callable $gatewayFactory = null)
+    public function __construct(private readonly array $config, private readonly string $paymentTypeLabel, ?callable $gatewayFactory = null)
     {
-        $this->config = $settings;
         $this->gatewayFactory = $gatewayFactory ?? static fn (array $s): PaymentGateway => new PaymentGateway($s);
     }
 

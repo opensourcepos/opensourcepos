@@ -73,8 +73,8 @@ final class PaymentGateway
             $claimsPath = $base . 'nano/claims.log';
         }
         $this->claims = new ClaimsFile($claimsPath);
-        $this->fetchBlock = $fetchBlock ?? fn (string $hash): array => $this->fetchFromNode($hash);
-        $this->clock = $clock ?? static fn (): int => time();
+        $this->fetchBlock = $fetchBlock ?? $this->fetchFromNode(...);
+        $this->clock = $clock ?? time(...);
     }
 
     /**
@@ -192,7 +192,7 @@ final class PaymentGateway
         ]);
 
         $body = curl_exec($handle);
-        $status = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);
+        $status = curl_getinfo($handle, CURLINFO_HTTP_CODE);
         $error = curl_error($handle);
         curl_close($handle);
 

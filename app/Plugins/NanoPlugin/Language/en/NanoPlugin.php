@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'description'           => 'Accept Nano (XNO) in the sales register, verified against a Nano node you choose.',
     'payment_type'          => 'Nano (XNO)',

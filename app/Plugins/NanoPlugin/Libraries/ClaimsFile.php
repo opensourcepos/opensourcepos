@@ -20,9 +20,9 @@ namespace App\Plugins\NanoPlugin\Libraries;
  * File format: one `HASH\tORDER\n` line per claim; the hash is upper-case so a
  * re-read in another case is the same block.
  */
-final class ClaimsFile
+final readonly class ClaimsFile
 {
-    public function __construct(private readonly string $path)
+    public function __construct(private string $path)
     {
     }
 
