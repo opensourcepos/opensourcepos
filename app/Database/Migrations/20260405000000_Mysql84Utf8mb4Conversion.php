@@ -16,13 +16,12 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
         $foreignKeys = dropAllForeignKeyConstraints();
 
         try {
-            if (indexExists('people', 'first_name')) {
-                $this->db->query('ALTER TABLE ' . $this->db->prefixTable('people') . ' DROP INDEX first_name');
-            }
+            $this->dropPeopleNameIndex();
 
             $script = APPPATH . 'Database/Migrations/sqlscripts/3.4.3_mysql84_utf8mb4_conversion.sql';
-            if (!executeScript($script, false, $this->db)) {
-                throw new RuntimeException('Failed to execute utf8mb4 conversion migration: ' . $script);
+            $errors = [];
+            if (!executeScript($script, false, $this->db, $errors)) {
+                throw new RuntimeException('Failed to execute utf8mb4 conversion migration: ' . $script . ($errors ? ': ' . implode('; ', $errors) : ''));
             }
 
             if (!$this->db->query('ALTER TABLE ' . $this->db->prefixTable('people')
@@ -48,6 +47,36 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
     // Intentionally irreversible: converting back to utf8 could cause data loss for utf8mb4 characters.
     public function down(): void
     {
+    }
+
+    /**
+     * Drops any index on the people table that covers exactly the four name-search columns
+     * (first_name, last_name, email, phone_number), regardless of its name. Under utf8mb4 a
+     * full-width composite index over these varchar(255) columns exceeds InnoDB's 3072-byte key
+     * limit, which aborts the conversion. The migration re-adds the index with (191) prefixes.
+     */
+    private function dropPeopleNameIndex(): void
+    {
+        $table = $this->db->prefixTable('people');
+        $targetColumns = ['email', 'first_name', 'last_name', 'phone_number'];
+
+        $indexes = $this->db->query("
+            SELECT INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS columns, COUNT(*) AS parts, MAX(NON_UNIQUE) AS non_unique
+            FROM information_schema.STATISTICS
+            WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = '{$table}'
+            GROUP BY INDEX_NAME
+        ")->getResultArray();
+
+        foreach ($indexes as $index) {
+            $columns = array_map(trim(...), explode(',', $index['columns']));
+            sort($columns);
+
+            if ($columns === $targetColumns && (int) $index['parts'] === count($targetColumns) && (int) $index['non_unique'] === 1) {
+                $escapedName = str_replace('`', '``', $index['INDEX_NAME']);
+                $this->db->query('ALTER TABLE `' . $table . '` DROP INDEX `' . $escapedName . '`');
+            }
+        }
     }
 
     /**
