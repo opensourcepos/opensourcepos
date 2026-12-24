@@ -69,7 +69,7 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
         ")->getResultArray();
 
         foreach ($indexes as $index) {
-            $columns = array_map('trim', explode(',', $index['columns']));
+            $columns = array_map(trim(...), explode(',', $index['columns']));
             sort($columns);
 
             if ($columns === $targetColumns) {
