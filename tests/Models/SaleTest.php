@@ -1362,7 +1362,7 @@ final class SaleTest extends CIUnitTestCase
 
     private function countSalePayments(int $saleId): int
     {
-        return \Config\Database::connect()->table('sales_payments')
+        return Database::connect()->table('sales_payments')
             ->where('sale_id', $saleId)
             ->countAllResults();
     }
