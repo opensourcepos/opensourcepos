@@ -277,7 +277,6 @@ class Stock_location extends Model
     /**
      * Returns the person_ids holding each module's grant for a location, keyed by module.
      *
-     * @param int $locationId
      * @return array<string, int[]>
      */
     private function getLocationGrantHolders(int $locationId): array
@@ -299,11 +298,7 @@ class Stock_location extends Model
      * Inserts the location permission for a module and grants it only to employees allowed to have it:
      * the given person_ids (rename), or the holders of the module grant itself (new location).
      *
-     * @param string $module
-     * @param int $location_id
-     * @param string $location_name
      * @param int[]|null $personIds
-     * @return void
      */
     private function _insert_new_permission(string $module, int $location_id, string $location_name, ?array $personIds = null): void
     {
