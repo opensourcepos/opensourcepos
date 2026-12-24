@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Elimină clientul',
     'return'                            => 'Retur',
     'rewards'                           => 'Puncte fidelizare',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Recompense',
     'rewards_remaining_balance'         => 'Valoarea rămasă a punctelor de recompensă este ',
     'sale'                              => 'Vânzare',

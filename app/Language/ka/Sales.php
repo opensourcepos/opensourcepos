@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => '',
     'return'                            => '',
     'rewards'                           => '',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => '',
     'rewards_remaining_balance'         => '',
     'sale'                              => '',

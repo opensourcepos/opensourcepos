@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'حذف مشتری',
     'return'                            => 'برگشت',
     'rewards'                           => 'امتیاز پاداش',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'پاداش',
     'rewards_remaining_balance'         => 'امتیاز باقی مانده مقدار باقی مانده است',
     'sale'                              => 'فروش',

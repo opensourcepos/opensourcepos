@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Borrar Cliente',
     'return'                            => 'Devolución',
     'rewards'                           => 'Puntos',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Paquete de recompensas',
     'rewards_remaining_balance'         => 'El valor restante de los puntos de recompensa es ',
     'sale'                              => 'Venta',

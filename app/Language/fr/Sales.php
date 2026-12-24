@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Enlever Client',
     'return'                            => 'Reprise',
     'rewards'                           => 'Points de fidélité',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Récompenses',
     'rewards_remaining_balance'         => 'Vos points fidélité restants ',
     'sale'                              => 'Vente',

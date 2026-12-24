@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'ลบลูกค้า',
     'return'                            => 'คืน',
     'rewards'                           => 'คะแนนสะสม',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'คะแนนสะสม',
     'rewards_remaining_balance'         => 'คะแนนสะสมคงเหลือ ',
     'sale'                              => 'ขาย',

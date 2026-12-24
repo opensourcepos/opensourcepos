@@ -161,6 +161,7 @@ return [
     'remove_customer'                   => 'Rimuovi Cliente',
     'return'                            => 'Reso',
     'rewards'                           => 'Punti Raccolta',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Punti Fedeltà',
     'rewards_remaining_balance'         => 'Valore Punti Rimanenti è ',
     'sale'                              => 'Vendita',
