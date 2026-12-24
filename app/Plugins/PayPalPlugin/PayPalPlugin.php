@@ -6,6 +6,8 @@ namespace App\Plugins\PayPalPlugin;
 
 use App\Libraries\Plugins\PaymentPluginBase;
 use App\Models\PaymentTransaction;
+use Config\Services;
+use Exception;
 
 /**
  * PayPal payment gateway plugin.
@@ -72,19 +74,93 @@ class PayPalPlugin extends PaymentPluginBase
         return __DIR__ . DIRECTORY_SEPARATOR . 'Views' . DIRECTORY_SEPARATOR . 'config';
     }
 
+    /**
+     * Never expose the stored secret: the config form only needs to know
+     * whether one is set.
+     */
+    public function getSettings(): array
+    {
+        $settings             = parent::getSettings();
+        $settings['client_secret']     = '';
+        $settings['client_secret_set'] = $this->getClientSecret() !== '';
+
+        return $settings;
+    }
+
+    /**
+     * Encrypt the client secret before it reaches PluginConfig, so the stored
+     * configuration never retains the plaintext secret. An unchanged blank
+     * field keeps the stored secret; sending a value replaces it, and an
+     * explicit client_secret_changed flag clears it.
+     */
+    public function saveSettings(array $settings): bool
+    {
+        $normalized = [];
+
+        foreach ($settings as $key => $value) {
+            if ($key === 'client_secret_changed') {
+                continue;
+            }
+
+            if ($key === 'client_secret') {
+                $rawSecret = (string) $value;
+
+                if ($rawSecret !== '') {
+                    $normalized['client_secret'] = base64_encode(Services::encrypter()->encrypt($rawSecret));
+                } elseif ((string) ($settings['client_secret_changed'] ?? '') === '1') {
+                    $normalized['client_secret'] = '';
+                }
+
+                continue;
+            }
+
+            $normalized[$key] = is_array($value) || is_object($value) ? json_encode($value) : (string) $value;
+        }
+
+        return $normalized === [] || parent::saveSettings($normalized);
+    }
+
+    /**
+     * Decrypt the stored client secret for provider use. Returns '' when no
+     * secret is stored or the stored value cannot be decrypted.
+     */
+    public function getClientSecret(): string
+    {
+        $stored = (string) $this->getSetting('client_secret', '');
+
+        if ($stored === '') {
+            return '';
+        }
+
+        try {
+            $decoded = base64_decode($stored, true);
+
+            if ($decoded !== false) {
+                return Services::encrypter()->decrypt($decoded);
+            }
+        } catch (Exception) {
+        }
+
+        $this->log('error', 'Stored PayPal client secret could not be decrypted');
+
+        return '';
+    }
+
     public function initiatePayment(float $amount, string $currency, array $options = []): array
     {
         $orderId     = $options['order_id'] ?? uniqid('paypal_', true);
         $paymentType = $options['payment_type'] ?? 'paypal_card';
 
-        $this->logTransaction(
+        if (!$this->logTransaction(
             $orderId,
             PaymentTransaction::STATUS_PENDING,
             $amount,
             $currency,
             $options['sale_id'] ?? null,
             ['payment_type' => $paymentType]
-        );
+        )) {
+            return ['success' => false, 'error' => 'Failed to record payment transaction'];
+        }
 
         $this->fire('initiated', [
             'transaction_id' => $orderId,
@@ -110,7 +186,7 @@ class PayPalPlugin extends PaymentPluginBase
     public function processCallback(array $data): array
     {
         $eventType = $data['event_type'] ?? '';
-        $orderId   = $data['resource']['id'] ?? $data['order_id'] ?? null;
+        $orderId   = $this->resolveOrderId($eventType, $data);
 
         if (!$orderId) {
             return ['success' => false, 'error' => 'Missing order ID'];
@@ -123,26 +199,88 @@ class PayPalPlugin extends PaymentPluginBase
 
         switch ($eventType) {
             case 'CHECKOUT.ORDER.APPROVED':
+                // Approval authorizes the order; funds are captured by a
+                // subsequent PAYMENT.CAPTURE.* event. Marking the transaction
+                // completed here would report money as captured before it is.
+                $result = $this->updateTransactionStatus($orderId, PaymentTransaction::STATUS_AUTHORIZED, $data);
+
+                if ($result === false) {
+                    return ['success' => false, 'error' => 'Failed to update transaction status'];
+                }
+
+                return ['success' => true, 'status' => PaymentTransaction::STATUS_AUTHORIZED];
+
             case 'PAYMENT.CAPTURE.COMPLETED':
-                $this->updateTransactionStatus($orderId, PaymentTransaction::STATUS_COMPLETED, $data);
+                $metadata = $data;
+
+                // Capture resources carry the capture ID in resource.id; keep it
+                // separately so the order ID stays the transaction key.
+                $captureId = $data['resource']['id'] ?? null;
+                if ($captureId !== null) {
+                    $metadata['capture_id'] = $captureId;
+                }
+
+                $result = $this->updateTransactionStatus($orderId, PaymentTransaction::STATUS_COMPLETED, $metadata);
+
+                if ($result === false) {
+                    return ['success' => false, 'error' => 'Failed to update transaction status'];
+                }
+
+                if ($result === 'duplicate') {
+                    return ['success' => true, 'status' => PaymentTransaction::STATUS_COMPLETED];
+                }
+
                 $this->fire('completed', [
                     'transaction_id' => $orderId,
                     'sale_id'        => $transaction['sale_id'],
                     'amount'         => $transaction['amount'],
                 ]);
+
                 return ['success' => true, 'status' => PaymentTransaction::STATUS_COMPLETED];
 
             case 'PAYMENT.CAPTURE.DENIED':
             case 'PAYMENT.CAPTURE.DECLINED':
-                $this->updateTransactionStatus($orderId, PaymentTransaction::STATUS_FAILED, $data);
+                $result = $this->updateTransactionStatus($orderId, PaymentTransaction::STATUS_FAILED, $data);
+
+                if ($result === false) {
+                    return ['success' => false, 'error' => 'Failed to update transaction status'];
+                }
+
+                if ($result === 'duplicate') {
+                    // The failure is already recorded; acknowledge the redelivery
+                    // instead of returning an error that would trigger retries.
+                    return ['success' => true, 'status' => PaymentTransaction::STATUS_FAILED];
+                }
+
                 $this->fire('failed', [
                     'transaction_id' => $orderId,
                     'error'          => $data['resource']['status_details'] ?? 'Payment declined',
                 ]);
+
                 return ['success' => false, 'status' => PaymentTransaction::STATUS_FAILED, 'error' => 'Payment declined'];
 
             default:
                 return ['success' => false, 'error' => "Unknown event type: {$eventType}"];
         }
+    }
+
+    /**
+     * Resolve the order ID a delivery refers to.
+     *
+     * The stored transaction key is the order ID. Capture events carry the
+     * capture ID in resource.id, with the order they belong to in
+     * supplementary_data.related_ids.order_id, so those events must resolve
+     * the related order ID instead. Other event types keep using resource.id.
+     */
+    private function resolveOrderId(string $eventType, array $data): ?string
+    {
+        if (str_starts_with($eventType, 'PAYMENT.CAPTURE.')) {
+            return $data['resource']['supplementary_data']['related_ids']['order_id']
+                ?? $data['order_id']
+                ?? $data['resource']['id']
+                ?? null;
+        }
+
+        return $data['resource']['id'] ?? $data['order_id'] ?? null;
     }
 }

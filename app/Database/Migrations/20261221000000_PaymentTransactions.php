@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
@@ -8,6 +10,10 @@ class Migration_PaymentTransactions extends Migration
 {
     public function up(): void
     {
+        if ($this->db->tableExists('payment_transactions')) {
+            return;
+        }
+
         $this->forge->addField([
             'id' => [
                 'type' => 'INT',

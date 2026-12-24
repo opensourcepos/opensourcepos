@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\SumUpPlugin\Controllers;
 
-use App\Libraries\Plugins\PaymentWebhookController;
+use App\Controllers\Plugins\PaymentWebhookController;
 
 /**
  * Public SumUp webhook endpoint.

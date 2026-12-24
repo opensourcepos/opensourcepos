@@ -530,7 +530,7 @@ class Sales extends Secure_Controller
                 'amount'       => $amountTendered ?? 0,
                 'sale_id'      => $this->session->get('sale_id'),
                 'customer_id'  => $this->sale_lib->get_customer(),
-            ]);
+            ], decodePluginData($this->request->getPost('plugin_data')));
         }
 
         return $this->reload($data);

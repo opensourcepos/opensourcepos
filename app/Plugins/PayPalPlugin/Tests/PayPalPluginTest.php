@@ -128,7 +128,7 @@ final class PayPalPluginTest extends PluginTestCase
         $result = $this->plugin->refund('ord_3', 5.0);
 
         $this->assertFalse($result['success']);
-        $this->assertStringContainsString('cannot be refunded', $result['error']);
+        $this->assertStringContainsString('cannot be refunded', (string) $result['error']);
     }
 
     public function testRefund_RejectsNonPositiveAmount(): void
@@ -146,7 +146,7 @@ final class PayPalPluginTest extends PluginTestCase
         $result = $this->plugin->refund('ord_5', 10.01);
 
         $this->assertFalse($result['success']);
-        $this->assertStringContainsString('exceeds original', $result['error']);
+        $this->assertStringContainsString('exceeds original', (string) $result['error']);
     }
 
     public function testRefund_SucceedsAndMarksRefunded(): void
@@ -171,7 +171,7 @@ final class PayPalPluginTest extends PluginTestCase
         $result = $this->plugin->cancel('ord_7');
 
         $this->assertFalse($result['success']);
-        $this->assertStringContainsString('cannot be cancelled', $result['error']);
+        $this->assertStringContainsString('cannot be cancelled', (string) $result['error']);
     }
 
     public function testCancel_SucceedsAndMarksCancelled(): void
@@ -185,7 +185,7 @@ final class PayPalPluginTest extends PluginTestCase
         $this->assertSame(PaymentTransaction::STATUS_CANCELLED, $this->transactionRow('paypal', 'ord_8')['status']);
     }
 
-    public function testProcessCallback_CompletesOnApprovedEvent(): void
+    public function testProcessCallback_ApprovedEventAuthorizesWithoutCompleting(): void
     {
         $this->plugin->initiatePayment(12.0, 'USD', ['order_id' => 'ord_9']);
 
@@ -195,8 +195,76 @@ final class PayPalPluginTest extends PluginTestCase
         ]);
 
         $this->assertTrue($result['success']);
+        $this->assertSame(PaymentTransaction::STATUS_AUTHORIZED, $result['status']);
+        $this->assertSame(PaymentTransaction::STATUS_AUTHORIZED, $this->transactionRow('paypal', 'ord_9')['status']);
+    }
+
+    public function testProcessCallback_CaptureCompletedEventCompletesTransaction(): void
+    {
+        $this->plugin->initiatePayment(12.0, 'USD', ['order_id' => 'ord_12']);
+
+        $result = $this->plugin->processCallback([
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource'   => [
+                'id'                  => 'cap_1',
+                'supplementary_data' => ['related_ids' => ['order_id' => 'ord_12']],
+            ],
+        ]);
+
+        $this->assertTrue($result['success']);
         $this->assertSame(PaymentTransaction::STATUS_COMPLETED, $result['status']);
-        $this->assertSame(PaymentTransaction::STATUS_COMPLETED, $this->transactionRow('paypal', 'ord_9')['status']);
+
+        $row = $this->transactionRow('paypal', 'ord_12');
+        $this->assertSame(PaymentTransaction::STATUS_COMPLETED, $row['status']);
+        $this->assertSame('cap_1', json_decode((string) $row['metadata'], true)['capture_id']);
+    }
+
+    public function testProcessCallback_DuplicateCaptureDeliveryIsAcknowledged(): void
+    {
+        $this->plugin->initiatePayment(12.0, 'USD', ['order_id' => 'ord_13']);
+
+        $event = [
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource'   => [
+                'id'                  => 'cap_2',
+                'supplementary_data' => ['related_ids' => ['order_id' => 'ord_13']],
+            ],
+        ];
+
+        $this->plugin->processCallback($event);
+        $result = $this->plugin->processCallback($event);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(PaymentTransaction::STATUS_COMPLETED, $this->transactionRow('paypal', 'ord_13')['status']);
+    }
+
+    public function testProcessCallback_CaptureEventDoesNotOverwriteRefundedTransaction(): void
+    {
+        $this->seedTransaction('paypal', 'ord_14', PaymentTransaction::STATUS_REFUNDED, 10.0);
+
+        $result = $this->plugin->processCallback([
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource'   => [
+                'id'                  => 'cap_3',
+                'supplementary_data' => ['related_ids' => ['order_id' => 'ord_14']],
+            ],
+        ]);
+
+        $this->assertFalse($result['success']);
+        $this->assertSame(PaymentTransaction::STATUS_REFUNDED, $this->transactionRow('paypal', 'ord_14')['status']);
+    }
+
+    public function testProcessCallback_DuplicateDeclinedDeliveryIsAcknowledged(): void
+    {
+        $this->seedTransaction('paypal', 'ord_15', PaymentTransaction::STATUS_FAILED, 10.0);
+
+        $result = $this->plugin->processCallback([
+            'event_type' => 'PAYMENT.CAPTURE.DECLINED',
+            'resource'   => ['id' => 'ord_15'],
+        ]);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(PaymentTransaction::STATUS_FAILED, $this->transactionRow('paypal', 'ord_15')['status']);
     }
 
     public function testProcessCallback_FailsOnDeniedEvent(): void

@@ -41,9 +41,7 @@ class PaymentTransaction extends Model
             $builder->where('provider_id', $providerId);
         }
         
-        $result = $builder->get()->getRowArray();
-        
-        return $result;
+        return $builder->get()->getRowArray();
     }
 
     public function getTransactionsBySale(int $saleId): array
