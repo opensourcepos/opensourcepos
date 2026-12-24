@@ -584,7 +584,7 @@ class Sale extends Model
 
                     return INSUFFICIENT_GIFTCARD_BALANCE;
                 }
-            } elseif ($paymentPrefix === lang('Sales.rewards')) {
+            } elseif ($paymentPrefix === lang('Sales.rewards') && (int) $saleStatus === COMPLETED) {
                 if (! $customer->adjustRewardPoints($customerId, -(float) $payment['payment_amount'])) {
                     $this->db->transRollback();
 

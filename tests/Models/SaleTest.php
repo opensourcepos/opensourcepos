@@ -1283,7 +1283,7 @@ final class SaleTest extends CIUnitTestCase
         $this->assertSame($salesCountBefore, $this->countSalesRows());
     }
 
-    private function saveRewardsSale(int $saleStatus, int $customerId, float $price, float $tendered): int
+    private function saveRewardsSale(int $saleStatus, int $customerId, float $price, float $tendered, ?string $paymentType = null): int
     {
         $employeeId = $this->createEmployee();
         $itemId     = $this->createTestItem(HAS_NO_STOCK);
@@ -1291,7 +1291,7 @@ final class SaleTest extends CIUnitTestCase
         $items      = $this->buildCartLine($itemId, 1, $price);
         $payments   = [
             0 => [
-                'payment_type'    => lang('Sales.check'),
+                'payment_type'    => $paymentType ?? lang('Sales.check'),
                 'payment_amount'  => $tendered,
                 'cash_refund'     => 0,
                 'cash_adjustment' => 0,
@@ -1358,5 +1358,33 @@ final class SaleTest extends CIUnitTestCase
 
         $this->assertGreaterThan(0, $result);
         $this->assertSame(1, $this->getCustomerPoints($customerId));
+    }
+
+    private function countSalePayments(int $saleId): int
+    {
+        return \Config\Database::connect()->table('sales_payments')
+            ->where('sale_id', $saleId)
+            ->countAllResults();
+    }
+
+    public function testSaveValue_SuspendedSaleDoesNotDeductRewardPoints(): void
+    {
+        $customerId = $this->createCustomerWithPoints(100);
+
+        $result = $this->saveRewardsSale(SUSPENDED, $customerId, 10.00, 40.00, lang('Sales.rewards'));
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(100, $this->getCustomerPoints($customerId), 'suspending must not deduct reward points');
+        $this->assertSame(1, $this->countSalePayments($result), 'the tender must still be recorded');
+    }
+
+    public function testSaveValue_CompletedSaleDeductsRewardPoints(): void
+    {
+        $customerId = $this->createCustomerWithPoints(100);
+
+        $result = $this->saveRewardsSale(COMPLETED, $customerId, 10.00, 40.00, lang('Sales.rewards'));
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(60, $this->getCustomerPoints($customerId));
     }
 }
