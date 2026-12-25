@@ -52,12 +52,12 @@ final class PaymentGateway
         }
 
         $xnoPrice = trim((string) ($settings['nano_xno_price'] ?? ''));
-        if (preg_match('/^\d+(?:\.\d+)?$/', $xnoPrice) !== 1 || (float) $xnoPrice <= 0) {
+        if (!self::isPositivePrice($xnoPrice)) {
             throw new InvalidArgumentException('The Nano price (XNO per unit of sale currency) must be a positive number.');
         }
 
         $nodeUrl = trim((string) ($settings['nano_node_url'] ?? ''));
-        if ($fetchBlock === null && !preg_match('#^https?://#', $nodeUrl)) {
+        if ($fetchBlock === null && !self::isNodeUrl($nodeUrl)) {
             throw new InvalidArgumentException('A Nano node URL (http or https) must be configured.');
         }
 
@@ -88,8 +88,20 @@ final class PaymentGateway
     {
         return in_array((string) ($settings['nano_enabled'] ?? '0'), ['1', 'true'], true)
             && Address::isValid(trim((string) ($settings['nano_account'] ?? '')))
-            && trim((string) ($settings['nano_node_url'] ?? '')) !== ''
-            && trim((string) ($settings['nano_xno_price'] ?? '')) !== '';
+            && self::isNodeUrl(trim((string) ($settings['nano_node_url'] ?? '')))
+            && self::isPositivePrice(trim((string) ($settings['nano_xno_price'] ?? '')));
+    }
+
+    /** The price check of the constructor, shared so isEnabled() never offers a setting it refuses. */
+    private static function isPositivePrice(string $xnoPrice): bool
+    {
+        return preg_match('/^\d+(?:\.\d+)?$/', $xnoPrice) === 1 && (float) $xnoPrice > 0;
+    }
+
+    /** The node URL check of the constructor (the node is read over http or https). */
+    private static function isNodeUrl(string $nodeUrl): bool
+    {
+        return preg_match('#^https?://#', $nodeUrl) === 1;
     }
 
     /**

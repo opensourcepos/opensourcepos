@@ -253,6 +253,19 @@ final class NanoPaymentTest extends TestCase
         $this->assertTrue(PaymentGateway::isEnabled($this->settings()));
     }
 
+    public function testGatewayIsOffWhenTheConstructorWouldRefuseItsSettings(): void
+    {
+        // The register offers Nano when isEnabled() is true, so a setting the
+        // constructor refuses must also keep Nano off, or every quote fails.
+        foreach (['0', '0.0', '-1', 'abc', '1e3'] as $price) {
+            $this->assertFalse(PaymentGateway::isEnabled($this->settings(['nano_xno_price' => $price])), $price);
+        }
+        foreach (['127.0.0.1:7076', 'ftp://node.example', 'node.example'] as $url) {
+            $this->assertFalse(PaymentGateway::isEnabled($this->settings(['nano_node_url' => $url])), $url);
+        }
+        $this->assertTrue(PaymentGateway::isEnabled($this->settings(['nano_xno_price' => ' 0.05 ', 'nano_node_url' => 'https://node.example'])));
+    }
+
     public function testGatewayRejectsABadAccountOrPrice(): void
     {
         $this->expectException(InvalidArgumentException::class);
