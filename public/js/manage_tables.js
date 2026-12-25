@@ -177,7 +177,8 @@
     const do_action = function(action) {
         return function (url, ids) {
             if (confirm($.fn.bootstrapTable.defaults.formatConfirmAction(action))) {
-                $.post((url || options.resource) + '/' + action, {'ids[]': ids || selected_ids()}, function (response) {
+                const affectedIds = ids || selected_ids();
+                $.post((url || options.resource) + '/' + action, {'ids[]': affectedIds}, function (response) {
                     // Delete was successful, remove checkbox rows
                     if (response.success) {
                         if (options) {
@@ -186,6 +187,12 @@
                             $(selector).each(function (index, element) {
                                 $(this).find("td").animate({backgroundColor: "green"}, 1200, "linear")
                                     .end().animate({opacity: 0}, 1200, "linear", function () {
+                                    if (action === 'delete') {
+                                        if (index == $(selector).length - 1) {
+                                            removeRowsAndBackfill(affectedIds);
+                                        }
+                                        return;
+                                    }
                                     table().remove({
                                         field: options.uniqueId,
                                         values: selected_ids()
@@ -220,6 +227,15 @@
     };
 
     let options;
+    let lastQueryParams;
+
+    const captureQueryParams = function(callback) {
+        return function(params) {
+            const queryParams = typeof callback == 'function' ? callback.call(this, params) : params;
+            lastQueryParams = $.extend({}, queryParams);
+            return queryParams;
+        }
+    };
 
     const toggle_column_visibility = function() {
         if (localStorage[options.employee_id]) {
@@ -261,6 +277,7 @@
             },
             toolbar: '#toolbar',
             uniqueId: options.uniqueId || 'id',
+            queryParams: captureQueryParams(options.queryParams),
             trimOnSearch: false,
             onCheck: enable_actions,
             onUncheck: enable_actions,
@@ -311,6 +328,44 @@
         table().refresh();
     }
 
+    const removeRowsAndBackfill = function(ids) {
+        const params = lastQueryParams;
+        const rowId = row => String(row[options.uniqueId]);
+        const loadedRows = () => table().getData({unfiltered: true});
+
+        const removedIds = [].concat(ids).map(String);
+        const rows = loadedRows();
+        const remainingRows = rows.filter(row => !removedIds.includes(rowId(row)));
+        const removedCount = rows.length - remainingRows.length;
+        // Sales and expenses end each page with a totals row that has to be recalculated by the server
+        const hasTotalsRow = rows.some(row => rowId(row) === '-');
+
+        // load() keeps the order sent by the server, remove() and append() would sort the page again client-side
+        table().load({total: table().options.totalRows - removedCount, rows: remainingRows});
+        enable_actions();
+
+        if (!params || !params.limit || hasTotalsRow || !removedCount || !remainingRows.length) {
+            refresh();
+            return;
+        }
+
+        const backfillParams = $.extend({}, params, {
+            offset: params.offset + remainingRows.length,
+            limit: params.limit - remainingRows.length
+        });
+        $.get(options.resource + '/search', backfillParams, function(response) {
+            // Another page, search or filter was loaded in the meantime
+            if (params !== lastQueryParams) {
+                return;
+            }
+            const currentRows = loadedRows();
+            const currentIds = currentRows.map(rowId);
+            const newRows = response.rows.filter(row => !currentIds.includes(rowId(row)));
+            table().load({total: response.total, rows: currentRows.concat(newRows)});
+            load_success(response);
+        }, 'json').fail(refresh);
+    };
+
     const submit_handler = function(url) {
         return function (resource, response) {
             const id = response.id !== undefined ? response.id.toString() : "";
@@ -355,6 +410,7 @@
         do_delete: do_action("delete"),
         do_restore: do_action("restore"),
         refresh : refresh,
+        removeRowsAndBackfill: removeRowsAndBackfill,
         selected_ids : selected_ids,
     });
 
