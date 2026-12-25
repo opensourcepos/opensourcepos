@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Plugins\NanoPlugin\Tests;
 
+use App\Libraries\Sale_lib;
+use App\Plugins\NanoPlugin\Controllers\NanoController;
 use App\Plugins\NanoPlugin\Libraries\ClaimsFile;
 use App\Plugins\NanoPlugin\Libraries\DurableFs;
 use App\Plugins\NanoPlugin\Libraries\NanoPaymentProvider;
 use App\Plugins\NanoPlugin\Libraries\PaymentGateway;
 use App\Plugins\NanoPlugin\Libraries\QuoteStore;
+use Config\OSPOS;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -201,5 +204,71 @@ final class NanoPluginPiecesTest extends TestCase
         DurableFs::writeFile($this->dir . '/x/q.json', 'two');
         $this->assertSame('two', file_get_contents($this->dir . '/x/q.json'));
         $this->assertSame(['q.json'], array_values(array_diff(scandir($this->dir . '/x'), ['.', '..'])));
+    }
+
+    public function testAReQuotedSuspendedSaleKeepsItsSavedQuoteInStep(): void
+    {
+        [$store] = $this->store();
+        $store->set(['order_ref' => self::ORDER, 'price_raw' => self::PRICE_RAW, 'amount_due' => '1.00']);
+        $this->assertTrue($store->suspend(42));
+        $this->assertTrue($store->restore(42));
+
+        // The XNO price changed: the same order is quoted again at a new raw amount.
+        $store->set(['order_ref' => self::ORDER, 'price_raw' => '40000000000000000000000000000', 'amount_due' => '1.00', 'suspended_sale_id' => 42]);
+        $this->assertTrue($store->resaveSuspended());
+
+        // Unsuspended again later, the sale must expect the amount the payer was shown last.
+        $store->clear();
+        $this->assertTrue($store->restore(42));
+        $this->assertSame('40000000000000000000000000000', $store->get()['price_raw']);
+        $this->assertSame(self::ORDER, $store->get()['order_ref']);
+
+        // A quote that belongs to no suspended sale writes nothing.
+        $store->set(['order_ref' => 'order-0002', 'price_raw' => self::PRICE_RAW, 'amount_due' => '2.00']);
+        $this->assertTrue($store->resaveSuspended());
+        $this->assertSame(['42.json'], array_values(array_diff(scandir($this->dir . '/suspended'), ['.', '..'])));
+    }
+
+    public function testTheNanoAmountDueLeavesCashRoundingOut(): void
+    {
+        helper('locale');
+        $settings = config(OSPOS::class)->settings;
+        config(OSPOS::class)->settings['currency_decimals'] = '2';
+        // The app sets bcscale() from its settings when the config loads (Events/Load_config.php).
+        $scale = bcscale(2);
+
+        try {
+            // A 10.02 sale with whole-unit cash rounding shows 10.00 due in cash mode.
+            $sale = new class () extends Sale_lib {
+                public string $paid = '0';
+
+                public function __construct()
+                {
+                }
+
+                public function get_total(bool $include_cash_rounding = true): string
+                {
+                    return $include_cash_rounding ? '10.00' : '10.02';
+                }
+
+                public function get_payments_total(): string
+                {
+                    return $this->paid;
+                }
+            };
+
+            $this->assertSame('10.00', $sale->get_total());
+            $this->assertSame('10.02', NanoController::amountDue($sale), 'a Nano payment turns cash mode off, so it must cover the unrounded total');
+
+            $sale->paid = '10.02';
+            $this->assertSame('0', NanoController::amountDue($sale));
+
+            // The residue left by a browser round trip still counts as paid.
+            $sale->paid = '10.0199';
+            $this->assertSame('0', NanoController::amountDue($sale));
+        } finally {
+            config(OSPOS::class)->settings = $settings;
+            bcscale($scale);
+        }
     }
 }

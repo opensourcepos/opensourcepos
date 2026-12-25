@@ -69,6 +69,34 @@ final class QuoteStore
             return true;
         }
 
+        if (!$this->write($saleId, $quote)) {
+            return false;
+        }
+
+        $this->clear();
+
+        return true;
+    }
+
+    /**
+     * Keep the file of a suspended sale in step with its quote after the quote
+     * is re-issued in the register (the XNO price may have changed since it was
+     * suspended): a payer who sends the new amount must still verify after the
+     * sale is unsuspended again. The quote stays in the session.
+     *
+     * @return bool false only when the quote belongs to a suspended sale and its
+     *              file could not be rewritten
+     */
+    public function resaveSuspended(): bool
+    {
+        $quote = $this->get();
+        $saleId = (int) ($quote['suspended_sale_id'] ?? 0);
+
+        return $saleId <= 0 || $this->write($saleId, $quote);
+    }
+
+    private function write(int $saleId, array $quote): bool
+    {
         $json = json_encode([
             'order_ref'  => $quote['order_ref'],
             'price_raw'  => $quote['price_raw'],
@@ -83,8 +111,6 @@ final class QuoteStore
         } catch (NanoException) {
             return false;
         }
-
-        $this->clear();
 
         return true;
     }

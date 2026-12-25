@@ -31,6 +31,20 @@ class NanoController extends Secure_Controller
     }
 
     /**
+     * The amount a Nano payment must cover. Cash rounding is left out: adding a
+     * Nano payment turns cash mode off (Sale_lib::addPayment), so a quote of the
+     * cash-rounded balance would leave the rounding difference due afterwards.
+     * The tiny-residue rule of Sale_lib::get_amount_due() is kept.
+     */
+    public static function amountDue(Sale_lib $saleLib): string
+    {
+        $amountDue = bcsub($saleLib->get_total(false), $saleLib->get_payments_total());
+        $precision = totals_decimals();
+
+        return bccomp((string) round((float) $amountDue, $precision, PHP_ROUND_HALF_UP), '0', $precision) === 0 ? '0' : $amountDue;
+    }
+
+    /**
      * The exact amount (XNO and raw), account and representative for the
      * in-progress sale. The quote is stored server side with the sale.
      *
@@ -43,7 +57,7 @@ class NanoController extends Secure_Controller
             return $this->response->setStatusCode(404)->setJSON(['error' => lang('NanoPlugin.not_enabled')]);
         }
 
-        $amountDue = $this->saleLib->get_amount_due();
+        $amountDue = self::amountDue($this->saleLib);
         $store = NanoPlugin::quoteStore();
         $quote = $store->get();
 
@@ -64,6 +78,15 @@ class NanoController extends Secure_Controller
             'amount_due' => $amountDue,
         ] + ($quote !== null && $quote['order_ref'] === $orderRef && isset($quote['suspended_sale_id'])
             ? ['suspended_sale_id' => (int) $quote['suspended_sale_id']] : []));
+
+        if (!$store->resaveSuspended()) {
+            log_message('error', sprintf(
+                'Could not update the saved Nano quote of suspended sale %d (order_ref=%s, price_raw=%s).',
+                $store->get()['suspended_sale_id'] ?? 0,
+                $orderRef,
+                (string) $result['request']['amount_raw']
+            ));
+        }
 
         return $this->response->setJSON($result['request']);
     }
@@ -91,7 +114,7 @@ class NanoController extends Secure_Controller
         if ($quote === null) {
             return $this->response->setJSON(['success' => false, 'message' => lang('NanoPlugin.not_initiated')]);
         }
-        if (bccomp((string) $quote['amount_due'], $this->saleLib->get_amount_due(), totals_decimals()) !== 0) {
+        if (bccomp((string) $quote['amount_due'], self::amountDue($this->saleLib), totals_decimals()) !== 0) {
             return $this->response->setJSON(['success' => false, 'message' => lang('NanoPlugin.quote_changed')]);
         }
 
