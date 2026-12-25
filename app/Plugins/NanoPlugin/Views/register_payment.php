@@ -38,7 +38,7 @@
             $('#nano_error').text('');
             $('#nano_details').hide();
             $('#nano_request').show();
-            $.get('<?= site_url('plugins/nano/paymentRequest') ?>')
+            $.post('<?= site_url('plugins/nano/paymentRequest') ?>', {}, null, 'json')
                 .done(function(response) {
                     $('#nano_amount_xno').text(response.amount_xno);
                     $('#nano_amount_raw').text(response.amount_raw);

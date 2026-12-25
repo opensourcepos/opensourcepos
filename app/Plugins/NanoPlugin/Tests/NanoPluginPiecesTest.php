@@ -110,6 +110,19 @@ final class NanoPluginPiecesTest extends TestCase
         $this->assertSame('nano', NanoPaymentProvider::PROVIDER_ID);
     }
 
+    public function testTheQuoteIsCreatedOnlyByPost(): void
+    {
+        // The payment request stores the quote, so it must not answer a GET
+        // (a link or an image tag could replace the quote a payer is using).
+        $routes = \Config\Services::routes(false);
+        require APPPATH . 'Plugins/NanoPlugin/Config/Routes.php';
+
+        $this->assertArrayNotHasKey('plugins/nano/paymentRequest', $routes->getRoutes('GET'));
+        $this->assertArrayHasKey('plugins/nano/paymentRequest', $routes->getRoutes('POST'));
+        $this->assertTrue(method_exists(NanoController::class, 'postPaymentRequest'));
+        $this->assertFalse(method_exists(NanoController::class, 'getPaymentRequest'));
+    }
+
     public function testProviderQuotesAndVerifiesThroughTheProviderApi(): void
     {
         $quote = $this->provider()->quote(self::ORDER, '1');

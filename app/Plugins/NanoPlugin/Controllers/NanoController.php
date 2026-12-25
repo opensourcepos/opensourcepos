@@ -46,11 +46,12 @@ class NanoController extends Secure_Controller
 
     /**
      * The exact amount (XNO and raw), account and representative for the
-     * in-progress sale. The quote is stored server side with the sale.
+     * in-progress sale. The quote is stored server side with the sale, so this
+     * is POST only (CSRF-checked, like every state-changing action).
      *
      * @noinspection PhpUnused
      */
-    public function getPaymentRequest(): ResponseInterface
+    public function postPaymentRequest(): ResponseInterface
     {
         $provider = $this->provider();
         if ($provider === null) {

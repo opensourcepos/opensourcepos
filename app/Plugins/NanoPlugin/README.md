@@ -26,7 +26,7 @@ from a node you name.
 ## How a sale is paid
 
 1. In the register payment area the cashier clicks **Nano (XNO)**. The panel
-   calls `GET plugins/nano/paymentRequest`, which returns the exact amount to
+   calls `POST plugins/nano/paymentRequest`, which returns the exact amount to
    send, in XNO and in **raw** (1 XNO = 10^30 raw), derived from the amount due
    and your price with no floating-point rounding, and the **representative
    account** the payer must set on the send block. The representative is a
