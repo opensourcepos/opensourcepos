@@ -44,18 +44,71 @@ final class ModuleTest extends CIUnitTestCase
         $this->assertSame(['office'], array_column($modules, 'module_id'));
     }
 
-    public function testGetNavigationModules_OmitsOfficeWithoutOfficeGrant(): void
+    public function testGetNavigationModules_ReturnsOfficeModulesInOrderWithoutOfficeGrant(): void
     {
         $personId = $this->createEmployee(
             grants: [
                 ['permission_id' => 'home', 'menu_group' => 'office'],
                 ['permission_id' => 'config', 'menu_group' => 'office'],
+                ['permission_id' => 'employees', 'menu_group' => 'office'],
+                ['permission_id' => 'taxes', 'menu_group' => 'office'],
+            ]
+        );
+
+        $modules = model(Module::class)->getNavigationModules($personId, 'home', false);
+
+        $this->assertSame(['employees', 'taxes', 'config'], array_column($modules, 'module_id'));
+    }
+
+    public function testGetNavigationModules_ReturnsEmptyArrayWithOnlyHomeInOfficeGroup(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'home', 'menu_group' => 'office'],
             ]
         );
 
         $modules = model(Module::class)->getNavigationModules($personId, 'home', false);
 
         $this->assertSame([], $modules);
+    }
+
+    public function testGetNavigationModules_ReturnsOnlyHomeModulesWhenBothGroupsAreUsed(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'home', 'menu_group' => 'office'],
+                ['permission_id' => 'sales', 'menu_group' => 'home'],
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+            ]
+        );
+
+        $modules = model(Module::class)->getNavigationModules($personId, 'home', false);
+
+        $this->assertSame(['sales'], array_column($modules, 'module_id'));
+    }
+
+    public function testGetNavigationModules_OmitsOfficeModulesWithoutOfficeGrantWhenOfficeGroupHidden(): void
+    {
+        $module = model(Module::class);
+        $originalSort = $module->get_show_office_group();
+
+        try {
+            $module->set_show_office_group(false);
+
+            $personId = $this->createEmployee(
+                grants: [
+                    ['permission_id' => 'home', 'menu_group' => 'office'],
+                    ['permission_id' => 'config', 'menu_group' => 'office'],
+                ]
+            );
+
+            $modules = $module->getNavigationModules($personId, 'home', false);
+
+            $this->assertSame([], $modules);
+        } finally {
+            $module->set_show_office_group($originalSort > 0);
+        }
     }
 
     public function testGetNavigationModules_OmitsOfficeWhenOfficeGroupHidden(): void
