@@ -111,6 +111,7 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
                 AND INDEX_TYPE = 'BTREE'
                 AND NON_UNIQUE = 1
             GROUP BY INDEX_NAME
+            HAVING COUNT(COLUMN_NAME) = COUNT(*)
         ")->getResultArray();
         $existingOrders = array_flip(array_column($existing, 'cols'));
 
