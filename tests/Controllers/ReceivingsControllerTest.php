@@ -83,17 +83,22 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         ]));
     }
 
-    private function postEditItem(string $line, string $price, string $discount = '0')
+    private function postEditItem(string $line, string $price, string $discount = '0', string $quantity = '1', ?string $discountType = '0')
     {
-        return $this->post('/receivings/editItem/' . $line, [
+        $params = [
             'price'              => $price,
-            'quantity'           => '1',
+            'quantity'           => $quantity,
             'discount'           => $discount,
-            'discount_type'      => '0',
             'receiving_quantity' => '1',
             'description'        => '',
             'serialnumber'       => '',
-        ]);
+        ];
+
+        if ($discountType !== null) {
+            $params['discount_type'] = $discountType;
+        }
+
+        return $this->post('/receivings/editItem/' . $line, $params);
     }
 
     public function testPostChangeMode_RejectsUnauthorizedDestination(): void
@@ -155,7 +160,7 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         $this->assertEquals((string) $locAId, Services::session()->get('recv_stock_destination'));
     }
 
-    public function testPostEditItem_RejectsPriceChangeWithoutItemsGrant(): void
+    public function testPostEditItem_IgnoresPriceChangeWithoutItemsGrant(): void
     {
         $personId = $this->createEmployee(
             grants: [
@@ -169,11 +174,10 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         $response = $this->postEditItem('1', '0.01');
 
         $response->assertStatus(200);
-        $response->assertSee(lang('Receivings.not_authorized'));
         $this->assertEqualsWithDelta(10.00, Services::session()->get('recv_cart')[1]['price'], 0.001);
     }
 
-    public function testPostEditItem_RejectsDiscountChangeWithoutItemsGrant(): void
+    public function testPostEditItem_IgnoresDiscountChangeWithoutItemsGrant(): void
     {
         $personId = $this->createEmployee(
             grants: [
@@ -187,8 +191,42 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         $response = $this->postEditItem('1', '10.00', '5.00');
 
         $response->assertStatus(200);
-        $response->assertSee(lang('Receivings.not_authorized'));
         $this->assertEqualsWithDelta(0.00, Services::session()->get('recv_cart')[1]['discount'], 0.001);
+    }
+
+    public function testPostEditItem_IgnoresDiscountTypeChangeWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->seedCartLine(10.00, 5.00, 0);
+
+        $response = $this->postEditItem('1', '10.00', '5', '1', '1');
+
+        $response->assertStatus(200);
+        $this->assertEquals(0, Services::session()->get('recv_cart')[1]['discount_type']);
+    }
+
+    public function testPostEditItem_IgnoresPriceChangeInRequisitionModeWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->withSession(array_merge($this->session, ['recv_mode' => 'requisition']));
+        $this->seedCartLine(10.00);
+
+        $response = $this->postEditItem('1', '0.01');
+
+        $response->assertStatus(200);
+        $this->assertEqualsWithDelta(10.00, Services::session()->get('recv_cart')[1]['price'], 0.001);
     }
 
     public function testPostEditItem_AcceptsUnchangedPriceWithoutItemsGrant(): void
@@ -202,10 +240,10 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         $this->loginAsReceivingsEmployee($personId);
         $this->seedCartLine(10.00);
 
-        $response = $this->postEditItem('1', '10.00');
+        $response = $this->postEditItem('1', '10.00', '0', '5');
 
         $response->assertStatus(200);
-        $response->assertDontSee(lang('Receivings.not_authorized'));
+        $this->assertEqualsWithDelta(5.0, Services::session()->get('recv_cart')[1]['quantity'], 0.001);
         $this->assertEqualsWithDelta(10.00, Services::session()->get('recv_cart')[1]['price'], 0.001);
     }
 
@@ -224,7 +262,6 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         $response = $this->postEditItem('1', '0.01');
 
         $response->assertStatus(200);
-        $response->assertDontSee(lang('Receivings.not_authorized'));
         $this->assertEqualsWithDelta(0.01, Services::session()->get('recv_cart')[1]['price'], 0.001);
     }
 }
