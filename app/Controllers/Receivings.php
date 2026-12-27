@@ -207,6 +207,19 @@ class Receivings extends Secure_Controller
         $receivingQuantity = filter_var($rawReceivingQuantity, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 
         if ($this->validate($validationRule)) {
+            // items grant is enforced server-side here; the UI-only "items_module_allowed" flag must not be trusted
+            $cart = $this->receiving_lib->get_cart();
+            $current = $cart[$itemId] ?? null;
+            if ($current !== null && $this->receiving_lib->get_mode() !== 'requisition' && !$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
+                $precision = totals_decimals();
+                $priceChanged = bccomp((string) $price, (string) ($current['price'] ?? 0), $precision) !== 0;
+                $discountChanged = bccomp((string) $discount, (string) ($current['discount'] ?? 0), $precision) !== 0;
+                if ($priceChanged || $discountChanged) {
+                    $data['error'] = lang('Receivings.not_authorized');
+                    return $this->_reload($data);
+                }
+            }
+
             $this->receiving_lib->edit_item($itemId, $description, $serialNumber, $quantity, $discount, $discountType, $price, $receivingQuantity);
         } else {
             $data['error'] = lang('Receivings.error_editing_item');
