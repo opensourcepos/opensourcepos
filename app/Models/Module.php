@@ -137,7 +137,13 @@ class Module extends Model
 
         // Without the Office grant its page is out of reach, so link to the modules themselves.
         // Home can be in the Office group too, but it is the page these links are shown on.
-        return array_values(array_filter($officeModules, static fn (object $module): bool => $module->module_id !== 'home'));
+        // A module that would refuse the employee, such as Reports without any report permission, is left out.
+        $employee = model(Employee::class);
+
+        return array_values(array_filter(
+            $officeModules,
+            static fn (object $module): bool => $module->module_id !== 'home' && $employee->has_module_grant($module->module_id, $personId)
+        ));
     }
 
     /**
