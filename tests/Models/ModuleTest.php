@@ -73,6 +73,22 @@ final class ModuleTest extends CIUnitTestCase
         $this->assertSame([], $modules);
     }
 
+    public function testGetNavigationModules_OmitsOfficeModulesTheEmployeeCannotOpen(): void
+    {
+        // Reports needs at least one report permission besides its own grant
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'home', 'menu_group' => 'office'],
+                ['permission_id' => 'config', 'menu_group' => 'office'],
+                ['permission_id' => 'reports', 'menu_group' => 'office'],
+            ]
+        );
+
+        $modules = model(Module::class)->getNavigationModules($personId, 'home', false);
+
+        $this->assertSame(['config'], array_column($modules, 'module_id'));
+    }
+
     public function testGetNavigationModules_ReturnsOnlyHomeModulesWhenBothGroupsAreUsed(): void
     {
         $personId = $this->createEmployee(
