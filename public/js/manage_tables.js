@@ -391,7 +391,13 @@
             const currentRows = loadedRows();
             const currentIds = currentRows.map(rowId);
             const newRows = response.rows.filter(row => !currentIds.includes(rowId(row)));
-            table().load({total: response.total, rows: currentRows.concat(newRows)});
+            const pageRows = currentRows.concat(newRows);
+            // Rows with equal sort values have no fixed order, so the backfill can repeat a row that is already shown
+            if (pageRows.length < Math.min(params.limit, response.total - params.offset)) {
+                refresh();
+                return;
+            }
+            table().load({total: response.total, rows: pageRows});
             load_success(response);
         }, 'json').fail(function() {
             isOutdated() || refresh();
