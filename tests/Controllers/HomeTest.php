@@ -367,7 +367,6 @@ final class HomeTest extends CIUnitTestCase
     }
 
     /**
-     * Test non-admin cannot change admin password
      * BOLA vulnerability fix.
      */
     public function testNonAdminCannotChangeAdminPassword(): void

@@ -2246,6 +2246,28 @@ final class ItemsControllerTest extends CIUnitTestCase
         $this->assertSame([[(int) $result['id']]], $seen);
     }
 
+    public function testPostImportCsvFile_ReportsOriginalLineNumbersWhenAllRowsAreMalformed(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        session()->set('person_id', $employeeId);
+
+        $header = generateImportItemsCsv($this->stock_location->get_allowed_locations(), $this->attribute->getDefinitionNames());
+        $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
+        file_put_contents($tempFile, $header . "\n1,short\n\n2,also,short\n");
+        $_FILES['file_path'] = ['name' => 'items.csv', 'type' => 'text/csv', 'tmp_name' => $tempFile, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tempFile)];
+
+        try {
+            $body = json_decode($this->post('/items/importCsvFile')->getJSON(), true);
+        } finally {
+            unset($_FILES['file_path']);
+            unlink($tempFile);
+        }
+
+        $this->assertFalse($body['success']);
+        $this->assertSame(lang('Items.csv_import_partially_failed', [2, '2, 4']), $body['message']);
+    }
+
     public function testPostImportCsvFile_ReportsOnlyTheCreatedRowsAsNewItemIds(): void
     {
         $employeeId = $this->createItemsEmployee();
