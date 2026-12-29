@@ -319,9 +319,6 @@ class Attribute extends Model
         return array_column(array_map(fn (array $result): array => [$result[$key], empty($value) ? $result : $result[$value]], $results), 1, 0);
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('attribute_definitions');

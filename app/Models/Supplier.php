@@ -34,9 +34,6 @@ class Supplier extends Person
         return $builder->get()->getNumRows() == 1;
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('suppliers');

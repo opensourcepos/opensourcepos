@@ -32,9 +32,6 @@ class Tax_category extends Model
         return $builder->get()->getNumRows() == 1;
     }
 
-    /**
-     *  Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('tax_categories');

@@ -42,9 +42,6 @@ class Dinner_table extends Model
         return $builder->update($table_data_to_save);
     }
 
-    /**
-     * Get empty tables
-     */
     public function get_empty_tables(?int $currentDinnerTableId): array
     {
         $builder = $this->db->table('dinner_tables');
@@ -133,9 +130,6 @@ class Dinner_table extends Model
         return true;
     }
 
-    /**
-     * Swap tables
-     */
     public function swap_tables(int $release_dinner_table_id, int $occupy_dinner_table_id): bool
     {
         return $this->release($release_dinner_table_id) && $this->occupy($occupy_dinner_table_id);
