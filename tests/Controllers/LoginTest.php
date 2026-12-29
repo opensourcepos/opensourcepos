@@ -172,6 +172,8 @@ final class LoginTest extends CIUnitTestCase
         ];
         $this->injectOsposSettings($config);
 
+        // A previous login render can leave its validator in the shared view data.
+        Services::resetSingle('renderer');
         $rendered = view('login', [
             'hasErrors'       => true,
             'isLatest'        => true,
@@ -182,6 +184,7 @@ final class LoginTest extends CIUnitTestCase
         ]);
 
         $this->assertStringContainsString('id="login-form"', (string) $rendered);
+        $this->assertStringNotContainsString('class="alert alert-danger mt-3"', (string) $rendered);
     }
 
     public function testIndex_EscapesHostileMarkupInValidationErrors(): void
