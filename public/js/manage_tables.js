@@ -178,19 +178,23 @@
         return function (url, ids) {
             if (confirm($.fn.bootstrapTable.defaults.formatConfirmAction(action))) {
                 const affectedIds = ids || selected_ids();
+                const finishDelete = action === 'delete' && options ? trackDelete() : $.noop;
                 $.post((url || options.resource) + '/' + action, {'ids[]': affectedIds}, function (response) {
                     // Delete was successful, remove checkbox rows
                     if (response.success) {
                         if (options) {
                             const selector = ids ? row_selector(ids) : selected_rows();
                             table().collapseAllRows();
+                            if (action === 'delete') {
+                                // Runs when the animation ends, also if another page or delete replaced the rows meanwhile
+                                setTimeout(function () {
+                                    removeRowsAndBackfill(affectedIds, finishDelete);
+                                }, 1200);
+                            }
                             $(selector).each(function (index, element) {
                                 $(this).find("td").animate({backgroundColor: "green"}, 1200, "linear")
                                     .end().animate({opacity: 0}, 1200, "linear", function () {
                                     if (action === 'delete') {
-                                        if (index == $(selector).length - 1) {
-                                            removeRowsAndBackfill(affectedIds);
-                                        }
                                         return;
                                     }
                                     table().remove({
@@ -208,9 +212,10 @@
                         }
                         $.notify(response.message, {type: 'success'});
                     } else {
+                        finishDelete();
                         $.notify(response.message, {type: 'danger'});
                     }
-                }, "json");
+                }, "json").fail(finishDelete);
             } else {
                 return false;
             }
@@ -227,13 +232,29 @@
     };
 
     let options;
-    let lastQueryParams;
+    // Query of the latest table request, and query that produced the rows on screen
+    let lastQueryParams, loadedQueryParams;
+    let pendingDeletes = 0, deletesOverlapped = false;
 
     const captureQueryParams = function(callback) {
         return function(params) {
             const queryParams = typeof callback == 'function' ? callback.call(this, params) : params;
             lastQueryParams = $.extend({}, queryParams);
             return queryParams;
+        }
+    };
+
+    // A delete is pending from its request until its backfill is done. Overlapping deletes shift each other's
+    // rows on the server, so they skip the backfill and the last one to finish refreshes the page.
+    const trackDelete = function() {
+        deletesOverlapped = pendingDeletes > 0;
+        pendingDeletes++;
+        return function() {
+            pendingDeletes--;
+            if (deletesOverlapped && !pendingDeletes) {
+                deletesOverlapped = false;
+                refresh();
+            }
         }
     };
 
@@ -284,6 +305,7 @@
             onCheckAll: enable_actions,
             onUncheckAll: enable_actions,
             onLoadSuccess: function(response) {
+                loadedQueryParams = lastQueryParams;
                 load_success(response);
                 enable_actions();
             },
@@ -328,7 +350,7 @@
         table().refresh();
     }
 
-    const removeRowsAndBackfill = function(ids) {
+    const removeRowsAndBackfill = function(ids, finishDelete = trackDelete()) {
         const params = lastQueryParams;
         const rowId = row => String(row[options.uniqueId]);
         const loadedRows = () => table().getData({unfiltered: true});
@@ -344,8 +366,15 @@
         table().load({total: table().options.totalRows - removedCount, rows: remainingRows});
         enable_actions();
 
-        if (!params || !params.limit || hasTotalsRow || !removedCount || !remainingRows.length) {
+        if (deletesOverlapped) {
+            finishDelete();
+            return;
+        }
+        // The rows on screen are not from the latest query while another page, search or filter is still loading
+        const isLoading = params !== loadedQueryParams;
+        if (!params || !params.limit || isLoading || hasTotalsRow || !removedCount || !remainingRows.length) {
             refresh();
+            finishDelete();
             return;
         }
 
@@ -353,9 +382,10 @@
             offset: params.offset + remainingRows.length,
             limit: params.limit - remainingRows.length
         });
+        // Another page, search or filter was requested, or another delete started in the meantime
+        const isOutdated = () => params !== lastQueryParams || deletesOverlapped;
         $.get(options.resource + '/search', backfillParams, function(response) {
-            // Another page, search or filter was loaded in the meantime
-            if (params !== lastQueryParams) {
+            if (isOutdated()) {
                 return;
             }
             const currentRows = loadedRows();
@@ -363,7 +393,9 @@
             const newRows = response.rows.filter(row => !currentIds.includes(rowId(row)));
             table().load({total: response.total, rows: currentRows.concat(newRows)});
             load_success(response);
-        }, 'json').fail(refresh);
+        }, 'json').fail(function() {
+            isOutdated() || refresh();
+        }).always(finishDelete);
     };
 
     const submit_handler = function(url) {
