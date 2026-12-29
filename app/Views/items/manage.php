@@ -125,7 +125,7 @@ use App\Models\Employee;
         if (count($stock_locations) > 1) {
             echo form_dropdown(
                 'stock_location',
-                $stock_locations,
+                esc($stock_locations),
                 $stock_location,
                 [
                     'id'         => 'stock_location',

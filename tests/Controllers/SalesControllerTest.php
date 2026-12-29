@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Employee;
+use App\Models\Stock_location;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -2006,5 +2007,49 @@ final class SalesControllerTest extends CIUnitTestCase
         }
 
         $this->assertSame(COMPLETED, $this->saleStatus($saleId));
+    }
+
+    public function testRegisterEscapesMaliciousStockLocationName(): void
+    {
+        $locationData = ['location_name' => 'Loc' . uniqid() . '<svg/onload=alert(1)>'];
+        $this->assertTrue(model(Stock_location::class)->saveValue($locationData, NEW_ENTRY));
+
+        $cashierId = $this->createEmployee(grants: [
+            ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ['permission_id' => 'sales_' . $locationData['location_name'], 'menu_group' => 'home'],
+        ]);
+        $this->loginAs($cashierId);
+
+        $response = $this->get('/sales');
+
+        $response->assertStatus(200);
+        $body = $response->getBody();
+        $this->assertStringNotContainsString('<svg', $body);
+        $this->assertStringContainsString('&lt;svg/onload', $body);
+    }
+
+    public function testRegisterEscapesMaliciousDinnerTableName(): void
+    {
+        $db = Database::connect();
+        $db->table('dinner_tables')->insert(['name' => '<svg onload=alert(2)>', 'status' => 0, 'deleted' => 0]);
+        $tableId = (int) $db->insertID();
+        $db->table('app_config')->replace(['key' => 'dinner_table_enable', 'value' => '1']);
+        config(OSPOS::class)->update_settings();
+
+        try {
+            $this->loginAs($this->createCashierEmployee());
+
+            $response = $this->get('/sales');
+
+            $response->assertStatus(200);
+            $body = $response->getBody();
+            $this->assertStringNotContainsString('<svg', $body);
+            $this->assertStringContainsString('&lt;svg onload=alert(2)&gt;', $body);
+        } finally {
+            $db->table('app_config')->replace(['key' => 'dinner_table_enable', 'value' => '0']);
+            $db->table('dinner_tables')->where('dinner_table_id', $tableId)->update(['deleted' => 1]);
+            config(OSPOS::class)->update_settings();
+        }
     }
 }
