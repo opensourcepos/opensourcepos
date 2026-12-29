@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Namn på artikel',
     'item_number'                       => 'Artikel #',
     'item_out_of_stock'                 => 'Artikel är slut på lager.',
+    'item_total'                        => '',
     'key_browser'                       => 'Hjälpfulla genvägar',
     'key_cancel'                        => 'Avbryter nuvarande Kvot/Faktura/Försäljning',
     'key_customer_search'               => 'Kundsökning',
