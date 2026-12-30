@@ -239,4 +239,14 @@ final class Sale_libPaymentTest extends CIUnitTestCase
 
         $this->assertSame(0.0, (float) $this->saleLib->get_quantity_already_added(7, 1));
     }
+
+    public function testGetQuantityAlreadyAdded_PreservesAllDigitsOfAStoredQuantity(): void
+    {
+        $this->saleLib->set_cart([
+            ['item_id' => 7, 'item_location' => 1, 'quantity' => '123456789012.340'],
+            ['item_id' => 7, 'item_location' => 1, 'quantity' => '0.005'],
+        ]);
+
+        $this->assertSame('123456789012.345', $this->saleLib->get_quantity_already_added(7, 1));
+    }
 }
