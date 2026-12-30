@@ -79,7 +79,7 @@ if (isset($success)) {
         <ul>
             <li class="pull-left first_li">
                 <label for="item" class="control-label">
-                    <?php if ($mode == 'receive' or $mode == 'requisition') { ?>
+                    <?php if ($mode == 'receive' || $mode == 'requisition') { ?>
                         <?= lang(ucfirst($controller_name) . '.find_or_scan_item') ?>
                     <?php } else { ?>
                         <?= lang(ucfirst($controller_name) . '.find_or_scan_item_or_receipt') ?>

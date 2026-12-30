@@ -96,7 +96,7 @@ class AlignDatabaseCollation extends Migration
      */
     private function convertTables(array $tables): void
     {
-        if (empty($tables)) {
+        if ($tables === []) {
             return;
         }
 

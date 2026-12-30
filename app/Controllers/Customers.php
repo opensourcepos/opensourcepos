@@ -341,7 +341,7 @@ class Customers extends Persons
             while (($data = fgetcsv($handle)) !== false) {
                 $consent = $data[3] == '' ? 0 : 1;
 
-                if (sizeof($data) >= 16 && $consent) {
+                if (count($data) >= 16 && $consent) {
                     $email = filter_var(strtolower($data[4]), FILTER_SANITIZE_EMAIL);
 
                     // Empty email is allowed, but if provided it must be valid
