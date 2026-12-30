@@ -7,9 +7,10 @@
  * @var bool $gcaptchaEnabled
  * @var CodeIgniter\HTTP\IncomingRequest $request
  * @var array $config
- * @var $validation
+ * @var ValidationInterface|null $validation
  */
 
+use CodeIgniter\Validation\ValidationInterface;
 use Config\Services;
 
 $request = Services::request();
@@ -74,7 +75,7 @@ $request = Services::request();
                     </strong>
                 </div>
 
-                <?php if ($hasErrors): ?>
+                <?php if ($hasErrors && isset($validation)): ?>
                     <?php foreach ($validation->getErrors() as $error): ?>
                         <div class="alert alert-danger mt-3">
                             <?= esc($error) ?>

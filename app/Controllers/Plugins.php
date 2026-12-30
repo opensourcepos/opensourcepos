@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Plugins\PluginInterface;
 use App\Libraries\Plugins\PluginManager;
 use App\Models\PluginConfig;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -60,7 +61,7 @@ class Plugins extends Secure_Controller
     public function getRow(string $pluginId): ResponseInterface
     {
         $plugin = $this->pluginManager->getPlugin($pluginId);
-        if (!$plugin) {
+        if (!$plugin instanceof PluginInterface) {
             return $this->response->setStatusCode(404)->setJSON([]);
         }
 
@@ -132,7 +133,7 @@ class Plugins extends Secure_Controller
     {
         $plugin = $this->pluginManager->getPlugin($pluginId);
 
-        if (!$plugin) {
+        if (!$plugin instanceof PluginInterface) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Plugins.not_found')]);
         }
 
@@ -159,7 +160,7 @@ class Plugins extends Secure_Controller
     {
         $plugin = $this->pluginManager->getPlugin($pluginId);
 
-        if (!$plugin) {
+        if (!$plugin instanceof PluginInterface) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Plugins.not_found')]);
         }
 

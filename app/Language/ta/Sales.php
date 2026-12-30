@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'பொருளின் பெயர்',
     'item_number'                       => 'பொருள் #',
     'item_out_of_stock'                 => 'பொருள் கையிருப்பில் இல்லை.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

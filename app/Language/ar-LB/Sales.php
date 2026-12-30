@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'اسم المادة',
     'item_number'                       => 'مادة رقم #',
     'item_out_of_stock'                 => 'لايوجد مخزون من المادة.',
+    'item_total'                        => '',
     'key_browser'                       => 'اختصارات مفيده',
     'key_cancel'                        => 'الغاء عملية البيع/فاتوره/عرض السعار',
     'key_customer_search'               => 'بحث عن عميل',
