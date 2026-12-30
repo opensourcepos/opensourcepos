@@ -12,6 +12,10 @@ $routes->get('login', 'Login::index');
 $routes->post('login', 'Login::index');
 $routes->post('migrate', 'Login::migrate');
 
+// Payment gateway webhooks are registered by each payment plugin in its own
+// Config/Routes.php under 'plugins/{id}/webhook' (exempt from auth + csrf via
+// app/Config/Filters.php), so no core payment routes are needed here.
+
 $routes->add('no_access/index/(:segment)', 'No_access::getIndex/$1');
 $routes->add('no_access/index/(:segment)/(:segment)', 'No_access::getIndex/$1/$2');
 
