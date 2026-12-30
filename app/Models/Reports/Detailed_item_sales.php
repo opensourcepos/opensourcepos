@@ -85,6 +85,9 @@ class Detailed_item_sales extends Report
         return $builder->get()->getRowArray();
     }
 
+    /**
+     * @param array<string, mixed> $inputs
+     */
     private function applyFilters(array $inputs, object $builder): void
     {
         switch ($inputs['sale_type']) {

@@ -56,6 +56,9 @@ function transform_headers(array $headers, bool $readonly = false, bool $editabl
 }
 
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function salesHeaders(): array
 {
     return [
@@ -139,6 +142,7 @@ function getSaleDataRow(object $sale): array
 
 /**
  * Get the html data last row for the sales
+ * @return array<string, mixed>
  */
 function getSaleDataLastRow(ResultInterface $sales): array
 {
@@ -181,6 +185,9 @@ function getSalesManagePaymentsSummary(array $payments): string
     return $table;
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function person_headers(): array
 {
     return [
@@ -212,6 +219,7 @@ function get_people_manage_table_headers(): string
 
 /**
  * Get the html data row for the person
+ * @return array<string, mixed>
  */
 function get_person_data_row(object $person): array
 {
@@ -247,6 +255,9 @@ function get_person_data_row(object $person): array
 }
 
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function customer_headers(): array
 {
     return [
@@ -278,6 +289,7 @@ function get_customer_manage_table_headers(): string
 
 /**
  * Get the html data row for the customer
+ * @return array<string, mixed>
  */
 function get_customer_data_row(object $person, object $stats): array
 {
@@ -313,6 +325,9 @@ function get_customer_data_row(object $person, object $stats): array
     ];
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function supplier_headers(): array
 {
     return [
@@ -346,6 +361,7 @@ function get_suppliers_manage_table_headers(): string
 
 /**
  * Get the html data row for the supplier
+ * @return array<string, mixed>
  */
 function get_supplier_data_row(object $supplier): array
 {
@@ -383,6 +399,9 @@ function get_supplier_data_row(object $supplier): array
     ];
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function item_headers(): array
 {
     return [
@@ -526,6 +545,9 @@ function getItemDataRow(object $item, array $definitionNames, array $taxPercents
     return $columns + expand_attribute_values($definitionNames, (array) $item) + $icons;
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function giftcard_headers(): array
 {
     return [
@@ -547,6 +569,7 @@ function get_giftcards_manage_table_headers(): string
 
 /**
  * Get the html data row for the giftcard
+ * @return array<string, mixed>
  */
 function get_giftcard_data_row(object $giftcard): array
 {
@@ -570,6 +593,9 @@ function get_giftcard_data_row(object $giftcard): array
     ];
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function item_kit_headers(): array
 {
     return [
@@ -592,6 +618,7 @@ function get_item_kits_manage_table_headers(): string
 
 /**
  * Get the html data row for the item kit
+ * @return array<string, mixed>
  */
 function get_item_kit_data_row(object $item_kit): array
 {
@@ -662,6 +689,9 @@ function expand_attribute_values(array $definitionNames, array $row): array
     return $attributeValues;
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function attribute_definition_headers(): array
 {
     return [
@@ -678,6 +708,9 @@ function get_attribute_definition_manage_table_headers(): string
     return transform_headers(attribute_definition_headers());
 }
 
+/**
+ * @return array<string, mixed>
+ */
 function get_attribute_definition_data_row(object $attributeRow): array
 {
 
@@ -710,6 +743,9 @@ function get_attribute_definition_data_row(object $attributeRow): array
     ];
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function expense_category_headers(): array
 {
     return [
@@ -729,6 +765,7 @@ function get_expense_category_manage_table_headers(): string
 
 /**
  * Gets the html data row for the expense category
+ * @return array<string, mixed>
  */
 function get_expense_category_data_row(object $expense_category): array
 {
@@ -750,6 +787,9 @@ function get_expense_category_data_row(object $expense_category): array
     ];
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function expense_headers(): array
 {
     return [
@@ -776,6 +816,7 @@ function get_expenses_manage_table_headers(): string
 
 /**
  * Gets the html data row for the expenses
+ * @return array<string, mixed>
  */
 function get_expenses_data_row(object $expense): array
 {
@@ -806,6 +847,7 @@ function get_expenses_data_row(object $expense): array
 
 /**
  * Get the html data last row for the expenses
+ * @return array<string, mixed>
  */
 function get_expenses_data_last_row(object $expense): array
 {
@@ -842,6 +884,9 @@ function get_expenses_manage_payments_summary(array $payments, ResultInterface $
     return $table;
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function cashup_headers(): array
 {
     return [
@@ -874,6 +919,7 @@ function get_cashups_manage_table_headers(): string
 
 /**
  * Gets the html data row for the cashups
+ * @return array<string, mixed>
  */
 function get_cash_up_data_row(object $cash_up): array
 {
@@ -916,6 +962,9 @@ function get_controller(): string
     return end($controller_name_parts);
 }
 
+/**
+ * @return array<int, array<string, mixed>>
+ */
 function pluginHeaders(): array
 {
     return [
@@ -931,6 +980,10 @@ function getPluginManageTableHeaders(): string
     return transform_headers(pluginHeaders(), false, true);
 }
 
+/**
+ * @param array<string, mixed> $plugin
+ * @return array<string, mixed>
+ */
 function getPluginDataRow(array $plugin): array
 {
     $pluginId = $plugin['id'];

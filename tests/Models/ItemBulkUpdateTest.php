@@ -61,6 +61,7 @@ final class ItemBulkUpdateTest extends CIUnitTestCase
 
     /**
      * Creates an item directly and returns its id.
+     * @param array<string, int> $overrides
      */
     private function createItem(array $overrides = []): int
     {

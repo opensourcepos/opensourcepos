@@ -52,6 +52,9 @@ class Db_log
         return $this->config->db_log_only_long && !$longQuery ? '' : $message;
     }
 
+    /**
+     * @return array<string, float|string>
+     */
     private function convert_time(float $time): array
     {
         $unit = 's';

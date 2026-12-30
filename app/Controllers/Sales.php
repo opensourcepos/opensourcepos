@@ -192,9 +192,10 @@ class Sales extends Secure_Controller
     public function getItemSearch(): ResponseInterface
     {
         $suggestions = [];
-        $receipt = $search = $this->request->getGet('term') != ''
+        $receipt = $this->request->getGet('term') != ''
             ? $this->request->getGet('term')
             : null;
+        $search = $receipt;
 
         if ($this->sale_lib->get_mode() === 'return') {
             if (ctype_digit(trim($receipt))) {
@@ -1128,6 +1129,9 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): string|stdClass
     {
         $customer_info = '';
@@ -1314,6 +1318,9 @@ class Sales extends Secure_Controller
             : null;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function reload(array $data = []): ResponseInterface|string
     {
         $data['paymentSubmissionId'] = bin2hex(random_bytes(16));

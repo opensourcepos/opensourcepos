@@ -97,6 +97,8 @@ class Supplier extends Person
 
     /**
      * Inserts or updates a supplier
+     * @param array<string, mixed> $person_data
+     * @param array<string, mixed> $supplier_data
      */
     public function save_supplier(array &$person_data, array &$supplier_data, int $supplier_id = NEW_ENTRY): bool
     {
@@ -283,6 +285,7 @@ class Supplier extends Person
 
     /**
      * Return supplier categories
+     * @return array<int, mixed>
      */
     public function get_categories(): array
     {
