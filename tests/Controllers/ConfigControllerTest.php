@@ -332,7 +332,7 @@ final class ConfigControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
     }
 
-    // ========== postSaveLocale: dateformat / timeformat allow-list (GHSA-mg6g-hpj3-m5pc) ==========
+    // ========== postSaveLocale: dateformat / timeformat allow-list ==========
 
     public function testSaveLocale_RejectsMaliciousDateFormat(): void
     {
