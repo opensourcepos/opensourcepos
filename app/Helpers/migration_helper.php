@@ -9,9 +9,10 @@ use Config\Database;
  * @param string $path Path to migration script.
  * @param bool $withTransaction Whether to wrap execution in a transaction.
  * @param BaseConnection|null $db Connection to use (defaults to the default connection).
+ * @param array|null $errors Optional out-parameter populated with error messages on failure.
  * @return bool Whether the migration executed successfully.
  */
-function executeScript(string $path, bool $withTransaction = false, ?BaseConnection $db = null): bool
+function executeScript(string $path, bool $withTransaction = false, ?BaseConnection $db = null, ?array &$errors = null): bool
 {
     $version = explode('_', basename($path, '.sql'), 2)[0];
     log_message('info', "Migrating to {$version} (file: {$path})");
@@ -35,11 +36,17 @@ function executeScript(string $path, bool $withTransaction = false, ?BaseConnect
                 $success = false;
                 foreach ($db->error() as $error) {
                     log_message('error', "error: {$error}");
+                    if ($errors !== null) {
+                        $errors[] = $error;
+                    }
                 }
             }
         }
     } catch (Exception $e) {
         log_message('error', "Could not migrate to {$version}: " . $e->getMessage());
+        if ($errors !== null) {
+            $errors[] = $e->getMessage();
+        }
         if ($withTransaction) {
             $db->transRollback();
         }
@@ -221,7 +228,7 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
 
     $deletedConstraints = array_values($deletedConstraints);
 
-    if ($deletedConstraints) {
+    if ($deletedConstraints !== []) {
         $forge = Database::forge();
         foreach ($deletedConstraints as $foreignKey) {
             $forge->dropForeignKey($foreignKey['tableName'], $foreignKey['constraintName']);
@@ -308,7 +315,7 @@ function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
 }
 
 function recreateForeignKeyConstraints(array $constraints): void {
-    if ($constraints) {
+    if ($constraints !== []) {
         $forge = Database::forge();
         foreach ($constraints as $constraint) {
             $forge->addForeignKey($constraint['columnName'], $constraint['referencedTable'], $constraint['referencedColumn'], $constraint['onUpdate'], $constraint['onDelete'], $constraint['constraintName']);

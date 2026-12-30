@@ -29,7 +29,7 @@
 <script type="text/javascript">
     // Validation and Submit Handling
     $(document).ready(function() {
-        let tax_categories_count = <?= sizeof($tax_categories) ?>;
+        let tax_categories_count = <?= count($tax_categories) ?>;
         if (tax_categories_count == 0) {
             tax_categories_count = 1;
         }

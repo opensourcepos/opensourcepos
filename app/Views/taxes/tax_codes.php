@@ -29,7 +29,7 @@
 <script type="text/javascript">
     // Validation and Submit Handling
     $(document).ready(function() {
-        let tax_code_count = <?= sizeof($tax_codes) ?>;
+        let tax_code_count = <?= count($tax_codes) ?>;
         if (tax_code_count == 0) {
             tax_code_count = 1;
         }

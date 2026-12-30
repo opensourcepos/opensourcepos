@@ -302,6 +302,7 @@ class WhatsAppPlugin extends BasePlugin
      *
      * Only `saleId` is passed by the hook, so the recipient's phone number is
      * resolved here; nothing is rendered when the customer has no number.
+     * @param array<string, mixed> $data
      */
     private function injectSaleDocumentButton(string $type, array $data): void
     {

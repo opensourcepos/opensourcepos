@@ -143,7 +143,7 @@ use Config\OSPOS;
                 }
                 clearstatcache();
 
-                if (!((substr(decoct(fileperms($importCustomers)), -4) == 640) || (substr(decoct(fileperms($importCustomers)), -4) == 660))) {
+                if ((substr(decoct(fileperms($importCustomers)), -4) != 640) && (substr(decoct(fileperms($importCustomers)), -4) != 660)) {
                     echo ' · <span class="text-danger">&#x2717 Vulnerable or Incorrect Permissions</span>';
                 } else {
                     echo ' · <span class="text-success">&#x2713 Security Check Passed</span>';
@@ -174,8 +174,7 @@ use Config\OSPOS;
                     echo '<br><span class="text-danger">&#187; <code>[public/uploads/item_pics]</code> ' . lang('Config.is_writable') . '</span>';
                 }
 
-                if (!((substr(decoct(fileperms($importCustomers)), -4) == 640)
-                    || (substr(decoct(fileperms($importCustomers)), -4) == 660))) {
+                if ((substr(decoct(fileperms($importCustomers)), -4) != 640) && (substr(decoct(fileperms($importCustomers)), -4) != 660)) {
                     echo '<br><span class="text-danger">&#187; <code>[importCustomers.csv]</code> ' . lang('Config.is_readable') . '</span>';
                 }
                 ?>

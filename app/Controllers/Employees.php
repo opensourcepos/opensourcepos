@@ -159,7 +159,7 @@ class Employees extends Persons
         $minimumGrants = ['employees', 'home', 'office'];
         $missingMinimumGrant = array_diff($minimumGrants, array_column($grantsArray, 'permission_id'));
 
-        if ($isAdmin && $employeeId == $currentUser->person_id && !empty($missingMinimumGrant)) {
+        if ($isAdmin && $employeeId == $currentUser->person_id && $missingMinimumGrant !== []) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Employees.error_cannot_remove_own_minimum_grant'),
@@ -247,6 +247,7 @@ class Employees extends Persons
     /**
      * Determines whether the submitted grants differ from the employee's current grants,
      * limited to the permissions the current user has authority over when not an admin.
+     * @param array<int, array<string, mixed>> $grantsArray
      */
     private function hasGrantsChanged(int $employeeId, bool $isAdmin, object $currentUser, array $grantsArray): bool
     {

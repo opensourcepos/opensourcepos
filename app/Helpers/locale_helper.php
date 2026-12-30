@@ -277,6 +277,7 @@ function get_payment_options(): array
 /**
  * Returns the payment types that require a reference code (e.g. card terminal receipt number).
  * Single source of truth used by both the controller validation and the view's JS.
+ * @return array<int, mixed>
  */
 function get_reference_code_payment_types(): array
 {
