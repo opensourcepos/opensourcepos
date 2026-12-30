@@ -204,8 +204,10 @@ final class Sale_libPaymentTest extends CIUnitTestCase
         return [
             'one gram above reorder level' => ['0.099', ''],
             'exactly at reorder level' => ['0.100', ''],
+            'less than a gram below reorder level' => ['0.1006', 'Sales.quantity_less_than_reorder_level'],
             'one gram below reorder level' => ['0.101', 'Sales.quantity_less_than_reorder_level'],
             'zero stock' => ['0.300', 'Sales.quantity_less_than_reorder_level'],
+            'less than a gram short' => ['0.3006', 'Sales.quantity_less_than_zero'],
             'one gram short' => ['0.301', 'Sales.quantity_less_than_zero'],
         ];
     }
@@ -238,6 +240,16 @@ final class Sale_libPaymentTest extends CIUnitTestCase
         ]);
 
         $this->assertSame(0.0, (float) $this->saleLib->get_quantity_already_added(7, 1));
+    }
+
+    public function testGetQuantityAlreadyAdded_KeepsExtraDecimalsWhenTheNextLineHasFewer(): void
+    {
+        $this->saleLib->set_cart([
+            ['item_id' => 7, 'item_location' => 1, 'quantity' => '0.0006'],
+            ['item_id' => 7, 'item_location' => 1, 'quantity' => '0.100'],
+        ]);
+
+        $this->assertSame('0.1006', $this->saleLib->get_quantity_already_added(7, 1));
     }
 
     public function testGetQuantityAlreadyAdded_PreservesAllDigitsOfAStoredQuantity(): void
