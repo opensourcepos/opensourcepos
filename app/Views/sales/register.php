@@ -17,6 +17,8 @@
  * @var string $customer_required
  * @var float|int $item_count
  * @var float|int $total_units
+ * @var float $prediscount_subtotal
+ * @var string $discount
  * @var float $subtotal
  * @var array $taxes
  * @var float $total
@@ -377,6 +379,16 @@ helper('url');
                 <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.quantity_of_items', [$item_count]) ?></th>
                 <th style="width: 45%; text-align: right;"><?= $total_units ?></th>
             </tr>
+            <?php if ((float) $discount !== 0.0) { ?>
+                <tr>
+                    <th style="width: 55%;"><?= lang('Sales.item_total') ?></th>
+                    <th style="width: 45%; text-align: right;"><?= to_currency($prediscount_subtotal) ?></th>
+                </tr>
+                <tr>
+                    <th style="width: 55%;"><?= lang('Sales.customer_discount') ?></th>
+                    <th style="width: 45%; text-align: right;"><?= to_currency($discount * -1) ?></th>
+                </tr>
+            <?php } ?>
             <tr>
                 <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.sub_total') ?></th>
                 <th style="width: 45%; text-align: right;"><?= to_currency($subtotal) ?></th>

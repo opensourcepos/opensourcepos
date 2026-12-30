@@ -13,6 +13,8 @@ use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
+use DOMDocument;
+use DOMXPath;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
@@ -133,7 +135,7 @@ final class SalesControllerTest extends CIUnitTestCase
      * Sale_lib::add_item() produces, so tests can target postEditItem's
      * authorization branch without exercising the full add-item flow.
      */
-    protected function seedCartLine(int $line, string $price, int $itemId, int $discountType = PERCENT): void
+    protected function seedCartLine(int $line, string $price, int $itemId, int $discountType = PERCENT, string $discount = '0', string $quantity = '1'): void
     {
         $this->withSession(array_merge($this->session, [
             'sales_cart' => [
@@ -150,8 +152,8 @@ final class SalesControllerTest extends CIUnitTestCase
                     'serialnumber'          => '',
                     'allow_alt_description' => false,
                     'is_serialized'         => false,
-                    'quantity'              => '1',
-                    'discount'              => '0',
+                    'quantity'              => $quantity,
+                    'discount'              => $discount,
                     'discount_type'         => $discountType,
                     'in_stock'              => '10',
                     'price'                 => $price,
@@ -1403,6 +1405,76 @@ final class SalesControllerTest extends CIUnitTestCase
         $body = $response->getBody();
         $this->assertStringNotContainsString('<svg onload', $body);
         $this->assertStringContainsString('&lt;svg', $body);
+    }
+
+    public function testGetIndex_ShowsItemTotalAndPercentDiscountInSummary(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem(), PERCENT, '25', '2');
+
+        $summary = $this->registerSummary();
+
+        $this->assertSame(to_currency('20'), $summary[lang('Sales.item_total')]);
+        $this->assertSame(to_currency('-5'), $summary[lang('Sales.customer_discount')]);
+        $this->assertSame(to_currency('15'), $summary[lang('Sales.sub_total')]);
+        $this->assertSame(to_currency('15'), $summary[lang('Sales.total')]);
+    }
+
+    public function testGetIndex_MultipliesFixedDiscountByQuantityInSummary(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem(), FIXED, '1.50', '3');
+
+        $summary = $this->registerSummary();
+
+        $this->assertSame(to_currency('30'), $summary[lang('Sales.item_total')]);
+        $this->assertSame(to_currency('-4.5'), $summary[lang('Sales.customer_discount')]);
+        $this->assertSame(to_currency('25.5'), $summary[lang('Sales.total')]);
+    }
+
+    public function testGetIndex_ShowsDiscountInSummaryForReturns(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem(), PERCENT, '25', '-2');
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $summary = $this->registerSummary();
+
+        $this->assertSame(to_currency('-20'), $summary[lang('Sales.item_total')]);
+        $this->assertSame(to_currency('5'), $summary[lang('Sales.customer_discount')]);
+        $this->assertSame(to_currency('-15'), $summary[lang('Sales.total')]);
+    }
+
+    public function testGetIndex_HidesItemTotalAndDiscountWithoutDiscount(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem());
+
+        $summary = $this->registerSummary();
+
+        $this->assertArrayNotHasKey(lang('Sales.item_total'), $summary);
+        $this->assertArrayNotHasKey(lang('Sales.customer_discount'), $summary);
+        $this->assertSame(to_currency('10'), $summary[lang('Sales.total')]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function registerSummary(): array
+    {
+        $response = $this->get('/sales');
+        $response->assertStatus(200);
+
+        $document = new DOMDocument();
+        @$document->loadHTML('<?xml encoding="UTF-8">' . $response->getBody());
+
+        $summary = [];
+        foreach ((new DOMXPath($document))->query('//table[@id="sale_totals"]//tr') as $row) {
+            $cells = $row->getElementsByTagName('th');
+            $summary[trim($cells->item(0)->textContent)] = trim($cells->item(1)->textContent);
+        }
+
+        return $summary;
     }
 
     public function testPostUnsuspendRejectsNonSuspendedSaleWithoutClearingActiveCart(): void
