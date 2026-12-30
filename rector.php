@@ -83,6 +83,4 @@ return RectorConfig::configure()
         ReturnTypeFromStrictConstantReturnRector::class => [
             __DIR__ . '/app/Controllers/Secure_Controller.php',
         ],
-        // handled in own pull-request
-        ArrayExplicitBoolCompareRector::class,
     ]);
