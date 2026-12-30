@@ -45,6 +45,9 @@ final class WhatsAppConnectorTest extends PluginTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param array<string, bool|string> $overrides
+     */
     private function connector(array $overrides = []): WhatsAppConnector
     {
         return new WhatsAppConnector($overrides + [

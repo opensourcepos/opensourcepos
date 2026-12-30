@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Controllers;
 
 use App\Models\Employee;
+use App\Models\Stock_location;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -12,6 +13,8 @@ use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
+use DOMDocument;
+use DOMXPath;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
@@ -132,7 +135,7 @@ final class SalesControllerTest extends CIUnitTestCase
      * Sale_lib::add_item() produces, so tests can target postEditItem's
      * authorization branch without exercising the full add-item flow.
      */
-    protected function seedCartLine(int $line, string $price, int $itemId, int $discountType = PERCENT): void
+    protected function seedCartLine(int $line, string $price, int $itemId, int $discountType = PERCENT, string $discount = '0', string $quantity = '1'): void
     {
         $this->withSession(array_merge($this->session, [
             'sales_cart' => [
@@ -149,8 +152,8 @@ final class SalesControllerTest extends CIUnitTestCase
                     'serialnumber'          => '',
                     'allow_alt_description' => false,
                     'is_serialized'         => false,
-                    'quantity'              => '1',
-                    'discount'              => '0',
+                    'quantity'              => $quantity,
+                    'discount'              => $discount,
                     'discount_type'         => $discountType,
                     'in_stock'              => '10',
                     'price'                 => $price,
@@ -1404,6 +1407,76 @@ final class SalesControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('&lt;svg', $body);
     }
 
+    public function testGetIndex_ShowsItemTotalAndPercentDiscountInSummary(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem(), PERCENT, '25', '2');
+
+        $summary = $this->registerSummary();
+
+        $this->assertSame(to_currency('20'), $summary[lang('Sales.item_total')]);
+        $this->assertSame(to_currency('-5'), $summary[lang('Sales.customer_discount')]);
+        $this->assertSame(to_currency('15'), $summary[lang('Sales.sub_total')]);
+        $this->assertSame(to_currency('15'), $summary[lang('Sales.total')]);
+    }
+
+    public function testGetIndex_MultipliesFixedDiscountByQuantityInSummary(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem(), FIXED, '1.50', '3');
+
+        $summary = $this->registerSummary();
+
+        $this->assertSame(to_currency('30'), $summary[lang('Sales.item_total')]);
+        $this->assertSame(to_currency('-4.5'), $summary[lang('Sales.customer_discount')]);
+        $this->assertSame(to_currency('25.5'), $summary[lang('Sales.total')]);
+    }
+
+    public function testGetIndex_ShowsDiscountInSummaryForReturns(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem(), PERCENT, '25', '-2');
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $summary = $this->registerSummary();
+
+        $this->assertSame(to_currency('-20'), $summary[lang('Sales.item_total')]);
+        $this->assertSame(to_currency('5'), $summary[lang('Sales.customer_discount')]);
+        $this->assertSame(to_currency('-15'), $summary[lang('Sales.total')]);
+    }
+
+    public function testGetIndex_HidesItemTotalAndDiscountWithoutDiscount(): void
+    {
+        $this->loginAs($this->createCashierEmployee());
+        $this->seedCartLine(1, '10.00', $this->createTestItem());
+
+        $summary = $this->registerSummary();
+
+        $this->assertArrayNotHasKey(lang('Sales.item_total'), $summary);
+        $this->assertArrayNotHasKey(lang('Sales.customer_discount'), $summary);
+        $this->assertSame(to_currency('10'), $summary[lang('Sales.total')]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function registerSummary(): array
+    {
+        $response = $this->get('/sales');
+        $response->assertStatus(200);
+
+        $document = new DOMDocument();
+        @$document->loadHTML('<?xml encoding="UTF-8">' . $response->getBody());
+
+        $summary = [];
+        foreach ((new DOMXPath($document))->query('//table[@id="sale_totals"]//tr') as $row) {
+            $cells = $row->getElementsByTagName('th');
+            $summary[trim($cells->item(0)->textContent)] = trim($cells->item(1)->textContent);
+        }
+
+        return $summary;
+    }
+
     public function testPostUnsuspendRejectsNonSuspendedSaleWithoutClearingActiveCart(): void
     {
         $employeeId = $this->createReportsSalesEmployee();
@@ -2006,5 +2079,49 @@ final class SalesControllerTest extends CIUnitTestCase
         }
 
         $this->assertSame(COMPLETED, $this->saleStatus($saleId));
+    }
+
+    public function testRegisterEscapesMaliciousStockLocationName(): void
+    {
+        $locationData = ['location_name' => 'Loc' . uniqid() . '<svg/onload=alert(1)>'];
+        $this->assertTrue(model(Stock_location::class)->saveValue($locationData, NEW_ENTRY));
+
+        $cashierId = $this->createEmployee(grants: [
+            ['permission_id' => 'sales', 'menu_group' => 'home'],
+            ['permission_id' => 'sales_stock', 'menu_group' => 'home'],
+            ['permission_id' => 'sales_' . $locationData['location_name'], 'menu_group' => 'home'],
+        ]);
+        $this->loginAs($cashierId);
+
+        $response = $this->get('/sales');
+
+        $response->assertStatus(200);
+        $body = $response->getBody();
+        $this->assertStringNotContainsString('<svg', $body);
+        $this->assertStringContainsString('&lt;svg/onload', $body);
+    }
+
+    public function testRegisterEscapesMaliciousDinnerTableName(): void
+    {
+        $db = Database::connect();
+        $db->table('dinner_tables')->insert(['name' => '<svg onload=alert(2)>', 'status' => 0, 'deleted' => 0]);
+        $tableId = (int) $db->insertID();
+        $db->table('app_config')->replace(['key' => 'dinner_table_enable', 'value' => '1']);
+        config(OSPOS::class)->update_settings();
+
+        try {
+            $this->loginAs($this->createCashierEmployee());
+
+            $response = $this->get('/sales');
+
+            $response->assertStatus(200);
+            $body = $response->getBody();
+            $this->assertStringNotContainsString('<svg', $body);
+            $this->assertStringContainsString('&lt;svg onload=alert(2)&gt;', $body);
+        } finally {
+            $db->table('app_config')->replace(['key' => 'dinner_table_enable', 'value' => '0']);
+            $db->table('dinner_tables')->where('dinner_table_id', $tableId)->update(['deleted' => 1]);
+            config(OSPOS::class)->update_settings();
+        }
     }
 }

@@ -71,7 +71,7 @@ class Summary_payments extends Summary_report
         // At this point in time refunds are assumed to be cash refunds.
         $totalCashRefund = 0;
         foreach ($sales as $key => $saleSummary) {
-            if ($saleSummary['trans_refunded'] <> 0) {
+            if ($saleSummary['trans_refunded'] != 0) {
                 $totalCashRefund += $saleSummary['trans_refunded'];
             }
         }

@@ -47,6 +47,7 @@ final class ReportsControllerTest extends CIUnitTestCase
 
     /**
      * Create a non-admin employee for testing
+     * @param array<string, mixed> $overrides
      */
     protected function createNonAdminEmployee(array $overrides = []): int
     {

@@ -49,9 +49,6 @@ class Giftcard extends Model
         return $builder->get()->getRow();
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('giftcards');
@@ -133,6 +130,7 @@ class Giftcard extends Model
 
     /**
      * Inserts or updates a giftcard
+     * @param array<string, mixed> $giftcardData
      */
     public function save_value(array &$giftcardData, int $giftcardId = NEW_ENTRY): bool
     {
@@ -239,18 +237,38 @@ class Giftcard extends Model
     public function search(string $search, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'giftcard_number', ?string $order = 'asc', ?bool $count_only = false)
     {
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'giftcard_number';
-        if ($order == null) $order = 'asc';
-        if ($count_only == null) $count_only = false;
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'giftcard_number';
+        }
+        if ($order == null) {
+            $order = 'asc';
+        }
+        if ($count_only == null) {
+            $count_only = false;
+        }
 
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'giftcard_number';
-        if ($order == null) $order = 'asc';
-        if ($count_only == null) $count_only = false;
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'giftcard_number';
+        }
+        if ($order == null) {
+            $order = 'asc';
+        }
+        if ($count_only == null) {
+            $count_only = false;
+        }
 
         $builder = $this->db->table('giftcards');
 
@@ -283,9 +301,6 @@ class Giftcard extends Model
         return $builder->get();
     }
 
-    /**
-     * Gets gift card value
-     */
     public function get_giftcard_value(string $giftcardNumber): float
     {
         if (!$this->exists($this->getGiftcardId($giftcardNumber))) {
@@ -298,9 +313,6 @@ class Giftcard extends Model
         return $builder->get()->getRow()->value;
     }
 
-    /**
-     * Updates gift card value
-     */
     public function update_giftcard_value(string $giftcardNumber, float $value): void
     {
         $builder = $this->db->table('giftcards');
