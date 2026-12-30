@@ -176,8 +176,8 @@ final class ConfigControllerTest extends CIUnitTestCase
             'currency_symbol'  => '$',
             'currency_code'    => 'USD',
             'timezone'         => 'UTC',
-            'dateformat'       => 'Y-m-d',
-            'timeformat'       => 'H:i',
+            'dateformat'       => 'm/d/Y',
+            'timeformat'       => 'H:i:s',
             'number_locale'    => 'en_US',
             'currency_decimals' => '2',
             'tax_decimals'     => '2',
@@ -330,6 +330,82 @@ final class ConfigControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+    }
+
+    // ========== postSaveLocale: dateformat / timeformat allow-list ==========
+
+    public function testSaveLocale_RejectsMaliciousDateFormat(): void
+    {
+        $this->resetSession();
+
+        $response = $this->post('/config/saveLocale', $this->baseLocalePayload([
+            'dateformat' => '");(()=>{})["\143\157\156\163\164\162\165\143\164\157\162"]("\141\154\145\162\164(1)")();//',
+        ]));
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('date format', strtolower($result['message']));
+    }
+
+    public function testSaveLocale_RejectsMaliciousTimeFormat(): void
+    {
+        $this->resetSession();
+
+        $response = $this->post('/config/saveLocale', $this->baseLocalePayload([
+            'timeformat' => '");(()=>{})["\141\154\145\162\164(1)"]();//',
+        ]));
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('time format', strtolower($result['message']));
+    }
+
+    public function testSaveLocale_RejectsUnknownDateFormat(): void
+    {
+        $this->resetSession();
+
+        $response = $this->post('/config/saveLocale', $this->baseLocalePayload([
+            'dateformat' => 'Y-m-d',
+        ]));
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testMaliciousDateFormat_RendersJsonEncoded(): void
+    {
+        $personId = $this->createEmployee(grants: [
+            ['permission_id' => 'taxes', 'menu_group' => 'office'],
+        ]);
+        $this->withSession(['person_id' => $personId, 'menu_group' => 'office']);
+
+        $payload = '");(()=>{})["\143\157\156\163\164\162\165\143\164\157\162"]("\141\154\145\162\164(1)")();//';
+
+        $this->db->table('app_config')->replace(['key' => 'dateformat', 'value' => $payload]);
+        config(OSPOS::class)->update_settings();
+
+        try {
+            $response = $this->get('/taxes');
+            $response->assertStatus(200);
+            $body = $response->getBody();
+            $encodedDate = json_encode(
+                dateformat_momentjs($payload),
+                JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_THROW_ON_ERROR
+            );
+            
+            $this->assertStringContainsString(
+                'moment().format(' . substr($encodedDate, 0, -1) . ' ',
+                $body
+            );
+            $this->assertStringContainsString('moment().format("\u0022);', $body);
+            $this->assertStringNotContainsString('format("");', $body);
+        } finally {
+            $this->db->table('app_config')->replace(['key' => 'dateformat', 'value' => 'm/d/Y']);
+            config(OSPOS::class)->update_settings();
+        }
     }
 
     // ========== postSaveGeneral: theme validation ==========

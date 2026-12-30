@@ -14,7 +14,7 @@
     clock_tick();
 
     const update_clock = function update_clock() {
-        document.getElementById('liveclock').innerHTML = moment().format("<?= dateformat_momentjs($config['dateformat'] . ' ' . $config['timeformat']) ?>");
+        document.getElementById('liveclock').innerHTML = moment().format(<?= json_encode(dateformat_momentjs($config['dateformat'] . ' ' . $config['timeformat']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>);
     }
 
     const notify = $.notify;
