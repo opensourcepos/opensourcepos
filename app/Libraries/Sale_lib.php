@@ -110,6 +110,9 @@ class Sale_lib
         'receipt_58mm',
     ];
 
+    /**
+     * @return array<string, mixed>
+     */
     public function get_invoice_type_options(): array
     {
         return [
