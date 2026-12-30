@@ -92,6 +92,7 @@ return [
     'item_name'                         => '',
     'item_number'                       => '',
     'item_out_of_stock'                 => '',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

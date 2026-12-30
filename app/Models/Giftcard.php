@@ -49,9 +49,6 @@ class Giftcard extends Model
         return $builder->get()->getRow();
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('giftcards');
@@ -283,9 +280,6 @@ class Giftcard extends Model
         return $builder->get();
     }
 
-    /**
-     * Gets gift card value
-     */
     public function get_giftcard_value(string $giftcardNumber): float
     {
         if (!$this->exists($this->getGiftcardId($giftcardNumber))) {
@@ -298,9 +292,6 @@ class Giftcard extends Model
         return $builder->get()->getRow()->value;
     }
 
-    /**
-     * Updates gift card value
-     */
     public function update_giftcard_value(string $giftcardNumber, float $value): void
     {
         $builder = $this->db->table('giftcards');

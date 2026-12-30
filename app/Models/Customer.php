@@ -58,9 +58,6 @@ class Customer extends Person
         return $builder->get()->getNumRows() == 1;
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('customers');
@@ -230,9 +227,6 @@ class Customer extends Person
         return $success && $this->db->transStatus();
     }
 
-    /**
-     * Updates reward points value
-     */
     public function update_reward_points_value(int $customer_id, int $value): void
     {
         $builder = $this->db->table('customers');

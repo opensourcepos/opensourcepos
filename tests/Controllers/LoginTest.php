@@ -163,6 +163,30 @@ final class LoginTest extends CIUnitTestCase
         }
     }
 
+    public function testIndex_RendersLoginFormWithoutValidationService(): void
+    {
+        $config = [
+            'company'    => 'OSPOS',
+            'theme'      => 'flatly',
+            'login_form' => 'floating_labels',
+        ];
+        $this->injectOsposSettings($config);
+
+        // A previous login render can leave its validator in the shared view data.
+        Services::resetSingle('renderer');
+        $rendered = view('login', [
+            'hasErrors'       => true,
+            'isLatest'        => true,
+            'isNewInstall'    => false,
+            'latestVersion'   => '20250101000000',
+            'gcaptchaEnabled' => false,
+            'config'          => $config,
+        ]);
+
+        $this->assertStringContainsString('id="login-form"', (string) $rendered);
+        $this->assertStringNotContainsString('class="alert alert-danger mt-3"', (string) $rendered);
+    }
+
     public function testIndex_EscapesHostileMarkupInValidationErrors(): void
     {
         $config = [

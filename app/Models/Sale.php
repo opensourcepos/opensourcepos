@@ -311,9 +311,6 @@ class Sale extends Model
         return $payments;
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('sales');
@@ -321,9 +318,6 @@ class Sale extends Model
         return $builder->countAllResults();
     }
 
-    /**
-     * Gets search suggestions
-     */
     public function get_search_suggestions(?string $search, int $limit = 25): array
     {
         $suggestions = [];
@@ -359,9 +353,6 @@ class Sale extends Model
         return $builder->countAllResults();
     }
 
-    /**
-     * Gets sale by invoice number
-     */
     public function get_sale_by_invoice_number(string $invoice_number): ResultInterface
     {
         $builder = $this->db->table('sales');
@@ -1078,9 +1069,6 @@ class Sale extends Model
         return $builder->get()->getNumRows() == 1;
     }
 
-    /**
-     * Gets Giftcard value
-     */
     public function get_giftcard_value(string $giftcardNumber): float
     {
         $giftcard = model(Giftcard::class);
@@ -1423,9 +1411,6 @@ class Sale extends Model
         return $this->db->transStatus();
     }
 
-    /**
-     * Gets suspended sale info
-     */
     public function get_suspended_sale_info(int $saleId): ResultInterface
     {
         $builder = $this->db->table('sales');
