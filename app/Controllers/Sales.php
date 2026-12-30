@@ -192,9 +192,10 @@ class Sales extends Secure_Controller
     public function getItemSearch(): ResponseInterface
     {
         $suggestions = [];
-        $receipt = $search = $this->request->getGet('term') != ''
+        $receipt = $this->request->getGet('term') != ''
             ? $this->request->getGet('term')
             : null;
+        $search = $receipt;
 
         if ($this->sale_lib->get_mode() === 'return') {
             if (ctype_digit(trim($receipt))) {
@@ -506,7 +507,7 @@ class Sales extends Secure_Controller
                 $amountTendered = parse_decimals($this->request->getPost('amount_tendered'));
                 $this->sale_lib->addPayment($paymentType, $amountTendered);
                 $cashAdjustmentAmount = $amountDue - $salesTotal;
-                if ($cashAdjustmentAmount <> 0) {
+                if ($cashAdjustmentAmount != 0) {
                     $this->session->set('cash_mode', CASH_MODE_TRUE);
                     $this->sale_lib->addPayment(lang('Sales.cash_adjustment'), $cashAdjustmentAmount, null, CASH_ADJUSTMENT_TRUE);
                 }
@@ -932,7 +933,7 @@ class Sales extends Secure_Controller
             return view('sales/' . $invoiceView, $data);
         }
         if ($this->sale_lib->is_work_order_mode()) {
-            if (!($data['price_work_orders'] == 1)) {
+            if ($data['price_work_orders'] != 1) {
                 $data['print_price_info'] = false;
             }
             $data['sales_work_order'] = lang('Sales.work_order');
@@ -1141,6 +1142,9 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): string|stdClass
     {
         $customer_info = '';
@@ -1181,7 +1185,7 @@ class Sales extends Secure_Controller
 
             if ($stats) {
                 $cust_stats = $this->customer->get_stats($customer_id);
-                $data['customer_total'] = empty($cust_stats) ? 0 : $cust_stats->total;
+                $data['customer_total'] = $cust_stats instanceof stdClass ? $cust_stats->total : 0;
             }
 
             $data['customer_info'] = implode("\n", [
@@ -1327,6 +1331,9 @@ class Sales extends Secure_Controller
             : null;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function reload(array $data = []): ResponseInterface|string
     {
         $data['paymentSubmissionId'] = bin2hex(random_bytes(16));
@@ -1672,7 +1679,7 @@ class Sales extends Secure_Controller
             if (empty(strstr($refundType, (string) lang('Sales.cash'))) && $cashRefund > 0 && !$isStoredPayment) {
                 // Change it to be a new negative payment (a "non-cash refund")
                 $paymentType = $refundType;
-                $paymentAmount = $paymentAmount - $cashRefund;
+                $paymentAmount -= $cashRefund;
                 $cashRefund = 0.00;
             }
 
@@ -1945,7 +1952,7 @@ class Sales extends Secure_Controller
         $itemInfo = $this->item->getInfo($itemId);
         $isTempItem = isset($itemInfo->item_type) && (int) $itemInfo->item_type === ITEM_TEMP;
 
-        if (!($isTempItem && $line !== null) && !$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
+        if ((!$isTempItem || $line === null) && !$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
         }
 

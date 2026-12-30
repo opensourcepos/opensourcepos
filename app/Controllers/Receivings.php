@@ -345,7 +345,7 @@ class Receivings extends Secure_Controller
             $data['last_name'] = $supplier_info->last_name;
             $data['supplier_email'] = $supplier_info->email;
             $data['supplier_address'] = $supplier_info->address_1;
-            if (!empty($supplier_info->zip) or !empty($supplier_info->city)) {
+            if (!empty($supplier_info->zip) || !empty($supplier_info->city)) {
                 $data['supplier_location'] = $supplier_info->zip . ' ' . $supplier_info->city;
             } else {
                 $data['supplier_location'] = '';
@@ -431,7 +431,7 @@ class Receivings extends Secure_Controller
             $data['last_name'] = $supplier_info->last_name;
             $data['supplier_email'] = $supplier_info->email;
             $data['supplier_address'] = $supplier_info->address_1;
-            if (!empty($supplier_info->zip) or !empty($supplier_info->city)) {
+            if (!empty($supplier_info->zip) || !empty($supplier_info->city)) {
                 $data['supplier_location'] = $supplier_info->zip . ' ' . $supplier_info->city;
             } else {
                 $data['supplier_location'] = '';
@@ -447,6 +447,9 @@ class Receivings extends Secure_Controller
         return $view;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function _reload(array $data = []): string
     {
         $data['cart'] = $this->receiving_lib->get_cart();
@@ -475,7 +478,7 @@ class Receivings extends Secure_Controller
             $data['last_name'] = $supplier_info->last_name;
             $data['supplier_email'] = $supplier_info->email;
             $data['supplier_address'] = $supplier_info->address_1;
-            if (!empty($supplier_info->zip) or !empty($supplier_info->city)) {
+            if (!empty($supplier_info->zip) || !empty($supplier_info->city)) {
                 $data['supplier_location'] = $supplier_info->zip . ' ' . $supplier_info->city;
             } else {
                 $data['supplier_location'] = '';

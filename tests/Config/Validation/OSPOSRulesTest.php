@@ -113,6 +113,9 @@ final class OSPOSRulesTest extends CIUnitTestCase
         $this->assertSame($expected, $rules->valid_path_strict($candidate));
     }
 
+    /**
+     * @return array<string, bool[]|string[]>
+     */
     public static function validPathStrictProvider(): array
     {
         return [
@@ -145,6 +148,9 @@ final class OSPOSRulesTest extends CIUnitTestCase
         ];
     }
 
+    /**
+     * @param array<string, string> $settings
+     */
     private function injectSettings(array $settings): void
     {
         $this->injectOsposSettings($settings);

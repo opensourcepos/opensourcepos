@@ -166,6 +166,9 @@ final class ConfigControllerTest extends CIUnitTestCase
 
     // ========== postSaveLocale: payment_reference_code_min / max ==========
 
+    /**
+     * @param array<string, string> $overrides
+     */
     private function baseLocalePayload(array $overrides = []): array
     {
         return array_merge([
@@ -331,6 +334,9 @@ final class ConfigControllerTest extends CIUnitTestCase
 
     // ========== postSaveGeneral: theme validation ==========
 
+    /**
+     * @param array<string, string> $overrides
+     */
     private function baseGeneralPayload(array $overrides = []): array
     {
         return array_merge([
