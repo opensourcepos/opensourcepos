@@ -617,7 +617,7 @@ helper('url');
 <script type="text/javascript">
     const keyboardShortcuts = <?= json_encode($keyboardShortcuts ?? []) ?>;
     const paymentsCoverTotal = <?= json_encode((bool) $payments_cover_total) ?>;
-    const referenceCodePaymentTypes = <?= json_encode($reference_code_payment_types) ?>;
+    const referenceCodePaymentTypes = <?= json_encode($reference_code_payment_types ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     const shortcutCodes = {
         items: keyboardShortcuts?.items?.code ?? null,
         customers: keyboardShortcuts?.customers?.code ?? null,
