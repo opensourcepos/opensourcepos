@@ -1236,9 +1236,12 @@ class Items extends Secure_Controller
                 $csvRows = getCsvFile($_FILES['file_path']['tmp_name'], $failCodes, $csvHeaders);
                 $allowedStockLocations = $this->stock_location->get_allowed_locations();
                 $attributeDefinitionNames = $this->attribute->getDefinitionNames();
-                $headerCheckRows = !empty($csvRows)
-                    ? $csvRows
-                    : (!empty($failCodes) && !empty($csvHeaders) ? [array_fill_keys($csvHeaders, '')] : []);
+                $headerCheckRows = $csvRows;
+                if (empty($csvRows) && !empty($failCodes)) {
+                    // Every data row had the wrong column count. Check the original headers
+                    // so a valid template still gets the failed line numbers.
+                    $headerCheckRows = [array_fill_keys($csvHeaders, '')];
+                }
 
                 if (!csvImportHasRequiredItemHeaders($headerCheckRows, $allowedStockLocations, $attributeDefinitionNames)) {
                     return $this->response->setJSON(['success' => false, 'message' => lang('Items.csv_import_nodata_wrongformat')]);
@@ -1299,10 +1302,6 @@ class Items extends Secure_Controller
                     if (!$isFailedRow) {
                         $allowedStockLocations = $this->stock_location->get_allowed_locations();
                         $isFailedRow = $this->validateCSVData($row, $itemData, $allowedStockLocations, $attributeDefinitionNames, $attributeData);
-                        if (!empty($invalidLocations)) {
-                            $isFailedRow = true;
-                            log_message('error', 'CSV import: Invalid stock location(s) found: ' . implode(', ', $invalidLocations));
-                        }
                     }
 
                     // Remove false, null, '' and empty strings but keep 0

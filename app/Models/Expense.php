@@ -331,9 +331,6 @@ class Expense extends Model
         return get_payment_options();
     }
 
-    /**
-     * Gets the expense payment
-     */
     public function get_expense_payment(int $expense_id): ResultInterface
     {
         $builder = $this->db->table('expenses');

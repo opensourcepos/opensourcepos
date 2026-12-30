@@ -102,4 +102,24 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
         $this->assertEquals((string) $locAId, Services::session()->get('recv_stock_destination'));
     }
+
+    public function testIndex_EscapesMaliciousStockLocationName(): void
+    {
+        $locationData = ['location_name' => 'Recv' . bin2hex(random_bytes(4)) . '<svg/onload=alert(3)>'];
+        $this->assertTrue($this->stock_location->saveValue($locationData, NEW_ENTRY));
+
+        $personId = $this->createEmployee(grants: [
+            ['permission_id' => 'receivings', 'menu_group' => 'home'],
+            ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ['permission_id' => 'receivings_' . $locationData['location_name'], 'menu_group' => 'home'],
+        ]);
+        $this->loginAsReceivingsEmployee($personId);
+
+        $response = $this->get('/receivings');
+
+        $response->assertStatus(200);
+        $body = $response->getBody();
+        $this->assertStringNotContainsString('<svg', $body);
+        $this->assertStringContainsString('&lt;svg/onload', $body);
+    }
 }
