@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Ürün Adı',
     'item_number'                       => 'Ürün No',
     'item_out_of_stock'                 => 'Ürün stokta yok.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

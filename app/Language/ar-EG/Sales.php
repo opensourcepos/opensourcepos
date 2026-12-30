@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'اسم الصنف',
     'item_number'                       => 'صنف #',
     'item_out_of_stock'                 => 'لايوجد مخزون من الصنف.',
+    'item_total'                        => '',
     'key_browser'                       => 'اختصارات مفيده',
     'key_cancel'                        => 'الغاء عملية البيع/فاتوره/عرض السعار',
     'key_customer_search'               => 'بحث عن عميل',
