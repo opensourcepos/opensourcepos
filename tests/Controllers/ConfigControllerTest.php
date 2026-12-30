@@ -390,7 +390,18 @@ final class ConfigControllerTest extends CIUnitTestCase
         try {
             $response = $this->get('/taxes');
             $response->assertStatus(200);
-            $this->assertStringNotContainsString('format("");', $response->getBody());
+            $body = $response->getBody();
+            $encodedDate = json_encode(
+                dateformat_momentjs($payload),
+                JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_THROW_ON_ERROR
+            );
+            
+            $this->assertStringContainsString(
+                'moment().format(' . substr($encodedDate, 0, -1) . ' ',
+                $body
+            );
+            $this->assertStringContainsString('moment().format("\u0022);', $body);
+            $this->assertStringNotContainsString('format("");', $body);
         } finally {
             $this->db->table('app_config')->replace(['key' => 'dateformat', 'value' => 'm/d/Y']);
             config(OSPOS::class)->update_settings();
