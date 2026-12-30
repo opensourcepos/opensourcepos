@@ -987,15 +987,16 @@ class Sale_lib
             $itemInfo = $this->item->get_info_by_id_or_number($item_id);
 
             if ((int) $itemInfo->stock_type === HAS_STOCK) {
-                $onHand = $this->item_quantity->get_item_quantity($item_id, $itemLocation)->quantity;
+                $onHand = (string) $this->item_quantity->get_item_quantity($item_id, $itemLocation)->quantity;
                 $inCart = $this->get_quantity_already_added($item_id, $itemLocation);
-                $scale = $this->stockQuantityScale();
-                $remaining = bcsub((string) $onHand, $inCart, $scale);
+                $reorderLevel = (string) $itemInfo->reorder_level;
+                $scale = $this->stockQuantityScale($onHand, $inCart, $reorderLevel);
+                $remaining = bcsub($onHand, $inCart, $scale);
 
                 if (bccomp($remaining, '0', $scale) < 0) {
                     return lang('Sales.quantity_less_than_zero');
                 }
-                if (bccomp($remaining, (string) $itemInfo->reorder_level, $scale) < 0) {
+                if (bccomp($remaining, $reorderLevel, $scale) < 0) {
                     return lang('Sales.quantity_less_than_reorder_level');
                 }
             }
@@ -1007,20 +1008,27 @@ class Sale_lib
     public function get_quantity_already_added(int $item_id, int $itemLocation): string
     {
         $quantityAdded = '0.0';
-        $scale = $this->stockQuantityScale();
         foreach ($this->get_cart() as $item) {
             if ((int) $item['item_id'] === $item_id && (int) $item['item_location'] === $itemLocation) {
-                $quantityAdded = bcadd($quantityAdded, (string) $item['quantity'], $scale);
+                $quantity = (string) $item['quantity'];
+                $scale = $this->stockQuantityScale($quantityAdded, $quantity);
+                $quantityAdded = bcadd($quantityAdded, $quantity, $scale);
             }
         }
 
         return $quantityAdded;
     }
 
-    private function stockQuantityScale(): int
+    private function stockQuantityScale(string ...$quantities): int
     {
-        // Stock is stored as DECIMAL(15,3) even when the register displays fewer places.
-        return max(3, bcscale(), (int) ($this->config['quantity_decimals'] ?? 0));
+        // Stock is DECIMAL(15,3), but a cashier can enter more decimal places in the cart.
+        $scale = 3;
+        foreach ($quantities as $quantity) {
+            $fraction = explode('.', $quantity, 2)[1] ?? '';
+            $scale = max($scale, strlen($fraction));
+        }
+
+        return $scale;
     }
 
     public function get_item_id(string $line_to_get): int
