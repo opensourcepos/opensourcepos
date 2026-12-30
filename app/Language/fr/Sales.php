@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Nom',
     'item_number'                       => '# Article',
     'item_out_of_stock'                 => 'Stock épuisé.',
+    'item_total'                        => '',
     'key_browser'                       => 'Raccourcis utiles',
     'key_cancel'                        => 'Annule l\'Offre/Facture/Vente en cours',
     'key_customer_search'               => 'Recherche de client',

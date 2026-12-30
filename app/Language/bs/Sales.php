@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Naziv artikla',
     'item_number'                       => 'Barkod',
     'item_out_of_stock'                 => 'Artikal je rasprodan.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Jina la Bidhaa',
     'item_number'                       => 'Namba ya Bidhaa',
     'item_out_of_stock'                 => 'Bidhaa haina hisa.',
+    'item_total'                        => '',
     'key_browser'                       => 'Vifupisho vya Msaada',
     'key_cancel'                        => 'Ghairi Nukuu/Ankara/Mauzo ya Sasa',
     'key_customer_search'               => 'Tafuta Mteja',

@@ -51,7 +51,7 @@ final class No_accessControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('href="' . base_url('office') . '"', $response->getBody());
     }
 
-    public function testGetIndex_OmitsOfficeLinkWithoutOfficeGrant(): void
+    public function testGetIndex_ShowsOfficeModuleLinksWithoutOfficeGrant(): void
     {
         $personId = $this->createEmployee(
             grants: [
@@ -65,6 +65,7 @@ final class No_accessControllerTest extends CIUnitTestCase
         $response = $this->get('/no_access/sales/sales');
 
         $response->assertStatus(200);
+        $this->assertStringContainsString('href="' . base_url('config') . '"', $response->getBody());
         $this->assertStringNotContainsString('href="' . base_url('office') . '"', $response->getBody());
     }
 }

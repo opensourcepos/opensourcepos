@@ -165,10 +165,18 @@ class Attribute extends Model
     public function search(string $search, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'definition.definition_name', ?string $order = 'asc'): ResultInterface
     {
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'definition.definition_name';
-        if ($order == null) $order = 'asc';
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'definition.definition_name';
+        }
+        if ($order == null) {
+            $order = 'asc';
+        }
 
         $builder = $this->db->table('attribute_definitions AS definition');
         $builder->select('parent_definition.definition_name AS definition_group, definition.*');
@@ -314,14 +322,14 @@ class Attribute extends Model
         return $attribute_values;
     }
 
+    /**
+     * @param mixed[][] $results
+     */
     private function to_array(array $results, string $key, string $value = ''): array
     {
         return array_column(array_map(fn (array $result): array => [$result[$key], empty($value) ? $result : $result[$value]], $results), 1, 0);
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('attribute_definitions');
@@ -459,6 +467,9 @@ class Attribute extends Model
         return $success;
     }
 
+    /**
+     * @return array<int, bool|int>
+     */
     private function checkbox_attribute_values(int $definitionId): array
     {
         $zero_attribute_id = $this->attributeValueExists('0');
@@ -477,6 +488,7 @@ class Attribute extends Model
 
     /**
      * Inserts or updates a definition
+     * @param array<string, mixed> $definitionData
      */
     public function saveDefinition(array &$definitionData, int $definitionId = NO_DEFINITION_ID): bool
     {
@@ -756,7 +768,7 @@ class Attribute extends Model
      */
     public function getAttributeValuesBulk(array $itemIds, array $definitionIds = []): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
@@ -765,7 +777,7 @@ class Attribute extends Model
         $builder->join('attribute_values', 'attribute_links.attribute_id = attribute_values.attribute_id');
         $builder->whereIn('attribute_links.item_id', $itemIds);
 
-        if (! empty($definitionIds)) {
+        if ($definitionIds !== []) {
             $builder->whereIn('attribute_links.definition_id', $definitionIds);
         }
 
@@ -892,7 +904,7 @@ class Attribute extends Model
      * if there is data for that attribute in the row. If there is, it saves the attribute value and link to the item.
      *
      * @param array $attributeValues Attribute name/value pairs from one row of the CSV import file
-     * @param array $itemData Contains data for the item being imported/updated from the CSV file.
+     * @param array<string, mixed> $itemData Contains data for the item being imported/updated from the CSV file.
      * @param array $definitions Contains all attribute definitions in the system.
      * @return bool Returns true if all attribute data saves correctly and false if there is an error saving any of
      * the attribute data.
@@ -934,6 +946,7 @@ class Attribute extends Model
 
     /**
      * Saves the attribute_value and attribute_link in a CSV file if necessary
+     * @param array<string, mixed> $attributeData
      */
     private function storeCSVAttributeValue(string $value, array $attributeData, int $itemId): bool|int
     {

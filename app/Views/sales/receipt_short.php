@@ -41,7 +41,7 @@
         <div id="sale_id"><?= lang('Sales.id') . esc(": $sale_id") ?></div>
 
         <?php if (!empty($invoice_number)) { ?>
-            <div id="invoice_number"><?= lang('Sales.invoice_number') . ": $invoice_number" ?></div>
+            <div id="invoice_number"><?= lang('Sales.invoice_number') . esc(": $invoice_number") ?></div>
         <?php } ?>
 
         <div id="employee"><?= lang('Employees.employee') . esc(": $employee") ?></div>
@@ -110,7 +110,7 @@
         <tr>
         </tr>
 
-        <?php $border = (!$config['receipt_show_taxes'] && !($config['receipt_show_total_discount'] && $discount > 0)); ?>
+        <?php $border = (!$config['receipt_show_taxes'] && (!$config['receipt_show_total_discount'] || !($discount > 0))); ?>
         <tr>
             <td colspan="2" style="text-align: right;<?= $border ? ' border-top: 2px solid black;' : '' ?>"><?= lang('Sales.total') ?></td>
             <td style="text-align: right;<?= $border ? ' border-top: 2px solid black;' : '' ?>"><?= to_currency($total) ?></td>

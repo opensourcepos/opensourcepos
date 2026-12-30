@@ -18,7 +18,7 @@ class Db_log
             $handle = fopen($filepath, 'a+');
             $message = $this->generate_message();
 
-            if (strlen($message) > 0) {
+            if ($message !== '') {
                 fwrite($handle, $message . "\n\n");
             }
 
@@ -52,15 +52,18 @@ class Db_log
         return $this->config->db_log_only_long && !$longQuery ? '' : $message;
     }
 
+    /**
+     * @return array<string, float|string>
+     */
     private function convert_time(float $time): array
     {
         $unit = 's';
 
         if ($time <= 0.1 && $time > 0.0001) {
-            $time = $time * 1000;
+            $time *= 1000;
             $unit = 'ms';
         } elseif ($time <= 0.0001) {
-            $time = $time * 1000000;
+            $time *= 1000000;
             $unit = 'µs';
         }
 

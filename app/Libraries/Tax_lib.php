@@ -46,6 +46,9 @@ class Tax_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     public function get_tax_types(): array
     {
         return [
@@ -119,7 +122,7 @@ class Tax_lib
                             $taxAmount = $this->get_tax_for_amount($taxBasis, $tax['percent'], Rounding_mode::HALF_UP, $taxDecimals);
                         }
 
-                        if ($taxAmount <> 0) {
+                        if ($taxAmount != 0) {
                             $taxGroupSequence++;
                             $this->update_taxes($taxes, $taxType, $tax['name'], $tax['percent'], $taxBasis, $taxAmount, $taxGroupSequence, Rounding_mode::HALF_UP, -1, $tax['name']);
                             $taxGroupSequence += 1;
@@ -176,6 +179,7 @@ class Tax_lib
 
     /**
      * Updates the sales_tax array which is later saved to the `sales_taxes` table and used for printing taxes on receipts and invoices
+     * @param array<string, mixed> $taxes
      */
     public function update_taxes(array &$taxes, string $taxType, string $tax_group, string $taxRate, string $taxBasis, string $item_tax_amount, int $taxGroupSequence, int $roundingCode, int $saleId, string $name = '', ?int $taxCodeId = null, ?int $jurisdiction_id = null, ?int $tax_category_id = null): void
     {
@@ -217,7 +221,7 @@ class Tax_lib
      */
     public function apply_invoice_taxing(array &$taxes): void
     {
-        if (!empty($taxes)) {
+        if ($taxes !== []) {
             $sort = [];
             foreach ($taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -237,7 +241,7 @@ class Tax_lib
      */
     public function round_taxes(array &$taxes): void
     {
-        if (!empty($taxes)) {
+        if ($taxes !== []) {
             $sort = [];
             foreach ($taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -282,6 +286,7 @@ class Tax_lib
     /**
      * Determine the applicable tax code and then determine the tax amount to be applied.
      * If a tax amount was identified then accumulate into the sales_taxes array
+     * @param array<string, mixed> $item
      */
     public function apply_destination_tax(array &$item, string $city, string $state, int $salesTaxCodeId, string $registerMode, int $saleId, array &$taxes, array &$itemTaxes, int $line): bool
     {
