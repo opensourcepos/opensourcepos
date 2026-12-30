@@ -14,6 +14,9 @@ use IntlDateFormatter;
  */
 class Token_lib
 {
+    /**
+     * @var array<string, string>
+     */
     private array $strftimeToIntlPatternMap = [
         '%a' => 'EEE',
         '%A' => 'EEEE',
@@ -50,6 +53,9 @@ class Token_lib
         '%w' => 'c',
     ];
 
+    /**
+     * @var string[]
+     */
     private array $validStrftimeFormats = [
         'a', 'A', 'b', 'B', 'c', 'd', 'D', 'e', 'F', 'g', 'G',
         'h', 'H', 'I', 'j', 'm', 'M', 'n', 'p', 'P', 'r', 'R',

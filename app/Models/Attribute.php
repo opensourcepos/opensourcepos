@@ -314,6 +314,9 @@ class Attribute extends Model
         return $attribute_values;
     }
 
+    /**
+     * @param mixed[][] $results
+     */
     private function to_array(array $results, string $key, string $value = ''): array
     {
         return array_column(array_map(fn (array $result): array => [$result[$key], empty($value) ? $result : $result[$value]], $results), 1, 0);
@@ -456,6 +459,9 @@ class Attribute extends Model
         return $success;
     }
 
+    /**
+     * @return array<int, bool|int>
+     */
     private function checkbox_attribute_values(int $definitionId): array
     {
         $zero_attribute_id = $this->attributeValueExists('0');
@@ -474,6 +480,7 @@ class Attribute extends Model
 
     /**
      * Inserts or updates a definition
+     * @param array<string, mixed> $definitionData
      */
     public function saveDefinition(array &$definitionData, int $definitionId = NO_DEFINITION_ID): bool
     {
@@ -889,7 +896,7 @@ class Attribute extends Model
      * if there is data for that attribute in the row. If there is, it saves the attribute value and link to the item.
      *
      * @param array $attributeValues Attribute name/value pairs from one row of the CSV import file
-     * @param array $itemData Contains data for the item being imported/updated from the CSV file.
+     * @param array<string, mixed> $itemData Contains data for the item being imported/updated from the CSV file.
      * @param array $definitions Contains all attribute definitions in the system.
      * @return bool Returns true if all attribute data saves correctly and false if there is an error saving any of
      * the attribute data.
@@ -931,6 +938,7 @@ class Attribute extends Model
 
     /**
      * Saves the attribute_value and attribute_link in a CSV file if necessary
+     * @param array<string, mixed> $attributeData
      */
     private function storeCSVAttributeValue(string $value, array $attributeData, int $itemId): bool|int
     {

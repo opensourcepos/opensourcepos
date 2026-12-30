@@ -44,6 +44,9 @@ final class MailchimpControllerTest extends PluginTestCase
         parent::tearDown();
     }
 
+    /**
+     * @param string[] $permissionIds
+     */
     private function signInWithGrants(array $permissionIds): void
     {
         $grants = array_map(
@@ -58,6 +61,9 @@ final class MailchimpControllerTest extends PluginTestCase
         $session->set('menu_group', 'home');
     }
 
+    /**
+     * @param array<string, string> $post
+     */
     private function newRequest(array $post = []): IncomingRequest
     {
         $config  = config(App::class);
@@ -68,6 +74,9 @@ final class MailchimpControllerTest extends PluginTestCase
         return $request;
     }
 
+    /**
+     * @param array<string, string> $post
+     */
     private function checkApiKey(array $post): ResponseInterface
     {
         $config     = config(App::class);
@@ -77,6 +86,9 @@ final class MailchimpControllerTest extends PluginTestCase
         return $controller->postCheckMailchimpApiKey();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function decode(ResponseInterface $response): array
     {
         return json_decode($response->getBody(), true);
