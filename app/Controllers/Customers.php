@@ -45,7 +45,7 @@ class Customers extends Persons
         // Retrieve the total amount the customer spent so far together with min, max and average values
         $stats = $this->customer->get_stats($person->person_id);
 
-        if (empty($stats)) {
+        if (!$stats instanceof stdClass) {
             // Create object with empty properties.
             $stats = new stdClass();
             $stats->total = 0;
@@ -81,7 +81,7 @@ class Customers extends Persons
         foreach ($customers->getResult() as $person) {
             // Retrieve the total amount the customer spent so far together with min, max and average values
             $stats = $this->customer->get_stats($person->person_id);
-            if (empty($stats)) {
+            if (!$stats instanceof stdClass) {
                 // Create object with empty properties.
                 $stats = new stdClass();
                 $stats->total = 0;
@@ -159,7 +159,7 @@ class Customers extends Persons
 
         // Retrieve the total amount the customer spent so far together with min, max and average values
         $stats = $this->customer->get_stats($customerId);
-        if (!empty($stats)) {
+        if ($stats instanceof stdClass) {
             foreach (get_object_vars($stats) as $property => $value) {
                 $info->{$property} = $value;
             }

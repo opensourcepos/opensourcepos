@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'ชื่อสินค้า',
     'item_number'                       => 'สินค้า #',
     'item_out_of_stock'                 => 'สินค้าจำหน่ายหมด',
+    'item_total'                        => '',
     'key_browser'                       => 'ความช่วยเหลือ',
     'key_cancel'                        => 'ยกเลิกใบเสนอราคา/ใบแจ้งหนี้ /ใบการขาย นี้',
     'key_customer_search'               => 'ค้นหาลูกค้า',

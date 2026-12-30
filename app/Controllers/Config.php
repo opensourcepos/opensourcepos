@@ -546,7 +546,7 @@ class Config extends Secure_Controller
             ],
         ];
 
-        if ($error = $this->validateFields($rules, $messages)) {
+        if (($error = $this->validateFields($rules, $messages)) instanceof ResponseInterface) {
             return $error;
         }
 

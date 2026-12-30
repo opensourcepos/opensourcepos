@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Artikelname',
     'item_number'                       => 'Artikelnummer',
     'item_out_of_stock'                 => 'Artikel ist nicht auf Lager.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',
