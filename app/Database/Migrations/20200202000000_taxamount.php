@@ -201,6 +201,9 @@ class Migration_TaxAmount extends Migration
         return $rounded_total;
     }
 
+    /**
+     * @param array<string, mixed> $sales_taxes
+     */
     public function update_sales_taxes(array &$sales_taxes, int $tax_type, string $tax_group, float $tax_rate, string $tax_basis, string $item_tax_amount, int $tax_group_sequence, int $rounding_code, int $sale_id, string $name = '', string $tax_code = ''): void
     {
         $tax_group_index = $this->clean('X' . $tax_group);
@@ -241,7 +244,7 @@ class Migration_TaxAmount extends Migration
 
     public function apply_invoice_taxing(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {
+        if ($sales_taxes !== []) {
             $sort = [];
             foreach ($sales_taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -258,7 +261,7 @@ class Migration_TaxAmount extends Migration
 
     public function round_sales_taxes(array &$sales_taxes): void
     {
-        if (!empty($sales_taxes)) {
+        if ($sales_taxes !== []) {
             $sort = [];
 
             foreach ($sales_taxes as $k => $v) {
@@ -276,10 +279,7 @@ class Migration_TaxAmount extends Migration
             $rounded_sale_tax_amount = $sale_tax_amount;
 
             if (
-                $rounding_code == PHP_ROUND_HALF_UP
-                || $rounding_code == PHP_ROUND_HALF_DOWN
-                || $rounding_code == PHP_ROUND_HALF_EVEN
-                || $rounding_code == PHP_ROUND_HALF_ODD
+                in_array($rounding_code, [PHP_ROUND_HALF_UP, PHP_ROUND_HALF_DOWN, PHP_ROUND_HALF_EVEN, PHP_ROUND_HALF_ODD])
             ) {
                 $rounded_sale_tax_amount = round($sale_tax_amount, $decimals, $rounding_code);
             } elseif ($rounding_code == Migration_TaxAmount::ROUND_UP) {

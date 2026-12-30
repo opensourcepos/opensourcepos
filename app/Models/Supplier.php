@@ -34,9 +34,6 @@ class Supplier extends Person
         return $builder->get()->getNumRows() == 1;
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('suppliers');
@@ -92,7 +89,7 @@ class Supplier extends Person
         $builder = $this->db->table('suppliers')
             ->join('people', 'people.person_id = suppliers.person_id')
             ->whereIn('suppliers.person_id', $personIds);
-        if (!empty($columns)) {
+        if ($columns !== []) {
             $builder->select(implode(', ', $columns));
         }
         return $builder->get()->getResultArray();
@@ -100,6 +97,8 @@ class Supplier extends Person
 
     /**
      * Inserts or updates a supplier
+     * @param array<string, mixed> $person_data
+     * @param array<string, mixed> $supplier_data
      */
     public function save_supplier(array &$person_data, array &$supplier_data, int $supplier_id = NEW_ENTRY): bool
     {
@@ -286,6 +285,7 @@ class Supplier extends Person
 
     /**
      * Return supplier categories
+     * @return array<int, mixed>
      */
     public function get_categories(): array
     {

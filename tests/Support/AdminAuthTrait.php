@@ -7,6 +7,9 @@ use CodeIgniter\Config\Services;
 
 trait AdminAuthTrait
 {
+    /**
+     * @param string[] $permissionIds
+     */
     protected function loginAsAdminWithGrants(array $permissionIds, string $menuGroup = 'office'): int
     {
         $personData = [

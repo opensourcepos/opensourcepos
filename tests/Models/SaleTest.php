@@ -89,6 +89,9 @@ final class SaleTest extends CIUnitTestCase
         return $personId;
     }
 
+    /**
+     * @return array<int, array<string, float|int|string>>
+     */
     protected function buildCartLine(int $itemId, float $quantity, float $price): array
     {
         return [
@@ -1014,6 +1017,89 @@ final class SaleTest extends CIUnitTestCase
         $this->assertSame(INSUFFICIENT_REWARD_POINTS, $result);
         $this->assertSame(20, $this->getCustomerPoints($customerId));
         $this->assertSame($salesCountBefore, $this->countSalesRows());
+    }
+
+    public function testSaveValueRejectsNegativeRewardPointsPaymentOnSale(): void
+    {
+        $employeeId = $this->createEmployee();
+        $customerId = $this->createCustomerWithPoints(10);
+        $itemId     = $this->createTestItem(HAS_NO_STOCK);
+
+        $salesCountBefore = $this->countSalesRows();
+
+        $saleModel  = model(Sale::class);
+        $saleStatus = (string) COMPLETED;
+        $items      = $this->buildCartLine($itemId, 1, 20.00);
+        $payments   = [
+            0 => [
+                'payment_type'    => lang('Sales.rewards'),
+                'payment_amount'  => -1000.00,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        $result = $saleModel->save_value(
+            NEW_ENTRY,
+            $saleStatus,
+            $items,
+            $customerId,
+            $employeeId,
+            'test sale',
+            null,
+            null,
+            null,
+            SALE_TYPE_POS,
+            $payments,
+            null,
+            $salesTaxes
+        );
+
+        $this->assertSame(INSUFFICIENT_REWARD_POINTS, $result);
+        $this->assertSame(10, $this->getCustomerPoints($customerId));
+        $this->assertSame($salesCountBefore, $this->countSalesRows());
+    }
+
+    public function testSaveValueAcceptsNegativeRewardPointsPaymentOnReturn(): void
+    {
+        $employeeId = $this->createEmployee();
+        $customerId = $this->createCustomerWithPoints(10);
+        $itemId     = $this->createTestItem(HAS_NO_STOCK);
+
+        $saleModel  = model(Sale::class);
+        $saleStatus = (string) COMPLETED;
+        $items      = $this->buildCartLine($itemId, -1, 20.00);
+        $payments   = [
+            0 => [
+                'payment_type'    => lang('Sales.rewards'),
+                'payment_amount'  => -20.00,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        $result = $saleModel->save_value(
+            NEW_ENTRY,
+            $saleStatus,
+            $items,
+            $customerId,
+            $employeeId,
+            'test return',
+            null,
+            null,
+            null,
+            SALE_TYPE_RETURN,
+            $payments,
+            null,
+            $salesTaxes
+        );
+
+        $this->assertNotSame(INSUFFICIENT_REWARD_POINTS, $result);
+        $this->assertSame(30, $this->getCustomerPoints($customerId));
     }
 
     public function testSaveValueDecrementsStockOnCompletedSale(): void

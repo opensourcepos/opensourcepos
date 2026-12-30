@@ -32,7 +32,7 @@ final class MethodTest extends CIUnitTestCase
     {
         $methodFile = APPPATH . 'Events/Method.php';
         $code = sprintf(
-            'require %s; $_SERVER["REQUEST_URI"] = %s; $_SERVER["REQUEST_METHOD"] = %s; $_POST = []; App\Events\Method::validate_method(); echo "ALLOWED";',
+            'require %s; $_SERVER["REQUEST_URI"] = %s; $_SERVER["REQUEST_METHOD"] = %s; $_POST = []; ' . Method::class . '::validate_method(); echo "ALLOWED";',
             var_export($methodFile, true),
             var_export($requestUri, true),
             var_export($requestMethod, true),

@@ -18,6 +18,9 @@ final class Barcode_libTest extends CIUnitTestCase
         $this->barcodeLib = new Barcode_lib();
     }
 
+    /**
+     * @return array<string, never[]|int|string>
+     */
     private function baseBarcodeConfig(string $layout): array
     {
         return [

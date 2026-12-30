@@ -35,7 +35,7 @@ class Item_taxes extends Model
      */
     public function getBulkInfo(array $itemIds, bool $getDeleted = false): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
@@ -57,7 +57,7 @@ class Item_taxes extends Model
      */
     public function getInfoMultiple(array $itemIds): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 

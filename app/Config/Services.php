@@ -94,11 +94,11 @@ class Services extends BaseService
             return static::getSharedInstance('htmlPurifier');
         }
 
-        if (!isset(static::$htmlPurifier)) {
+        if (!isset(self::$htmlPurifier)) {
             $config = HTMLPurifier_Config::createDefault();
-            static::$htmlPurifier = new HTMLPurifier($config);
+            self::$htmlPurifier = new HTMLPurifier($config);
         }
 
-        return static::$htmlPurifier;
+        return self::$htmlPurifier;
     }
 }
