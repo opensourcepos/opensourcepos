@@ -84,6 +84,9 @@ final class ItemsControllerTest extends CIUnitTestCase
         ]);
     }
 
+    /**
+     * @return array<string, string[]|string>
+     */
     protected function baseItemPostData(): array
     {
         return [
@@ -1234,7 +1237,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $invalidLocations = [];
         foreach ($locationColumnsInCsv as $locationName) {
-            if (!in_array($locationName, $allowedLocations)) {
+            if (!in_array($locationName, $allowedLocations, true)) {
                 $invalidLocations[] = $locationName;
             }
         }
@@ -1265,7 +1268,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $invalidLocations = [];
         foreach ($locationColumnsInCsv as $locationName) {
-            if (!in_array($locationName, $allowedLocations)) {
+            if (!in_array($locationName, $allowedLocations, true)) {
                 $invalidLocations[] = $locationName;
             }
         }
@@ -1296,7 +1299,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $invalidLocations = [];
         foreach ($locationColumnsInCsv as $locationName) {
-            if (!in_array($locationName, $allowedLocations)) {
+            if (!in_array($locationName, $allowedLocations, true)) {
                 $invalidLocations[] = $locationName;
             }
         }
@@ -1406,11 +1409,11 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $csvLocationName = 'warehouse';
 
-        $isValid = in_array($csvLocationName, $allowedLocations);
+        $isValid = in_array($csvLocationName, $allowedLocations, true);
         $this->assertFalse($isValid, 'Location names should be case-sensitive');
 
         $csvLocationName = 'Warehouse';
-        $isValid = in_array($csvLocationName, $allowedLocations);
+        $isValid = in_array($csvLocationName, $allowedLocations, true);
         $this->assertTrue($isValid, 'Valid location name should pass validation');
     }
 
@@ -2246,6 +2249,28 @@ final class ItemsControllerTest extends CIUnitTestCase
         $this->assertSame([[(int) $result['id']]], $seen);
     }
 
+    public function testPostImportCsvFile_ReportsOriginalLineNumbersWhenAllRowsAreMalformed(): void
+    {
+        $employeeId = $this->createItemsEmployee();
+        $this->loginAsItemsEmployee($employeeId);
+        session()->set('person_id', $employeeId);
+
+        $header = generateImportItemsCsv($this->stock_location->get_allowed_locations(), $this->attribute->getDefinitionNames());
+        $tempFile = tempnam(sys_get_temp_dir(), 'items_csv_import_');
+        file_put_contents($tempFile, $header . "\n1,short\n\n2,also,short\n");
+        $_FILES['file_path'] = ['name' => 'items.csv', 'type' => 'text/csv', 'tmp_name' => $tempFile, 'error' => UPLOAD_ERR_OK, 'size' => filesize($tempFile)];
+
+        try {
+            $body = json_decode($this->post('/items/importCsvFile')->getJSON(), true);
+        } finally {
+            unset($_FILES['file_path']);
+            unlink($tempFile);
+        }
+
+        $this->assertFalse($body['success']);
+        $this->assertSame(lang('Items.csv_import_partially_failed', [2, '2, 4']), $body['message']);
+    }
+
     public function testPostImportCsvFile_ReportsOnlyTheCreatedRowsAsNewItemIds(): void
     {
         $employeeId = $this->createItemsEmployee();
@@ -2316,5 +2341,28 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $this->assertStringContainsString('id="csv-hook-marker"', $html);
         $this->assertStringContainsString('id="csv_form"', $html);
+    }
+
+    public function testGetIndex_EscapesMaliciousStockLocationName(): void
+    {
+        $marker   = 'Loc' . uniqid();
+        $location = ['location_name' => $marker . '<svg/onload=alert(1)>', 'deleted' => 0];
+        $this->assertTrue($this->stock_location->saveValue($location, NEW_ENTRY));
+
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+                ['permission_id' => 'items_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'items_' . $location['location_name'], 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsItemsEmployee($personId);
+
+        $response = $this->get('/items');
+
+        $response->assertStatus(200);
+        $body = $response->getBody();
+        $this->assertStringNotContainsString($marker . '<svg', $body);
+        $this->assertStringContainsString(esc($location['location_name']), $body);
     }
 }

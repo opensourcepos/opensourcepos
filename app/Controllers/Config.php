@@ -546,7 +546,7 @@ class Config extends Secure_Controller
             ],
         ];
 
-        if ($error = $this->validateFields($rules, $messages)) {
+        if (($error = $this->validateFields($rules, $messages)) instanceof ResponseInterface) {
             return $error;
         }
 
@@ -657,7 +657,7 @@ class Config extends Secure_Controller
         $submittedLocations = $this->request->getPost('stock_location') ?? [];
         $submittedNewLocations = $this->request->getPost('stock_location_new') ?? [];
 
-        if (!is_array($submittedLocations) || !is_array($submittedNewLocations) || (empty($submittedLocations) && empty($submittedNewLocations))) {
+        if (!is_array($submittedLocations) || !is_array($submittedNewLocations) || ($submittedLocations === [] && $submittedNewLocations === [])) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Config.saved_unsuccessfully')]);
         }
 
@@ -701,6 +701,9 @@ class Config extends Secure_Controller
         );
     }
 
+    /**
+     * @param int[]|string[] $submittedLocationIds
+     */
     private function deleteRemovedLocations(array $submittedLocationIds): void
     {
         $existingLocations = $this->stock_location->getAll()->getResultArray();
@@ -768,7 +771,7 @@ class Config extends Secure_Controller
         $orderedLocationIds = array_values(array_unique(array_intersect($submittedOrderIds, $notToDelete)));
         $orderedLocationIds = array_merge($orderedLocationIds, array_diff($notToDelete, $orderedLocationIds));
 
-        if ($orderedLocationIds) {
+        if ($orderedLocationIds !== []) {
             $this->stock_location->saveSortOrder($orderedLocationIds);
         }
 
@@ -1003,7 +1006,7 @@ class Config extends Secure_Controller
         }
 
         $duplicateValues = array_filter(array_count_values($batchSaveData), static fn(int $count): bool => $count > 1);
-        if (!empty($duplicateValues)) {
+        if ($duplicateValues !== []) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Config.shortcuts_duplicate_bindings'),

@@ -132,7 +132,7 @@ class Person extends Model
     /**
      * Inserts or updates a person
      *
-     * @param array $person_data array containing person information
+     * @param array<string, mixed> $person_data array containing person information
      * @param int $person_id identifier of the person to update the information
      * @return boolean true if the save was successful, false if not
      */

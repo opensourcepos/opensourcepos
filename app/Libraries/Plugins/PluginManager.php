@@ -134,7 +134,7 @@ class PluginManager
         }
 
         $plugin = $this->getPlugin($pluginId);
-        if ($plugin === null) {
+        if (!$plugin instanceof \App\Libraries\Plugins\PluginInterface) {
             return;
         }
 
@@ -201,7 +201,7 @@ class PluginManager
         }
 
         $files = glob($migrationsPath . '*.php') ?: [];
-        $migrationFiles = array_filter($files, static fn (string $f): int|false => preg_match('/\/\d{14}_/', $f));
+        $migrationFiles = array_filter($files, static fn (string $f): bool => preg_match('/\/\d{14}_/', $f) === 1);
         sort($migrationFiles);
 
         return array_filter(
@@ -252,7 +252,7 @@ class PluginManager
     public function enablePlugin(string $pluginId): bool
     {
         $plugin = $this->getPlugin($pluginId);
-        if (!$plugin) {
+        if (!$plugin instanceof PluginInterface) {
             log_message('error', "Plugin not found: {$pluginId}");
             return false;
         }
@@ -288,7 +288,7 @@ class PluginManager
 
     public function disablePlugin(string $pluginId): bool
     {
-        if (!$this->getPlugin($pluginId)) {
+        if (!$this->getPlugin($pluginId) instanceof PluginInterface) {
             log_message('error', "Plugin not found: {$pluginId}");
             return false;
         }
@@ -303,7 +303,7 @@ class PluginManager
     public function uninstallPlugin(string $pluginId): bool
     {
         $plugin = $this->getPlugin($pluginId);
-        if (!$plugin) {
+        if (!$plugin instanceof PluginInterface) {
             log_message('error', "Plugin not found: {$pluginId}");
             return false;
         }
