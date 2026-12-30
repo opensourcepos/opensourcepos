@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'نام مورد',
     'item_number'                       => 'مورد #',
     'item_out_of_stock'                 => 'مورد خارج از بورس.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Produto',
     'item_number'                       => 'Item nº',
     'item_out_of_stock'                 => 'Item sem estoque.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

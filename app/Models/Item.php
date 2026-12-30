@@ -301,6 +301,7 @@ class Item extends Model
      *
      * Resolves qualifying item_ids first (Phase A), then joins the expensive display-only
      * tables scoped to just those ids (Phase B) instead of the whole matching set.
+     * @param array<string, mixed> $filters
      */
     public function search(string $search, array $filters, ?int $rows = 0, ?int $limitFrom = 0, ?string $sort = 'items.name', ?string $order = 'asc', ?bool $countOnly = false)
     {
@@ -462,7 +463,7 @@ class Item extends Model
 
         $itemIds = array_column($idBuilder->get()->getResultArray(), 'item_id');
 
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return $this->db->table('items AS items')->where('1 = 0')->get();
         }
 
@@ -587,7 +588,7 @@ class Item extends Model
 
     public function getPicFilenamesBulk(array $itemIds): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
@@ -601,7 +602,7 @@ class Item extends Model
      */
     public function getExportDataBulk(array $itemIds): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
@@ -772,12 +773,12 @@ class Item extends Model
 
     public function getItems(array $itemIds, array $columns = []): array
     {
-        if (empty($itemIds)) {
+        if ($itemIds === []) {
             return [];
         }
 
         $builder = $this->db->table($this->table)->whereIn('item_id', $itemIds);
-        if (!empty($columns)) {
+        if ($columns !== []) {
             $builder->select(implode(', ', $columns));
         }
         return $builder->get()->getResultArray();
@@ -785,6 +786,7 @@ class Item extends Model
 
     /**
      * Inserts or updates an item
+     * @param array<string, mixed> $item_data
      */
     public function save_value(array &$item_data, int $itemId = NEW_ENTRY): bool
     {
@@ -820,6 +822,7 @@ class Item extends Model
      * value. Prices and quantities are locale-parsed the same way postSave() does,
      * booleans must be 0/1, and supplier_id must be numeric. supplier_id is
      * nullable, so CLEAR_SUPPLIER_OPTION is how the form asks for it to be cleared.
+     * @param array<string, mixed> $input
      */
     public static function filterBulkEditFields(array $input): array
     {
@@ -870,7 +873,7 @@ class Item extends Model
         // Query Builder bypasses $allowedFields, so the whitelist is enforced here
         $itemData = array_intersect_key($itemData, array_flip(self::ALLOWED_BULK_EDIT_FIELDS));
 
-        if (empty($itemData)) {
+        if ($itemData === []) {
             return false;
         }
 
@@ -1038,6 +1041,9 @@ class Item extends Model
         }
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     public function get_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1133,6 +1139,9 @@ class Item extends Model
     }
 
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     public function get_stock_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1231,6 +1240,9 @@ class Item extends Model
         return array_unique($suggestions, SORT_REGULAR);
     }
 
+    /**
+     * @param array<string, mixed> $filters
+     */
     public function get_kit_search_suggestions(string $search, array $filters = ['is_deleted' => false, 'search_custom' => false], bool $unique = false, int $limit = 25): array
     {
         $suggestions = [];
@@ -1468,11 +1480,9 @@ class Item extends Model
         }
 
         if ($config['multi_pack_enabled']) {
-            $item_name = "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
-        } else {
-            $item_name = 'items.name' . $as_name;
+            return "concat(items.name,'" . NAME_SEPARATOR . "', items.pack_name)" . $as_name;
         }
 
-        return $item_name;
+        return 'items.name' . $as_name;
     }
 }

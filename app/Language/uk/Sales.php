@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Назва товару',
     'item_number'                       => 'Номер товару',
     'item_out_of_stock'                 => 'Товар відсутній на складі.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

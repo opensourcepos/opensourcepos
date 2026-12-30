@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Název položky',
     'item_number'                       => 'Číslo položky',
     'item_out_of_stock'                 => 'Položka není skladem.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

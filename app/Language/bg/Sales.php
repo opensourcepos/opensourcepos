@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Име на предмета',
     'item_number'                       => 'Предмет #',
     'item_out_of_stock'                 => 'Елементът е изчерпан.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

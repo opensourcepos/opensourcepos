@@ -89,6 +89,9 @@ final class SaleTest extends CIUnitTestCase
         return $personId;
     }
 
+    /**
+     * @return array<int, array<string, float|int|string>>
+     */
     protected function buildCartLine(int $itemId, float $quantity, float $price): array
     {
         return [

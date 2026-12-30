@@ -24,7 +24,7 @@ use Config\Services;
 use Exception;
 use ReflectionException;
 
-require_once('Secure_Controller.php');
+require_once(__DIR__ . '/Secure_Controller.php');
 
 class Items extends Secure_Controller
 {
@@ -145,6 +145,9 @@ class Items extends Secure_Controller
         return (string) (int) $requestedLocation;
     }
 
+    /**
+     * @param int[]|string[] $definitionIds
+     */
     private function buildSearchFilters(array $definitionIds): array
     {
         $filters = [
@@ -208,6 +211,7 @@ class Items extends Secure_Controller
 
     /**
      * @return array item_id => formatted tax percents string
+     * @param \stdClass[] $items
      */
     private function buildTaxPercentsByItem(array $items): array
     {
@@ -215,9 +219,9 @@ class Items extends Secure_Controller
         $taxPercentsByItemId = [];
 
         if ($config['use_destination_based_tax']) {
-            $taxCategoryIds = array_unique(array_filter(array_map(fn ($item) => $item->tax_category_id, $items)));
+            $taxCategoryIds = array_unique(array_filter(array_map(fn (\stdClass $item) => $item->tax_category_id, $items)));
 
-            if (empty($taxCategoryIds)) {
+            if ($taxCategoryIds === []) {
                 return [];
             }
 
@@ -232,7 +236,7 @@ class Items extends Secure_Controller
                 }
             }
         } else {
-            $itemIds = array_map(fn ($item) => $item->item_id, $items);
+            $itemIds = array_map(fn (\stdClass $item) => $item->item_id, $items);
             $itemTaxesByItemId = $this->item_taxes->getInfoMultiple($itemIds);
 
             foreach ($itemIds as $itemId) {
@@ -278,11 +282,11 @@ class Items extends Secure_Controller
         $images = glob("./uploads/item_pics/{$picFilename}");
         $basePath = './uploads/item_pics/' . pathinfo($picFilename, PATHINFO_FILENAME);
 
-        if (sizeof($images) > 0) {
+        if (count($images) > 0) {
             $imagePath = $images[0];
             $thumbPath = $basePath . "_thumb.{$fileExtension}";
 
-            if (sizeof($images) < 2 && !file_exists($thumbPath)) {
+            if (count($images) < 2 && !file_exists($thumbPath)) {
                 $image = Services::image('gd2');
                 $image->withFile($imagePath)
                     ->resize(52, 32, true, 'height')
@@ -444,7 +448,7 @@ class Items extends Secure_Controller
             $data['item_kit_disabled']
             && $item_info->item_type == ITEM_KIT
             && !$data['allow_temp_item']
-            && !($this->config['derive_sale_quantity'] === '1')
+            && $this->config['derive_sale_quantity'] !== '1'
         );
 
         $data['item_info'] = $item_info;
@@ -494,7 +498,7 @@ class Items extends Secure_Controller
             } else {
                 $images = glob("./uploads/item_pics/{$item_info->pic_filename}");
             }
-            $data['image_path']    = sizeof($images) > 0 ? base_url(implode('/', array_map(rawurlencode(...), explode('/', ltrim($images[0], './'))))) : '';
+            $data['image_path']    = count($images) > 0 ? base_url(implode('/', array_map(rawurlencode(...), explode('/', ltrim($images[0], './'))))) : '';
         } else {
             $data['image_path']    = '';
         }
@@ -603,9 +607,12 @@ class Items extends Secure_Controller
         return current($itemQuantities) ?: 0;
     }
 
+    /**
+     * @param int[]|string[] $allowedLocationIds
+     */
     private function buildInventoryData(int $itemId, array $allowedLocationIds): array
     {
-        if (empty($allowedLocationIds)) {
+        if ($allowedLocationIds === []) {
             return ['inventory_data' => [], 'employee_names' => []];
         }
 
@@ -766,7 +773,7 @@ class Items extends Secure_Controller
             ];
 
             $error = $this->validateFields($rules, $messages, $itemId);
-            if ($error !== null) {
+            if ($error instanceof ResponseInterface) {
                 return $error;
             }
         }
@@ -790,7 +797,7 @@ class Items extends Secure_Controller
             ];
 
             $error = $this->validateFields($rules, $messages, $itemId);
-            if ($error !== null) {
+            if ($error instanceof ResponseInterface) {
                 return $error;
             }
         }
@@ -831,7 +838,7 @@ class Items extends Secure_Controller
     {
         $validationError = $this->validateItemFields($itemId);
 
-        if ($validationError !== null) {
+        if ($validationError instanceof ResponseInterface) {
             return $validationError;
         }
 
@@ -956,7 +963,7 @@ class Items extends Secure_Controller
 
                     $updatedQuantity = parse_quantity((string) $rawQuantity);
 
-                    if ($updatedQuantity === false || $updatedQuantity === '' || $updatedQuantity === null) {
+                    if (in_array($updatedQuantity, [false, '', null], true)) {
                         $quantityError = lang('Items.quantity_number');
                         break;
                     }
@@ -1150,7 +1157,7 @@ class Items extends Secure_Controller
     {
         $validationError = $this->validateBulkUpdateFields();
 
-        if ($validationError !== null) {
+        if ($validationError instanceof ResponseInterface) {
             return $validationError;
         }
 
@@ -1158,7 +1165,7 @@ class Items extends Secure_Controller
         $itemData = Item::filterBulkEditFields($this->request->getPost() ?? []);
 
         // Item data could be empty if tax information is being updated
-        if (empty($itemData) || $this->item->updateMultiple($itemData, $itemsToUpdate)) {
+        if ($itemData === [] || $this->item->updateMultiple($itemData, $itemsToUpdate)) {
             $itemsTaxesData = [];
             $taxNames = $this->request->getPost('tax_names');
             $taxPercents = $this->request->getPost('tax_percents');
@@ -1237,7 +1244,7 @@ class Items extends Secure_Controller
                 $allowedStockLocations = $this->stock_location->get_allowed_locations();
                 $attributeDefinitionNames = $this->attribute->getDefinitionNames();
                 $headerCheckRows = $csvRows;
-                if (empty($csvRows) && !empty($failCodes)) {
+                if ($csvRows === [] && $failCodes !== []) {
                     // Every data row had the wrong column count. Check the original headers
                     // so a valid template still gets the failed line numbers.
                     $headerCheckRows = [array_fill_keys($csvHeaders, '')];
@@ -1385,6 +1392,7 @@ class Items extends Secure_Controller
      * Validates that stock location columns in CSV row are valid locations
      *
      * @return array Returns array of invalid location names, empty if all valid
+     * @param array<string, mixed> $row
      */
     private function validateCSVStockLocations(array $row, array $allowedLocations): array
     {
@@ -1407,6 +1415,8 @@ class Items extends Secure_Controller
      * Checks the entire line of data in an import file for errors
      *
      * @return    bool    Returns false if all data checks out and true when there is an error in the data
+     * @param array<string, mixed> $itemData
+     * @param array<string, mixed> $row
      */
     private function validateCSVData(array $row, array $itemData, array $allowedStockLocations, array $definitionNames, array $attributeData): bool
     {
@@ -1470,7 +1480,7 @@ class Items extends Secure_Controller
 
         // Check stock locations
         $invalidLocations = $this->validateCSVStockLocations($row, $allowedStockLocations);
-        if (!empty($invalidLocations)) {
+        if ($invalidLocations !== []) {
             log_message('error', 'CSV import: Invalid stock location(s) found: ' . implode(', ', $invalidLocations));
             return true;
         }
@@ -1520,6 +1530,8 @@ class Items extends Secure_Controller
      *
      * @return bool Returns true on success, false on failure
      * @throws ReflectionException
+     * @param array<string, mixed> $row
+     * @param array<string, mixed> $item_data
      */
     private function save_inventory_quantities(array $row, array $item_data, array $allowed_locations, int $employee_id): bool
     {
@@ -1562,6 +1574,8 @@ class Items extends Secure_Controller
      * Saves the tax data found in the line of the CSV items import file
      *
      * @return bool Returns true on success, false on failure
+     * @param array<string, mixed> $row
+     * @param array<string, mixed> $item_data
      */
     private function save_tax_data(array $row, array $item_data): bool
     {
@@ -1583,7 +1597,7 @@ class Items extends Secure_Controller
             $items_taxes_data[] = ['name' => $row['Tax 2 Name'], 'percent' => $row['Tax 2 Percent']];
         }
 
-        if (!empty($items_taxes_data)) {
+        if ($items_taxes_data !== []) {
             return $this->item_taxes->save_value($items_taxes_data, $item_data['item_id']);
         }
 
@@ -1604,7 +1618,7 @@ class Items extends Secure_Controller
             $ext = pathinfo($item->pic_filename, PATHINFO_EXTENSION);
             if (empty($ext)) {
                 $images = glob(FCPATH . "uploads/item_pics/{$item->pic_filename}.*");
-                if (sizeof($images) > 0) {
+                if (count($images) > 0) {
                     $new_pic_filename = pathinfo($images[0], PATHINFO_BASENAME);
                     $item_data = ['pic_filename' => $new_pic_filename];
                     $this->item->save_value($item_data, $item->item_id);

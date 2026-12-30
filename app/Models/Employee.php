@@ -118,6 +118,8 @@ class Employee extends Person
 
     /**
      * Inserts or updates an employee
+     * @param array<string, mixed> $person_data
+     * @param array<string, mixed> $employee_data
      */
     public function save_employee(array &$person_data, array &$employee_data, array &$grants_data, int $employee_id = NEW_ENTRY): bool
     {
@@ -128,7 +130,7 @@ class Employee extends Person
         // Run these queries as a transaction, we want to make sure we do all or nothing
         $this->db->transStart();
 
-        if ($grantChangeDisallowed && $isNewEmployee && !empty($grants_data)) {
+        if ($grantChangeDisallowed && $isNewEmployee && $grants_data !== []) {
             $this->db->transComplete();
 
             return false;
@@ -155,7 +157,7 @@ class Employee extends Person
         // Grants update is gated only by the DISALLOW_GRANT_CHANGE flag, not by
         // whether person/employee data was actually written (a 0-row affected
         // update on existing data is a no-op, not a failure).
-        if (!$grantChangeDisallowed && !empty($grants_data)) {
+        if (!$grantChangeDisallowed && $grants_data !== []) {
             $success = $success && $this->db->table('grants')->delete(['person_id' => $employee_id]);
 
             foreach ($grants_data as $grant) {
@@ -323,11 +325,21 @@ class Employee extends Person
     public function search(string $search, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'last_name', ?string $order = 'asc', ?bool $count_only = false)
     {
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'last_name';
-        if ($order == null) $order = 'asc';
-        if ($count_only == null) $count_only = false;
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'last_name';
+        }
+        if ($order == null) {
+            $order = 'asc';
+        }
+        if ($count_only == null) {
+            $count_only = false;
+        }
 
         $builder = $this->db->table('employees AS employees');
 

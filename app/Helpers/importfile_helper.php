@@ -21,6 +21,9 @@ function generateStockLocationHeaders(array $locations): string
     return $locationHeaders;
 }
 
+/**
+ * @param array<int, mixed> $attributeNames
+ */
 function generateAttributeHeaders(array $attributeNames): string
 {
     $attributeHeaders = '';
@@ -106,7 +109,7 @@ function bomExists(mixed &$fileHandle): bool
  */
 function csvImportHasRequiredItemHeaders(array $csvRows, array $stockLocations, array $attributeNames): bool
 {
-    if (empty($csvRows)) {
+    if ($csvRows === []) {
         return false;
     }
 

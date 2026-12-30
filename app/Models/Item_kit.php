@@ -152,6 +152,7 @@ class Item_kit extends Model
 
     /**
      * Inserts or updates an item kit
+     * @param array<string, mixed> $item_kit_data
      */
     public function save_value(array &$item_kit_data, int $item_kit_id = NEW_ENTRY): bool
     {
@@ -238,11 +239,21 @@ class Item_kit extends Model
     public function search(string $search, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'name', ?string $order = 'asc', ?bool $count_only = false)
     {
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'name';
-        if ($order == null) $order = 'asc';
-        if ($count_only == null) $count_only = false;
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'name';
+        }
+        if ($order == null) {
+            $order = 'asc';
+        }
+        if ($count_only == null) {
+            $count_only = false;
+        }
 
         $builder = $this->db->table('item_kits');
 

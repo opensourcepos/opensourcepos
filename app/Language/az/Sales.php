@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Malın Adı',
     'item_number'                       => 'Mal #',
     'item_out_of_stock'                 => 'Mal anbarda yoxdur.',
+    'item_total'                        => '',
     'key_browser'                       => 'Faydalı Qısayollar',
     'key_cancel'                        => 'Cari Təklifi/Qaiməni/Satışı ləğv edir',
     'key_customer_search'               => 'Müştəri Axtarışı',

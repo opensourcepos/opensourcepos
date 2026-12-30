@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Nome Articolo',
     'item_number'                       => 'Articolo #',
     'item_out_of_stock'                 => 'Articolo fuori stock.',
+    'item_total'                        => '',
     'key_browser'                       => 'Scorciatoie utili',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

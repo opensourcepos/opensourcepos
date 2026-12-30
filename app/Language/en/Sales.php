@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Item Name',
     'item_number'                       => 'Item #',
     'item_out_of_stock'                 => 'Item is out of stock.',
+    'item_total'                        => 'Item Total',
     'key_browser'                       => 'Helpful Shortcuts',
     'key_cancel'                        => 'Cancels Current Quote/Invoice/Sale',
     'key_customer_search'               => 'Customer Search',

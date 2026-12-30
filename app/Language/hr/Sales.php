@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Naziv artikla',
     'item_number'                       => 'UPC/EAN/ISBN',
     'item_out_of_stock'                 => 'Stavka je rasprodana',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

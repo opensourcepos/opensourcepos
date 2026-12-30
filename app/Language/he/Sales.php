@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'שם פריט',
     'item_number'                       => 'פריט #',
     'item_out_of_stock'                 => 'הפריט לא במלאי.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Nombre del Artículo',
     'item_number'                       => 'Artículo #',
     'item_out_of_stock'                 => 'El artículo está agotado.',
+    'item_total'                        => '',
     'key_browser'                       => 'Atajos Útiles',
     'key_cancel'                        => 'Cancelar actual Cotización/Factura/Venta',
     'key_customer_search'               => 'Buscar Cliente',

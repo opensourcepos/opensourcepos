@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Naam',
     'item_number'                       => 'Product #',
     'item_out_of_stock'                 => 'Product is niet meer in voorraad.',
+    'item_total'                        => '',
     'key_browser'                       => 'Handige Snelkoppelingen',
     'key_cancel'                        => 'Annuleert Huidige Offerte/Factuur/Verkoop',
     'key_customer_search'               => 'Klant Zoeken',

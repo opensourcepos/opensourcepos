@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Tên Hàng hóa',
     'item_number'                       => 'Hàng hóa #',
     'item_out_of_stock'                 => 'Hết hàng trong kho.',
+    'item_total'                        => '',
     'key_browser'                       => 'Phím tắt hữu ích',
     'key_cancel'                        => 'Hủy báo giá/hóa đơn/bán hàng hiện tại',
     'key_customer_search'               => 'Tìm khách hàng',

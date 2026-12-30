@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'ناوی ئایتم',
     'item_number'                       => 'ئایتم #',
     'item_out_of_stock'                 => 'ئایتم لە کۆگادا تەواو بووە.',
+    'item_total'                        => '',
     'key_browser'                       => 'کورتە ڕێگای یارمەتیدەر',
     'key_cancel'                        => 'هەڵوەشاندنەوەی دەرخستەی نرخ/فاکتورە/فرۆشتن',
     'key_customer_search'               => 'گەڕان بەدوای کڕیاردا',

@@ -92,6 +92,7 @@ return [
     'item_name'                         => '產品名稱',
     'item_number'                       => '產品 #',
     'item_out_of_stock'                 => '產品缺貨',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

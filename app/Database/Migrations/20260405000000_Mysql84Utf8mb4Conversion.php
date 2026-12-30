@@ -59,6 +59,7 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
      * Under utf8mb4 a full-width composite index over these varchar(255) columns exceeds
      * InnoDB's 3072-byte key limit, which aborts the conversion. Appends the column order of
      * each dropped index to $dropped so readdPeopleNameIndexes() can restore it with (191) prefixes.
+     * @param mixed[][] $dropped
      */
     private function dropPeopleNameIndex(array &$dropped): void
     {
@@ -173,7 +174,7 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
             }
         }
 
-        if ($problems) {
+        if ($problems !== []) {
             throw new RuntimeException(
                 'Cannot convert to utf8mb4: the following unique column(s) contain values that '
                 . 'collide under utf8mb4_unicode_520_ci (often due to invisible Unicode characters '

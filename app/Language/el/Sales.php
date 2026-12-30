@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Όνομα Είδους',
     'item_number'                       => '# Είδους',
     'item_out_of_stock'                 => 'Το είδος δεν υπάρχει σε απόθεμα.',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

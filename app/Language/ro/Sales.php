@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Nume articol',
     'item_number'                       => 'Articol #',
     'item_out_of_stock'                 => 'Articolul este fără stoc.',
+    'item_total'                        => '',
     'key_browser'                       => 'Scurtături utile',
     'key_cancel'                        => 'Anulează oferta/factura/vânzarea curentă',
     'key_customer_search'               => 'Căutare client',

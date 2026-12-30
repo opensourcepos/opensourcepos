@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Termék neve',
     'item_number'                       => 'Termék #',
     'item_out_of_stock'                 => 'Termék kifogyott',
+    'item_total'                        => '',
     'key_browser'                       => '',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

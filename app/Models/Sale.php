@@ -111,15 +111,26 @@ class Sale extends Model
 
     /**
      * Get the sales data for the takings (sales/manage) view
+     * @param array<string, mixed> $filters
      */
     public function search(?string $search, array $filters, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'sales.sale_time', ?string $order = 'desc', ?bool $count_only = false)
     {
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'sales.sale_time';
-        if ($order == null) $order = 'desc';
-        if ($count_only == null) $count_only = false;
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'sales.sale_time';
+        }
+        if ($order == null) {
+            $order = 'desc';
+        }
+        if ($count_only == null) {
+            $count_only = false;
+        }
 
         $config = config(OSPOS::class)->settings;
         $db_prefix = $this->db->getPrefix();
@@ -209,6 +220,7 @@ class Sale extends Model
 
     /**
      * Get the payment summary for the takings (sales/manage) view
+     * @param array<string, mixed> $filters
      */
     public function getPaymentsSummary(?string $search, array $filters): array
     {
@@ -1095,6 +1107,7 @@ class Sale extends Model
     /**
      * Creates sales temporary dimensional table
      * We create a temp table that allows us to do easy report/sales queries
+     * @param array<string, mixed> $inputs
      */
     public function create_temp_table(array $inputs): void
     {
@@ -1509,6 +1522,7 @@ class Sale extends Model
 
     /**
      * @param string $search
+     * @param array<string, mixed> $filters
      */
     private function add_filters_to_query(?string $search, array $filters, BaseBuilder $builder): void
     {
