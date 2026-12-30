@@ -31,7 +31,7 @@ class OutboundMessage
     }
 
     /**
-     * @return array The row shape WhatsAppMessage::storeWhatsAppMessage() expects.
+     * @return array<string, int|string|null> The row shape WhatsAppMessage::storeWhatsAppMessage() expects.
      */
     public function toArray(): array
     {

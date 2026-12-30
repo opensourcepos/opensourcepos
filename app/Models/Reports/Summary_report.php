@@ -9,6 +9,7 @@ abstract class Summary_report extends Report
 {
     /**
      * Private interface implementing the core basic functionality for all reports
+     * @param array<string, mixed> $inputs
      */
     private function __common_select(array $inputs, &$builder): void
     {
@@ -99,6 +100,9 @@ abstract class Summary_report extends Report
         $builder->join('sales_report_payments_temp AS payments', 'sales.sale_id = payments.sale_id', 'LEFT OUTER');
     }
 
+    /**
+     * @param array<string, mixed> $inputs
+     */
     private function __common_where(array $inputs, BaseBuilder &$builder): void
     {
         $config = config(OSPOS::class)->settings;

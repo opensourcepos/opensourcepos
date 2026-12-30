@@ -191,6 +191,7 @@ class SaleDocument
      * by its POS id — and invoice/quote/work-order numbers are null on a sale that
      * was never issued as that document type. Both fall back to the POS id so the
      * filename is never left empty.
+     * @param array<string, mixed> $data
      */
     private function documentNumber(array $data, string $type): string
     {
@@ -201,6 +202,7 @@ class SaleDocument
 
     /**
      * Renders the configured invoice message with the sale's tokens substituted.
+     * @param array<string, mixed> $data
      */
     private function buildCaption(array $data, string $number): string
     {
@@ -312,6 +314,7 @@ class SaleDocument
     /**
      * Mirrors the customer half of `Sales::_load_customer_data()`, plus the phone
      * number the WhatsApp send needs (core's version does not expose it).
+     * @param array<string, mixed> $data
      */
     private function loadCustomerData(int $customerId, array &$data): void
     {
@@ -372,6 +375,9 @@ class SaleDocument
         return $snapshot;
     }
 
+    /**
+     * @param array<string, mixed> $snapshot
+     */
     private function restoreRegister(array $snapshot): void
     {
         $session = session();

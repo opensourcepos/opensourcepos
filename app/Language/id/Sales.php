@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Nama Barang',
     'item_number'                       => 'Barang #',
     'item_out_of_stock'                 => 'Barang habis.',
+    'item_total'                        => '',
     'key_browser'                       => 'Pintasan bermanfaat',
     'key_cancel'                        => 'Membatalkan Penawaran/Faktur/Penjualan saat ini',
     'key_customer_search'               => 'Pencarian Pelanggan',

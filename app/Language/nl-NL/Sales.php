@@ -92,6 +92,7 @@ return [
     'item_name'                         => 'Artikelnaam',
     'item_number'                       => 'Artikel #',
     'item_out_of_stock'                 => 'Artikel is niet voorradig.',
+    'item_total'                        => '',
     'key_browser'                       => 'Handige snelkoppelingen',
     'key_cancel'                        => '',
     'key_customer_search'               => '',

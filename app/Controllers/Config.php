@@ -546,7 +546,7 @@ class Config extends Secure_Controller
             ],
         ];
 
-        if ($error = $this->validateFields($rules, $messages)) {
+        if (($error = $this->validateFields($rules, $messages)) instanceof ResponseInterface) {
             return $error;
         }
 
@@ -701,6 +701,9 @@ class Config extends Secure_Controller
         );
     }
 
+    /**
+     * @param int[]|string[] $submittedLocationIds
+     */
     private function deleteRemovedLocations(array $submittedLocationIds): void
     {
         $existingLocations = $this->stock_location->getAll()->getResultArray();
@@ -768,7 +771,7 @@ class Config extends Secure_Controller
         $orderedLocationIds = array_values(array_unique(array_intersect($submittedOrderIds, $notToDelete)));
         $orderedLocationIds = array_merge($orderedLocationIds, array_diff($notToDelete, $orderedLocationIds));
 
-        if ($orderedLocationIds) {
+        if ($orderedLocationIds !== []) {
             $this->stock_location->saveSortOrder($orderedLocationIds);
         }
 

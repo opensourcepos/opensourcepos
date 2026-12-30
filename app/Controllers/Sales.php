@@ -1129,6 +1129,9 @@ class Sales extends Secure_Controller
         return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): string|stdClass
     {
         $customer_info = '';
@@ -1169,7 +1172,7 @@ class Sales extends Secure_Controller
 
             if ($stats) {
                 $cust_stats = $this->customer->get_stats($customer_id);
-                $data['customer_total'] = empty($cust_stats) ? 0 : $cust_stats->total;
+                $data['customer_total'] = $cust_stats instanceof stdClass ? $cust_stats->total : 0;
             }
 
             $data['customer_info'] = implode("\n", [
@@ -1315,6 +1318,9 @@ class Sales extends Secure_Controller
             : null;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function reload(array $data = []): ResponseInterface|string
     {
         $data['paymentSubmissionId'] = bin2hex(random_bytes(16));
