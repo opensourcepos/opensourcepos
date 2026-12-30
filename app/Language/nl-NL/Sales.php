@@ -162,6 +162,7 @@ return [
     'remove_customer'                   => 'Klant verwijderen',
     'return'                            => 'Retourneren',
     'rewards'                           => 'Beloningspunten',
+    'rewards_no_amount_due'             => '',
     'rewards_package'                   => 'Beloningen',
     'rewards_remaining_balance'         => 'Resterende beloningspunten waarde is ',
     'sale'                              => 'Verkoop',
