@@ -506,7 +506,8 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $stock_locations = $data = $this->stock_location->get_allowed_locations('sales');
+        $stock_locations = $this->stock_location->get_allowed_locations('sales');
+        $data = $stock_locations;
         $stock_locations['all'] = lang('Reports.all');
         $data['stock_locations'] = array_reverse($stock_locations, true);
         $data['mode'] = 'sale';
@@ -621,7 +622,8 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $stock_locations = $data = $this->stock_location->get_allowed_locations('sales');
+        $stock_locations = $this->stock_location->get_allowed_locations('sales');
+        $data = $stock_locations;
         $stock_locations['all'] = lang('Reports.all');
         $data['stock_locations'] = array_reverse($stock_locations, true);
         $data['mode'] = 'sale';
@@ -652,7 +654,8 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $stock_locations = $data = $this->stock_location->get_allowed_locations('sales');
+        $stock_locations = $this->stock_location->get_allowed_locations('sales');
+        $data = $stock_locations;
         $stock_locations['all'] =  lang('Reports.all');
         $data['stock_locations'] = array_reverse($stock_locations, true);
         $data['mode'] = 'sale';
@@ -665,7 +668,8 @@ class Reports extends Secure_Controller
     {
         $this->clearCache();
 
-        $stockLocations = $data = $this->stock_location->get_allowed_locations('sales');
+        $stockLocations = $this->stock_location->get_allowed_locations('sales');
+        $data = $stockLocations;
         $stockLocations['all'] = lang('Reports.all');
         $data['stock_locations'] = array_reverse($stockLocations, true);
         $data['mode'] = 'sale';
@@ -684,7 +688,8 @@ class Reports extends Secure_Controller
      */
     public function date_input_recv(): string
     {
-        $stock_locations = $data = $this->stock_location->get_allowed_locations('receivings');
+        $stock_locations = $this->stock_location->get_allowed_locations('receivings');
+        $data = $stock_locations;
         $stock_locations['all'] =  lang('Reports.all');
         $data['stock_locations'] = array_reverse($stock_locations, true);
         $data['mode'] = 'receiving';

@@ -1237,7 +1237,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $invalidLocations = [];
         foreach ($locationColumnsInCsv as $locationName) {
-            if (!in_array($locationName, $allowedLocations)) {
+            if (!in_array($locationName, $allowedLocations, true)) {
                 $invalidLocations[] = $locationName;
             }
         }
@@ -1268,7 +1268,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $invalidLocations = [];
         foreach ($locationColumnsInCsv as $locationName) {
-            if (!in_array($locationName, $allowedLocations)) {
+            if (!in_array($locationName, $allowedLocations, true)) {
                 $invalidLocations[] = $locationName;
             }
         }
@@ -1299,7 +1299,7 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $invalidLocations = [];
         foreach ($locationColumnsInCsv as $locationName) {
-            if (!in_array($locationName, $allowedLocations)) {
+            if (!in_array($locationName, $allowedLocations, true)) {
                 $invalidLocations[] = $locationName;
             }
         }
@@ -1409,11 +1409,11 @@ final class ItemsControllerTest extends CIUnitTestCase
 
         $csvLocationName = 'warehouse';
 
-        $isValid = in_array($csvLocationName, $allowedLocations);
+        $isValid = in_array($csvLocationName, $allowedLocations, true);
         $this->assertFalse($isValid, 'Location names should be case-sensitive');
 
         $csvLocationName = 'Warehouse';
-        $isValid = in_array($csvLocationName, $allowedLocations);
+        $isValid = in_array($csvLocationName, $allowedLocations, true);
         $this->assertTrue($isValid, 'Valid location name should pass validation');
     }
 

@@ -7,6 +7,7 @@ use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\CodeQuality\Rector\If_\ArrayExplicitBoolCompareRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
+use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
@@ -27,7 +28,7 @@ return RectorConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withPhpSets()
-    ->withPreparedSets(deadCode: true, typeDeclarations: true, typeDeclarationDocblocks: true, privatization: true, phpunitCodeQuality: true)
+    ->withPreparedSets(deadCode: true, codingStyle: true, typeDeclarations: true, typeDeclarationDocblocks: true, privatization: true, phpunitCodeQuality: true)
     ->withComposerBased(phpunit: true)
     ->withRules([
         SafeDeclareStrictTypesRector::class,
@@ -57,6 +58,9 @@ return RectorConfig::configure()
         ],
         // route handlers need the leading backslash, ::class drops it
         StringClassNameToClassConstantRector::class => [
+            __DIR__ . '/app/Plugins/*/Config/Routes.php',
+        ],
+        UseClassKeywordForClassNameResolutionRector::class => [
             __DIR__ . '/app/Plugins/*/Config/Routes.php',
         ],
         // PluginManager passes the same arguments to every migration
