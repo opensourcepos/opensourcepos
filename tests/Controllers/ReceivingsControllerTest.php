@@ -36,12 +36,69 @@ final class ReceivingsControllerTest extends CIUnitTestCase
         $this->stock_location = model(Stock_location::class);
     }
 
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        // The renderer is a shared singleton and View::$saveData keeps its data
+        // between renders, so view data from one test would leak into the next.
+        Services::renderer()->resetData();
+    }
+
     protected function loginAsReceivingsEmployee(int $personId): void
     {
         $this->withSession([
             'person_id'  => $personId,
             'menu_group' => 'home',
         ]);
+    }
+
+    private function seedCartLine(float $price, float $discount = 0, int $discountType = 0): void
+    {
+        $this->withSession(array_merge($this->session, [
+            'recv_cart' => [
+                1 => [
+                    'item_id'                    => 1,
+                    'item_location'              => 1,
+                    'item_number'                => 'ITEM-1',
+                    'stock_name'                 => 'Default',
+                    'line'                       => 1,
+                    'name'                       => 'Test Item',
+                    'description'                => '',
+                    'serialnumber'               => '',
+                    'attribute_values'           => '',
+                    'attribute_dtvalues'         => '',
+                    'allow_alt_description'      => 0,
+                    'is_serialized'              => 0,
+                    'quantity'                   => 1,
+                    'discount'                   => $discount,
+                    'discount_type'              => $discountType,
+                    'in_stock'                   => 10,
+                    'price'                      => $price,
+                    'receiving_quantity'         => 1,
+                    'receiving_quantity_choices' => [1 => 'x1'],
+                    'total'                      => $price,
+                ],
+            ],
+        ]));
+    }
+
+    private function postEditItem(string $line, string $price, string $discount = '0', string $quantity = '1', ?string $discountType = '0')
+    {
+        $params = [
+            'price'              => $price,
+            'quantity'           => $quantity,
+            'discount'           => $discount,
+            'receiving_quantity' => '1',
+            'description'        => '',
+            'serialnumber'       => '',
+        ];
+
+        if ($discountType !== null) {
+            $params['discount_type'] = $discountType;
+        }
+
+        return $this->post('/receivings/editItem/' . $line, $params);
     }
 
     public function testPostChangeMode_RejectsUnauthorizedDestination(): void
@@ -101,6 +158,111 @@ final class ReceivingsControllerTest extends CIUnitTestCase
 
         $response->assertStatus(200);
         $this->assertEquals((string) $locAId, Services::session()->get('recv_stock_destination'));
+    }
+
+    public function testPostEditItem_IgnoresPriceChangeWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->seedCartLine(10.00);
+
+        $response = $this->postEditItem('1', '0.01');
+
+        $response->assertStatus(200);
+        $this->assertEqualsWithDelta(10.00, Services::session()->get('recv_cart')[1]['price'], 0.001);
+    }
+
+    public function testPostEditItem_IgnoresDiscountChangeWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->seedCartLine(10.00);
+
+        $response = $this->postEditItem('1', '10.00', '5.00');
+
+        $response->assertStatus(200);
+        $this->assertEqualsWithDelta(0.00, Services::session()->get('recv_cart')[1]['discount'], 0.001);
+    }
+
+    public function testPostEditItem_IgnoresDiscountTypeChangeWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->seedCartLine(10.00, 5.00, 0);
+
+        $response = $this->postEditItem('1', '10.00', '5', '1', '1');
+
+        $response->assertStatus(200);
+        $this->assertEquals(0, Services::session()->get('recv_cart')[1]['discount_type']);
+    }
+
+    public function testPostEditItem_IgnoresPriceChangeInRequisitionModeWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->withSession(array_merge($this->session, ['recv_mode' => 'requisition']));
+        $this->seedCartLine(10.00);
+
+        $response = $this->postEditItem('1', '0.01');
+
+        $response->assertStatus(200);
+        $this->assertEqualsWithDelta(10.00, Services::session()->get('recv_cart')[1]['price'], 0.001);
+    }
+
+    public function testPostEditItem_AcceptsUnchangedPriceWithoutItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->seedCartLine(10.00);
+
+        $response = $this->postEditItem('1', '10.00', '0', '5');
+
+        $response->assertStatus(200);
+        $this->assertEqualsWithDelta(5.0, Services::session()->get('recv_cart')[1]['quantity'], 0.001);
+        $this->assertEqualsWithDelta(10.00, Services::session()->get('recv_cart')[1]['price'], 0.001);
+    }
+
+    public function testPostEditItem_AcceptsPriceChangeWithItemsGrant(): void
+    {
+        $personId = $this->createEmployee(
+            grants: [
+                ['permission_id' => 'receivings', 'menu_group' => 'home'],
+                ['permission_id' => 'receivings_stock', 'menu_group' => 'home'],
+                ['permission_id' => 'items', 'menu_group' => 'home'],
+            ]
+        );
+        $this->loginAsReceivingsEmployee($personId);
+        $this->seedCartLine(10.00);
+
+        $response = $this->postEditItem('1', '0.01');
+
+        $response->assertStatus(200);
+        $this->assertEqualsWithDelta(0.01, Services::session()->get('recv_cart')[1]['price'], 0.001);
     }
 
     public function testIndex_EscapesMaliciousStockLocationName(): void
