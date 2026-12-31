@@ -22,6 +22,8 @@ final class Rounding_modeTest extends CIUnitTestCase
             'down, already rounded'          => [Rounding_mode::ROUND_DOWN, 1.15, 2, '1.15'],
             'down, third decimal'            => [Rounding_mode::ROUND_DOWN, 1.159, 2, '1.15'],
             'down, negative already rounded' => [Rounding_mode::ROUND_DOWN, -1.10, 2, '-1.1'],
+            'up to tens, small fraction'     => [Rounding_mode::ROUND_UP, 10.000001, -1, '20'],
+            'down to tens, small fraction'   => [Rounding_mode::ROUND_DOWN, 19.999999, -1, '10'],
         ];
     }
 
