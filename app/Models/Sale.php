@@ -47,14 +47,14 @@ class Sale extends Model
 
         $decimals = totals_decimals();
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
-        $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
+        $cashAdjustment = 'IFNULL(MAX(payments.sale_cash_adjustment), 0)';
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
             . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
             . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
 
-        $sale_total = $config['tax_included']
-            ? "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}"
-            : "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
+        $saleTotal = $config['tax_included']
+            ? "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}"
+            : "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
 
         $sql = 'sales.sale_id AS sale_id,
                 MAX(DATE(sales.sale_time)) AS sale_date,
@@ -73,9 +73,9 @@ class Sale extends Model
                 MAX(IFnull(payments.sale_cash_adjustment, 0)) AS cash_adjustment,
                 MAX(IFnull(payments.sale_cash_refund, 0)) AS cash_refund,
                 ' . "
-                {$sale_total} AS amount_due,
+                {$saleTotal} AS amount_due,
                 MAX(IFnull(payments.sale_payment_amount, 0)) AS amount_tendered,
-                (MAX(payments.sale_payment_amount)) - ({$sale_total}) AS change_due,
+                (MAX(payments.sale_payment_amount)) - ({$saleTotal}) AS change_due,
                 " . '
                 MAX(payments.payment_type) AS payment_type,
                 MAX(payments.reference_code) AS reference_code';
@@ -153,10 +153,10 @@ class Sale extends Model
         $tax = 'IFNULL(SUM(`sales_items_taxes`.`tax`), 0)';
         $sales_tax = 'IFNULL(SUM(`sales_items_taxes`.`sales_tax`), 0)';
         $internal_tax = 'IFNULL(SUM(`sales_items_taxes`.`internal_tax`), 0)';
-        $cash_adjustment = 'IFNULL(SUM(`payments`.`sale_cash_adjustment`), 0)';
+        $cashAdjustment = 'IFNULL(MAX(`payments`.`sale_cash_adjustment`), 0)';
 
-        $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax}";
-        $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
+        $saleSubtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax}";
+        $saleTotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
 
         $this->create_temp_table_sales_items_taxes_data($where);
 
@@ -175,14 +175,14 @@ class Sale extends Model
                 'SUM(`sales_items`.`quantity_purchased`) AS items_purchased',
                 'MAX(CONCAT(`customer_p`.`first_name`, " ", `customer_p`.`last_name`)) AS customer_name',
                 'MAX(`customer`.`company_name`) AS company_name',
-                $sale_subtotal . ' AS subtotal',
+                $saleSubtotal . ' AS subtotal',
                 $tax . ' AS tax',
-                $sale_total . ' AS total',
+                $saleTotal . ' AS total',
                 $sale_cost . ' AS cost',
-                '(' . $sale_total . ' - ' . $sale_cost . ') AS profit',
-                $sale_total . ' AS amount_due',
+                '(' . $saleTotal . ' - ' . $sale_cost . ') AS profit',
+                $saleTotal . ' AS amount_due',
                 'MAX(`payments`.`sale_payment_amount`) AS amount_tendered',
-                '(MAX(`payments`.`sale_payment_amount`)) - (' . $sale_total . ') AS change_due',
+                '(MAX(`payments`.`sale_payment_amount`)) - (' . $saleTotal . ') AS change_due',
                 'MAX(`payments`.`payment_type`) AS payment_type',
             ], false);
         }
@@ -587,8 +587,17 @@ class Sale extends Model
 
                     return INSUFFICIENT_GIFTCARD_BALANCE;
                 }
-            } elseif ($paymentPrefix === lang('Sales.rewards')) {
-                if (! $customer->adjustRewardPoints($customerId, -(float) $payment['payment_amount'])) {
+            } elseif ($paymentPrefix === lang('Sales.rewards') && (int) $saleStatus === COMPLETED) {
+                $paymentAmount = (float) $payment['payment_amount'];
+                $isReturnCredit = $saleType === SALE_TYPE_RETURN && $paymentAmount < 0;
+
+                if ($paymentAmount < 0 && ! $isReturnCredit) {
+                    $this->db->transRollback();
+
+                    return INSUFFICIENT_REWARD_POINTS;
+                }
+
+                if (! $customer->adjustRewardPoints($customerId, -$paymentAmount)) {
                     $this->db->transRollback();
 
                     return INSUFFICIENT_REWARD_POINTS;
@@ -613,7 +622,10 @@ class Sale extends Model
             $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
         }
 
-        $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        // Points are earned only on a completed sale; suspended sales carry unsettled, uncapped tenders.
+        if ((int) $saleStatus === COMPLETED) {
+            $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        }
 
         $customer = $customer->getInfo($customerId);
 
@@ -744,9 +756,8 @@ class Sale extends Model
 
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
     {
-        $isReturnCredit = $saleType === SALE_TYPE_RETURN && $amount < 0;
-
-        if ($isReturnCredit && $saleStatus != COMPLETED) {
+        // The balance only changes on completion, a suspended sale can still be edited or canceled
+        if ((int) $saleStatus !== COMPLETED) {
             return true;
         }
 
@@ -756,7 +767,7 @@ class Sale extends Model
 
         $giftcard = model(Giftcard::class);
 
-        if ($isReturnCredit) {
+        if ($saleType === SALE_TYPE_RETURN && $amount < 0) {
             return $giftcard->incrementGiftcardValue($giftcardNumber, abs($amount));
         }
 
@@ -1125,14 +1136,15 @@ class Sale extends Model
         $tax = 'IFNULL(SUM(sales_items_taxes.tax), 0)';
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
         $internal_tax = 'IFNULL(SUM(sales_items_taxes.internal_tax), 0)';
-        $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
+        // The payments row repeats on every line of the sale, so only the first line carries the adjustment
+        $cashAdjustment = 'IFNULL(SUM(CASE WHEN sales_items.line = payments.first_line THEN payments.sale_cash_adjustment ELSE 0 END), 0)';
 
         if ($config['tax_included']) {
-            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$cash_adjustment}";
-            $sale_subtotal = "{$sale_total} - {$internal_tax}";
+            $saleTotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}";
+            $saleSubtotal = "{$saleTotal} - {$internal_tax}";
         } else {
-            $sale_subtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax} + {$cash_adjustment}";
-            $sale_total = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cash_adjustment}";
+            $saleSubtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax} + {$cashAdjustment}";
+            $saleTotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
         }
 
         // Create a temporary table to contain all the sum of taxes per sale item
@@ -1156,6 +1168,12 @@ class Sale extends Model
 
         $this->db->query($sql);
 
+        // The outer query's alias is not known to this builder, so escaping would add the table prefix to it
+        $firstLineQuery = $this->db->table('sales_items AS first_items')
+            ->selectMin('first_items.line')
+            ->where('first_items.sale_id = payments.sale_id', null, false)
+            ->getCompiledSelect();
+
         // Create a temporary table to contain all the payment types and amount
         $sql = 'CREATE TEMPORARY TABLE IF NOT EXISTS ' . $this->db->prefixTable('sales_payments_temp') .
             ' (PRIMARY KEY(sale_id), INDEX(sale_id))
@@ -1164,6 +1182,7 @@ class Sale extends Model
                     SUM(CASE WHEN payments.cash_adjustment = 0 THEN payments.payment_amount ELSE 0 END) AS sale_payment_amount,
                     SUM(CASE WHEN payments.cash_adjustment = 1 THEN payments.payment_amount ELSE 0 END) AS sale_cash_adjustment,
                     SUM(payments.cash_refund) AS sale_cash_refund,
+                    (' . $firstLineQuery . ') AS first_line,
                     GROUP_CONCAT(CONCAT(payments.payment_type, " ", (payments.payment_amount - payments.cash_refund)) SEPARATOR ", ") AS payment_type,
                     GROUP_CONCAT(NULLIF(payments.reference_code, "") SEPARATOR ", ") AS reference_code
                 FROM ' . $this->db->prefixTable('sales_payments') . ' AS payments
@@ -1213,11 +1232,11 @@ class Sale extends Model
                     MAX(payments.payment_type) AS payment_type,
                     MAX(payments.sale_payment_amount) AS sale_payment_amount,
                     ' . "
-                    {$sale_subtotal} AS subtotal,
+                    {$saleSubtotal} AS subtotal,
                     {$tax} AS tax,
-                    {$sale_total} AS total,
+                    {$saleTotal} AS total,
                     {$sale_cost} AS cost,
-                    ({$sale_subtotal} - {$sale_cost}) AS profit
+                    ({$saleSubtotal} - {$sale_cost}) AS profit
                     " . '
                 FROM ' . $this->db->prefixTable('sales_items') . ' AS sales_items
                 INNER JOIN ' . $this->db->prefixTable('sales') . ' AS sales
@@ -1446,8 +1465,7 @@ class Sale extends Model
             $packageId = $customer->getInfo($customer_id)->package_id;
 
             if (! empty($packageId)) {
-                $pointsPercent     = $customerRewards->get_points_percent($packageId);
-                $pointsPercent ??= 0;
+                $pointsPercent     = $customerRewards->get_points_percent($packageId) ?? 0;
                 $totalAmountEarned = ($total_amount * $pointsPercent / 100);
 
                 $customer->adjustRewardPoints($customer_id, $totalAmountEarned);
@@ -1490,7 +1508,6 @@ class Sale extends Model
      */
     private function create_temp_table_sales_items_taxes_data(string $where): void
     {
-
         $builder = $this->db->table('sales_items_taxes AS sales_items_taxes');
         $builder->select([
             'sales_items_taxes.sale_id AS sale_id',
@@ -1546,7 +1563,6 @@ class Sale extends Model
             $sale_lib = new Sale_lib();
             $builder->where('sales.customer_id', $sale_lib->get_customer());
         }
-
 
         if ($filters['only_invoices']) {
             $builder->where('sales.invoice_number IS NOT NULL');

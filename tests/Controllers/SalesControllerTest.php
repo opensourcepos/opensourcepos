@@ -692,6 +692,46 @@ final class SalesControllerTest extends CIUnitTestCase
         $this->assertSame($saleId, Services::session()->get('return_original_sale_id'));
     }
 
+    public function testPostAdd_RejectsReturnOfSuspendedOrCanceledSale(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId    = $this->createSale($cashierId);
+        $invoice   = 'INV-' . uniqid();
+        $sales     = Database::connect()->table('sales');
+        $sales->where('sale_id', $saleId)->update(['invoice_number' => $invoice]);
+        $this->loginAs($cashierId);
+
+        foreach ([SUSPENDED, CANCELED] as $status) {
+            $sales->where('sale_id', $saleId)->update(['sale_status' => $status]);
+
+            foreach (["POS {$saleId}", str_pad((string) $saleId, 13, '0', STR_PAD_LEFT), $invoice] as $receipt) {
+                $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+                $this->post('/sales/add', ['item' => $receipt])->assertSee(lang('Sales.unable_to_add_item'));
+
+                $this->assertEmpty(Services::session()->get('sales_cart'));
+                $this->assertNull(Services::session()->get('return_original_sale_id'));
+            }
+        }
+    }
+
+    public function testPostAdd_AcceptsReturnOfCompletedSaleByInvoiceNumber(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId    = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
+        $invoice   = 'INV-' . uniqid();
+        $db        = Database::connect();
+        $db->table('sales')->where('sale_id', $saleId)->update(['invoice_number' => $invoice]);
+        $db->query('DROP TEMPORARY TABLE IF EXISTS ' . $db->prefixTable('sales_items_temp'));
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => $invoice])->assertStatus(200);
+
+        $this->assertCount(1, Services::session()->get('sales_cart'));
+        $this->assertSame($saleId, Services::session()->get('return_original_sale_id'));
+    }
+
     public function testPostAddPaymentRejectsNegativeAmountTendered(): void
     {
         $cashierId = $this->createCashierWithoutChangePriceGrant();
@@ -811,6 +851,35 @@ final class SalesControllerTest extends CIUnitTestCase
         return (float) $row->value;
     }
 
+    protected function createCustomerWithRewardsPackage(int $points, int $packageId = 2): int
+    {
+        $db = Database::connect();
+
+        $db->table('people')->insert([
+            'first_name'   => 'Rewards',
+            'last_name'    => 'Customer',
+            'phone_number' => '555-0300',
+            'email'        => 'rewards-' . uniqid() . '@test.com',
+            'address_1'    => '',
+            'address_2'    => '',
+            'city'         => '',
+            'state'        => '',
+            'zip'          => '',
+            'country'      => '',
+            'comments'     => '',
+        ]);
+        $personId = (int) $db->insertID();
+
+        $db->table('customers')->insert([
+            'person_id'   => $personId,
+            'employee_id' => 1,
+            'package_id'  => $packageId,
+            'points'      => $points,
+        ]);
+
+        return $personId;
+    }
+
     public function testCashierCannotForgeGiftcardPaymentTypeWithNegativeAmount(): void
     {
         $cashierId = $this->createCashierEmployee();
@@ -914,6 +983,36 @@ final class SalesControllerTest extends CIUnitTestCase
         $payments = Services::session()->get('sales_payments');
         $this->assertNotEmpty($payments);
         $this->assertArrayHasKey(lang('Sales.cash'), $payments);
+    }
+
+    public function testPostAddPaymentRejectsRewardsWhenAmountDueIsZeroOrNegative(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $customerId = $this->createCustomerWithRewardsPackage(100);
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_customer' => $customerId]));
+        $this->seedCartLine(1, '20.00', $itemId);
+
+        $this->post('/sales/addPayment', [
+            'payment_type'    => lang('Sales.cash'),
+            'amount_tendered' => '1020.00',
+        ]);
+
+        $this->withSession(array_merge($this->session, [
+            'sales_payments' => Services::session()->get('sales_payments'),
+        ]));
+
+        $response = $this->post('/sales/addPayment', [
+            'payment_type'    => lang('Sales.rewards'),
+            'amount_tendered' => '1',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee(lang('Sales.rewards_no_amount_due'));
+
+        $payments = Services::session()->get('sales_payments');
+        $this->assertArrayNotHasKey(lang('Sales.rewards'), (array) $payments);
     }
 
     public function testPostAddPayment_RejectsRepeatedSubmission(): void
@@ -1859,6 +1958,47 @@ final class SalesControllerTest extends CIUnitTestCase
 
         $this->assertEqualsWithDelta(50.00, (float) $payments[1]['payment_amount'], 0.001);
         $this->assertEqualsWithDelta(10.00, (float) $payments[1]['cash_refund'], 0.001);
+    }
+
+    public function testPostSave_RecordsNoRefundWhenNewPaymentCoversRoundedTotal(): void
+    {
+        $managerId = $this->createReportsSalesEmployee();
+        $itemId    = $this->createTestItem(HAS_NO_STOCK);
+        // 12.32 rounded to 12.30 for cash, with 10.00 paid so far.
+        $saleId = $this->createSaleWithLines([
+            1 => ['item_id' => $itemId, 'item_unit_price' => '2.50'],
+            2 => ['item_id' => $itemId, 'item_unit_price' => '3.20'],
+            3 => ['item_id' => $itemId, 'item_unit_price' => '1.42'],
+            4 => ['item_id' => $itemId, 'item_unit_price' => '4.10'],
+            5 => ['item_id' => $itemId, 'item_unit_price' => '1.10'],
+        ], [lang('Sales.cash') => '10.00', lang('Sales.cash_adjustment') => '-0.02']);
+        $db             = Database::connect();
+        $storedPayments = $db->table('sales_payments')->where('sale_id', $saleId)->orderBy('payment_id')->get()->getResultArray();
+        $this->dropSaleTempTables();
+        $this->loginAs($managerId);
+
+        $response = $this->post("/sales/save/{$saleId}", [
+            'date'               => date('m/d/Y H:i:s', strtotime(self::SALE_FIXTURE_TIME)),
+            'number_of_payments' => '2',
+            'payment_id_0'       => $storedPayments[0]['payment_id'],
+            'payment_type_0'     => lang('Sales.cash'),
+            'payment_amount_0'   => '10.00',
+            'refund_amount_0'    => '0.00',
+            'payment_id_1'       => $storedPayments[1]['payment_id'],
+            'payment_type_1'     => lang('Sales.cash_adjustment'),
+            'payment_amount_1'   => '-0.02',
+            'refund_amount_1'    => '0.00',
+            'payment_type_new'   => lang('Sales.cash'),
+            'payment_amount_new' => '2.30',
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertTrue(json_decode($response->getJSON(), true)['success']);
+
+        $payments = $db->table('sales_payments')->where('sale_id', $saleId)->orderBy('payment_id')->get()->getResultArray();
+        $this->assertCount(3, $payments);
+        $this->assertEqualsWithDelta(2.30, (float) $payments[2]['payment_amount'], 0.001);
+        $this->assertEqualsWithDelta(0.00, (float) $payments[2]['cash_refund'], 0.001);
     }
 
     /**

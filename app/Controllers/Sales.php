@@ -487,16 +487,21 @@ class Sales extends Secure_Controller
                     $payments = $this->sale_lib->getPayments();
                     $currentPaymentsWithRewards = isset($payments[$paymentType]) ? $payments[$paymentType]['payment_amount'] : 0;
                     $curRewardsValue = $points;
+                    $amountDue = $this->sale_lib->get_amount_due();
 
                     if (($curRewardsValue - $currentPaymentsWithRewards) <= 0) {
                         $data['error'] = lang('Sales.rewards_remaining_balance') . to_currency($curRewardsValue);
+                    } elseif (! $isReturnMode && $amountDue <= 0) {
+                        $data['error'] = lang('Sales.rewards_no_amount_due');
                     } else {
-                        $newRewardValue = $points - $this->sale_lib->get_amount_due();
+                        $newRewardValue = $points - $amountDue;
                         $newRewardValue = max($newRewardValue, 0);
                         $this->sale_lib->set_rewards_remainder($newRewardValue);
                         $newRewardValue = str_replace('$', '\$', to_currency($newRewardValue));
                         $data['warning'] = lang('Sales.rewards_remaining_balance') . $newRewardValue;
-                        $amountTendered = min($this->sale_lib->get_amount_due(), $points);
+                        $amountTendered = $isReturnMode
+                            ? min($amountDue, $points)
+                            : max(0, min($amountDue, $points - $currentPaymentsWithRewards));
 
                         $this->sale_lib->addPayment($paymentType, $amountTendered);
                     }
@@ -582,7 +587,15 @@ class Sales extends Secure_Controller
         }
 
         if ($mode === 'return' && !$matchesItem && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
-            $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
+            $receipt = trim($item_id_or_number_or_item_kit_or_receipt);
+            $pieces = explode(' ', $receipt);
+            $originalSaleId = (int) $pieces[1];
+            
+            if ($this->sale->getSaleStatus($originalSaleId) !== COMPLETED) {
+                $data['error'] = lang('Sales.unable_to_add_item');
+            } else {
+                $this->sale_lib->return_entire_sale($receipt);
+            }
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
             // Add kit item to order if one is assigned
             $pieces = explode(' ', $item_id_or_number_or_item_kit_or_receipt);

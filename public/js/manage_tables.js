@@ -177,15 +177,26 @@
     const do_action = function(action) {
         return function (url, ids) {
             if (confirm($.fn.bootstrapTable.defaults.formatConfirmAction(action))) {
-                $.post((url || options.resource) + '/' + action, {'ids[]': ids || selected_ids()}, function (response) {
+                const affectedIds = ids || selected_ids();
+                const finishDelete = action === 'delete' && options ? trackDelete() : $.noop;
+                $.post((url || options.resource) + '/' + action, {'ids[]': affectedIds}, function (response) {
                     // Delete was successful, remove checkbox rows
                     if (response.success) {
                         if (options) {
                             const selector = ids ? row_selector(ids) : selected_rows();
                             table().collapseAllRows();
+                            if (action === 'delete') {
+                                // Runs when the animation ends, also if another page or delete replaced the rows meanwhile
+                                setTimeout(function () {
+                                    removeRowsAndBackfill(affectedIds, finishDelete);
+                                }, 1200);
+                            }
                             $(selector).each(function (index, element) {
                                 $(this).find("td").animate({backgroundColor: "green"}, 1200, "linear")
                                     .end().animate({opacity: 0}, 1200, "linear", function () {
+                                    if (action === 'delete') {
+                                        return;
+                                    }
                                     table().remove({
                                         field: options.uniqueId,
                                         values: selected_ids()
@@ -201,9 +212,10 @@
                         }
                         $.notify(response.message, {type: 'success'});
                     } else {
+                        finishDelete();
                         $.notify(response.message, {type: 'danger'});
                     }
-                }, "json");
+                }, "json").fail(finishDelete);
             } else {
                 return false;
             }
@@ -220,6 +232,31 @@
     };
 
     let options;
+    // Query of the latest table request, and query that produced the rows on screen
+    let lastQueryParams, loadedQueryParams;
+    let pendingDeletes = 0, deletesOverlapped = false;
+
+    const captureQueryParams = function(callback) {
+        return function(params) {
+            const queryParams = typeof callback == 'function' ? callback.call(this, params) : params;
+            lastQueryParams = $.extend({}, queryParams);
+            return queryParams;
+        }
+    };
+
+    // A delete is pending from its request until its backfill is done. Overlapping deletes shift each other's
+    // rows on the server, so they skip the backfill and the last one to finish refreshes the page.
+    const trackDelete = function() {
+        deletesOverlapped = pendingDeletes > 0;
+        pendingDeletes++;
+        return function() {
+            pendingDeletes--;
+            if (deletesOverlapped && !pendingDeletes) {
+                deletesOverlapped = false;
+                refresh();
+            }
+        }
+    };
 
     const toggle_column_visibility = function() {
         if (localStorage[options.employee_id]) {
@@ -261,12 +298,14 @@
             },
             toolbar: '#toolbar',
             uniqueId: options.uniqueId || 'id',
+            queryParams: captureQueryParams(options.queryParams),
             trimOnSearch: false,
             onCheck: enable_actions,
             onUncheck: enable_actions,
             onCheckAll: enable_actions,
             onUncheckAll: enable_actions,
             onLoadSuccess: function(response) {
+                loadedQueryParams = lastQueryParams;
                 load_success(response);
                 enable_actions();
             },
@@ -310,6 +349,60 @@
     const refresh = function() {
         table().refresh();
     }
+
+    const removeRowsAndBackfill = function(ids, finishDelete = trackDelete()) {
+        const params = lastQueryParams;
+        const rowId = row => String(row[options.uniqueId]);
+        const loadedRows = () => table().getData({unfiltered: true});
+
+        const removedIds = [].concat(ids).map(String);
+        const rows = loadedRows();
+        const remainingRows = rows.filter(row => !removedIds.includes(rowId(row)));
+        const removedCount = rows.length - remainingRows.length;
+        // Sales and expenses end each page with a totals row that has to be recalculated by the server
+        const hasTotalsRow = rows.some(row => rowId(row) === '-');
+
+        // load() keeps the order sent by the server, remove() and append() would sort the page again client-side
+        table().load({total: table().options.totalRows - removedCount, rows: remainingRows});
+        enable_actions();
+
+        if (deletesOverlapped) {
+            finishDelete();
+            return;
+        }
+        // The rows on screen are not from the latest query while another page, search or filter is still loading
+        const isLoading = params !== loadedQueryParams;
+        if (!params || !params.limit || isLoading || hasTotalsRow || !removedCount || !remainingRows.length) {
+            refresh();
+            finishDelete();
+            return;
+        }
+
+        const backfillParams = $.extend({}, params, {
+            offset: params.offset + remainingRows.length,
+            limit: params.limit - remainingRows.length
+        });
+        // Another page, search or filter was requested, or another delete started in the meantime
+        const isOutdated = () => params !== lastQueryParams || deletesOverlapped;
+        $.get(options.resource + '/search', backfillParams, function(response) {
+            if (isOutdated()) {
+                return;
+            }
+            const currentRows = loadedRows();
+            const currentIds = currentRows.map(rowId);
+            const newRows = response.rows.filter(row => !currentIds.includes(rowId(row)));
+            const pageRows = currentRows.concat(newRows);
+            // Rows with equal sort values have no fixed order, so the backfill can repeat a row that is already shown
+            if (pageRows.length < Math.min(params.limit, response.total - params.offset)) {
+                refresh();
+                return;
+            }
+            table().load({total: response.total, rows: pageRows});
+            load_success(response);
+        }, 'json').fail(function() {
+            isOutdated() || refresh();
+        }).always(finishDelete);
+    };
 
     const submit_handler = function(url) {
         return function (resource, response) {
@@ -355,6 +448,7 @@
         do_delete: do_action("delete"),
         do_restore: do_action("restore"),
         refresh : refresh,
+        removeRowsAndBackfill: removeRowsAndBackfill,
         selected_ids : selected_ids,
     });
 

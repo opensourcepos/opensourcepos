@@ -52,8 +52,8 @@ class Tax_lib
     public function get_tax_types(): array
     {
         return [
-            Tax_lib::TAX_TYPE_EXCLUDED => lang('Taxes.tax_excluded'),
-            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included'),
+            self::TAX_TYPE_EXCLUDED => lang('Taxes.tax_excluded'),
+            self::TAX_TYPE_INCLUDED => lang('Taxes.tax_included'),
         ];
     }
 
@@ -115,10 +115,10 @@ class Tax_lib
                         $taxBasis = $this->sale_lib->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], true);
 
                         if ($this->config['tax_included']) {
-                            $taxType = Tax_lib::TAX_TYPE_INCLUDED;
+                            $taxType = self::TAX_TYPE_INCLUDED;
                             $taxAmount = $this->get_included_tax($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $tax['percent'], $taxDecimals, Rounding_mode::HALF_UP);
                         } else {
-                            $taxType = Tax_lib::TAX_TYPE_EXCLUDED;
+                            $taxType = self::TAX_TYPE_EXCLUDED;
                             $taxAmount = $this->get_tax_for_amount($taxBasis, $tax['percent'], Rounding_mode::HALF_UP, $taxDecimals);
                         }
 
@@ -321,7 +321,7 @@ class Tax_lib
                 // This computes tax for each line item and adds it to the tax type total
                 $taxType = $tax['tax_type'];
 
-                if ($taxType == Tax_lib::TAX_TYPE_INCLUDED) {
+                if ($taxType == self::TAX_TYPE_INCLUDED) {
                     $taxAmount = $this->get_included_tax($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $taxRate, $taxDecimals, $roundingCode);
                 } else {
                     $taxAmount = $this->get_tax_for_amount($taxBasis, $taxRate, $roundingCode, $taxDecimals);
@@ -431,13 +431,13 @@ class Tax_lib
         $s1 = '';
         $s2 = '';
 
-        if ($selectedTaxType === Tax_lib::TAX_TYPE_EXCLUDED) {
+        if ($selectedTaxType === self::TAX_TYPE_EXCLUDED) {
             $s1 = $selected;
-        } elseif ($selectedTaxType === Tax_lib::TAX_TYPE_INCLUDED) {
+        } elseif ($selectedTaxType === self::TAX_TYPE_INCLUDED) {
             $s2 = $selected;
         }
 
-        return '<option value=\"' . Tax_lib::TAX_TYPE_EXCLUDED . '\" ' . $s1 . '> ' . lang('Taxes.sales_tax') . '</option>'
-            . '<option value=\"' . Tax_lib::TAX_TYPE_INCLUDED . '\" ' . $s2 . '> ' . lang('Taxes.vat_tax') . '</option>';
+        return '<option value=\"' . self::TAX_TYPE_EXCLUDED . '\" ' . $s1 . '> ' . lang('Taxes.sales_tax') . '</option>'
+            . '<option value=\"' . self::TAX_TYPE_INCLUDED . '\" ' . $s2 . '> ' . lang('Taxes.vat_tax') . '</option>';
     }
 }

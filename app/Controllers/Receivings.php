@@ -207,6 +207,20 @@ class Receivings extends Secure_Controller
         $receivingQuantity = filter_var($rawReceivingQuantity, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 
         if ($this->validate($validationRule)) {
+            // The items grant is enforced server-side here; the UI-only "items_module_allowed"
+            // flag must not be trusted. Without it the submitted price, discount and discount
+            // type are replaced by the values already in the cart line, so they cannot be
+            // changed - neither directly nor by switching to requisition mode and back.
+            if (!$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
+                $cart = $this->receiving_lib->get_cart();
+                $current = $cart[$itemId] ?? null;
+                if ($current !== null) {
+                    $price = $current['price'] ?? $price;
+                    $discount = $current['discount'] ?? $discount;
+                    $discountType = $current['discount_type'] ?? $discountType;
+                }
+            }
+
             $this->receiving_lib->edit_item($itemId, $description, $serialNumber, $quantity, $discount, $discountType, $price, $receivingQuantity);
         } else {
             $data['error'] = lang('Receivings.error_editing_item');
