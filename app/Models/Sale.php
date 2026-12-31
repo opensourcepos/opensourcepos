@@ -756,9 +756,8 @@ class Sale extends Model
 
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
     {
-        $isReturnCredit = $saleType === SALE_TYPE_RETURN && $amount < 0;
-
-        if ($isReturnCredit && $saleStatus != COMPLETED) {
+        // The balance only changes on completion, a suspended sale can still be edited or canceled
+        if ((int) $saleStatus !== COMPLETED) {
             return true;
         }
 
@@ -768,7 +767,7 @@ class Sale extends Model
 
         $giftcard = model(Giftcard::class);
 
-        if ($isReturnCredit) {
+        if ($saleType === SALE_TYPE_RETURN && $amount < 0) {
             return $giftcard->incrementGiftcardValue($giftcardNumber, abs($amount));
         }
 
@@ -1501,7 +1500,6 @@ class Sale extends Model
      */
     private function create_temp_table_sales_items_taxes_data(string $where): void
     {
-
         $builder = $this->db->table('sales_items_taxes AS sales_items_taxes');
         $builder->select([
             'sales_items_taxes.sale_id AS sale_id',
@@ -1557,7 +1555,6 @@ class Sale extends Model
             $sale_lib = new Sale_lib();
             $builder->where('sales.customer_id', $sale_lib->get_customer());
         }
-
 
         if ($filters['only_invoices']) {
             $builder->where('sales.invoice_number IS NOT NULL');
