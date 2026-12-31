@@ -587,7 +587,15 @@ class Sales extends Secure_Controller
         }
 
         if ($mode === 'return' && !$matchesItem && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
-            $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
+            $receipt = trim($item_id_or_number_or_item_kit_or_receipt);
+            $pieces = explode(' ', $receipt);
+            $originalSaleId = (int) $pieces[1];
+            
+            if ($this->sale->getSaleStatus($originalSaleId) !== COMPLETED) {
+                $data['error'] = lang('Sales.unable_to_add_item');
+            } else {
+                $this->sale_lib->return_entire_sale($receipt);
+            }
         } elseif ($this->item_kit->is_valid_item_kit($item_id_or_number_or_item_kit_or_receipt)) {
             // Add kit item to order if one is assigned
             $pieces = explode(' ', $item_id_or_number_or_item_kit_or_receipt);
