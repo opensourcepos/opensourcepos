@@ -55,10 +55,10 @@ class Rounding_mode
     {
         if ($rounding_mode === self::ROUND_UP) {
             $fig = 10 ** $decimals;
-            $rounded_total = ceil(round($fig * $amount, 6)) / $fig;
+            $rounded_total = ceil(round($fig * $amount, 8 - $decimals)) / $fig;
         } elseif ($rounding_mode === self::ROUND_DOWN) {
             $fig = 10 ** $decimals;
-            $rounded_total = floor(round($fig * $amount, 6)) / $fig;
+            $rounded_total = floor(round($fig * $amount, 8 - $decimals)) / $fig;
         } elseif ($rounding_mode === self::HALF_FIVE) {
             $rounded_total = round($amount / 5, $decimals, self::HALF_EVEN) * 5;
         } else {
