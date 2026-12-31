@@ -692,6 +692,46 @@ final class SalesControllerTest extends CIUnitTestCase
         $this->assertSame($saleId, Services::session()->get('return_original_sale_id'));
     }
 
+    public function testPostAdd_RejectsReturnOfSuspendedOrCanceledSale(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId    = $this->createSale($cashierId);
+        $invoice   = 'INV-' . uniqid();
+        $sales     = Database::connect()->table('sales');
+        $sales->where('sale_id', $saleId)->update(['invoice_number' => $invoice]);
+        $this->loginAs($cashierId);
+
+        foreach ([SUSPENDED, CANCELED] as $status) {
+            $sales->where('sale_id', $saleId)->update(['sale_status' => $status]);
+
+            foreach (["POS {$saleId}", str_pad((string) $saleId, 13, '0', STR_PAD_LEFT), $invoice] as $receipt) {
+                $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+                $this->post('/sales/add', ['item' => $receipt])->assertSee(lang('Sales.unable_to_add_item'));
+
+                $this->assertEmpty(Services::session()->get('sales_cart'));
+                $this->assertNull(Services::session()->get('return_original_sale_id'));
+            }
+        }
+    }
+
+    public function testPostAdd_AcceptsReturnOfCompletedSaleByInvoiceNumber(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $saleId    = $this->createCompletedServiceSaleWithEmailCustomer($cashierId);
+        $invoice   = 'INV-' . uniqid();
+        $db        = Database::connect();
+        $db->table('sales')->where('sale_id', $saleId)->update(['invoice_number' => $invoice]);
+        $db->query('DROP TEMPORARY TABLE IF EXISTS ' . $db->prefixTable('sales_items_temp'));
+        $this->loginAs($cashierId);
+        $this->withSession(array_merge($this->session, ['sales_mode' => 'return']));
+
+        $this->post('/sales/add', ['item' => $invoice])->assertStatus(200);
+
+        $this->assertCount(1, Services::session()->get('sales_cart'));
+        $this->assertSame($saleId, Services::session()->get('return_original_sale_id'));
+    }
+
     public function testPostAddPaymentRejectsNegativeAmountTendered(): void
     {
         $cashierId = $this->createCashierWithoutChangePriceGrant();
