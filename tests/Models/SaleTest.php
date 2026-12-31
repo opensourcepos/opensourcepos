@@ -1413,7 +1413,7 @@ final class SaleTest extends CIUnitTestCase
 
     private function createRewardsPackageCustomer(): int
     {
-        $db         = \Config\Database::connect();
+        $db         = Database::connect();
         $customerId = $this->createCustomerWithPoints(0);
 
         $db->table('customers_packages')->insert([
