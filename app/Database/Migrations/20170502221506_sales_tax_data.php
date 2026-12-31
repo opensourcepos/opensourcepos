@@ -54,13 +54,13 @@ class Migration_Sales_Tax_Data extends Migration
     private function upgrade_tax_history_for_sale(int $sale_id): void
     {
         $tax_decimals = $this->appconfig->get_value('tax_decimals', 2);
-        $tax_included = $this->appconfig->get_value('tax_included', Migration_Sales_Tax_Data::YES) === Migration_Sales_Tax_Data::YES;
+        $tax_included = $this->appconfig->get_value('tax_included', self::YES) === self::YES;
         $customer_sales_tax_support = false;
 
         if ($tax_included) {
-            $tax_type = Migration_Sales_Tax_Data::VAT_TAX;
+            $tax_type = self::VAT_TAX;
         } else {
-            $tax_type = Migration_Sales_Tax_Data::SALES_TAX;
+            $tax_type = self::SALES_TAX;
         }
 
         $sales_taxes = [];
@@ -179,7 +179,7 @@ class Migration_Sales_Tax_Data extends Migration
 
     public function get_item_tax(string $quantity, string $price, string $discount_percentage, string $tax_percentage): string
     {
-        $tax_included = $this->appconfig->get_value('tax_included', Migration_Sales_Tax_Data::YES) === Migration_Sales_Tax_Data::YES;
+        $tax_included = $this->appconfig->get_value('tax_included', self::YES) === self::YES;
 
         $price = $this->get_item_total($quantity, $price, $discount_percentage, true);
 
@@ -207,13 +207,13 @@ class Migration_Sales_Tax_Data extends Migration
     {
         $amount = (float)$amount;
 
-        if ($rounding_mode === Migration_Sales_Tax_Data::ROUND_UP) {
+        if ($rounding_mode === self::ROUND_UP) {
             $fig = 10 ** $decimals;
             $rounded_total = (ceil($fig * $amount) + ceil($fig * $amount - ceil($fig * $amount))) / $fig;
-        } elseif ($rounding_mode === Migration_Sales_Tax_Data::ROUND_DOWN) {
+        } elseif ($rounding_mode === self::ROUND_DOWN) {
             $fig = 10 ** $decimals;
             $rounded_total = (floor($fig * $amount) + floor($fig * $amount - floor($fig * $amount))) / $fig;
-        } elseif ($rounding_mode === Migration_Sales_Tax_Data::HALF_FIVE) {
+        } elseif ($rounding_mode === self::HALF_FIVE) {
             $rounded_total = round($amount / 5) * 5;
         } else {
             $rounded_total = round($amount, $decimals, $rounding_mode);
@@ -301,13 +301,13 @@ class Migration_Sales_Tax_Data extends Migration
                 in_array($rounding_code, [PHP_ROUND_HALF_UP, PHP_ROUND_HALF_DOWN, PHP_ROUND_HALF_EVEN, PHP_ROUND_HALF_ODD])
             ) {
                 $rounded_sale_tax_amount = round($sale_tax_amount, $decimals, $rounding_code);
-            } elseif ($rounding_code == Migration_Sales_Tax_Data::ROUND_UP) {
+            } elseif ($rounding_code == self::ROUND_UP) {
                 $fig = (int) str_pad('1', $decimals, '0');
                 $rounded_sale_tax_amount = (ceil($sale_tax_amount * $fig) / $fig);
-            } elseif ($rounding_code == Migration_Sales_Tax_Data::ROUND_DOWN) {
+            } elseif ($rounding_code == self::ROUND_DOWN) {
                 $fig = (int) str_pad('1', $decimals, '0');
                 $rounded_sale_tax_amount = (floor($sale_tax_amount * $fig) / $fig);
-            } elseif ($rounding_code == Migration_Sales_Tax_Data::HALF_FIVE) {
+            } elseif ($rounding_code == self::HALF_FIVE) {
                 $rounded_sale_tax_amount = round($sale_tax_amount / 5) * 5;
             }
 
