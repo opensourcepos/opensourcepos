@@ -587,7 +587,7 @@ class Sale extends Model
 
                     return INSUFFICIENT_GIFTCARD_BALANCE;
                 }
-            } elseif ($paymentPrefix === lang('Sales.rewards')) {
+            } elseif ($paymentPrefix === lang('Sales.rewards') && (int) $saleStatus === COMPLETED) {
                 $paymentAmount = (float) $payment['payment_amount'];
                 $isReturnCredit = $saleType === SALE_TYPE_RETURN && $paymentAmount < 0;
 
@@ -622,7 +622,10 @@ class Sale extends Model
             $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
         }
 
-        $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        // Points are earned only on a completed sale; suspended sales carry unsettled, uncapped tenders.
+        if ((int) $saleStatus === COMPLETED) {
+            $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        }
 
         $customer = $customer->getInfo($customerId);
 
@@ -1454,8 +1457,7 @@ class Sale extends Model
             $packageId = $customer->getInfo($customer_id)->package_id;
 
             if (! empty($packageId)) {
-                $pointsPercent     = $customerRewards->get_points_percent($packageId);
-                $pointsPercent ??= 0;
+                $pointsPercent     = $customerRewards->get_points_percent($packageId) ?? 0;
                 $totalAmountEarned = ($total_amount * $pointsPercent / 100);
 
                 $customer->adjustRewardPoints($customer_id, $totalAmountEarned);
