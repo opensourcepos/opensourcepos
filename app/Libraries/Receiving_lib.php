@@ -186,7 +186,7 @@ class Receiving_lib
         $this->session->remove('recv_stock_destination');
     }
 
-    public function add_item(string $itemId, int $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
+    public function add_item(string $itemId, float $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
     {
         $config = config(OSPOS::class)->settings;
         $itemInfo = $this->item->get_info_by_id_or_number($itemId, $includeDeleted);
