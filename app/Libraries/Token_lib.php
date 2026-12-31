@@ -184,6 +184,11 @@ class Token_lib
                 $quantity = (isset($parsedResults['W'])) ? (int) $parsedResults['W'] / 1000 : 1;
                 $itemIdOrNumberOrItemKitOrReceipt = $parsedResults['I'] ?? $itemIdOrNumberOrItemKitOrReceipt;
                 $price = (isset($parsedResults['P'])) ? (float) $parsedResults['P'] : null;
+
+                // The next format would overwrite the quantity and price of this match
+                if ($parsedResults !== []) {
+                    break;
+                }
             }
         } else {
             $quantity = 1;
