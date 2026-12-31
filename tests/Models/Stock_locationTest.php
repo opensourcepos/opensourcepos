@@ -298,6 +298,9 @@ final class Stock_locationTest extends CIUnitTestCase
         $this->assertSame($countBefore, (int) $savedRow->sort_order);
     }
 
+    /**
+     * @param string[] $permissionIds
+     */
     private function ensureModulePermissions(array $permissionIds): void
     {
         // Earlier tests in this class empty the permissions table; restore the module rows the grants below need.

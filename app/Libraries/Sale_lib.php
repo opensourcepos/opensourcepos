@@ -63,6 +63,9 @@ class Sale_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     public function get_line_sequence_options(): array
     {
         return [
@@ -107,14 +110,17 @@ class Sale_lib
         'receipt_58mm',
     ];
 
+    /**
+     * @return array<string, mixed>
+     */
     public function get_invoice_type_options(): array
     {
-        $invoice_types = [];
-        $invoice_types['invoice'] = lang('Sales.invoice_type_invoice');
-        $invoice_types['tax_invoice'] = lang('Sales.invoice_type_tax_invoice');
-        $invoice_types['custom_invoice'] = lang('Sales.invoice_type_custom_invoice');
-        $invoice_types['custom_tax_invoice'] = lang('Sales.invoice_type_custom_tax_invoice');
-        return $invoice_types;
+        return [
+            'invoice'            => lang('Sales.invoice_type_invoice'),
+            'tax_invoice'        => lang('Sales.invoice_type_tax_invoice'),
+            'custom_invoice'     => lang('Sales.invoice_type_custom_invoice'),
+            'custom_tax_invoice' => lang('Sales.invoice_type_custom_tax_invoice'),
+        ];
     }
 
     /**
@@ -176,7 +182,7 @@ class Sale_lib
 
     public function sortAndFilterCart(array $cart): array
     {
-        if (empty($cart)) {
+        if ($cart === []) {
             return $cart;
         }
 
@@ -191,7 +197,7 @@ class Sale_lib
             }
         }
 
-        if (empty($filteredCart)) {
+        if ($filteredCart === []) {
             return $filteredCart;
         }
 

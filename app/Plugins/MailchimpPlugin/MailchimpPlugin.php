@@ -202,6 +202,9 @@ class MailchimpPlugin extends BasePlugin
         echo $this->renderView('customer_tab_nav', []);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function injectMailchimpTabPanel(array $data): void
     {
         $customerData = $data['customer'] ?? new stdClass();

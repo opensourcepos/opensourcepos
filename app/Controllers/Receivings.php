@@ -207,6 +207,20 @@ class Receivings extends Secure_Controller
         $receivingQuantity = filter_var($rawReceivingQuantity, FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 
         if ($this->validate($validationRule)) {
+            // The items grant is enforced server-side here; the UI-only "items_module_allowed"
+            // flag must not be trusted. Without it the submitted price, discount and discount
+            // type are replaced by the values already in the cart line, so they cannot be
+            // changed - neither directly nor by switching to requisition mode and back.
+            if (!$this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id)) {
+                $cart = $this->receiving_lib->get_cart();
+                $current = $cart[$itemId] ?? null;
+                if ($current !== null) {
+                    $price = $current['price'] ?? $price;
+                    $discount = $current['discount'] ?? $discount;
+                    $discountType = $current['discount_type'] ?? $discountType;
+                }
+            }
+
             $this->receiving_lib->edit_item($itemId, $description, $serialNumber, $quantity, $discount, $discountType, $price, $receivingQuantity);
         } else {
             $data['error'] = lang('Receivings.error_editing_item');
@@ -345,7 +359,7 @@ class Receivings extends Secure_Controller
             $data['last_name'] = $supplier_info->last_name;
             $data['supplier_email'] = $supplier_info->email;
             $data['supplier_address'] = $supplier_info->address_1;
-            if (!empty($supplier_info->zip) or !empty($supplier_info->city)) {
+            if (!empty($supplier_info->zip) || !empty($supplier_info->city)) {
                 $data['supplier_location'] = $supplier_info->zip . ' ' . $supplier_info->city;
             } else {
                 $data['supplier_location'] = '';
@@ -431,7 +445,7 @@ class Receivings extends Secure_Controller
             $data['last_name'] = $supplier_info->last_name;
             $data['supplier_email'] = $supplier_info->email;
             $data['supplier_address'] = $supplier_info->address_1;
-            if (!empty($supplier_info->zip) or !empty($supplier_info->city)) {
+            if (!empty($supplier_info->zip) || !empty($supplier_info->city)) {
                 $data['supplier_location'] = $supplier_info->zip . ' ' . $supplier_info->city;
             } else {
                 $data['supplier_location'] = '';
@@ -447,6 +461,9 @@ class Receivings extends Secure_Controller
         return $view;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function _reload(array $data = []): string
     {
         $data['cart'] = $this->receiving_lib->get_cart();
@@ -475,7 +492,7 @@ class Receivings extends Secure_Controller
             $data['last_name'] = $supplier_info->last_name;
             $data['supplier_email'] = $supplier_info->email;
             $data['supplier_address'] = $supplier_info->address_1;
-            if (!empty($supplier_info->zip) or !empty($supplier_info->city)) {
+            if (!empty($supplier_info->zip) || !empty($supplier_info->city)) {
                 $data['supplier_location'] = $supplier_info->zip . ' ' . $supplier_info->city;
             } else {
                 $data['supplier_location'] = '';

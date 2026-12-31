@@ -57,7 +57,7 @@
 
         $("#customer_reward_enable").change(enable_disable_customer_reward_enable);
 
-        let table_count = <?= sizeof($customer_rewards) ?>;
+        let table_count = <?= count($customer_rewards) ?>;
 
         const hide_show_remove = function() {
             if ($("input[name*='customer_rewards']:enabled").length > 1) {

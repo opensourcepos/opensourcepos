@@ -46,11 +46,14 @@ class Tax_lib
         $this->config = config(OSPOS::class)->settings;
     }
 
+    /**
+     * @return array<int, mixed>
+     */
     public function get_tax_types(): array
     {
         return [
-            Tax_lib::TAX_TYPE_EXCLUDED => lang('Taxes.tax_excluded'),
-            Tax_lib::TAX_TYPE_INCLUDED => lang('Taxes.tax_included'),
+            self::TAX_TYPE_EXCLUDED => lang('Taxes.tax_excluded'),
+            self::TAX_TYPE_INCLUDED => lang('Taxes.tax_included'),
         ];
     }
 
@@ -112,14 +115,14 @@ class Tax_lib
                         $taxBasis = $this->sale_lib->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], true);
 
                         if ($this->config['tax_included']) {
-                            $taxType = Tax_lib::TAX_TYPE_INCLUDED;
+                            $taxType = self::TAX_TYPE_INCLUDED;
                             $taxAmount = $this->get_included_tax($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $tax['percent'], $taxDecimals, Rounding_mode::HALF_UP);
                         } else {
-                            $taxType = Tax_lib::TAX_TYPE_EXCLUDED;
+                            $taxType = self::TAX_TYPE_EXCLUDED;
                             $taxAmount = $this->get_tax_for_amount($taxBasis, $tax['percent'], Rounding_mode::HALF_UP, $taxDecimals);
                         }
 
-                        if ($taxAmount <> 0) {
+                        if ($taxAmount != 0) {
                             $taxGroupSequence++;
                             $this->update_taxes($taxes, $taxType, $tax['name'], $tax['percent'], $taxBasis, $taxAmount, $taxGroupSequence, Rounding_mode::HALF_UP, -1, $tax['name']);
                             $taxGroupSequence += 1;
@@ -176,6 +179,7 @@ class Tax_lib
 
     /**
      * Updates the sales_tax array which is later saved to the `sales_taxes` table and used for printing taxes on receipts and invoices
+     * @param array<string, mixed> $taxes
      */
     public function update_taxes(array &$taxes, string $taxType, string $tax_group, string $taxRate, string $taxBasis, string $item_tax_amount, int $taxGroupSequence, int $roundingCode, int $saleId, string $name = '', ?int $taxCodeId = null, ?int $jurisdiction_id = null, ?int $tax_category_id = null): void
     {
@@ -217,7 +221,7 @@ class Tax_lib
      */
     public function apply_invoice_taxing(array &$taxes): void
     {
-        if (!empty($taxes)) {
+        if ($taxes !== []) {
             $sort = [];
             foreach ($taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -237,7 +241,7 @@ class Tax_lib
      */
     public function round_taxes(array &$taxes): void
     {
-        if (!empty($taxes)) {
+        if ($taxes !== []) {
             $sort = [];
             foreach ($taxes as $k => $v) {
                 $sort['print_sequence'][$k] = $v['print_sequence'];
@@ -282,6 +286,7 @@ class Tax_lib
     /**
      * Determine the applicable tax code and then determine the tax amount to be applied.
      * If a tax amount was identified then accumulate into the sales_taxes array
+     * @param array<string, mixed> $item
      */
     public function apply_destination_tax(array &$item, string $city, string $state, int $salesTaxCodeId, string $registerMode, int $saleId, array &$taxes, array &$itemTaxes, int $line): bool
     {
@@ -316,7 +321,7 @@ class Tax_lib
                 // This computes tax for each line item and adds it to the tax type total
                 $taxType = $tax['tax_type'];
 
-                if ($taxType == Tax_lib::TAX_TYPE_INCLUDED) {
+                if ($taxType == self::TAX_TYPE_INCLUDED) {
                     $taxAmount = $this->get_included_tax($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $taxRate, $taxDecimals, $roundingCode);
                 } else {
                     $taxAmount = $this->get_tax_for_amount($taxBasis, $taxRate, $roundingCode, $taxDecimals);
@@ -426,13 +431,13 @@ class Tax_lib
         $s1 = '';
         $s2 = '';
 
-        if ($selectedTaxType === Tax_lib::TAX_TYPE_EXCLUDED) {
+        if ($selectedTaxType === self::TAX_TYPE_EXCLUDED) {
             $s1 = $selected;
-        } elseif ($selectedTaxType === Tax_lib::TAX_TYPE_INCLUDED) {
+        } elseif ($selectedTaxType === self::TAX_TYPE_INCLUDED) {
             $s2 = $selected;
         }
 
-        return '<option value=\"' . Tax_lib::TAX_TYPE_EXCLUDED . '\" ' . $s1 . '> ' . lang('Taxes.sales_tax') . '</option>'
-            . '<option value=\"' . Tax_lib::TAX_TYPE_INCLUDED . '\" ' . $s2 . '> ' . lang('Taxes.vat_tax') . '</option>';
+        return '<option value=\"' . self::TAX_TYPE_EXCLUDED . '\" ' . $s1 . '> ' . lang('Taxes.sales_tax') . '</option>'
+            . '<option value=\"' . self::TAX_TYPE_INCLUDED . '\" ' . $s2 . '> ' . lang('Taxes.vat_tax') . '</option>';
     }
 }

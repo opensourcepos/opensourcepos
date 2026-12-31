@@ -111,15 +111,26 @@ class Sale extends Model
 
     /**
      * Get the sales data for the takings (sales/manage) view
+     * @param array<string, mixed> $filters
      */
     public function search(?string $search, array $filters, ?int $rows = 0, ?int $limit_from = 0, ?string $sort = 'sales.sale_time', ?string $order = 'desc', ?bool $count_only = false)
     {
         // Set default values
-        if ($rows == null) $rows = 0;
-        if ($limit_from == null) $limit_from = 0;
-        if ($sort == null) $sort = 'sales.sale_time';
-        if ($order == null) $order = 'desc';
-        if ($count_only == null) $count_only = false;
+        if ($rows == null) {
+            $rows = 0;
+        }
+        if ($limit_from == null) {
+            $limit_from = 0;
+        }
+        if ($sort == null) {
+            $sort = 'sales.sale_time';
+        }
+        if ($order == null) {
+            $order = 'desc';
+        }
+        if ($count_only == null) {
+            $count_only = false;
+        }
 
         $config = config(OSPOS::class)->settings;
         $db_prefix = $this->db->getPrefix();
@@ -209,6 +220,7 @@ class Sale extends Model
 
     /**
      * Get the payment summary for the takings (sales/manage) view
+     * @param array<string, mixed> $filters
      */
     public function getPaymentsSummary(?string $search, array $filters): array
     {
@@ -311,9 +323,6 @@ class Sale extends Model
         return $payments;
     }
 
-    /**
-     * Gets total of rows
-     */
     public function get_total_rows(): int
     {
         $builder = $this->db->table('sales');
@@ -321,9 +330,6 @@ class Sale extends Model
         return $builder->countAllResults();
     }
 
-    /**
-     * Gets search suggestions
-     */
     public function get_search_suggestions(?string $search, int $limit = 25): array
     {
         $suggestions = [];
@@ -359,9 +365,6 @@ class Sale extends Model
         return $builder->countAllResults();
     }
 
-    /**
-     * Gets sale by invoice number
-     */
     public function get_sale_by_invoice_number(string $invoice_number): ResultInterface
     {
         $builder = $this->db->table('sales');
@@ -584,8 +587,17 @@ class Sale extends Model
 
                     return INSUFFICIENT_GIFTCARD_BALANCE;
                 }
-            } elseif ($paymentPrefix === lang('Sales.rewards')) {
-                if (! $customer->adjustRewardPoints($customerId, -(float) $payment['payment_amount'])) {
+            } elseif ($paymentPrefix === lang('Sales.rewards') && (int) $saleStatus === COMPLETED) {
+                $paymentAmount = (float) $payment['payment_amount'];
+                $isReturnCredit = $saleType === SALE_TYPE_RETURN && $paymentAmount < 0;
+
+                if ($paymentAmount < 0 && ! $isReturnCredit) {
+                    $this->db->transRollback();
+
+                    return INSUFFICIENT_REWARD_POINTS;
+                }
+
+                if (! $customer->adjustRewardPoints($customerId, -$paymentAmount)) {
                     $this->db->transRollback();
 
                     return INSUFFICIENT_REWARD_POINTS;
@@ -610,7 +622,10 @@ class Sale extends Model
             $totalAmount = floatval($totalAmount) + floatval($payment['payment_amount']) - floatval($payment['cash_refund']);
         }
 
-        $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        // Points are earned only on a completed sale; suspended sales carry unsettled, uncapped tenders.
+        if ((int) $saleStatus === COMPLETED) {
+            $this->save_customer_rewards($customerId, $saleId, $totalAmount, $totalAmountUsed);
+        }
 
         $customer = $customer->getInfo($customerId);
 
@@ -741,9 +756,8 @@ class Sale extends Model
 
     private function applyGiftcardPayment(?string $giftcardNumber, float $amount, int $saleType, string $saleStatus): bool
     {
-        $isReturnCredit = $saleType === SALE_TYPE_RETURN && $amount < 0;
-
-        if ($isReturnCredit && $saleStatus != COMPLETED) {
+        // The balance only changes on completion, a suspended sale can still be edited or canceled
+        if ((int) $saleStatus !== COMPLETED) {
             return true;
         }
 
@@ -753,7 +767,7 @@ class Sale extends Model
 
         $giftcard = model(Giftcard::class);
 
-        if ($isReturnCredit) {
+        if ($saleType === SALE_TYPE_RETURN && $amount < 0) {
             return $giftcard->incrementGiftcardValue($giftcardNumber, abs($amount));
         }
 
@@ -1078,9 +1092,6 @@ class Sale extends Model
         return $builder->get()->getNumRows() == 1;
     }
 
-    /**
-     * Gets Giftcard value
-     */
     public function get_giftcard_value(string $giftcardNumber): float
     {
         $giftcard = model(Giftcard::class);
@@ -1098,6 +1109,7 @@ class Sale extends Model
     /**
      * Creates sales temporary dimensional table
      * We create a temp table that allows us to do easy report/sales queries
+     * @param array<string, mixed> $inputs
      */
     public function create_temp_table(array $inputs): void
     {
@@ -1431,9 +1443,6 @@ class Sale extends Model
         return $this->db->transStatus();
     }
 
-    /**
-     * Gets suspended sale info
-     */
     public function get_suspended_sale_info(int $saleId): ResultInterface
     {
         $builder = $this->db->table('sales');
@@ -1456,8 +1465,7 @@ class Sale extends Model
             $packageId = $customer->getInfo($customer_id)->package_id;
 
             if (! empty($packageId)) {
-                $pointsPercent     = $customerRewards->get_points_percent($packageId);
-                $pointsPercent ??= 0;
+                $pointsPercent     = $customerRewards->get_points_percent($packageId) ?? 0;
                 $totalAmountEarned = ($total_amount * $pointsPercent / 100);
 
                 $customer->adjustRewardPoints($customer_id, $totalAmountEarned);
@@ -1500,7 +1508,6 @@ class Sale extends Model
      */
     private function create_temp_table_sales_items_taxes_data(string $where): void
     {
-
         $builder = $this->db->table('sales_items_taxes AS sales_items_taxes');
         $builder->select([
             'sales_items_taxes.sale_id AS sale_id',
@@ -1523,6 +1530,7 @@ class Sale extends Model
 
     /**
      * @param string $search
+     * @param array<string, mixed> $filters
      */
     private function add_filters_to_query(?string $search, array $filters, BaseBuilder $builder): void
     {
@@ -1555,7 +1563,6 @@ class Sale extends Model
             $sale_lib = new Sale_lib();
             $builder->where('sales.customer_id', $sale_lib->get_customer());
         }
-
 
         if ($filters['only_invoices']) {
             $builder->where('sales.invoice_number IS NOT NULL');

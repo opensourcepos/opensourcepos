@@ -470,21 +470,38 @@ class Config extends Secure_Controller
      */
     public function postSaveLocale(): ResponseInterface
     {
+        $post = $this->request->getPost() ?? [];
+        
         $rules = [
             'payment_reference_code_min' => 'required|integer|greater_than[0]',
             'payment_reference_code_max' => 'required|integer|gte_field[payment_reference_code_min]',
+            'language' => [
+                static fn ($value): bool => in_array($value, array_keys(get_languages()), true),
+            ],
+            'dateformat' => [
+                static fn ($value): bool => in_array($value, array_keys(get_dateformats()), true),
+            ],
+            'timeformat' => [
+                static fn ($value): bool => in_array($value, array_keys(get_timeformats()), true),
+            ],
         ];
-        if (!$this->validate($rules)) {
+        
+        $messages = [
+            'language' => [0 => 'Invalid language'],
+            'dateformat' => [0 => 'Invalid date format'],
+            'timeformat' => [0 => 'Invalid time format'],
+        ];
+        
+        if (!$this->validateData($post, $rules, $messages)) {
             $errors = $this->validator->getErrors();
             return $this->response->setJSON(['success' => false, 'message' => reset($errors)]);
         }
+        
+        $language   = $post['language'];
+        $dateFormat = $post['dateformat'];
+        $timeFormat = $post['timeformat'];
 
-        $language = $this->request->getPost('language');
-        if (!in_array($language, array_keys(get_languages()), true)) {
-            return $this->response->setJSON(['success' => false, 'message' => 'Invalid language']);
-        }
-
-        $exploded = explode(':', $language);
+        $exploded   = explode(':', $language);
         $currency_symbol = $this->request->getPost('currency_symbol');
         $batchSaveData = [
             'currency_symbol'            => htmlspecialchars($currency_symbol ?? ''),
@@ -492,8 +509,8 @@ class Config extends Secure_Controller
             'language_code'              => $exploded[0],
             'language'                   => $exploded[1],
             'timezone'                   => $this->request->getPost('timezone'),
-            'dateformat'                 => $this->request->getPost('dateformat'),
-            'timeformat'                 => $this->request->getPost('timeformat'),
+            'dateformat'                 => $dateFormat,
+            'timeformat'                 => $timeFormat,
             'thousands_separator'        => $this->request->getPost('thousands_separator') != null,
             'number_locale'              => $this->request->getPost('number_locale'),
             'currency_decimals'          => $this->request->getPost('currency_decimals', FILTER_SANITIZE_NUMBER_INT),
@@ -546,7 +563,7 @@ class Config extends Secure_Controller
             ],
         ];
 
-        if ($error = $this->validateFields($rules, $messages)) {
+        if (($error = $this->validateFields($rules, $messages)) instanceof ResponseInterface) {
             return $error;
         }
 
@@ -657,7 +674,7 @@ class Config extends Secure_Controller
         $submittedLocations = $this->request->getPost('stock_location') ?? [];
         $submittedNewLocations = $this->request->getPost('stock_location_new') ?? [];
 
-        if (!is_array($submittedLocations) || !is_array($submittedNewLocations) || (empty($submittedLocations) && empty($submittedNewLocations))) {
+        if (!is_array($submittedLocations) || !is_array($submittedNewLocations) || ($submittedLocations === [] && $submittedNewLocations === [])) {
             return $this->response->setJSON(['success' => false, 'message' => lang('Config.saved_unsuccessfully')]);
         }
 
@@ -701,6 +718,9 @@ class Config extends Secure_Controller
         );
     }
 
+    /**
+     * @param int[]|string[] $submittedLocationIds
+     */
     private function deleteRemovedLocations(array $submittedLocationIds): void
     {
         $existingLocations = $this->stock_location->getAll()->getResultArray();
@@ -768,7 +788,7 @@ class Config extends Secure_Controller
         $orderedLocationIds = array_values(array_unique(array_intersect($submittedOrderIds, $notToDelete)));
         $orderedLocationIds = array_merge($orderedLocationIds, array_diff($notToDelete, $orderedLocationIds));
 
-        if ($orderedLocationIds) {
+        if ($orderedLocationIds !== []) {
             $this->stock_location->saveSortOrder($orderedLocationIds);
         }
 
@@ -1003,7 +1023,7 @@ class Config extends Secure_Controller
         }
 
         $duplicateValues = array_filter(array_count_values($batchSaveData), static fn(int $count): bool => $count > 1);
-        if (!empty($duplicateValues)) {
+        if ($duplicateValues !== []) {
             return $this->response->setJSON([
                 'success' => false,
                 'message' => lang('Config.shortcuts_duplicate_bindings'),

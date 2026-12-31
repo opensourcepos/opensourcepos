@@ -278,7 +278,7 @@ final class HomeTest extends CIUnitTestCase
         $this->assertStringContainsString('href="' . base_url('office') . '"', $response->getBody());
     }
 
-    public function testGetIndex_HidesOfficeLinkWithoutOfficeGrant(): void
+    public function testGetIndex_ShowsOfficeModuleLinksWithoutOfficeGrant(): void
     {
         $employeeId = $this->createNonAdminEmployee([
             'grants' => [
@@ -293,10 +293,29 @@ final class HomeTest extends CIUnitTestCase
 
         $response->assertStatus(200);
 
+        // One icon link in the header, and an icon and a text link on the page itself
+        $this->assertSame(3, substr_count($response->getBody(), 'href="' . base_url('config') . '"'));
+        $this->assertStringNotContainsString('href="' . base_url('employees') . '"', $response->getBody());
         $this->assertStringNotContainsString(
             'href="' . base_url('office') . '"',
             $response->getBody()
         );
+    }
+
+    public function testOfficeModule_OpensFromHomeLinkWithoutOfficeGrant(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'grants' => [
+                ['permission_id' => 'home', 'menu_group' => 'office'],
+                ['permission_id' => 'taxes', 'menu_group' => 'office'],
+            ],
+        ]);
+
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/taxes');
+
+        $response->assertStatus(200);
     }
 
     /**
@@ -310,7 +329,7 @@ final class HomeTest extends CIUnitTestCase
     /**
      * Create a non-admin employee for testing
      *
-     * @param array $overrides Optional overrides for username, email, password, etc.
+     * @param array<string, mixed> $overrides Optional overrides for username, email, password, etc.
      * @return int The person_id of the created employee
      */
     protected function createNonAdminEmployee(array $overrides = []): int
@@ -367,7 +386,6 @@ final class HomeTest extends CIUnitTestCase
     }
 
     /**
-     * Test non-admin cannot change admin password
      * BOLA vulnerability fix.
      */
     public function testNonAdminCannotChangeAdminPassword(): void

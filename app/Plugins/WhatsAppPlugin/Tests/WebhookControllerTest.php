@@ -71,6 +71,10 @@ final class WebhookControllerTest extends PluginTestCase
         Services::injectMock('pluginManager', $manager);
     }
 
+    /**
+     * @param array<string, lowercase-string> $headers
+     * @param array<string, string> $query
+     */
     private function dispatch(string $method, string $body = '', array $headers = [], array $query = []): ResponseInterface
     {
         $config  = config(App::class);
@@ -95,11 +99,17 @@ final class WebhookControllerTest extends PluginTestCase
         return $this->dispatch('POST', $body, ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', $body, (string) $secret)]);
     }
 
+    /**
+     * @return array<string, array<int, array<string, array<int, mixed>>>>
+     */
     private function inboundPayload(array $message): array
     {
         return ['entry' => [['changes' => [['value' => ['messages' => [$message]]]]]]];
     }
 
+    /**
+     * @return array<string, array<string, string>|string>
+     */
     private function textMessage(string $id = 'wamid.in1', string $body = 'Hello'): array
     {
         return ['from' => '15550001111', 'id' => $id, 'timestamp' => '1700000000', 'type' => 'text', 'text' => ['body' => $body]];

@@ -100,6 +100,9 @@ final class SaleTest extends CIUnitTestCase
         return $personId;
     }
 
+    /**
+     * @return array<int, array<string, float|int|string>>
+     */
     protected function buildCartLine(int $itemId, float $quantity, float $price): array
     {
         return [
@@ -1027,6 +1030,89 @@ final class SaleTest extends CIUnitTestCase
         $this->assertSame($salesCountBefore, $this->countSalesRows());
     }
 
+    public function testSaveValueRejectsNegativeRewardPointsPaymentOnSale(): void
+    {
+        $employeeId = $this->createEmployee();
+        $customerId = $this->createCustomerWithPoints(10);
+        $itemId     = $this->createTestItem(HAS_NO_STOCK);
+
+        $salesCountBefore = $this->countSalesRows();
+
+        $saleModel  = model(Sale::class);
+        $saleStatus = (string) COMPLETED;
+        $items      = $this->buildCartLine($itemId, 1, 20.00);
+        $payments   = [
+            0 => [
+                'payment_type'    => lang('Sales.rewards'),
+                'payment_amount'  => -1000.00,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        $result = $saleModel->save_value(
+            NEW_ENTRY,
+            $saleStatus,
+            $items,
+            $customerId,
+            $employeeId,
+            'test sale',
+            null,
+            null,
+            null,
+            SALE_TYPE_POS,
+            $payments,
+            null,
+            $salesTaxes
+        );
+
+        $this->assertSame(INSUFFICIENT_REWARD_POINTS, $result);
+        $this->assertSame(10, $this->getCustomerPoints($customerId));
+        $this->assertSame($salesCountBefore, $this->countSalesRows());
+    }
+
+    public function testSaveValueAcceptsNegativeRewardPointsPaymentOnReturn(): void
+    {
+        $employeeId = $this->createEmployee();
+        $customerId = $this->createCustomerWithPoints(10);
+        $itemId     = $this->createTestItem(HAS_NO_STOCK);
+
+        $saleModel  = model(Sale::class);
+        $saleStatus = (string) COMPLETED;
+        $items      = $this->buildCartLine($itemId, -1, 20.00);
+        $payments   = [
+            0 => [
+                'payment_type'    => lang('Sales.rewards'),
+                'payment_amount'  => -20.00,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        $result = $saleModel->save_value(
+            NEW_ENTRY,
+            $saleStatus,
+            $items,
+            $customerId,
+            $employeeId,
+            'test return',
+            null,
+            null,
+            null,
+            SALE_TYPE_RETURN,
+            $payments,
+            null,
+            $salesTaxes
+        );
+
+        $this->assertNotSame(INSUFFICIENT_REWARD_POINTS, $result);
+        $this->assertSame(30, $this->getCustomerPoints($customerId));
+    }
+
     public function testSaveValueDecrementsStockOnCompletedSale(): void
     {
         $employeeId = $this->createEmployee();
@@ -1433,6 +1519,91 @@ final class SaleTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
     }
 
+    private function saveGiftcardSale(int $saleId, int $status, int $giftcardNumber, float $amount, int $saleType = SALE_TYPE_POS): int
+    {
+        $saleStatus = (string) $status;
+        $items      = $this->buildCartLine($this->createTestItem(HAS_NO_STOCK), 1, $amount);
+        $payments   = [
+            [
+                'payment_type'    => lang('Sales.giftcard') . ':' . $giftcardNumber,
+                'payment_amount'  => $amount,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        return model(Sale::class)->save_value(
+            $saleId,
+            $saleStatus,
+            $items,
+            NEW_ENTRY,
+            $this->createEmployee(),
+            'test gift card sale',
+            null,
+            null,
+            null,
+            $saleType,
+            $payments,
+            null,
+            $salesTaxes,
+        );
+    }
+
+    public function testSaveValue_KeepsGiftcardBalanceWhenSaleIsSuspendedAndCanceled(): void
+    {
+        $giftcardNumber = $this->createGiftcard(50.00);
+
+        $saleId = $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+
+        $this->assertSame($saleId, $this->saveGiftcardSale($saleId, SUSPENDED, $giftcardNumber, 30.00));
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+
+        $this->assertTrue(model(Sale::class)->cancelSuspendedSale($saleId));
+        $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+    }
+
+    public function testSaveValue_KeepsGiftcardBalanceForQuoteAndWorkOrder(): void
+    {
+        $giftcardNumber = $this->createGiftcard(50.00);
+
+        foreach ([SALE_TYPE_QUOTE, SALE_TYPE_WORK_ORDER] as $saleType) {
+            $this->assertGreaterThan(0, $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00, $saleType));
+            $this->assertEqualsWithDelta(50.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        }
+    }
+
+    public function testSaveValue_ChargesGiftcardOnceWhenSuspendedSaleIsCompleted(): void
+    {
+        $giftcardNumber = $this->createGiftcard(30.00);
+
+        $saleId = $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertSame($saleId, $this->saveGiftcardSale($saleId, COMPLETED, $giftcardNumber, 30.00));
+        $this->assertEqualsWithDelta(0.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        $this->assertSame(COMPLETED, model(Sale::class)->getSaleStatus($saleId));
+    }
+
+    public function testSaveValue_RejectsCompletingSuspendedSaleWhenGiftcardWasSpentElsewhere(): void
+    {
+        $giftcardNumber = $this->createGiftcard(50.00);
+        $saleModel      = model(Sale::class);
+
+        $saleId = $this->saveGiftcardSale(NEW_ENTRY, SUSPENDED, $giftcardNumber, 30.00);
+
+        $this->assertGreaterThan(0, $saleId);
+        $this->assertGreaterThan(0, $this->saveGiftcardSale(NEW_ENTRY, COMPLETED, $giftcardNumber, 40.00));
+        $this->assertSame(INSUFFICIENT_GIFTCARD_BALANCE, $this->saveGiftcardSale($saleId, COMPLETED, $giftcardNumber, 30.00));
+        $this->assertEqualsWithDelta(10.00, $this->getGiftcardValue($giftcardNumber), 0.001);
+        $this->assertSame(SUSPENDED, $saleModel->getSaleStatus($saleId));
+        $this->assertCount(1, $saleModel->getSalePayments($saleId)->getResultArray());
+    }
+
     public function testSaveValueReturnRejectsEmptyGiftcardNumber(): void
     {
         $employeeId = $this->createEmployee();
@@ -1472,5 +1643,110 @@ final class SaleTest extends CIUnitTestCase
 
         $this->assertSame(INSUFFICIENT_GIFTCARD_BALANCE, $result);
         $this->assertSame($salesCountBefore, $this->countSalesRows());
+    }
+
+    private function saveRewardsSale(int $saleStatus, int $customerId, float $price, float $tendered, ?string $paymentType = null): int
+    {
+        $employeeId = $this->createEmployee();
+        $itemId     = $this->createTestItem(HAS_NO_STOCK);
+        $status     = (string) $saleStatus;
+        $items      = $this->buildCartLine($itemId, 1, $price);
+        $payments   = [
+            0 => [
+                'payment_type'    => $paymentType ?? lang('Sales.check'),
+                'payment_amount'  => $tendered,
+                'cash_refund'     => 0,
+                'cash_adjustment' => 0,
+                'reference_code'  => null,
+            ],
+        ];
+        $salesTaxes = [[], []];
+
+        $settings = &config(OSPOS::class)->settings;
+        $previous = $settings['customer_reward_enable'] ?? 0;
+        $settings['customer_reward_enable'] = 1;
+
+        try {
+            return model(Sale::class)->save_value(
+                NEW_ENTRY,
+                $status,
+                $items,
+                $customerId,
+                $employeeId,
+                'rewards sale',
+                null,
+                null,
+                null,
+                SALE_TYPE_POS,
+                $payments,
+                null,
+                $salesTaxes
+            );
+        } finally {
+            $settings['customer_reward_enable'] = $previous;
+        }
+    }
+
+    private function createRewardsPackageCustomer(): int
+    {
+        $db         = Database::connect();
+        $customerId = $this->createCustomerWithPoints(0);
+
+        $db->table('customers_packages')->insert([
+            'package_name'   => 'Rewards ' . uniqid(),
+            'points_percent' => 10,
+            'deleted'        => 0,
+        ]);
+        $db->table('customers')->where('person_id', $customerId)->update(['package_id' => (int) $db->insertID()]);
+
+        return $customerId;
+    }
+
+    public function testSaveValue_SuspendedSaleDoesNotEarnRewardPoints(): void
+    {
+        $customerId = $this->createRewardsPackageCustomer();
+
+        $result = $this->saveRewardsSale(SUSPENDED, $customerId, 10.00, 100000.00);
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(0, $this->getCustomerPoints($customerId), 'suspending must not mint reward points');
+    }
+
+    public function testSaveValue_CompletedSaleEarnsRewardPoints(): void
+    {
+        $customerId = $this->createRewardsPackageCustomer();
+
+        $result = $this->saveRewardsSale(COMPLETED, $customerId, 10.00, 10.00);
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(1, $this->getCustomerPoints($customerId));
+    }
+
+    private function countSalePayments(int $saleId): int
+    {
+        return Database::connect()->table('sales_payments')
+            ->where('sale_id', $saleId)
+            ->countAllResults();
+    }
+
+    public function testSaveValue_SuspendedSaleDoesNotDeductRewardPoints(): void
+    {
+        $customerId = $this->createCustomerWithPoints(100);
+
+        $result = $this->saveRewardsSale(SUSPENDED, $customerId, 10.00, 40.00, lang('Sales.rewards'));
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(100, $this->getCustomerPoints($customerId), 'suspending must not deduct reward points');
+        $this->assertSame(1, $this->countSalePayments($result), 'the tender must still be recorded');
+    }
+
+    public function testSaveValue_CompletedSaleDeductsRewardPoints(): void
+    {
+        $customerId = $this->createCustomerWithPoints(100);
+
+        $result = $this->saveRewardsSale(COMPLETED, $customerId, 10.00, 40.00, lang('Sales.rewards'));
+
+        $this->assertGreaterThan(0, $result);
+        $this->assertSame(60, $this->getCustomerPoints($customerId));
     }
 }
