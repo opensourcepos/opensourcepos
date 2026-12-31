@@ -1458,8 +1458,7 @@ class Sale extends Model
             $packageId = $customer->getInfo($customer_id)->package_id;
 
             if (! empty($packageId)) {
-                $pointsPercent     = $customerRewards->get_points_percent($packageId);
-                $pointsPercent ??= 0;
+                $pointsPercent     = $customerRewards->get_points_percent($packageId) ?? 0;
                 $totalAmountEarned = ($total_amount * $pointsPercent / 100);
 
                 $customer->adjustRewardPoints($customer_id, $totalAmountEarned);

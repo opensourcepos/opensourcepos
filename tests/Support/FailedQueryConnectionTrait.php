@@ -19,7 +19,7 @@ trait FailedQueryConnectionTrait
             ->getMock();
         $db->method('query')->willReturn(false);
         $db->method('error')->willReturn(['code' => 1, 'message' => 'simulated query failure']);
-        $db->method('table')->willReturnCallback(static fn (string $tableName) => new $builderClass($tableName, $db));
+        $db->method('table')->willReturnCallback(static fn (string $tableName): object => new $builderClass($tableName, $db));
 
         return $db;
     }
