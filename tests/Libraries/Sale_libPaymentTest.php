@@ -199,6 +199,9 @@ final class Sale_libPaymentTest extends CIUnitTestCase
         $this->assertArrayHasKey('debit', $payments);
     }
 
+    /**
+     * @return array<string, string[]>
+     */
     public static function fractionalStockCases(): array
     {
         return [
