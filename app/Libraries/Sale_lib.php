@@ -984,16 +984,19 @@ class Sale_lib
     {
         // Make sure item exists
         if ($item_id !== -1) {
-            $item_info = $this->item->get_info_by_id_or_number($item_id);
+            $itemInfo = $this->item->get_info_by_id_or_number($item_id);
 
-            if ($item_info->stock_type == HAS_STOCK) {
-                $item_quantity = $this->item_quantity->get_item_quantity($item_id, $itemLocation)->quantity;
-                $quantity_added = $this->get_quantity_already_added($item_id, $itemLocation);
+            if ((int) $itemInfo->stock_type === HAS_STOCK) {
+                $onHand = (string) $this->item_quantity->get_item_quantity($item_id, $itemLocation)->quantity;
+                $inCart = $this->get_quantity_already_added($item_id, $itemLocation);
+                $reorderLevel = (string) $itemInfo->reorder_level;
+                $scale = $this->stockQuantityScale($onHand, $inCart, $reorderLevel);
+                $remaining = bcsub($onHand, $inCart, $scale);
 
-                if ($item_quantity - $quantity_added < 0) {
+                if (bccomp($remaining, '0', $scale) < 0) {
                     return lang('Sales.quantity_less_than_zero');
                 }
-                if ($item_quantity - $quantity_added < $item_info->reorder_level) {
+                if (bccomp($remaining, $reorderLevel, $scale) < 0) {
                     return lang('Sales.quantity_less_than_reorder_level');
                 }
             }
@@ -1004,15 +1007,28 @@ class Sale_lib
 
     public function get_quantity_already_added(int $item_id, int $itemLocation): string
     {
-        $items = $this->get_cart();
-        $quantity_already_added = '0.0';
-        foreach ($items as $item) {
-            if ($item['item_id'] == $item_id && $item['item_location'] == $itemLocation) {
-                $quantity_already_added += $item['quantity'];
+        $quantityAdded = '0.0';
+        foreach ($this->get_cart() as $item) {
+            if ((int) $item['item_id'] === $item_id && (int) $item['item_location'] === $itemLocation) {
+                $quantity = (string) $item['quantity'];
+                $scale = $this->stockQuantityScale($quantityAdded, $quantity);
+                $quantityAdded = bcadd($quantityAdded, $quantity, $scale);
             }
         }
 
-        return $quantity_already_added;
+        return $quantityAdded;
+    }
+
+    private function stockQuantityScale(string ...$quantities): int
+    {
+        // Stock is DECIMAL(15,3), but a cashier can enter more decimal places in the cart.
+        $scale = 3;
+        foreach ($quantities as $quantity) {
+            $fraction = explode('.', $quantity, 2)[1] ?? '';
+            $scale = max($scale, strlen($fraction));
+        }
+
+        return $scale;
     }
 
     public function get_item_id(string $line_to_get): int
