@@ -30,7 +30,7 @@ final class Receiving_libTest extends CIUnitTestCase
         $this->priorBcscale = bcscale();
         bcscale(4);
 
-        $this->injectOsposSettings(['multi_pack_enabled' => false]);
+        $this->injectOsposSettings(['multi_pack_enabled' => false, 'currency_decimals' => 2]);
 
         $itemInfo = (object) [
             'item_id'               => 1,
@@ -106,19 +106,36 @@ final class Receiving_libTest extends CIUnitTestCase
 
         $this->assertSame(1.234, $line['quantity']);
         $this->assertSame(0.125, $line['receiving_quantity']);
-        $this->assertSame('15.4250', $line['total']);
-        $this->assertSame('15.4250', $this->receivingLib->get_total());
+        $this->assertEquals(15.425, $line['total']);
+        $this->assertSame('15.43', $this->receivingLib->get_total());
     }
 
     public function testGetItemTotal_KeepsGramsWithTwoDecimals(): void
     {
         bcscale(2);
 
-        $this->assertSame('2.34', $this->receivingLib->get_item_total(0.234, 10, 0, PERCENT, 1));
+        $this->assertEquals(2.34, $this->receivingLib->get_item_total(0.234, 10, 0, PERCENT, 1));
     }
 
     public function testGetItemTotal_KeepsFractionalPackSize(): void
     {
-        $this->assertSame('0.1000', $this->receivingLib->get_item_total(0.001, 800, 0, PERCENT, 0.125));
+        $this->assertEquals(0.1, $this->receivingLib->get_item_total(0.001, 800, 0, PERCENT, 0.125));
+    }
+
+    public function testGetTotal_RoundsTheSumToCents(): void
+    {
+        bcscale(2);
+        $this->receivingLib->add_item('12345', 0.234, 1, 0, PERCENT, 9.99);
+
+        // 0.234 x 9.99 = 2.33766
+        $this->assertSame('2.34', $this->receivingLib->get_total());
+    }
+
+    public function testGetTotal_KeepsAFractionalPercentDiscount(): void
+    {
+        bcscale(2);
+        $this->receivingLib->add_item('12345', 1, 1, 12.5, PERCENT, 100);
+
+        $this->assertSame('87.5', $this->receivingLib->get_total());
     }
 }
