@@ -143,7 +143,7 @@ class Tax_lib
                         $itemsTaxesDetail['tax_type'] = $taxType;
                         $itemsTaxesDetail['rounding_code'] = Rounding_mode::HALF_UP;
                         $itemsTaxesDetail['cascade_sequence'] = 0;
-                        $itemsTaxesDetail['item_tax_amount'] = $taxAmount;
+                        $itemsTaxesDetail['item_tax_amount'] = $this->roundItemTax($taxAmount);
                         $itemsTaxesDetail['sales_tax_code_id'] = null;
                         $itemsTaxesDetail['jurisdiction_id'] = null;
                         $itemsTaxesDetail['tax_category_id'] = null;
@@ -181,8 +181,16 @@ class Tax_lib
         $tax_fraction = bcdiv(bcadd('100', $tax_percentage, self::TAX_SCALE), '100', self::TAX_SCALE);
         $price_tax_excl = bcdiv($item_total, $tax_fraction, self::TAX_SCALE);
 
-        // Tax amounts are stored with 4 decimals, round_taxes() rounds the sum
-        return Rounding_mode::round_number(Rounding_mode::HALF_UP, (float) bcsub($item_total, $price_tax_excl, self::TAX_SCALE), 4);
+        // Not rounded here, round_taxes() rounds the sum
+        return bcsub($item_total, $price_tax_excl, self::TAX_SCALE);
+    }
+
+    /**
+     * The tax amount of a line is stored with 4 decimals
+     */
+    private function roundItemTax(string $taxAmount): string
+    {
+        return Rounding_mode::round_number(Rounding_mode::HALF_UP, (float) $taxAmount, 4);
     }
 
     /**
@@ -216,10 +224,10 @@ class Tax_lib
             // Add to existing array
             $taxes += $tax;
         } else {
-            // Important: the sales amounts are accumulated for the group at the maximum configurable scale value of 4
-            // but the scale will in reality be the scale specified by the tax_decimal configuration value  used for sales_items_taxes
+            // The basis is accumulated at the maximum configurable scale value of 4. The tax keeps all its decimals,
+            // round_taxes() would otherwise round included tax a second time
             $taxes[$tax_group_index]['sale_tax_basis'] = bcadd($taxes[$tax_group_index]['sale_tax_basis'], $taxBasis, 4);
-            $taxes[$tax_group_index]['sale_tax_amount'] = bcadd($taxes[$tax_group_index]['sale_tax_amount'], $item_tax_amount, 4);
+            $taxes[$tax_group_index]['sale_tax_amount'] = bcadd($taxes[$tax_group_index]['sale_tax_amount'], $item_tax_amount, self::TAX_SCALE);
         }
     }
 
@@ -349,7 +357,7 @@ class Tax_lib
                 $itemTaxesDetail['tax_type'] = $taxType;
                 $itemTaxesDetail['rounding_code'] = $roundingCode;
                 $itemTaxesDetail['cascade_sequence'] = $cascadeSequence;
-                $itemTaxesDetail['item_tax_amount'] = $taxAmount;
+                $itemTaxesDetail['item_tax_amount'] = $this->roundItemTax($taxAmount);
                 $itemTaxesDetail['sales_tax_code_id'] = $taxCodeId;
                 $itemTaxesDetail['jurisdiction_id'] = $tax['rate_jurisdiction_id'];
                 $itemTaxesDetail['tax_category_id'] = $tax['rate_tax_category_id'];
