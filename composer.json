@@ -30,7 +30,7 @@
         "codeigniter4/framework": "4.7.6",
         "dompdf/dompdf": "^3.1.6",
         "ezyang/htmlpurifier": "^4.19",
-        "picqer/php-barcode-generator": "^2.4.0",
+        "picqer/php-barcode-generator": "^3.4",
         "tamtamchik/namecase": "^3.0.0"
     },
     "require-dev": {
