@@ -22,6 +22,12 @@ class Tax_lib
 {
     public const TAX_TYPE_EXCLUDED = '1';
     public const TAX_TYPE_INCLUDED = '0';
+
+    /**
+     * Tax rates have 4 decimals, so rate / 100 needs 6. The bcscale() of the settings can be 2, that would cut 8.25% to 8%
+     */
+    public const TAX_SCALE = 12;
+
     private readonly Sale_lib $sale_lib;
     private readonly Customer $customer;
     private readonly Item_taxes $itemTaxes;
@@ -75,7 +81,7 @@ class Tax_lib
      */
     public function get_tax_for_amount(string $taxBasis, string $tax_percentage, int $rounding_mode, int $decimals): string
     {
-        $taxAmount = bcmul($taxBasis, bcdiv($tax_percentage, '100'));
+        $taxAmount = bcmul($taxBasis, bcdiv($tax_percentage, '100', self::TAX_SCALE), self::TAX_SCALE);
 
         return rounding_mode::round_number($rounding_mode, $taxAmount, $decimals);
     }
@@ -172,9 +178,11 @@ class Tax_lib
     public function get_included_tax(string $quantity, string $price, string $discount_percentage, int $discount_type, string $tax_percentage, $tax_decimal, $roundingCode): string
     {
         $item_total = $this->sale_lib->get_item_total($quantity, $price, $discount_percentage, $discount_type, true);
-        $tax_fraction = bcdiv(bcadd('100', $tax_percentage), '100');
-        $price_tax_excl = bcdiv($item_total, $tax_fraction);
-        return bcsub($item_total, $price_tax_excl);
+        $tax_fraction = bcdiv(bcadd('100', $tax_percentage, self::TAX_SCALE), '100', self::TAX_SCALE);
+        $price_tax_excl = bcdiv($item_total, $tax_fraction, self::TAX_SCALE);
+
+        // Tax amounts are stored with 4 decimals, round_taxes() rounds the sum
+        return Rounding_mode::round_number(Rounding_mode::HALF_UP, (float) bcsub($item_total, $price_tax_excl, self::TAX_SCALE), 4);
     }
 
     /**
