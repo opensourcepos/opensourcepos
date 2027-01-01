@@ -38,6 +38,7 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "kint-php/kint": "^6.1",
         "nexusphp/cs-config": "^3.29",
+        "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^10.5.16 || ^11.2",
         "rector/rector": "^2.9"
     },
@@ -70,11 +71,13 @@
     },
     "scripts": {
         "test": "phpunit",
+        "phpstan": "phpstan analyse",
         "rector": "rector process",
         "rector:check": "rector process --dry-run"
     },
     "scripts-descriptions": {
         "test": "Run unit tests",
+        "phpstan": "Run static analysis of app/ and tests/",
         "rector": "Apply Rector fixes to app/",
         "rector:check": "Report Rector changes without applying them"
     }

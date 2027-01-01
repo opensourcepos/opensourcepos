@@ -1,0 +1,17 @@
+parameters:
+    level: 0
+
+    paths:
+        - app
+        - tests
+
+    excludePaths:
+        # variables are passed from controllers
+        - app/Views/*
+
+    bootstrapFiles:
+        - vendor/codeigniter4/framework/system/Test/bootstrap.php
+
+    scanFiles:
+        # loaded with helper('text')
+        - vendor/codeigniter4/framework/system/Helpers/text_helper.php

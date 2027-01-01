@@ -883,7 +883,7 @@ class Items extends Secure_Controller
             'hsn_code'              => $this->request->getPost('hsn_code') ?? '',
         ];
 
-        if ($itemData['item_type'] == ITEM_TEMP) {
+        if ($itemData['item_type'] === ITEM_TEMP) {
             $itemData['stock_type'] = HAS_NO_STOCK;
             $itemData['receiving_quantity'] = 0;
             $itemData['reorder_level'] = 0;
