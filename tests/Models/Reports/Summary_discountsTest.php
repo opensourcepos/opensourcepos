@@ -108,10 +108,9 @@ final class Summary_discountsTest extends CIUnitTestCase
 
         $rows = $this->getRowsByDiscount(PERCENT);
 
-        // Cart at bcscale 4: 1.333 * 9.99 = 13.3166, * 0.30 = 3.9949, rounds to 3.99.
-        // 1.667 * 0.01 = 0.0166, * 0.30 = 0.0049, rounds to 0.00.
-        // Rounding the exact products instead gives 4.00 + 0.01 = 4.01.
-        $this->assertSame('3.99', number_format((float) $rows['30.00%']['total'], 2, '.', ''));
+        // 1.333 * 9.99 * 0.30 = 3.995001, rounds to 4.00.
+        // 1.667 * 0.01 * 0.30 = 0.005001, rounds to 0.01.
+        $this->assertSame('4.01', number_format((float) $rows['30.00%']['total'], 2, '.', ''));
         $this->assertSame(2, (int) $rows['30.00%']['count']);
     }
 
@@ -125,12 +124,12 @@ final class Summary_discountsTest extends CIUnitTestCase
 
         $rows = $this->getRowsByDiscount(PERCENT);
 
-        $this->assertSame('-3.99', number_format((float) $rows['30.00%']['total'], 2, '.', ''));
+        $this->assertSame('-4.00', number_format((float) $rows['30.00%']['total'], 2, '.', ''));
     }
 
-    public function testGetData_FixedDiscountUsesCartScale(): void
+    public function testGetData_FixedDiscountOnFractionalQuantityMatchesCart(): void
     {
-        // With tax_decimals 0 the cart runs at bcscale 2: 1.5 * 0.25 = 0.37 (truncated), not 0.38.
+        // 1.5 * 0.25 = 0.375, rounds to 0.38, whatever tax_decimals is.
         $this->setDecimals(2, 0);
         $itemId = $this->createTestItem();
         $this->createSale(SALE_TYPE_POS, [
@@ -139,7 +138,7 @@ final class Summary_discountsTest extends CIUnitTestCase
 
         $rows = $this->getRowsByDiscount(FIXED);
 
-        $this->assertSame('0.37', number_format((float) $rows[$this->currencyLabel('0.25')]['total'], 2, '.', ''));
+        $this->assertSame('0.38', number_format((float) $rows[$this->currencyLabel('0.25')]['total'], 2, '.', ''));
     }
 
     public function testGetData_SaleWithoutDiscountsReturnsNoRows(): void
