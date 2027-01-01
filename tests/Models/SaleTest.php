@@ -1292,6 +1292,13 @@ final class SaleTest extends CIUnitTestCase
         $this->assertSame('0.00', $this->money($info['amount_tendered']));
     }
 
+    public function testGetInfo_RoundsTheFixedDiscountOfALine(): void
+    {
+        $saleId = $this->createSaleWithFixedDiscount();
+
+        $this->assertSaleAmounts('14.62', '14.62', '0.00', $this->getSaleInfo($saleId));
+    }
+
     public function testSearch_CountsCashRoundingOncePerSale(): void
     {
         $roundedDown = $this->createSaleRoundedDown();
@@ -1323,6 +1330,30 @@ final class SaleTest extends CIUnitTestCase
         $this->assertSame('7.30', $this->money($rows[$roundedDown]['profit']));
     }
 
+    public function testSearch_RoundsTheFixedDiscountOfALine(): void
+    {
+        $this->createSaleWithFixedDiscount();
+
+        $sale = model(Sale::class)->search('', [
+            'sale_type'          => 'all',
+            'location_id'        => 'all',
+            'start_date'         => '2001-01-01',
+            'end_date'           => '2001-01-31',
+            'only_cash'          => false,
+            'only_due'           => false,
+            'only_check'         => false,
+            'selected_customer'  => false,
+            'only_creditcard'    => false,
+            'only_debit'         => false,
+            'only_bank_transfer' => false,
+            'only_wallet'        => false,
+            'only_invoices'      => false,
+            'is_valid_receipt'   => false,
+        ])->getRowArray();
+
+        $this->assertSaleAmounts('14.62', '14.62', '0.00', $sale);
+    }
+
     public function testCreateTempTable_PutsCashRoundingOnFirstLineOfSale(): void
     {
         $roundedDown = $this->createSaleRoundedDown();
@@ -1344,6 +1375,52 @@ final class SaleTest extends CIUnitTestCase
         model(Sale::class)->create_temp_table(['start_date' => '2001-01-01', 'end_date' => '2001-01-31']);
 
         $this->assertSame(['2.48', '3.20', '1.42', '4.10', '1.10'], $this->getTempTableColumn($saleId, 'total'));
+    }
+
+    public function testCreateTempTable_RoundsTheFixedDiscountOfALine(): void
+    {
+        $saleId = $this->createSaleWithFixedDiscount();
+
+        model(Sale::class)->create_temp_table(['start_date' => '2001-01-01', 'end_date' => '2001-01-31']);
+
+        $this->assertSame(['14.62'], $this->getTempTableColumn($saleId, 'total'));
+    }
+
+    public function testCreateTempTable_PutsTheRoundingOfTheSumOnFirstLineOfSale(): void
+    {
+        // 0.014 + 0.014 = 0.028, and 0.016 + 0.016 = 0.032
+        $up   = $this->createSaleWithLines($this->saleLines(['0.14', '0.14'], '0.1'), []);
+        $down = $this->createSaleWithLines($this->saleLines(['0.16', '0.16'], '0.1'), []);
+
+        model(Sale::class)->create_temp_table(['start_date' => '2001-01-01', 'end_date' => '2001-01-31']);
+
+        $this->assertSame(['0.02', '0.01'], $this->getTempTableColumn($up, 'total'));
+        $this->assertSame(['0.02', '0.01'], $this->getTempTableColumn($up, 'subtotal'));
+        $this->assertSame(['0.01', '0.02'], $this->getTempTableColumn($down, 'total'));
+    }
+
+    public function testCreateTempTable_AddsTheRoundingOfTheSumToTheCashRounding(): void
+    {
+        config(OSPOS::class)->settings['tax_included'] = '1';
+        // 0.03 paid with 0.05 cash
+        $saleId = $this->createSaleWithLines($this->saleLines(['0.14', '0.14'], '0.1'), [
+            lang('Sales.cash')            => '0.05',
+            lang('Sales.cash_adjustment') => '0.02',
+        ]);
+
+        model(Sale::class)->create_temp_table(['start_date' => '2001-01-01', 'end_date' => '2001-01-31']);
+
+        $this->assertSame(['0.04', '0.01'], $this->getTempTableColumn($saleId, 'total'));
+    }
+
+    /**
+     * 1.5 x 10.00 = 15.00, less 1.5 x 0.25 = 0.375, which the cart rounds to 0.38.
+     */
+    private function createSaleWithFixedDiscount(): int
+    {
+        return $this->createSaleWithLines([
+            1 => ['item_id' => $this->createTestItem(), 'quantity_purchased' => '1.5', 'item_unit_price' => '10.00', 'discount' => '0.25'],
+        ], [lang('Sales.cash') => '14.62']);
     }
 
     /**
