@@ -97,6 +97,19 @@ final class Receiving_libTest extends CIUnitTestCase
         $this->assertEquals(0, $cart[1]['total']);
     }
 
+    public function testEditItem_RoundsQuantitiesToThreeDecimals(): void
+    {
+        $this->receivingLib->add_item('12345', 1, 1);
+        $this->receivingLib->edit_item(1, '', '', 1.2344, 0, PERCENT, 100, 0.1254);
+
+        $line = $this->receivingLib->get_cart()[1];
+
+        $this->assertSame(1.234, $line['quantity']);
+        $this->assertSame(0.125, $line['receiving_quantity']);
+        $this->assertSame('15.4250', $line['total']);
+        $this->assertSame('15.4250', $this->receivingLib->get_total());
+    }
+
     public function testGetItemTotal_KeepsGramsWithTwoDecimals(): void
     {
         bcscale(2);
