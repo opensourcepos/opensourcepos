@@ -9,7 +9,6 @@ use App\Libraries\Tax_lib;
 use App\Models\Attribute;
 use App\Models\Customer;
 use App\Models\Dinner_table;
-use App\Models\Enums\Rounding_mode;
 use App\Models\Item;
 use App\Models\Item_kit_items;
 use App\Models\Item_quantity;
@@ -92,12 +91,26 @@ final class Tax_libTest extends CIUnitTestCase
         $this->assertEquals($tax, array_values($taxLib->get_taxes($cart)[0])[0]['sale_tax_amount']);
     }
 
-    public function testGetIncludedTax_RoundsToTheStoredDecimals(): void
+    public function testGetTaxes_StoresTheLineTaxWithFourDecimals(): void
     {
         $taxLib = $this->createTaxLib(2, 2, true, '19.0000');
+        $cart   = [1 => $this->cartLine('1', '10.00')];
 
         // 10.00 - 10.00 / 1.19 = 1.59663...
-        $this->assertSame('1.5966', $taxLib->get_included_tax('1', '10.00', '0', PERCENT, '19.0000', 2, Rounding_mode::HALF_UP));
+        $this->assertSame('1.5966', $taxLib->get_taxes($cart)[1][0]['item_tax_amount']);
+    }
+
+    public function testGetTaxes_RoundsIncludedTaxOnce(): void
+    {
+        $taxLib = $this->createTaxLib(2, 3, true, '19.0000');
+
+        // 1.03 - 1.03 / 1.19 = 0.164453..., rounded to 0.1645 first it would be 0.165
+        $cart = [1 => $this->cartLine('1', '1.03')];
+        $this->assertEquals('0.164', array_values($taxLib->get_taxes($cart)[0])[0]['sale_tax_amount']);
+
+        // two lines, 0.328907...
+        $cart = [1 => $this->cartLine('1', '1.03'), 2 => ['line' => 2] + $this->cartLine('1', '1.03')];
+        $this->assertEquals('0.329', array_values($taxLib->get_taxes($cart)[0])[0]['sale_tax_amount']);
     }
 
     public function testGetSubtotal_TakesTheFullIncludedTaxOff(): void
