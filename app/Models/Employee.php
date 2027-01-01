@@ -42,7 +42,7 @@ class Employee extends Person
         $builder->join('people', 'people.person_id = employees.person_id');
         $builder->where('employees.person_id', $person_id);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function username_exists(int $employee_id, string $username): bool
@@ -51,7 +51,7 @@ class Employee extends Person
         $builder->where('employees.username', $username);
         $builder->where('employees.person_id <>', $employee_id);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function get_total_rows(): int
@@ -87,7 +87,7 @@ class Employee extends Person
         $builder->where('employees.person_id', $person_id);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
 
@@ -447,8 +447,8 @@ class Employee extends Person
         $builder->where('person_id', $person_id);
         $result_count = $builder->get()->getNumRows();
 
-        if ($result_count != 1) {
-            return $result_count != 0;
+        if ($result_count !== 1) {
+            return $result_count !== 0;
         }
 
         return $this->has_subpermissions($permission_id);
@@ -462,7 +462,7 @@ class Employee extends Person
         $builder = $this->db->table('permissions');
         $builder->like('permission_id', $permission_id . '_', 'after');
 
-        return $builder->get()->getNumRows() == 0;
+        return $builder->get()->getNumRows() === 0;
     }
 
     /**
@@ -481,7 +481,7 @@ class Employee extends Person
         $builder = $this->db->table('grants');
         $query = $builder->getWhere(['person_id' => $person_id, 'permission_id' => $permission_id], 1);
 
-        return $query->getNumRows() == 1;
+        return $query->getNumRows() === 1;
     }
 
     /**
@@ -497,7 +497,7 @@ class Employee extends Person
         $row = $builder->get()->getRow();
 
         // If no grants are assigned yet then set the default to 'home'
-        if ($row == null) {
+        if ($row === null) {
             return 'home';
         }
         return $row->menu_group;
@@ -522,7 +522,7 @@ class Employee extends Person
         $builder = $this->db->table('employees');
         $query = $builder->getWhere(['username' => $username, 'deleted' => 0], 1);
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             $row = $query->getRow();
 
             if (password_verify($password, $row->password)) {

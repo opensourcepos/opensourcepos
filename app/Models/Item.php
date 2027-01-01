@@ -11,9 +11,6 @@ use stdClass;
 
 /**
  * Item class
- *
- * @property inventory inventory
- * @property item_quantity item_quantity
  */
 class Item extends Model
 {
@@ -652,7 +649,7 @@ class Item extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
 
@@ -708,7 +705,7 @@ class Item extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
 
@@ -732,7 +729,7 @@ class Item extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow()->item_id;
         }
 
