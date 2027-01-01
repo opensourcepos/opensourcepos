@@ -23,7 +23,6 @@ class Token_invoice_count extends Token
 
     public function get_value(): int
     {
-        $sale = model(Sale::class);
-        return empty($value) ? $sale->get_invoice_count() : $value;
+        return model(Sale::class)->get_invoice_count();
     }
 }

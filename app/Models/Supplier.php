@@ -31,7 +31,7 @@ class Supplier extends Person
         $builder->join('people', 'people.person_id = suppliers.person_id');
         $builder->where('suppliers.person_id', $person_id);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function get_total_rows(): int
@@ -70,7 +70,7 @@ class Supplier extends Person
         $builder->where('suppliers.person_id', $person_id);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
         $person_obj = parent::getInfo(NEW_ENTRY);

@@ -570,7 +570,6 @@ class Attribute extends Model
         }
 
         $normalizedItemId = empty($itemId) ? null : $itemId;
-        $normalizedAttributeId = empty($attributeId) ? null : $attributeId;
 
         $this->db->transStart();
 
@@ -581,7 +580,7 @@ class Attribute extends Model
         if ($definitionType === DROPDOWN && $normalizedItemId === null) {
             $builder->where('item_id', $normalizedItemId);
             $builder->where('definition_id', $definitionId);
-            $builder->where('attribute_id', $normalizedAttributeId);
+            $builder->where('attribute_id', $attributeId);
             $builder->where('sale_id');
             $builder->where('receiving_id');
 
@@ -589,7 +588,7 @@ class Attribute extends Model
 
             if (!$dropdownAttributeLinkExists) {
                 $data = [
-                    'attribute_id'  => $normalizedAttributeId,
+                    'attribute_id'  => $attributeId,
                     'item_id'       => $normalizedItemId,
                     'definition_id' => $definitionId,
                 ];
@@ -597,7 +596,7 @@ class Attribute extends Model
             }
         } else {
             if ($this->attributeLinkExists($normalizedItemId, $definitionId)) {
-                $builder->set(['attribute_id' => $normalizedAttributeId]);
+                $builder->set(['attribute_id' => $attributeId]);
                 $builder->where('definition_id', $definitionId);
                 $builder->where('item_id', $normalizedItemId);
                 $builder->where('sale_id');
@@ -605,7 +604,7 @@ class Attribute extends Model
                 $builder->update();
             } else {
                 $data = [
-                    'attribute_id' => $normalizedAttributeId,
+                    'attribute_id' => $attributeId,
                     'item_id' => $normalizedItemId,
                     'definition_id' => $definitionId,
                 ];
@@ -692,7 +691,7 @@ class Attribute extends Model
         $builder->where('definition_id', $definitionId);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
 

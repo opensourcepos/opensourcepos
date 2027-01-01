@@ -1,6 +1,6 @@
 <?php
 
-namespace app\Libraries;
+namespace App\Libraries;
 
 use App\Models\Attribute;
 use App\Models\Customer;
@@ -660,7 +660,7 @@ class Sale_lib
         $totals['cash_adjustment_amount'] = 0.0;
 
         if ($totals['payments_cover_total']) {
-            $totals['cash_adjustment_amount'] = round($cash_total - $totals['total'], totals_decimals(), PHP_ROUND_HALF_UP);
+            $totals['cash_adjustment_amount'] = round((float) bcsub($cash_total, $totals['total']), totals_decimals(), PHP_ROUND_HALF_UP);
         }
 
         return $totals;
@@ -864,9 +864,9 @@ class Sale_lib
             if ($discountType === FIXED) {
                 if ($applied_discount > $price) {
                     $applied_discount = $price;
-                    $discount -= $applied_discount;
+                    $discount = bcsub($discount, $applied_discount);
                 } else {
-                    $discount = 0;
+                    $discount = '0';
                 }
             }
         }

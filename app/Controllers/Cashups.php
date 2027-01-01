@@ -121,10 +121,10 @@ class Cashups extends Secure_Controller
 
     private function isPendingClose(object $cashUpsInfo): bool
     {
-        return floatval($cashUpsInfo->closed_amount_cash) == 0
-            && floatval($cashUpsInfo->closed_amount_due) == 0
-            && floatval($cashUpsInfo->closed_amount_card) == 0
-            && floatval($cashUpsInfo->closed_amount_check) == 0;
+        return floatval($cashUpsInfo->closed_amount_cash) === 0.0
+            && floatval($cashUpsInfo->closed_amount_due) === 0.0
+            && floatval($cashUpsInfo->closed_amount_card) === 0.0
+            && floatval($cashUpsInfo->closed_amount_check) === 0.0;
     }
 
     private function closeCashup(object $cashUpsInfo): void
