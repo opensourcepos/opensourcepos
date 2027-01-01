@@ -32,7 +32,7 @@ class Tax_code extends Model
         $builder = $this->db->table('tax_codes');
         $builder->where('tax_code', $tax_code);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function get_total_rows(): int
@@ -247,7 +247,7 @@ class Tax_code extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow()->tax_code_id;
         }
 
@@ -258,7 +258,7 @@ class Tax_code extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow()->tax_code_id;
         }
         return $config['default_tax_code'];

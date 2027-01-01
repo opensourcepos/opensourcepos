@@ -25,7 +25,7 @@ class Module extends Model
         $builder = $this->db->table('modules');
         $query = $builder->getWhere(['module_id' => $module_id], 1);
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             $row = $query->getRow();
 
             return lang('Module.' . $row->module_id);
@@ -39,7 +39,7 @@ class Module extends Model
         $builder = $this->db->table('modules');
         $query = $builder->getWhere(['module_id' => $module_id], 1);
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             $row = $query->getRow();
 
             return lang('Module.' . $row->module_id . '_desc');
@@ -107,11 +107,11 @@ class Module extends Model
      */
     public function getNavigationModules(int $personId, ?string $menuGroup, bool $hasOfficeGrant): array
     {
-        $allowedModules = $menuGroup == 'home'
+        $allowedModules = $menuGroup === 'home'
             ? $this->get_allowed_home_modules($personId)->getResult()
             : $this->get_allowed_office_modules($personId)->getResult();
 
-        if ($menuGroup != 'home' || $allowedModules !== []) {
+        if ($menuGroup !== 'home' || $allowedModules !== []) {
             return $allowedModules;
         }
 

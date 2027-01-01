@@ -463,7 +463,7 @@ class Sales extends Secure_Controller
                 $currentGiftcardCustomer = $giftcard->get_giftcard_customer($giftcardNumber);
                 $customerId = $this->sale_lib->get_customer();
 
-                if (isset($currentGiftcardCustomer) && $currentGiftcardCustomer != $customerId && $currentGiftcardCustomer != null) {
+                if (isset($currentGiftcardCustomer) && $currentGiftcardCustomer !== $customerId && $currentGiftcardCustomer != null) {
                     $data['error'] = lang('Giftcards.cannot_use', [$giftcardNumber]);
                 } elseif (($currentGiftcardValue - $currentPaymentsWithGiftcard) <= 0 && $this->sale_lib->get_mode() === 'sale') {
                     $data['error'] = lang('Giftcards.remaining_balance', [$giftcardNumber, $currentGiftcardValue]);
@@ -922,7 +922,7 @@ class Sales extends Secure_Controller
                 $data['error_message'] = lang('Sales.insufficient_reward_points');
                 return $this->reload($data);
             }
-            if ($data['sale_id_num'] == NEW_ENTRY) {
+            if ($data['sale_id_num'] === NEW_ENTRY) {
                 $data['error_message'] = lang('Sales.transaction_failed');
                 return $this->reload($data);
             }
@@ -959,7 +959,7 @@ class Sales extends Secure_Controller
                 $data['error_message'] = lang('Sales.insufficient_reward_points');
                 return $this->reload($data);
             }
-            if ($data['sale_id_num'] == NEW_ENTRY) {
+            if ($data['sale_id_num'] === NEW_ENTRY) {
                 $data['error_message'] = lang('Sales.transaction_failed');
                 return $this->reload($data);
             }
@@ -994,7 +994,7 @@ class Sales extends Secure_Controller
                 $data['error_message'] = lang('Sales.insufficient_reward_points');
                 return $this->reload($data);
             }
-            if ($data['sale_id_num'] == NEW_ENTRY) {
+            if ($data['sale_id_num'] === NEW_ENTRY) {
                 $data['error_message'] = lang('Sales.transaction_failed');
                 return $this->reload($data);
             }
@@ -1022,7 +1022,7 @@ class Sales extends Secure_Controller
             $data['error_message'] = lang('Sales.insufficient_reward_points');
             return $this->reload($data);
         }
-        if ($data['sale_id_num'] == NEW_ENTRY) {
+        if ($data['sale_id_num'] === NEW_ENTRY) {
             $data['error_message'] = lang('Sales.transaction_failed');
             return $this->reload($data);
         }
