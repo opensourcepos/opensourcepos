@@ -29,17 +29,12 @@ final class Tax_libTest extends CIUnitTestCase
 {
     use OsposConfigFixtureTrait;
 
-    private Tax_lib $taxLib;
     private int $priorBcscale;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->injectOsposSettings([
-            'currency_decimals' => 2,
-            'tax_decimals'      => 4,
-            'tax_included'      => false,
         $this->priorBcscale = bcscale();
     }
 
@@ -147,7 +142,6 @@ final class Tax_libTest extends CIUnitTestCase
             Item::class,
             Item_kit_items::class,
             Item_quantity::class,
-            Item_taxes::class,
             Sale::class,
             Stock_location::class,
             Tax::class,
@@ -158,16 +152,30 @@ final class Tax_libTest extends CIUnitTestCase
             Factories::injectMock('models', $modelClass, $this->createStub($modelClass));
         }
 
+        $itemTaxes = $this->createStub(Item_taxes::class);
+        $itemTaxes->method('get_info')->willReturn([['name' => 'Tax', 'percent' => $rate]]);
+        Factories::injectMock('models', Item_taxes::class, $itemTaxes);
+
         session()->destroy();
-        $this->taxLib = new Tax_lib();
+
+        return new Tax_lib();
     }
 
-    protected function tearDown(): void
+    /**
+     * @return array<string, int|string>
+     */
+    private function cartLine(string $quantity, string $price): array
     {
-        Factories::reset();
-        parent::tearDown();
+        return [
+            'item_id'       => 7,
+            'line'          => 1,
+            'quantity'      => $quantity,
+            'price'         => $price,
+            'discount'      => '0',
+            'discount_type' => PERCENT,
+        ];
     }
-
+    
     /**
      * @return array<string, array{int, string, string}>
      */
@@ -193,31 +201,10 @@ final class Tax_libTest extends CIUnitTestCase
     {
         $taxes = ['X' => ['print_sequence' => 1, 'sale_tax_amount' => $amount, 'rounding_code' => (string) $roundingCode]];
 
-        $this->taxLib->round_taxes($taxes);
+        $taxLib = $this->createTaxLib(2, 4, false, '19.0000');
+        
+        $taxLib->round_taxes($taxes);
 
         $this->assertEquals($expected, $taxes['X']['sale_tax_amount']);
-    }
-        $itemTaxes = $this->createStub(Item_taxes::class);
-        $itemTaxes->method('get_info')->willReturn([['name' => 'Tax', 'percent' => $rate]]);
-        Factories::injectMock('models', Item_taxes::class, $itemTaxes);
-
-        session()->destroy();
-
-        return new Tax_lib();
-    }
-
-    /**
-     * @return array<string, int|string>
-     */
-    private function cartLine(string $quantity, string $price): array
-    {
-        return [
-            'item_id'       => 7,
-            'line'          => 1,
-            'quantity'      => $quantity,
-            'price'         => $price,
-            'discount'      => '0',
-            'discount_type' => PERCENT,
-        ];
     }
 }
