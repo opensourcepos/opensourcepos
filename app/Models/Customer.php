@@ -40,7 +40,7 @@ class Customer extends Person
         $builder = $this->db->table('customers');
         $builder->join('people', 'people.person_id = customers.person_id');
         $builder->where('customers.person_id', $person_id);
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
@@ -55,7 +55,7 @@ class Customer extends Person
             $builder->where('person_id !=', $person_id);
         }
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function get_total_rows(): int
@@ -199,7 +199,7 @@ class Customer extends Person
             $builder->where('customers.person_id !=', $customer_id);
         }
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**

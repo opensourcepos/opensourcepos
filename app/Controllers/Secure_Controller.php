@@ -109,34 +109,22 @@ class Secure_Controller extends BaseController
         return $this->response->setJSON('true');
     }
 
-    /**
-     * @return false
-     */
-    public function getIndex()
+    public function getIndex(): ResponseInterface|string|false
     {
         return false;
     }
 
-    /**
-     * @return false
-     */
-    public function getSearch()
+    public function getSearch(): ResponseInterface|false
     {
         return false;
     }
 
-    /**
-     * @return false
-     */
-    public function suggest_search()
+    public function suggest_search(): ResponseInterface|false
     {
         return false;
     }
 
-    /**
-     * @return false
-     */
-    public function getView(int $data_item_id = -1)
+    public function getView(int $data_item_id = -1): ResponseInterface|string|false
     {
         return false;
     }
@@ -146,10 +134,7 @@ class Secure_Controller extends BaseController
         return false;
     }
 
-    /**
-     * @return false
-     */
-    public function postDelete()
+    public function postDelete(): ResponseInterface|false
     {
         return false;
     }
