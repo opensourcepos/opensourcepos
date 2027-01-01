@@ -434,7 +434,7 @@ class Sale extends Model
         $builder = $this->db->table('sales');
         $builder->where('sale_id', $saleId);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
@@ -1060,7 +1060,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
@@ -1075,7 +1075,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
@@ -1089,7 +1089,7 @@ class Sale extends Model
             $builder->where('sale_id !=', $saleId);
         }
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function get_giftcard_value(string $giftcardNumber): float
@@ -1335,7 +1335,7 @@ class Sale extends Model
 
         $row = $builder->get()->getRow();
 
-        if ($row != null) {
+        if ($row !== null) {
             return $row->quote_number;
         }
 
@@ -1352,7 +1352,7 @@ class Sale extends Model
 
         $row = $builder->get()->getRow();
 
-        if ($row != null) {
+        if ($row !== null) {
             return $row->work_order_number;
         }
 
@@ -1369,7 +1369,7 @@ class Sale extends Model
 
         $row = $builder->get()->getRow();
 
-        if ($row != null) {
+        if ($row !== null) {
             return $row->comment;
         }
 

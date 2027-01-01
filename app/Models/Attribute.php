@@ -691,7 +691,7 @@ class Attribute extends Model
         $builder->where('definition_id', $definitionId);
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
 

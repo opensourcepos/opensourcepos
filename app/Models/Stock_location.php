@@ -109,7 +109,7 @@ class Stock_location extends Model
         $builder->where('stock_locations.location_id', $location_id);
         $builder->where('deleted', 0);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function getDefaultLocationId(string $moduleId = 'items'): ?int
