@@ -5,9 +5,6 @@ namespace App\Controllers;
 use App\Models\Employee;
 use CodeIgniter\HTTP\RedirectResponse;
 
-/**
- * @property Employee employee
- */
 class Office extends Secure_Controller
 {
     protected Employee $employee;

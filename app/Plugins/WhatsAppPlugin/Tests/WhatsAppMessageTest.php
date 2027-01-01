@@ -64,12 +64,20 @@ final class WhatsAppMessageTest extends PluginTestCase
             ->status;
     }
 
+    private function findMessage(int $id): object
+    {
+        $message = $this->model->find($id);
+        $this->assertIsObject($message);
+
+        return $message;
+    }
+
     public function testStoreWhatsAppMessage_ReturnsInsertedId(): void
     {
         $id = $this->store();
 
         $this->assertGreaterThan(0, $id);
-        $this->assertSame('hello', $this->model->find($id)->body);
+        $this->assertSame('hello', $this->findMessage($id)->body);
     }
 
     public function testStoreWhatsAppMessage_DefaultsCreatedAtToNow(): void
@@ -77,7 +85,7 @@ final class WhatsAppMessageTest extends PluginTestCase
         $before = time();
         $id     = $this->store();
 
-        $createdAt = strtotime((string) $this->model->find($id)->created_at);
+        $createdAt = strtotime((string) $this->findMessage($id)->created_at);
         $this->assertGreaterThanOrEqual($before, $createdAt);
         $this->assertLessThanOrEqual(time(), $createdAt);
     }
@@ -86,7 +94,7 @@ final class WhatsAppMessageTest extends PluginTestCase
     {
         $id = $this->store(['created_at' => '2025-01-02 03:04:05']);
 
-        $this->assertSame('2025-01-02 03:04:05', $this->model->find($id)->created_at);
+        $this->assertSame('2025-01-02 03:04:05', $this->findMessage($id)->created_at);
     }
 
     public function testExistsByWaMessageId_ReturnsTrueOnlyForStoredId(): void

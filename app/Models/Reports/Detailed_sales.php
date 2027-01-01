@@ -4,9 +4,6 @@ namespace App\Models\Reports;
 
 use App\Models\Sale;
 
-/**
- * @property sale sale
- */
 class Detailed_sales extends Report
 {
     public function create(array $inputs): void

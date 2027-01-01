@@ -5,9 +5,6 @@ namespace App\Controllers;
 use App\Models\Tax_jurisdiction;
 use CodeIgniter\HTTP\ResponseInterface;
 
-/**
- * @property tax_jurisdiction tax_jurisdiction
- */
 class Tax_jurisdictions extends Secure_Controller
 {
     private readonly Tax_jurisdiction $tax_jurisdiction;

@@ -468,7 +468,7 @@ class Sales extends Secure_Controller
                 } elseif (($currentGiftcardValue - $currentPaymentsWithGiftcard) <= 0 && $this->sale_lib->get_mode() === 'sale') {
                     $data['error'] = lang('Giftcards.remaining_balance', [$giftcardNumber, $currentGiftcardValue]);
                 } else {
-                    $newGiftcardValue = $giftcard->get_giftcard_value($giftcardNumber) - $this->sale_lib->get_amount_due();
+                    $newGiftcardValue = $giftcard->get_giftcard_value($giftcardNumber) - (float) $this->sale_lib->get_amount_due();
                     $newGiftcardValue = max($newGiftcardValue, 0);
                     $this->sale_lib->set_giftcard_remainder($newGiftcardValue);
                     $newGiftcardValue = to_currency($newGiftcardValue);

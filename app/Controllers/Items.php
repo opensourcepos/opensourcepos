@@ -7,7 +7,6 @@ use App\Libraries\Item_lib;
 use App\Models\Attribute;
 use App\Models\Inventory;
 use App\Models\Item;
-use App\Models\Item_kit;
 use App\Models\Item_quantity;
 use App\Models\Item_taxes;
 use App\Models\Stock_location;
@@ -35,7 +34,6 @@ class Items extends Secure_Controller
     private readonly Attribute $attribute;
     private readonly Inventory $inventory;
     private readonly Item $item;
-    private readonly Item_kit $item_kit;
     private readonly Item_quantity $item_quantity;
     private readonly Item_taxes $item_taxes;
     private readonly Stock_location $stock_location;
@@ -60,7 +58,6 @@ class Items extends Secure_Controller
         $this->attribute = model(Attribute::class);
         $this->inventory = model(Inventory::class);
         $this->item = model(Item::class);
-        $this->item_kit = model(Item_kit::class);
         $this->item_quantity = model(Item_quantity::class);
         $this->item_taxes = model(Item_taxes::class);
         $this->stock_location = model(Stock_location::class);
@@ -1072,20 +1069,6 @@ class Items extends Secure_Controller
     public function postCheckItemNumber(): ResponseInterface
     {
         $exists = $this->item->item_number_exists($this->request->getPost('item_number'), $this->request->getPost('item_id'));
-
-        return $this->response->setJSON(!$exists ? 'true' : 'false');
-    }
-
-    /**
-     * Checks to see if an item kit with the same name as the item already exists.
-     */
-    public function check_kit_exists(): ResponseInterface
-    {
-        if ($this->request->getPost('item_number') === NEW_ENTRY) {
-            $exists = $this->item_kit->item_kit_exists_for_name($this->request->getPost('name'));
-        } else {
-            $exists = false;
-        }
 
         return $this->response->setJSON(!$exists ? 'true' : 'false');
     }

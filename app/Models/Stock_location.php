@@ -8,10 +8,6 @@ use CodeIgniter\Session\Session;
 
 /**
  * Stock_location class
- *
- * @property employee employee
- * @property item item
- * @property session session
  */
 class Stock_location extends Model
 {

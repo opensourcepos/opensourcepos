@@ -128,7 +128,7 @@ final class security_helperTest extends CIUnitTestCase
      * without a real database, and captures the payload passed to saveAll().
      *
      * @param array<string,string> $values column => CI3 ciphertext
-     * @return Appconfig with a public $saved prop recording saveAll()
+     * @return Appconfig&object{saved: array<string, string>|null} $saved records saveAll()
      */
     private function fakeAppconfig(array $values): Appconfig
     {

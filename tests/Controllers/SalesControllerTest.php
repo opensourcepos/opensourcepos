@@ -14,6 +14,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Database;
 use Config\OSPOS;
 use DOMDocument;
+use DOMElement;
 use DOMXPath;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
@@ -1569,6 +1570,7 @@ final class SalesControllerTest extends CIUnitTestCase
 
         $summary = [];
         foreach ((new DOMXPath($document))->query('//table[@id="sale_totals"]//tr') as $row) {
+            $this->assertInstanceOf(DOMElement::class, $row);
             $cells = $row->getElementsByTagName('th');
             $summary[trim($cells->item(0)->textContent)] = trim($cells->item(1)->textContent);
         }

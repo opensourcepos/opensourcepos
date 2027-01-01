@@ -4,9 +4,6 @@ namespace App\Models\Reports;
 
 use App\Models\Item;
 
-/**
- * @property item item
- */
 class Inventory_summary extends Report
 {
     /**

@@ -5,6 +5,7 @@ namespace App\Filters;
 use App\Models\Employee;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
+use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
@@ -15,7 +16,7 @@ class IsLoggedIn implements FilterInterface
         $employee = model(Employee::class);
 
         if (!$employee->is_logged_in()) {
-            if ($request->isAJAX()) {
+            if ($request instanceof IncomingRequest && $request->isAJAX()) {
                 return service('response')
                     ->setStatusCode(401)
                     ->setJSON([
@@ -30,7 +31,8 @@ class IsLoggedIn implements FilterInterface
         return null;
     }
 
-    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
+    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null): null
     {
+        return null;
     }
 }

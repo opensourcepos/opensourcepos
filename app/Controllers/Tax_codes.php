@@ -5,9 +5,6 @@ namespace App\Controllers;
 use App\Models\Tax_code;
 use CodeIgniter\HTTP\ResponseInterface;
 
-/**
- * @property tax_code tax_code
- */
 class Tax_codes extends Secure_Controller
 {
     private readonly Tax_code $tax_code;

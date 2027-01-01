@@ -5,9 +5,6 @@ namespace App\Controllers;
 use App\Models\Tax_category;
 use CodeIgniter\HTTP\ResponseInterface;
 
-/**
- * @property tax_category tax_category
- */
 class Tax_categories extends Secure_Controller
 {
     private readonly Tax_category $tax_category;
