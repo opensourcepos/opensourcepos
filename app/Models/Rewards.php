@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use CodeIgniter\Model;
@@ -20,24 +22,19 @@ class Rewards extends Model
     ];
 
     /**
-     * Inserts or updates a rewards
+     * Inserts a reward
      * @param array<string, mixed> $rewardsData
      */
-    public function save_value(array &$rewardsData, bool $rewardsId = false): bool
+    public function save_value(array &$rewardsData): bool
     {
         $builder = $this->db->table('sales_reward_points');
-        if (!$rewardsId || !$this->exists($rewardsId)) {
-            if ($builder->insert($rewardsData)) {
-                $rewardsData['id'] = $this->db->insertID();
 
-                return true;
-            }
+        if ($builder->insert($rewardsData)) {
+            $rewardsData['id'] = $this->db->insertID();
 
-            return false;
+            return true;
         }
 
-        $builder->where('id', $rewardsId);
-
-        return $builder->update($rewardsData);
+        return false;
     }
 }
