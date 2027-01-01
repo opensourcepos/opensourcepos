@@ -280,8 +280,8 @@ class Receiving_lib
             $line = &$items[$line];
             $line['description'] = $description;
             $line['serialnumber'] = $serialnumber;
-            $line['quantity'] = $quantity;
-            $line['receiving_quantity'] = $receivingQuantity;
+            $line['quantity'] = round($quantity, 3);
+            $line['receiving_quantity'] = round($receivingQuantity, 3);
             $line['discount'] = $discount;
 
             if (!is_null($discountType)) {
