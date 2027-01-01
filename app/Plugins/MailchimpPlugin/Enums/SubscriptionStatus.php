@@ -10,7 +10,7 @@ enum SubscriptionStatus: int
     case CLEANED = 4;
 
     /**
-     * @return \App\Plugins\MailchimpPlugin\Enums\SubscriptionStatus[]
+     * @return SubscriptionStatus[]
      */
     public static function selectable(): array
     {

@@ -4,13 +4,14 @@ namespace App\Database\Seeds;
 
 use CodeIgniter\Database\Seeder;
 use Config\Database;
+use RuntimeException;
 
 class TestDatabaseBootstrapSeeder extends Seeder
 {
     public static function reset(): void
     {
         if (ENVIRONMENT !== 'testing') {
-            throw new \RuntimeException('TestDatabaseBootstrapSeeder can only run in the testing environment.');
+            throw new RuntimeException('TestDatabaseBootstrapSeeder can only run in the testing environment.');
         }
 
         $config = config('Database');
@@ -18,7 +19,7 @@ class TestDatabaseBootstrapSeeder extends Seeder
         $dbName = $group['database'];
 
         if ($dbName === '' || !str_contains(strtolower($dbName), 'test')) {
-            throw new \RuntimeException("Refusing to reset non-test database: {$dbName}");
+            throw new RuntimeException("Refusing to reset non-test database: {$dbName}");
         }
 
         $serverConn = Database::connect([

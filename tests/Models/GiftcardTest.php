@@ -7,6 +7,7 @@ namespace Tests\Models;
 use App\Models\Giftcard;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use Tests\Support\ConcurrentDbRaceTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 
@@ -38,7 +39,7 @@ final class GiftcardTest extends CIUnitTestCase
     {
         $giftcardNumber = random_int(1000000, 9999999);
 
-        \Config\Database::connect()->table('giftcards')->insert([
+        Database::connect()->table('giftcards')->insert([
             'giftcard_number' => $giftcardNumber,
             'value'           => $value,
             'deleted'         => 0,
@@ -50,7 +51,7 @@ final class GiftcardTest extends CIUnitTestCase
 
     protected function getGiftcardValue(int $giftcardNumber): float
     {
-        $row = \Config\Database::connect()->table('giftcards')
+        $row = Database::connect()->table('giftcards')
             ->where('giftcard_number', $giftcardNumber)
             ->get()
             ->getRow();
@@ -117,7 +118,7 @@ final class GiftcardTest extends CIUnitTestCase
     {
         $giftcardNumber = $this->createGiftcard(100.00);
 
-        \Config\Database::connect()->table('giftcards')
+        Database::connect()->table('giftcards')
             ->where('giftcard_number', $giftcardNumber)
             ->update(['deleted' => 1]);
 
@@ -158,7 +159,7 @@ final class GiftcardTest extends CIUnitTestCase
     {
         $giftcardNumber = $this->createGiftcard(50.00);
 
-        \Config\Database::connect()->table('giftcards')
+        Database::connect()->table('giftcards')
             ->where('giftcard_number', $giftcardNumber)
             ->update(['deleted' => 1]);
 

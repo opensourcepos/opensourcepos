@@ -3,7 +3,7 @@
 namespace Config;
 
 use CodeIgniter\Config\BaseConfig;
-use CodeIgniter\Session\Handlers\DatabaseHandler;
+use RuntimeException;
 
 class App extends BaseConfig
 {
@@ -307,7 +307,7 @@ class App extends BaseConfig
      * In development: Allows localhost fallback with an error log.
      *
      * @return string A validated hostname
-     * @throws \RuntimeException If allowedHostnames is not configured in production
+     * @throws RuntimeException If allowedHostnames is not configured in production
      */
     private function getValidHost(): string
     {
@@ -329,7 +329,7 @@ class App extends BaseConfig
             // Production: Fail explicitly to prevent silent security vulnerabilities
             // Testing and development: Allow localhost fallback
             if ($environment === 'production') {
-                throw new \RuntimeException($errorMessage);
+                throw new RuntimeException($errorMessage);
             }
 
             log_message('error', $errorMessage . ' Using localhost fallback (development only).');

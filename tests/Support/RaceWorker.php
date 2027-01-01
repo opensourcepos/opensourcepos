@@ -9,6 +9,9 @@
  * Usage: php RaceWorker.php <method> <arg> [<arg> ...]
  */
 
+use App\Models\Customer;
+use App\Models\Giftcard;
+use App\Models\Item_quantity;
 use App\Models\Sale;
 use Config\Database;
 
@@ -29,11 +32,11 @@ while (!file_exists($goFile)) {
 }
 
 $result = match ($method) {
-    'giftcard' => model(App\Models\Giftcard::class)
+    'giftcard' => model(Giftcard::class)
         ->decrementGiftcardValue((string) $args[0], (float) $args[1]),
-    'rewardPoints' => model(App\Models\Customer::class)
+    'rewardPoints' => model(Customer::class)
         ->adjustRewardPoints((int) $args[0], (float) $args[1]),
-    'itemQuantity' => model(App\Models\Item_quantity::class)
+    'itemQuantity' => model(Item_quantity::class)
         ->changeQuantity((int) $args[0], (int) $args[1], (float) $args[2]),
     'completeSale' => (static function () use ($args): bool {
         Database::connect()->query('SET SESSION innodb_lock_wait_timeout = 10');

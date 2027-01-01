@@ -8,6 +8,7 @@ use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use stdClass;
@@ -503,7 +504,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         $createdEmployee = $this->db->table('employees')->where('username', 'brandnew2')->get()->getRow();
-        $this->assertInstanceOf(\stdClass::class, $createdEmployee);
+        $this->assertInstanceOf(stdClass::class, $createdEmployee);
 
         $employeeModel = model(Employee::class);
         $this->assertTrue($employeeModel->has_grant('customers', (int) $createdEmployee->person_id));
@@ -644,7 +645,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         // Verify both employees still exist with their original grants
-        $db = \Config\Database::connect();
+        $db = Database::connect();
         $allowedAfter = $db->table('employees')->where('person_id', $allowedId)->get()->getRowArray();
         $deniedAfter = $db->table('employees')->where('person_id', $deniedId)->get()->getRowArray();
         $this->assertNotNull($allowedAfter, 'Allowed employee should not be deleted');
@@ -683,7 +684,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
 
         // Verify the target was soft-deleted
-        $db = \Config\Database::connect();
+        $db = Database::connect();
         $deleted = $db->table('employees')->where('person_id', $targetId)->get()->getRowArray();
         $this->assertNotNull($deleted, 'Target should still exist in DB');
         $this->assertArrayHasKey('deleted', $deleted, 'Existing keys are: ' . implode(', ', array_keys($deleted)));
@@ -737,7 +738,7 @@ final class EmployeesControllerTest extends CIUnitTestCase
         $this->assertFalse($result['success']);
 
         $employeeRow = $this->db->table('employees')->where('person_id', $targetId)->get()->getRow();
-        $this->assertInstanceOf(\stdClass::class, $employeeRow, 'More-privileged employee must not be deleted');
+        $this->assertInstanceOf(stdClass::class, $employeeRow, 'More-privileged employee must not be deleted');
         $this->assertSame(0, (int) $employeeRow->deleted, 'More-privileged employee must not be soft-deleted');
 
         $this->assertNotEmpty($grantsBefore, 'Fixture target must have grants before the request');

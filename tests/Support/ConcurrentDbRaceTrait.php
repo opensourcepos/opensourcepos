@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use mysqli;
 use RuntimeException;
 
 /**
@@ -49,7 +50,7 @@ trait ConcurrentDbRaceTrait
                         throw new RuntimeException('mysqli_reap_async_query failed: ' . mysqli_error($link));
                     }
 
-                    $pending = array_filter($pending, static fn (\mysqli|false $pendingLink): bool => $pendingLink !== $link);
+                    $pending = array_filter($pending, static fn (mysqli|false $pendingLink): bool => $pendingLink !== $link);
                 }
             }
 

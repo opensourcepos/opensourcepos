@@ -186,7 +186,7 @@ function dropAllForeignKeyConstraints(?string $table = null, ?string $column = n
             if (is_array($error) && !empty($error['message'])) {
                 $detail = (string) $error['message'];
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // A disconnected or mocked connection may not support error(); keep the default.
         }
 
@@ -266,7 +266,7 @@ function indexExists(string $table, string $index, ?BaseConnection $db = null): 
             if (is_array($error) && !empty($error['message'])) {
                 $detail = (string) $error['message'];
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // A disconnected or mocked connection may not support error(); keep the default.
         }
 
@@ -299,7 +299,7 @@ function primaryKeyExists(string $table, ?BaseConnection $db = null): bool {
             if (is_array($error) && !empty($error['message'])) {
                 $detail = (string) $error['message'];
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // A disconnected or mocked connection may not support error(); keep the default.
         }
 

@@ -7,6 +7,7 @@ namespace Tests\Models\Reports;
 use App\Models\Reports\Summary_taxes;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use Tests\Support\DatabaseBootstrapTrait;
 
 class Summary_taxes_test extends CIUnitTestCase
@@ -39,7 +40,7 @@ class Summary_taxes_test extends CIUnitTestCase
 
     private function seedTestData(): void
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
         $prefix = $db->DBPrefix;
 
         $now = date('Y-m-d H:i:s');
@@ -90,7 +91,7 @@ class Summary_taxes_test extends CIUnitTestCase
 
     private function cleanupTestData(): void
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
         $prefix = $db->DBPrefix;
 
         if ($this->seededSaleIds !== []) {

@@ -9,6 +9,7 @@ use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use CodeIgniter\Test\TestResponse;
 use Tests\Support\OsposConfigFixtureTrait;
 
 /**
@@ -74,7 +75,7 @@ final class LoginTest extends CIUnitTestCase
      * (throttling itself is verified independently and runs before this
      * branch, so it's unaffected).
      */
-    private function skipIfMigrationRequired(\CodeIgniter\Test\TestResponse $response): void
+    private function skipIfMigrationRequired(TestResponse $response): void
     {
         $redirectUrl = $response->getRedirectUrl();
 

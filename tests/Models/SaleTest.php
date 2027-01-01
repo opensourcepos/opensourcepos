@@ -62,7 +62,7 @@ final class SaleTest extends CIUnitTestCase
     {
         $giftcardNumber = random_int(1000000, 9999999);
 
-        \Config\Database::connect()->table('giftcards')->insert([
+        Database::connect()->table('giftcards')->insert([
             'giftcard_number' => $giftcardNumber,
             'value'           => $value,
             'deleted'         => 0,
@@ -74,7 +74,7 @@ final class SaleTest extends CIUnitTestCase
 
     protected function createCustomerWithPoints(int $points): int
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
 
         $db->table('people')->insert([
             'first_name'   => 'Reward',
@@ -124,12 +124,12 @@ final class SaleTest extends CIUnitTestCase
 
     protected function countSalesRows(): int
     {
-        return \Config\Database::connect()->table('sales')->countAllResults();
+        return Database::connect()->table('sales')->countAllResults();
     }
 
     protected function getGiftcardValue(int $giftcardNumber): float
     {
-        $row = \Config\Database::connect()->table('giftcards')
+        $row = Database::connect()->table('giftcards')
             ->where('giftcard_number', $giftcardNumber)
             ->get()
             ->getRow();
@@ -139,7 +139,7 @@ final class SaleTest extends CIUnitTestCase
 
     protected function getCustomerPoints(int $personId): int
     {
-        $row = \Config\Database::connect()->table('customers')
+        $row = Database::connect()->table('customers')
             ->where('person_id', $personId)
             ->get()
             ->getRow();
@@ -1118,7 +1118,7 @@ final class SaleTest extends CIUnitTestCase
         $employeeId = $this->createEmployee();
         $itemId     = $this->createTestItem(HAS_STOCK);
 
-        \Config\Database::connect()->table('item_quantities')->insert([
+        Database::connect()->table('item_quantities')->insert([
             'item_id'     => $itemId,
             'location_id' => self::LOCATION_ID,
             'quantity'    => 10,
@@ -1204,7 +1204,7 @@ final class SaleTest extends CIUnitTestCase
         $employeeId = $this->createEmployee();
         $itemId     = $this->createTestItem(HAS_STOCK);
 
-        \Config\Database::connect()->table('item_quantities')->insert([
+        Database::connect()->table('item_quantities')->insert([
             'item_id'     => $itemId,
             'location_id' => self::LOCATION_ID,
             'quantity'    => 10,

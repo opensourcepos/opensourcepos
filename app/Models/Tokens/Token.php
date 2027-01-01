@@ -15,7 +15,7 @@ abstract class Token extends Model
     }
 
     /**
-     * @return \App\Models\Tokens\Token[]
+     * @return Token[]
      */
     public static function get_barcode_tokens(): array
     {
@@ -27,7 +27,7 @@ abstract class Token extends Model
     }
 
     /**
-     * @return \App\Models\Tokens\Token[]
+     * @return Token[]
      */
     public static function get_tokens(): array
     {

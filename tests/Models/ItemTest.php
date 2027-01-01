@@ -92,7 +92,7 @@ final class ItemTest extends CIUnitTestCase
     public function testGetMultipleInfo_ReturnsRowForMatchingLocation(): void
     {
         $itemId = $this->createTestItem();
-        \Config\Database::connect()->table('item_quantities')->insert([
+        Database::connect()->table('item_quantities')->insert([
             'item_id'     => $itemId,
             'location_id' => self::LOCATION_ID,
             'quantity'    => 5,

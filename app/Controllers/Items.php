@@ -23,6 +23,7 @@ use Config\OSPOS;
 use Config\Services;
 use Exception;
 use ReflectionException;
+use stdClass;
 
 require_once(__DIR__ . '/Secure_Controller.php');
 
@@ -211,7 +212,7 @@ class Items extends Secure_Controller
 
     /**
      * @return array item_id => formatted tax percents string
-     * @param \stdClass[] $items
+     * @param stdClass[] $items
      */
     private function buildTaxPercentsByItem(array $items): array
     {
@@ -219,7 +220,7 @@ class Items extends Secure_Controller
         $taxPercentsByItemId = [];
 
         if ($config['use_destination_based_tax']) {
-            $taxCategoryIds = array_unique(array_filter(array_map(fn (\stdClass $item) => $item->tax_category_id, $items)));
+            $taxCategoryIds = array_unique(array_filter(array_map(fn (stdClass $item) => $item->tax_category_id, $items)));
 
             if ($taxCategoryIds === []) {
                 return [];
@@ -236,7 +237,7 @@ class Items extends Secure_Controller
                 }
             }
         } else {
-            $itemIds = array_map(fn (\stdClass $item) => $item->item_id, $items);
+            $itemIds = array_map(fn (stdClass $item) => $item->item_id, $items);
             $itemTaxesByItemId = $this->item_taxes->getInfoMultiple($itemIds);
 
             foreach ($itemIds as $itemId) {

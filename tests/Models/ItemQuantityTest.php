@@ -7,6 +7,7 @@ namespace Tests\Models;
 use App\Models\Item_quantity;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use stdClass;
 use Tests\Support\ConcurrentDbRaceTrait;
 use Tests\Support\DatabaseBootstrapTrait;
@@ -43,7 +44,7 @@ final class ItemQuantityTest extends CIUnitTestCase
 
     protected function createItemQuantityRow(int $itemId, float $quantity): void
     {
-        \Config\Database::connect()->table('item_quantities')->insert([
+        Database::connect()->table('item_quantities')->insert([
             'item_id'     => $itemId,
             'location_id' => self::LOCATION_ID,
             'quantity'    => $quantity,

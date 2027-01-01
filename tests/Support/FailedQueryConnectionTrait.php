@@ -4,12 +4,14 @@ namespace Tests\Support;
 
 use CodeIgniter\BaseModel;
 use CodeIgniter\Database\BaseConnection;
+use Config\Database;
+use ReflectionProperty;
 
 trait FailedQueryConnectionTrait
 {
     protected function failingConnection(): BaseConnection
     {
-        $realConnection = \Config\Database::connect($this->DBGroup);
+        $realConnection = Database::connect($this->DBGroup);
         $driverClass     = $realConnection::class;
         $builderClass    = str_replace('Connection', 'Builder', $driverClass);
 
@@ -35,7 +37,7 @@ trait FailedQueryConnectionTrait
     {
         $model = new $class();
 
-        $prop = new \ReflectionProperty(BaseModel::class, 'db');
+        $prop = new ReflectionProperty(BaseModel::class, 'db');
         $prop->setValue($model, $this->failingConnection());
 
         return $model;

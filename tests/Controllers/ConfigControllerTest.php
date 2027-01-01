@@ -10,6 +10,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\OSPOS;
+use stdClass;
 use Tests\Support\AdminAuthTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
@@ -667,7 +668,7 @@ final class ConfigControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertInstanceOf(\stdClass::class, $row);
+        $this->assertInstanceOf(stdClass::class, $row);
 
         $permissionCount = $this->db->table('permissions')
             ->where('location_id', $row->location_id)
@@ -753,7 +754,7 @@ final class ConfigControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertInstanceOf(\stdClass::class, $newRow);
+        $this->assertInstanceOf(stdClass::class, $newRow);
         $this->assertLessThan(
             (int) $this->db->table('stock_locations')->where('location_id', $existingId)->get()->getRow()->sort_order,
             (int) $newRow->sort_order
