@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Libraries;
 
-use app\Libraries\Email_lib;
+use App\Libraries\Email_lib;
 use CodeIgniter\Email\Email;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Encryption;

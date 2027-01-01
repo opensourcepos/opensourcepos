@@ -1,6 +1,6 @@
 <?php
 
-namespace app\Libraries;
+namespace App\Libraries;
 
 use CodeIgniter\Email\Email;
 use CodeIgniter\Encryption\Exceptions\EncryptionException;
