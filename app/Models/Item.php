@@ -11,9 +11,6 @@ use stdClass;
 
 /**
  * Item class
- *
- * @property inventory inventory
- * @property item_quantity item_quantity
  */
 class Item extends Model
 {
