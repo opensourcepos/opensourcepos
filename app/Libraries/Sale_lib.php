@@ -1354,15 +1354,15 @@ class Sale_lib
         $item_total = $this->get_item_total($quantity, $price, $discount, $discountType, true);
 
         if ($this->config['tax_included']) {
-            $tax_fraction = bcdiv(bcadd('100', $tax_percentage), '100');
-            $price_tax_excl = bcdiv($item_total, $tax_fraction);
+            $tax_fraction = bcdiv(bcadd('100', $tax_percentage, Tax_lib::TAX_SCALE), '100', Tax_lib::TAX_SCALE);
+            $price_tax_excl = bcdiv($item_total, $tax_fraction, Tax_lib::TAX_SCALE);
 
-            return bcsub($item_total, $price_tax_excl);
+            return bcsub($item_total, $price_tax_excl, Tax_lib::TAX_SCALE);
         }
 
-        $tax_fraction = bcdiv($tax_percentage, '100');
+        $tax_fraction = bcdiv($tax_percentage, '100', Tax_lib::TAX_SCALE);
 
-        return bcmul($item_total, $tax_fraction);
+        return bcmul($item_total, $tax_fraction, Tax_lib::TAX_SCALE);
     }
 
     public function calculate_subtotal(bool $include_discount = false, bool $exclude_tax = false): string
