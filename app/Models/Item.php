@@ -11,9 +11,6 @@ use stdClass;
 
 /**
  * Item class
- *
- * @property inventory inventory
- * @property item_quantity item_quantity
  */
 class Item extends Model
 {
@@ -652,7 +649,7 @@ class Item extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
 
@@ -708,7 +705,7 @@ class Item extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
 
@@ -732,7 +729,7 @@ class Item extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow()->item_id;
         }
 
@@ -1428,19 +1425,37 @@ class Item extends Model
         $builder->where('stock_locations.deleted', 0);
         $oldTotalQuantity = $builder->get()->getRow()?->quantity;
 
-        $totalQuantity = (float) ($oldTotalQuantity ?? 0) + $itemsReceived;
-
-        if ($oldTotalQuantity === null || (float) $oldTotalQuantity < 0 || $itemsReceived <= 0 || $totalQuantity <= 0) {
+        if ($oldTotalQuantity === null) {
             $data = ['cost_price' => $newPrice];
 
             return $this->save_value($data, $itemId);
         }
 
-        $averagePrice = bcdiv(bcadd(bcmul((string) $itemsReceived, (string) $newPrice), bcmul((string) $oldTotalQuantity, (string) $oldPrice)), (string) $totalQuantity);
-
-        $data = ['cost_price' => $averagePrice];
+        $data = ['cost_price' => self::averageCostPrice((float) $oldTotalQuantity, (float) $oldPrice, $itemsReceived, $newPrice)];
 
         return $this->save_value($data, $itemId);
+    }
+
+    /**
+     * Average cost of the items on stock and the received items.
+     *
+     * Quantities have up to 6 decimals (quantity x receiving quantity, 3 each), which is more than
+     * the default bcmath scale keeps.
+     */
+    public static function averageCostPrice(float $stockQuantity, float $stockPrice, float $receivedQuantity, float $receivedPrice): string
+    {
+        $stock         = number_format($stockQuantity, 6, '.', '');
+        $received      = number_format($receivedQuantity, 6, '.', '');
+        $stockPrice    = number_format($stockPrice, 6, '.', '');
+        $receivedPrice = number_format($receivedPrice, 6, '.', '');
+
+        if (bccomp($stock, '0', 6) < 0 || bccomp($received, '0', 6) <= 0) {
+            return $receivedPrice;
+        }
+
+        $totalCost = bcadd(bcmul($stock, $stockPrice, 12), bcmul($received, $receivedPrice, 12), 12);
+
+        return bcdiv($totalCost, bcadd($stock, $received, 6), 6);
     }
 
     public function update_item_number(int $itemId, string $itemNumber): void
