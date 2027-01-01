@@ -261,7 +261,8 @@ class Receiving_lib
         ];
 
         if ($itemAlreadyInSale) {
-            $items[$updateKey]['quantity'] += $quantity;
+            // Quantities have 3 decimals, a float sum can leave a rest like 5.55e-17
+            $items[$updateKey]['quantity'] = round($items[$updateKey]['quantity'] + $quantity, 3);
             $items[$updateKey]['total'] = $this->get_item_total($items[$updateKey]['quantity'], $price, $discount, $discountType, $items[$updateKey]['receiving_quantity']);
         } else {
             $items += $item;
@@ -362,7 +363,8 @@ class Receiving_lib
 
     public function get_item_total(float $quantity, float $price, float $discount, ?int $discountType, float $receivingQuantity): string
     {
-        $extended_quantity = bcmul($quantity, $receivingQuantity);
+        // Both quantities have 3 decimals, so the product needs 6
+        $extended_quantity = bcmul(number_format($quantity, 3, '.', ''), number_format($receivingQuantity, 3, '.', ''), 6);
         $total = bcmul($extended_quantity, $price);
         $discount_amount = $discount;
 
