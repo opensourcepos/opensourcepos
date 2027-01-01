@@ -99,7 +99,7 @@ final class Email_libTest extends CIUnitTestCase
         $email = $this->getPrivateProperty($emailLib, 'email');
 
         $this->assertSame(465, $email->SMTPPort);
-        $this->assertSame('ssl', $email->SMTPCrypto);
+        $this->assertSame('', $email->SMTPCrypto);
     }
 
     public function testConstructPreservesExplicitSmtpCrypto(): void

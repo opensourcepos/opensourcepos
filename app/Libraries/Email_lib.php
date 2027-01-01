@@ -36,7 +36,7 @@ class Email_lib
         }
 
         $smtpPort   = (int) (!empty($this->config['smtp_port']) ? $this->config['smtp_port'] : 465);
-        $smtpCrypto = !empty($this->config['smtp_crypto']) ? $this->config['smtp_crypto'] : ($smtpPort === 587 ? 'tls' : 'ssl');
+        $smtpCrypto = !empty($this->config['smtp_crypto']) ? $this->config['smtp_crypto'] : ($smtpPort === 587 ? 'tls' : '');
 
         $emailConfig = [
             'mailType'    => 'html',
