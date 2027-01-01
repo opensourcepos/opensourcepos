@@ -64,7 +64,7 @@ class Receiving extends Model
         $builder = $this->db->table('receivings');
         $builder->where('receiving_id', $receivingId);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function update($receivingId = null, $receiving_data = null): bool

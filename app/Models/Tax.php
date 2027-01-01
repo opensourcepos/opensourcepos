@@ -31,7 +31,7 @@ class Tax extends Model
         $builder = $this->db->table('tax_rates');
         $builder->where('tax_rate_id', $tax_rate_id);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     public function get_total_rows(): int
@@ -88,7 +88,7 @@ class Tax extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
         // Get empty base parent object
@@ -138,7 +138,7 @@ class Tax extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
         // Get empty base parent object
