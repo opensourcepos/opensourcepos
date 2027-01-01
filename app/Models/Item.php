@@ -1425,7 +1425,7 @@ class Item extends Model
         $builder->where('stock_locations.deleted', 0);
         $oldTotalQuantity = $builder->get()->getRow()?->quantity;
 
-        if ($oldTotalQuantity === null) {
+        if ($oldTotalQuantity === null || (float) $oldTotalQuantity < 0 || $itemsReceived <= 0) {
             $data = ['cost_price' => $newPrice];
 
             return $this->save_value($data, $itemId);
@@ -1437,25 +1437,24 @@ class Item extends Model
     }
 
     /**
-     * Average cost of the items on stock and the received items.
-     *
      * Quantities have up to 6 decimals (quantity x receiving quantity, 3 each), which is more than
      * the default bcmath scale keeps.
      */
-    public static function averageCostPrice(float $stockQuantity, float $stockPrice, float $receivedQuantity, float $receivedPrice): string
+    private static function averageCostPrice(float $stockQuantity, float $stockPrice, float $receivedQuantity, float $receivedPrice): string
     {
-        $stock         = number_format($stockQuantity, 6, '.', '');
-        $received      = number_format($receivedQuantity, 6, '.', '');
-        $stockPrice    = number_format($stockPrice, 6, '.', '');
-        $receivedPrice = number_format($receivedPrice, 6, '.', '');
+        $stock = number_format($stockQuantity, 6, '.', '');
+        $received = number_format($receivedQuantity, 6, '.', '');
+        $stockPrice = number_format($stockPrice, 10, '.', '');
+        $receivedPrice = number_format($receivedPrice, 10, '.', '');
+        $totalQuantity = bcadd($stock, $received, 6);
 
-        if (bccomp($stock, '0', 6) < 0 || bccomp($received, '0', 6) <= 0) {
+        if (bccomp($totalQuantity, '0', 6) === 0) {
             return $receivedPrice;
         }
 
-        $totalCost = bcadd(bcmul($stock, $stockPrice, 12), bcmul($received, $receivedPrice, 12), 12);
+        $totalCost = bcadd(bcmul($stock, $stockPrice, 16), bcmul($received, $receivedPrice, 16), 16);
 
-        return bcdiv($totalCost, bcadd($stock, $received, 6), 6);
+        return bcdiv($totalCost, $totalQuantity, 6);
     }
 
     public function update_item_number(int $itemId, string $itemNumber): void
