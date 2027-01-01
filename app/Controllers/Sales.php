@@ -1127,7 +1127,7 @@ class Sales extends Secure_Controller
             $saleData['img_tag'] = $this->email_lib->buildLogoImgTag();
 
             $to = $saleData['customer_email'];
-            $subject = lang('Sales.receipt');
+            $subject = lang('Sales.receipt') . ' - ' . $saleData['sale_id'];
 
             $view = Services::renderer();
             $text = $view->setData($saleData)->render('sales/receipt_email');
