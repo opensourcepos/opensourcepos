@@ -5,16 +5,27 @@ declare(strict_types=1);
 namespace Tests\Libraries;
 
 use App\Libraries\Token_lib;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\CIUnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\OsposConfigFixtureTrait;
 
 final class Token_libTest extends CIUnitTestCase
 {
+    use OsposConfigFixtureTrait;
+
     private Token_lib $tokenLib;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->tokenLib = new Token_lib();
+    }
+
+    protected function tearDown(): void
+    {
+        Factories::reset('config');
+        parent::tearDown();
     }
 
     public function testRenderReturnsInputStringWhenNoTokens(): void
@@ -312,5 +323,45 @@ final class Token_libTest extends CIUnitTestCase
         $this->assertNotEmpty($result);
         $this->assertStringNotContainsString('%h', $result);
         $this->assertMatchesRegularExpression('/Month: [A-Za-z]{3}/', $result);
+    }
+
+    /**
+     * @return array<string, array{string, float|int, float|null, string}>
+     */
+    public static function barcodesForTwoFormats(): array
+    {
+        return [
+            'first format, with weight' => ['0212345012347', 1.234, null, '12345'],
+            'second format, with price' => ['0312345005007', 1, 500.0, '12345'],
+            'no format'                 => ['4006381333931', 1, null, '4006381333931'],
+        ];
+    }
+
+    #[DataProvider('barcodesForTwoFormats')]
+    public function testParseBarcode_KeepsQuantityAndPriceOfMatchingFormat(string $barcode, float|int $expectedQuantity, ?float $expectedPrice, string $expectedItem): void
+    {
+        $this->injectOsposSettings(['barcode_formats' => json_encode(['^02{I:5}{W:5}', '^03{I:5}{P:5}'])]);
+        $quantity = null;
+        $price = null;
+
+        $this->tokenLib->parse_barcode($quantity, $price, $barcode);
+
+        $this->assertSame($expectedQuantity, $quantity);
+        $this->assertSame($expectedPrice, $price);
+        $this->assertSame($expectedItem, $barcode);
+    }
+
+    public function testParseBarcode_SkipsPrefixInsideLabel(): void
+    {
+        $this->injectOsposSettings(['barcode_formats' => json_encode(['^02{I:5}{W:5}', '^20{I:5}{W:5}'])]);
+        $item = '2023456002341';
+        $quantity = null;
+        $price = null;
+
+        $this->tokenLib->parse_barcode($quantity, $price, $item);
+
+        $this->assertSame('23456', $item);
+        $this->assertSame(0.234, $quantity);
+        $this->assertNull($price);
     }
 }

@@ -186,7 +186,7 @@ class Receiving_lib
         $this->session->remove('recv_stock_destination');
     }
 
-    public function add_item(string $itemId, int $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
+    public function add_item(string $itemId, float $quantity = 1, ?int $itemLocation = null, float $discount = 0, int $discountType = 0, ?float $price = null, ?string $description = null, ?string $serialNumber = null, ?float $receivingQuantity = null, ?int $receivingId = null, bool $includeDeleted = false): bool
     {
         $config = config(OSPOS::class)->settings;
         $itemInfo = $this->item->get_info_by_id_or_number($itemId, $includeDeleted);
@@ -261,7 +261,8 @@ class Receiving_lib
         ];
 
         if ($itemAlreadyInSale) {
-            $items[$updateKey]['quantity'] += $quantity;
+            // Quantities have 3 decimals, a float sum can leave a rest like 5.55e-17
+            $items[$updateKey]['quantity'] = round($items[$updateKey]['quantity'] + $quantity, 3);
             $items[$updateKey]['total'] = $this->get_item_total($items[$updateKey]['quantity'], $price, $discount, $discountType, $items[$updateKey]['receiving_quantity']);
         } else {
             $items += $item;
@@ -279,8 +280,8 @@ class Receiving_lib
             $line = &$items[$line];
             $line['description'] = $description;
             $line['serialnumber'] = $serialnumber;
-            $line['quantity'] = $quantity;
-            $line['receiving_quantity'] = $receivingQuantity;
+            $line['quantity'] = round($quantity, 3);
+            $line['receiving_quantity'] = round($receivingQuantity, 3);
             $line['discount'] = $discount;
 
             if (!is_null($discountType)) {
@@ -362,7 +363,8 @@ class Receiving_lib
 
     public function get_item_total(float $quantity, float $price, float $discount, ?int $discountType, float $receivingQuantity): string
     {
-        $extended_quantity = bcmul($quantity, $receivingQuantity);
+        // Both quantities have 3 decimals, so the product needs 6
+        $extended_quantity = bcmul(number_format($quantity, 3, '.', ''), number_format($receivingQuantity, 3, '.', ''), 6);
         $total = bcmul($extended_quantity, $price);
         $discount_amount = $discount;
 
