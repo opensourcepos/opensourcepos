@@ -108,15 +108,13 @@ class Item_taxes extends Model
 
             foreach ($items_taxes_data as $row) {
                 $row['item_id'] = $item_id;
-                $success &= $builder->insert($row);
+                $success = $builder->insert($row) && $success;
             }
         }
 
         $this->db->transComplete();
 
-        $success &= $this->db->transStatus();
-
-        return $success;
+        return $this->db->transStatus() && $success;
     }
 
     /**
