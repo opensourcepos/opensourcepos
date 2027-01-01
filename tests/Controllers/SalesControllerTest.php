@@ -2264,4 +2264,16 @@ final class SalesControllerTest extends CIUnitTestCase
             config(OSPOS::class)->update_settings();
         }
     }
+
+    public function testReloadInitializesSaleIdToNewEntryWhenMissingFromSession(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $this->loginAs($cashierId);
+        $this->session = array_diff_key($this->session, ['sale_id' => '']);
+
+        $response = $this->get('/sales');
+
+        $response->assertStatus(200);
+        $this->assertSame(NEW_ENTRY, session()->get('sale_id'));
+    }
 }

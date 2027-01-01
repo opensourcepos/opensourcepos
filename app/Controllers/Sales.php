@@ -1343,7 +1343,7 @@ class Sales extends Secure_Controller
         $data['paymentSubmissionId'] = bin2hex(random_bytes(16));
         $saleId = $this->session->get('sale_id');
 
-        if ($saleId == '') {
+        if ($saleId === null || $saleId === '') {
             $saleId = NEW_ENTRY;
             $this->session->set('sale_id', NEW_ENTRY);
         }
