@@ -340,7 +340,7 @@ final class Token_libTest extends CIUnitTestCase
     #[DataProvider('barcodesForTwoFormats')]
     public function testParseBarcode_KeepsQuantityAndPriceOfMatchingFormat(string $barcode, float|int $expectedQuantity, ?float $expectedPrice, string $expectedItem): void
     {
-        $this->injectOsposSettings(['barcode_formats' => json_encode(['02{I:5}{W:5}', '03{I:5}{P:5}'])]);
+        $this->injectOsposSettings(['barcode_formats' => json_encode(['^02{I:5}{W:5}', '^03{I:5}{P:5}'])]);
         $quantity = null;
         $price = null;
 
@@ -349,5 +349,19 @@ final class Token_libTest extends CIUnitTestCase
         $this->assertSame($expectedQuantity, $quantity);
         $this->assertSame($expectedPrice, $price);
         $this->assertSame($expectedItem, $barcode);
+    }
+
+    public function testParseBarcode_SkipsPrefixInsideLabel(): void
+    {
+        $this->injectOsposSettings(['barcode_formats' => json_encode(['^02{I:5}{W:5}', '^20{I:5}{W:5}'])]);
+        $item = '2023456002341';
+        $quantity = null;
+        $price = null;
+
+        $this->tokenLib->parse_barcode($quantity, $price, $item);
+
+        $this->assertSame('23456', $item);
+        $this->assertSame(0.234, $quantity);
+        $this->assertNull($price);
     }
 }

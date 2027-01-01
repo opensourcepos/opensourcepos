@@ -84,4 +84,28 @@ final class Receiving_libTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(1.734, $cart[1]['quantity'], 0.0001);
         $this->assertEqualsWithDelta(17.34, (float) $cart[1]['total'], 0.0001);
     }
+
+    public function testAddItem_ReturnCancelsFractionalQuantity(): void
+    {
+        $this->receivingLib->add_item('12345', 0.1, 1);
+        $this->receivingLib->add_item('12345', 0.2, 1);
+        $this->receivingLib->add_item('12345', -0.3, 1);
+
+        $cart = $this->receivingLib->get_cart();
+
+        $this->assertEquals(0, $cart[1]['quantity']);
+        $this->assertEquals(0, $cart[1]['total']);
+    }
+
+    public function testGetItemTotal_KeepsGramsWithTwoDecimals(): void
+    {
+        bcscale(2);
+
+        $this->assertSame('2.34', $this->receivingLib->get_item_total(0.234, 10, 0, PERCENT, 1));
+    }
+
+    public function testGetItemTotal_KeepsFractionalPackSize(): void
+    {
+        $this->assertSame('0.1000', $this->receivingLib->get_item_total(0.001, 800, 0, PERCENT, 0.125));
+    }
 }
