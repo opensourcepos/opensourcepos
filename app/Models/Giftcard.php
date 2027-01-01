@@ -32,7 +32,7 @@ class Giftcard extends Model
         $builder->where('giftcard_id', $giftcardId);
         $builder->where('deleted', 0);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**
@@ -69,7 +69,7 @@ class Giftcard extends Model
 
         $query = $builder->get();
 
-        if ($query->getNumRows() == 1) {
+        if ($query->getNumRows() === 1) {
             return $query->getRow();
         }
         return $this->getEmptyObject('giftcards');
@@ -360,7 +360,7 @@ class Giftcard extends Model
         $builder->where('giftcard_number', $giftcardName);
         $builder->where('deleted', 0);
 
-        return $builder->get()->getNumRows() == 1;
+        return $builder->get()->getNumRows() === 1;
     }
 
     /**

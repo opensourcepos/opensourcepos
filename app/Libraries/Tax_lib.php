@@ -1,6 +1,6 @@
 <?php
 
-namespace app\Libraries;
+namespace App\Libraries;
 
 use App\Libraries\Sale_lib;
 use App\Models\Customer;
