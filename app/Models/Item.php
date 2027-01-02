@@ -1462,7 +1462,7 @@ class Item extends Model
      */
     private static function priceToDecimal(float $price): string
     {
-        $integerDigits = strlen(number_format(abs($price), 0, '.', ''));
+        $integerDigits = strlen(number_format(floor(abs($price)), 0, '.', ''));
 
         return number_format($price, max(0, min(10, 15 - $integerDigits)), '.', '');
     }
