@@ -176,6 +176,7 @@ final class ItemTest extends CIUnitTestCase
             'average between two cents'     => [1.0, 10.00, 2.0, 10.01, '10.01'],
             'price just below half a cent'  => [0.0, 5.00, 2.0, 1.2349999, '1.23'],
             'large price at half a cent'    => [1.0, 12345678.00, 1.0, 12345678.01, '12345678.01'],
+            'large price near power of ten' => [0.0, 5.00, 1.0, 9999999999999.91, '9999999999999.91'],
         ];
     }
 
