@@ -8,6 +8,7 @@ use App\Models\Employee;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 
@@ -209,7 +210,7 @@ final class ReportsControllerTest extends CIUnitTestCase
      */
     protected function createCustomerWithCompanyName(string $companyName): int
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
 
         $db->table('people')->insert([
             'first_name'   => 'Mallory',

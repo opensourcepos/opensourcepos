@@ -3,6 +3,7 @@
 namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
+use Config\Database;
 
 /**
  * Migration to sanitize existing image filenames by replacing spaces with underscores
@@ -15,7 +16,7 @@ class FixImageFilenameSpaces extends Migration
      */
     public function up(): void
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
         $builder = $db->table('ospos_items');
         
         // Get all items with pic_filename containing spaces

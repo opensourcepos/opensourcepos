@@ -6,6 +6,8 @@ namespace Tests\Config;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\App;
+use ReflectionClass;
+use RuntimeException;
 
 final class AppTest extends CIUnitTestCase
 {
@@ -39,7 +41,7 @@ final class AppTest extends CIUnitTestCase
             public function __construct() {}
         };
 
-        $reflection = new \ReflectionClass($app);
+        $reflection = new ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
 
         $_SERVER['HTTP_HOST'] = 'example.com';
@@ -59,7 +61,7 @@ final class AppTest extends CIUnitTestCase
             public function __construct() {}
         };
 
-        $reflection = new \ReflectionClass($app);
+        $reflection = new ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
@@ -82,7 +84,7 @@ final class AppTest extends CIUnitTestCase
             public function __construct() {}
         };
 
-        $reflection = new \ReflectionClass($app);
+        $reflection = new ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
@@ -96,7 +98,7 @@ final class AppTest extends CIUnitTestCase
 
     public function testGetValidHostThrowsExceptionInProductionWhenNoWhitelist(): void
     {
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('allowedHostnames is not configured');
 
         $_SERVER['CI_ENVIRONMENT'] = 'production';
@@ -108,7 +110,7 @@ final class AppTest extends CIUnitTestCase
             public function __construct() {}
         };
 
-        $reflection = new \ReflectionClass($app);
+        $reflection = new ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
 
         $_SERVER['HTTP_HOST'] = 'malicious.com';
@@ -123,7 +125,7 @@ final class AppTest extends CIUnitTestCase
             public function __construct() {}
         };
 
-        $reflection = new \ReflectionClass($app);
+        $reflection = new ReflectionClass($app);
         $method = $reflection->getMethod('getValidHost');
 
         unset($_SERVER['HTTP_HOST']);

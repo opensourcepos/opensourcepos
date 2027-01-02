@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
-use App\Models\Employee;
+use App\Models\Sale;
 use App\Models\Stock_location;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -19,6 +19,7 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
+use Throwable;
 
 /**
  * Regression tests for the Sales per-endpoint access-control bypass.
@@ -2059,7 +2060,7 @@ final class SalesControllerTest extends CIUnitTestCase
     {
         $cashierId = $this->createCashierEmployee();
         $suspendedSaleId = $this->createSuspendedSale($cashierId);
-        $saleModel = model(\App\Models\Sale::class);
+        $saleModel = model(Sale::class);
     
         $this->assertSame(SUSPENDED, $saleModel->getSaleStatus($suspendedSaleId));
     
@@ -2180,7 +2181,7 @@ final class SalesControllerTest extends CIUnitTestCase
 
         try {
             $this->get("/sales/sendPdf/$saleId/x");
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // The unpatched controller throws a ViewException after loading the sale.
         }
 
@@ -2196,7 +2197,7 @@ final class SalesControllerTest extends CIUnitTestCase
 
         try {
             $this->post('/sales/cancel');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Only the persisted sale status matters here, not the re-rendered register.
         }
 
@@ -2214,7 +2215,7 @@ final class SalesControllerTest extends CIUnitTestCase
 
         try {
             $this->post('/sales/suspend');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Only the persisted sale status matters here, not the re-rendered register.
         }
 

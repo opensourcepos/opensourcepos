@@ -2,7 +2,6 @@
 
 namespace App\Controllers;
 
-use App\Models\Module;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\ResponseInterface;
 

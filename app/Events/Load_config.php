@@ -3,7 +3,6 @@
 namespace App\Events;
 
 use App\Libraries\MY_Migration;
-use App\Models\Appconfig;
 use CodeIgniter\Session\Session;
 use Config\OSPOS;
 use Config\Services;

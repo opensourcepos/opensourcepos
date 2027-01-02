@@ -134,7 +134,7 @@ class PluginManager
         }
 
         $plugin = $this->getPlugin($pluginId);
-        if (!$plugin instanceof \App\Libraries\Plugins\PluginInterface) {
+        if (!$plugin instanceof PluginInterface) {
             return;
         }
 

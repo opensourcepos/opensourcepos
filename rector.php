@@ -24,6 +24,7 @@ return RectorConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withPhpSets()
+    ->withImportNames(removeUnusedImports: true)
     ->withPreparedSets(deadCode: true, codingStyle: true, codeQuality: true, typeDeclarations: true, typeDeclarationDocblocks: true, privatization: true, phpunitCodeQuality: true)
     ->withComposerBased(phpunit: true)
     ->withRules([

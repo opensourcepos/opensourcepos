@@ -8,6 +8,7 @@ use App\Models\Reports\Summary_payments;
 use App\TransferObjects\Cashups\CashupAmounts;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
+use DateTime;
 
 class Cashups extends Secure_Controller
 {
@@ -246,7 +247,7 @@ class Cashups extends Secure_Controller
         return $this->buildSaveResponse($wasSaved, $cashupId, $cashUpData);
     }
 
-    private function parseCashupDate(string $rawDate): \DateTime|false
+    private function parseCashupDate(string $rawDate): DateTime|false
     {
         return date_create_from_format($this->config['dateformat'] . ' ' . $this->config['timeformat'], $rawDate);
     }
@@ -254,7 +255,7 @@ class Cashups extends Secure_Controller
     /**
      * @return array<string, mixed>
      */
-    private function buildCashupSaveData(CashupAmounts $amounts, \DateTime $openDate, \DateTime $closeDate): array
+    private function buildCashupSaveData(CashupAmounts $amounts, DateTime $openDate, DateTime $closeDate): array
     {
         $loggedInEmployee = $this->employee->get_logged_in_employee_info();
 

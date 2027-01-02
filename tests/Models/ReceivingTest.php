@@ -7,6 +7,7 @@ namespace Tests\Models;
 use App\Models\Receiving;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
 
@@ -31,7 +32,7 @@ final class ReceivingTest extends CIUnitTestCase
 
     protected function createSupplier(): int
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
 
         $db->table('people')->insert([
             'first_name'   => 'Test',

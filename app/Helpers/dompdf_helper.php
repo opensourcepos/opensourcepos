@@ -1,5 +1,7 @@
 <?php
 
+use Dompdf\Dompdf;
+
 /**
  * PDF helper
  */
@@ -8,7 +10,7 @@ function create_pdf(string $html, string $filename = ''): string
     // Security: Disable PHP execution in PDFs to prevent RCE attacks
     // Security: Disable remote file access to prevent SSRF attacks
     // Only local files referenced in HTML are allowed
-    $dompdf = new Dompdf\Dompdf([
+    $dompdf = new Dompdf([
         'isRemoteEnabled' => false,
         'isPhpEnabled' => false,
     ]);

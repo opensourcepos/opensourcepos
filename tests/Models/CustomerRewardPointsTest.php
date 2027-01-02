@@ -7,6 +7,7 @@ namespace Tests\Models;
 use App\Models\Customer;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use Tests\Support\ConcurrentDbRaceTrait;
 use Tests\Support\DatabaseBootstrapTrait;
 
@@ -36,7 +37,7 @@ final class CustomerRewardPointsTest extends CIUnitTestCase
 
     protected function createCustomerWithPoints(int $points): int
     {
-        $db = \Config\Database::connect();
+        $db = Database::connect();
 
         $db->table('people')->insert([
             'first_name'   => 'Reward',
@@ -64,7 +65,7 @@ final class CustomerRewardPointsTest extends CIUnitTestCase
 
     protected function getCustomerPoints(int $personId): int
     {
-        $row = \Config\Database::connect()->table('customers')
+        $row = Database::connect()->table('customers')
             ->where('person_id', $personId)
             ->get()
             ->getRow();

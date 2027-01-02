@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Controllers\Items;
 use App\Models\Attribute;
 use App\Models\Inventory;
 use App\Models\Item;
@@ -19,6 +20,9 @@ use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use Config\Database;
 use Config\OSPOS;
+use ReflectionClass;
+use ReflectionMethod;
+use stdClass;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
@@ -256,8 +260,8 @@ final class ItemsControllerTest extends CIUnitTestCase
      */
     public function testSaveTaxData_RejectsNegativePercent(): void
     {
-        $controller = (new \ReflectionClass(\App\Controllers\Items::class))->newInstanceWithoutConstructor();
-        $method = new \ReflectionMethod($controller, 'save_tax_data');
+        $controller = (new ReflectionClass(Items::class))->newInstanceWithoutConstructor();
+        $method = new ReflectionMethod($controller, 'save_tax_data');
 
         $row = [
             'Tax 1 Name'    => 'VAT',
@@ -548,7 +552,7 @@ final class ItemsControllerTest extends CIUnitTestCase
             ->get()
             ->getRow();
 
-        $this->assertInstanceOf(\stdClass::class, $row);
+        $this->assertInstanceOf(stdClass::class, $row);
         $this->assertIsInt((int) $row->item_id);
         $this->assertGreaterThan(0, (int) $row->item_id);
 

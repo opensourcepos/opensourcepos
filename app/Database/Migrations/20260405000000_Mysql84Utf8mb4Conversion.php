@@ -4,6 +4,7 @@ namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
 use RuntimeException;
+use Throwable;
 
 class Migration_Mysql84Utf8mb4Conversion extends Migration
 {
@@ -26,19 +27,19 @@ class Migration_Mysql84Utf8mb4Conversion extends Migration
             }
 
             $this->readdPeopleNameIndexes($droppedIndexes);
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             log_message('error', 'utf8mb4 conversion failed; recovering dropped foreign keys: '
                 . json_encode($foreignKeys));
 
             try {
                 recreateForeignKeyConstraints($foreignKeys);
-            } catch (\Throwable $restoreError) {
+            } catch (Throwable $restoreError) {
                 log_message('error', 'Foreign key recovery failed: ' . $restoreError->getMessage());
             }
 
             try {
                 $this->readdPeopleNameIndexes($droppedIndexes);
-            } catch (\Throwable $restoreError) {
+            } catch (Throwable $restoreError) {
                 log_message('error', 'Index recovery failed: ' . $restoreError->getMessage());
             }
 

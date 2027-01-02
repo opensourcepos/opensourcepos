@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models\Reports;
 
-use CodeIgniter\HTTP\Response;
 use CodeIgniter\Model;
 
 /**

@@ -9,6 +9,7 @@ use App\Models\Appconfig;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Encryption as EncryptionConfig;
 use Config\Services;
+use RuntimeException;
 
 /**
  * Tests for CI3SecretConverter.
@@ -192,7 +193,7 @@ final class CI3SecretConverterTest extends CIUnitTestCase
     public function testSaveAllThrowsWhenModelFails(): void
     {
         $conv = new CI3SecretConverter($this->fake([], false));
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Failed to save converted encryption data');
         $conv->saveAll(['x' => 'y']);
     }
