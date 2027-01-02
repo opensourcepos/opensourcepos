@@ -6,6 +6,7 @@ namespace Tests\Libraries;
 
 use App\Libraries\Barcode_lib;
 use CodeIgniter\Test\CIUnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class Barcode_libTest extends CIUnitTestCase
 {
@@ -128,5 +129,44 @@ final class Barcode_libTest extends CIUnitTestCase
         $result = $this->barcodeLib->display_barcode($item, $this->baseBarcodeConfig('name'));
 
         $this->assertStringContainsString('Widget A', $result);
+    }
+
+    #[DataProvider('barcodeValuesProvider')]
+    public function testDisplayBarcode_DrawsEverySupportedType(string $type, string $value): void
+    {
+        $item = [
+            'name'    => 'Widget A',
+            'item_id' => $value,
+        ];
+
+        $config = $this->baseBarcodeConfig('none');
+        $config['barcode_type'] = $type;
+
+        $this->assertStringContainsString('<rect ', $this->barcodeLib->display_barcode($item, $config));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function barcodeValuesProvider(): array
+    {
+        $values = [
+            'EAN2'  => '12',
+            'EAN5'  => '12345',
+            'EAN8'  => '12345670',
+            'EAN13' => '9780201379624',
+            'ITF14' => '00012345678905',
+            'UPCA'  => '036000291452',
+            'UPCE'  => '04252614',
+            'IMB'   => '01234567094987654321-01234567891',
+        ];
+
+        $cases = [];
+
+        foreach (array_keys((new Barcode_lib())->get_list_barcodes()) as $type) {
+            $cases[$type] = [$type, $values[$type] ?? '123456'];
+        }
+
+        return $cases;
     }
 }
