@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => 'Ya establecido — déjalo en blanco para mantenerlo',
     'email_smtp_port'                           => 'Puerto SMTP',
     'email_smtp_timeout'                        => 'Tiempo falla SMTP',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Usuario SMTP',
     'enable_avatar'                             => 'Habilitar Avatar',
     'enable_avatar_tooltip'                     => 'Habilitar Avatares para que se muestren en el menú desplegable Categorías y Registrarse',

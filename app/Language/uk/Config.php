@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'Порт SMTP',
     'email_smtp_timeout'                        => 'Час очікування SMTP',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Ім\'я користувача SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

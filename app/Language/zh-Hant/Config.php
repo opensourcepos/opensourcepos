@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => '',
     'email_smtp_timeout'                        => 'SMTP 逾時',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'SMTP 用戶名',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

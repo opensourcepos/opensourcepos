@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'پۆرتی SMTP',
     'email_smtp_timeout'                        => 'کاتی شکستی SMTP (چرکە)',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'ناوی بەکارهێنەری SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

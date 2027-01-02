@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'Cổng SMTP',
     'email_smtp_timeout'                        => 'Chờ tối đa SMTP',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Tài khoản SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

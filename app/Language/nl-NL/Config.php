@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'SMTP poort',
     'email_smtp_timeout'                        => 'SMTP time-out (s)',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'SMTP gebruikersnaam',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',
