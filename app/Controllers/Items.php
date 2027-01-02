@@ -391,8 +391,6 @@ class Items extends Secure_Controller
 
     public function getView(int $item_id = NEW_ENTRY): string
     {
-        $item_id ??= NEW_ENTRY;
-
         if ($item_id === NEW_ENTRY) {
             $data = [];
         }
