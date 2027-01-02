@@ -175,6 +175,7 @@ final class ItemTest extends CIUnitTestCase
             'quantity in exponent notation' => [1.0, 2.00, 0.001 * 0.001, 3.00, '2.00'],
             'average between two cents'     => [1.0, 10.00, 2.0, 10.01, '10.01'],
             'price just below half a cent'  => [0.0, 5.00, 2.0, 1.2349999, '1.23'],
+            'large price at half a cent'    => [1.0, 12345678.00, 1.0, 12345678.01, '12345678.01'],
         ];
     }
 
