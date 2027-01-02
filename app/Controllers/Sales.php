@@ -1072,7 +1072,7 @@ class Sales extends Secure_Controller
 
         if (!empty($saleData['customer_email'])) {
             $to = $saleData['customer_email'];
-            $number = array_key_exists($type . '_number', $saleData) ?  $saleData[$type . '_number'] : '';
+            $number = (array_key_exists($type . '_number', $saleData) && $saleData[$type . '_number'] !== null) ? (string) $saleData[$type . '_number'] : '';
             if ($type === SALE_DOCUMENT_RECEIPT && $number === '') {
                 $subject = lang('Sales.receipt') . ' - ' . $saleData['sale_id'];
             } else {
