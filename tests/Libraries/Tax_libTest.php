@@ -9,6 +9,7 @@ use App\Libraries\Tax_lib;
 use App\Models\Attribute;
 use App\Models\Customer;
 use App\Models\Dinner_table;
+use App\Models\Enums\Rounding_mode;
 use App\Models\Item;
 use App\Models\Item_kit_items;
 use App\Models\Item_quantity;
@@ -173,5 +174,37 @@ final class Tax_libTest extends CIUnitTestCase
             'discount'      => '0',
             'discount_type' => PERCENT,
         ];
+    }
+    
+    /**
+     * @return array<string, array{int, string, string}>
+     */
+    public static function roundingCases(): array
+    {
+        return [
+            // rounding code, tax amount, expected tax
+            'half up'                      => [Rounding_mode::HALF_UP, '12.3450', '12.35'],
+            'half down'                    => [Rounding_mode::HALF_DOWN, '12.3450', '12.34'],
+            'half even'                    => [Rounding_mode::HALF_EVEN, '12.3450', '12.34'],
+            'half odd'                     => [Rounding_mode::HALF_ODD, '12.3650', '12.37'],
+            'half odd keeps the odd digit' => [Rounding_mode::HALF_ODD, '12.3550', '12.35'],
+            'round up'                     => [Rounding_mode::ROUND_UP, '12.3401', '12.35'],
+            'round up, exact cents'        => [Rounding_mode::ROUND_UP, '12.3400', '12.34'],
+            'round down'                   => [Rounding_mode::ROUND_DOWN, '12.3499', '12.34'],
+            'half five'                    => [Rounding_mode::HALF_FIVE, '12.3400', '12.35'],
+            'no rounding chosen'           => [0, '12.3456', '12.3456'],
+        ];
+    }
+
+    #[DataProvider('roundingCases')]
+    public function testRoundTaxes_RoundsToTheCurrencyDecimals(int $roundingCode, string $amount, string $expected): void
+    {
+        $taxes = ['X' => ['print_sequence' => 1, 'sale_tax_amount' => $amount, 'rounding_code' => (string) $roundingCode]];
+
+        $taxLib = $this->createTaxLib(2, 4, false, '19.0000');
+        
+        $taxLib->round_taxes($taxes);
+
+        $this->assertEquals($expected, $taxes['X']['sale_tax_amount']);
     }
 }

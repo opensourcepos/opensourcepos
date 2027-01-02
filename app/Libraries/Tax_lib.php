@@ -273,29 +273,12 @@ class Tax_lib
         }
 
         foreach ($taxes as $rowNumber => $salesTax) {
-            $taxAmount = $salesTax['sale_tax_amount'];
-            $roundingCode = $salesTax['rounding_code'];
-            $rounded_tax_amount = $taxAmount;
+            $roundingCode = (int) $salesTax['rounding_code'];
 
-            if ($roundingCode == Rounding_mode::HALF_UP) {
-                $rounded_tax_amount = round($taxAmount, $decimals, PHP_ROUND_HALF_UP);
-            } elseif ($roundingCode == Rounding_mode::HALF_DOWN) {
-                $rounded_tax_amount = round($taxAmount, $decimals, PHP_ROUND_HALF_DOWN);
-            } elseif ($roundingCode == Rounding_mode::HALF_EVEN) {
-                $rounded_tax_amount = round($taxAmount, $decimals, PHP_ROUND_HALF_EVEN);
-            } elseif ($roundingCode == Rounding_mode::HALF_ODD) {
-                $rounded_tax_amount = round($taxAmount, $decimals, PHP_ROUND_HALF_UP);
-            } elseif ($roundingCode == Rounding_mode::ROUND_UP) {
-                $fig = (int)str_pad('1', $decimals, '0');
-                $rounded_tax_amount = ceil($taxAmount * $fig) / $fig;
-            } elseif ($roundingCode == Rounding_mode::ROUND_DOWN) {
-                $fig = (int)str_pad('1', $decimals, '0');
-                $rounded_tax_amount = floor($taxAmount * $fig) / $fig;
-            } elseif ($roundingCode == Rounding_mode::HALF_FIVE) {
-                $rounded_tax_amount = round($taxAmount / 5) * 5;
+            // 0 is the default of the column, no rounding was chosen then
+            if ($roundingCode !== 0) {
+                $taxes[$rowNumber]['sale_tax_amount'] = Rounding_mode::round_number($roundingCode, (float) $salesTax['sale_tax_amount'], $decimals);
             }
-
-            $taxes[$rowNumber]['sale_tax_amount'] = $rounded_tax_amount;
         }
     }
 
