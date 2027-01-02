@@ -1444,8 +1444,8 @@ class Item extends Model
     {
         $stock = number_format($stockQuantity, 6, '.', '');
         $received = number_format($receivedQuantity, 6, '.', '');
-        $stockPrice = number_format($stockPrice, 10, '.', '');
-        $receivedPrice = number_format($receivedPrice, 10, '.', '');
+        $stockPrice = self::priceToDecimal($stockPrice);
+        $receivedPrice = self::priceToDecimal($receivedPrice);
         $totalQuantity = bcadd($stock, $received, 6);
 
         if (bccomp($totalQuantity, '0', 6) === 0) {
@@ -1455,6 +1455,16 @@ class Item extends Model
         $totalCost = bcadd(bcmul($stock, $stockPrice, 16), bcmul($received, $receivedPrice, 16), 16);
 
         return bcdiv($totalCost, $totalQuantity, 6);
+    }
+
+    /**
+     * A float is exact to 15 digits only, with more decimals 12345678.01 becomes 12345678.0099999998.
+     */
+    private static function priceToDecimal(float $price): string
+    {
+        $integerDigits = strlen(number_format(abs($price), 0, '.', ''));
+
+        return number_format($price, max(0, min(10, 15 - $integerDigits)), '.', '');
     }
 
     public function update_item_number(int $itemId, string $itemNumber): void
