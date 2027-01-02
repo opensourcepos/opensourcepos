@@ -7,6 +7,7 @@ namespace Tests\Controllers;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 
@@ -280,5 +281,46 @@ final class TaxesControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
         $result = json_decode($response->getJSON(), true);
         $this->assertFalse($result['success']);
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function roundingCodeCases(): array
+    {
+        return [
+            'no rounding'      => ['0', true],
+            'half up'          => ['1', true],
+            'half five'        => ['7', true],
+            'unknown code'     => ['99', false],
+            'one past the end' => ['8', false],
+            'negative code'    => ['-1', false],
+        ];
+    }
+
+    #[DataProvider('roundingCodeCases')]
+    public function testPostSave_AcceptsOnlyKnownRoundingCodes(string $roundingCode, bool $expected): void
+    {
+        $this->loginAsTaxesEmployee($this->createTaxesEmployee());
+        $name = uniqid('T');
+        $this->db->table('tax_codes')->insert(['tax_code' => $name, 'tax_code_name' => $name]);
+        $taxCodeId = $this->db->insertID();
+        $this->db->table('tax_categories')->insert(['tax_category' => $name, 'tax_group_sequence' => 1]);
+        $taxCategoryId = $this->db->insertID();
+        $this->db->table('tax_jurisdictions')->insert(['jurisdiction_name' => $name, 'tax_group' => $name, 'tax_type' => 1]);
+        $jurisdictionId = $this->db->insertID();
+
+        $response = $this->post('/taxes/save', [
+            'rate_tax_code_id'     => (string) $taxCodeId,
+            'rate_tax_category_id' => (string) $taxCategoryId,
+            'rate_jurisdiction_id' => (string) $jurisdictionId,
+            'tax_rate'             => '5',
+            'tax_rounding_code'    => $roundingCode,
+        ]);
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertSame($expected, $result['success']);
+        $this->assertSame($expected ? 1 : 0, $this->db->table('tax_rates')->where('rate_tax_code_id', $taxCodeId)->countAllResults());
     }
 }
