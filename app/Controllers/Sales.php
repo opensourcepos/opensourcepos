@@ -20,6 +20,7 @@ use App\Models\Stock_location;
 use App\Models\Tokens\Token_customer;
 use App\Models\Tokens\Token_invoice_count;
 use App\Models\Tokens\Token_invoice_sequence;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
 use Config\Services;
@@ -50,7 +51,7 @@ class Sales extends Secure_Controller
 
         $this->session = session();
         $this->barcode_lib = new Barcode_lib();
-        $this->email_lib = new Email_lib();
+        $this->email_lib = Factories::libraries(Email_lib::class);
         $this->sale_lib = new Sale_lib();
         $this->tax_lib = new Tax_lib();
         $this->token_lib = new Token_lib();

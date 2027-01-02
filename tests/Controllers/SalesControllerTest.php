@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Libraries\Email_lib;
 use App\Models\Employee;
 use App\Models\Stock_location;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -54,6 +56,13 @@ final class SalesControllerTest extends CIUnitTestCase
         parent::setUp();
 
         config(OSPOS::class)->update_settings();
+    }
+
+    protected function tearDown(): void
+    {
+        Factories::reset('libraries');
+
+        parent::tearDown();
     }
 
     /**
@@ -2188,8 +2197,23 @@ final class SalesControllerTest extends CIUnitTestCase
     public function testGetSendPdfReceiptSubjectIncludesSaleId(): void
     {
         $employeeId = $this->createReportsSalesEmployee();
-        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $saleId     = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
         $this->loginAs($employeeId);
+
+        $emailLib = $this->createMock(Email_lib::class);
+        $emailLib->method('getLogoMimeType')->willReturn('');
+        $emailLib->method('buildLogoImgTag')->willReturn('');
+        $emailLib->expects($this->once())
+            ->method('sendEmail')
+            ->with(
+                $this->anything(),
+                $this->callback(static fn (string $subject) => str_contains($subject, 'POS ' . $saleId)),
+                $this->anything(),
+                $this->anything(),
+            )
+            ->willReturn(true);
+
+        Factories::injectMock('libraries', Email_lib::class, $emailLib);
 
         $response = $this->get('/sales/sendpdf/' . $saleId . '/receipt');
 
@@ -2201,8 +2225,23 @@ final class SalesControllerTest extends CIUnitTestCase
     public function testGetSendPdfInvoiceSubjectFormatsWithInvoiceNumber(): void
     {
         $employeeId = $this->createReportsSalesEmployee();
-        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $saleId     = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
         $this->loginAs($employeeId);
+
+        $emailLib = $this->createMock(Email_lib::class);
+        $emailLib->method('getLogoMimeType')->willReturn('');
+        $emailLib->method('buildLogoImgTag')->willReturn('');
+        $emailLib->expects($this->once())
+            ->method('sendEmail')
+            ->with(
+                $this->anything(),
+                $this->callback(static fn (string $subject) => str_contains($subject, lang('Sales.invoice'))),
+                $this->anything(),
+                $this->anything(),
+            )
+            ->willReturn(true);
+
+        Factories::injectMock('libraries', Email_lib::class, $emailLib);
 
         $response = $this->get('/sales/sendpdf/' . $saleId . '/invoice');
 
