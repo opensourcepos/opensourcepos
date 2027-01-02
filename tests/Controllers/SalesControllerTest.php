@@ -2207,7 +2207,7 @@ final class SalesControllerTest extends CIUnitTestCase
             ->method('sendEmail')
             ->with(
                 $this->anything(),
-                $this->callback(static fn (string $subject) => str_contains($subject, 'POS ' . $saleId)),
+                $this->callback(static fn (string $subject): bool => str_contains($subject, 'POS ' . $saleId)),
                 $this->anything(),
                 $this->anything(),
             )
@@ -2235,7 +2235,7 @@ final class SalesControllerTest extends CIUnitTestCase
             ->method('sendEmail')
             ->with(
                 $this->anything(),
-                $this->callback(static fn (string $subject) => str_contains($subject, lang('Sales.invoice'))),
+                $this->callback(static fn (string $subject): bool => str_contains($subject, lang('Sales.invoice'))),
                 $this->anything(),
                 $this->anything(),
             )
