@@ -35,8 +35,14 @@ class Email_lib
             }
         }
 
-        $smtpPort   = (int) (!empty($this->config['smtp_port']) ? $this->config['smtp_port'] : 465);
-        $smtpCrypto = !empty($this->config['smtp_crypto']) ? $this->config['smtp_crypto'] : ($smtpPort === 587 ? 'tls' : '');
+        $smtpPort      = (int) (!empty($this->config['smtp_port']) ? $this->config['smtp_port'] : 465);
+        $cryptoSetting = $this->config['smtp_crypto'] ?? 'auto';
+
+        if ($cryptoSetting === 'auto') {
+            $smtpCrypto = ($smtpPort === 587) ? 'tls' : (($smtpPort === 465) ? 'ssl' : '');
+        } else {
+            $smtpCrypto = ($cryptoSetting === 'none') ? '' : $cryptoSetting;
+        }
 
         $emailConfig = [
             'mailType'    => 'html',

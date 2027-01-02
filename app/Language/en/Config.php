@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => 'Already set — leave blank to keep',
     'email_smtp_port'                           => 'SMTP Port',
     'email_smtp_timeout'                        => 'SMTP Timeout (s)',
+    'email_smtp_unencrypted_warning'            => 'Warning: The connection is not encrypted. Avoid sending credentials over an unencrypted connection.',
     'email_smtp_user'                           => 'SMTP Username',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

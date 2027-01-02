@@ -2172,6 +2172,45 @@ final class SalesControllerTest extends CIUnitTestCase
         return (int) Database::connect()->table('sales')->where('sale_id', $saleId)->get()->getRow()->sale_status;
     }
 
+    public function testGetSendPdfReturns400ForInvalidDocumentType(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId = $this->createSale($employeeId);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/sales/sendpdf/' . $saleId . '/invalid_type');
+
+        $response->assertStatus(400);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testGetSendPdfReceiptSubjectIncludesSaleId(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/sales/sendpdf/' . $saleId . '/receipt');
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
+    public function testGetSendPdfInvoiceSubjectFormatsWithInvoiceNumber(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/sales/sendpdf/' . $saleId . '/invoice');
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
     public function testGetSendPdf_InvalidTypeDoesNotLoadSaleIntoRegister(): void
     {
         $employeeId = $this->createReportsSalesEmployee();

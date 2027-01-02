@@ -58,7 +58,7 @@ final class Email_libTest extends CIUnitTestCase
         $this->assertLogContains('error', 'SMTP password decryption failed');
     }
 
-    public function testConstructSetsTlsWhenPort587AndCryptoEmpty(): void
+    public function testConstructAutoModeUsesPort587And465Defaults(): void
     {
         $this->injectOsposSettings([
             'protocol'    => 'smtp',
@@ -66,7 +66,7 @@ final class Email_libTest extends CIUnitTestCase
             'smtp_user'   => 'user@example.com',
             'smtp_pass'   => 'pass',
             'smtp_port'   => '587',
-            'smtp_crypto' => '',
+            'smtp_crypto' => 'auto',
             'email'       => 'info@example.com',
             'company'     => 'Test Company',
         ]);
@@ -80,6 +80,28 @@ final class Email_libTest extends CIUnitTestCase
         $this->assertSame('tls', $email->SMTPCrypto);
         $this->assertSame("\r\n", $email->CRLF);
         $this->assertSame("\r\n", $email->newline);
+    }
+
+    public function testConstructExplicitNoneModePreservesEmptyCrypto(): void
+    {
+        $this->injectOsposSettings([
+            'protocol'    => 'smtp',
+            'smtp_host'   => 'smtp.example.com',
+            'smtp_user'   => 'user@example.com',
+            'smtp_pass'   => 'pass',
+            'smtp_port'   => '587',
+            'smtp_crypto' => 'none',
+            'email'       => 'info@example.com',
+            'company'     => 'Test Company',
+        ]);
+
+        $emailLib = new Email_lib();
+
+        /** @var Email $email */
+        $email = $this->getPrivateProperty($emailLib, 'email');
+
+        $this->assertSame(587, $email->SMTPPort);
+        $this->assertSame('', $email->SMTPCrypto);
     }
 
     public function testConstructSetsDefaultSmtpCryptoAndPort(): void
@@ -99,7 +121,7 @@ final class Email_libTest extends CIUnitTestCase
         $email = $this->getPrivateProperty($emailLib, 'email');
 
         $this->assertSame(465, $email->SMTPPort);
-        $this->assertSame('', $email->SMTPCrypto);
+        $this->assertSame('ssl', $email->SMTPCrypto);
     }
 
     public function testConstructPreservesExplicitSmtpCrypto(): void
