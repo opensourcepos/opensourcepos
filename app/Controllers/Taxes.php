@@ -338,6 +338,13 @@ class Taxes extends Secure_Controller
             return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_rate_non_negative')]);
         }
 
+        // 0 is the default of the column, no rounding was chosen then
+        $roundingCode = (int) $this->request->getPost('tax_rounding_code', FILTER_SANITIZE_NUMBER_INT);
+
+        if ($roundingCode !== 0 && !isset(Rounding_mode::get_rounding_options()[$roundingCode])) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Taxes.tax_rate_error_adding_updating')]);
+        }
+
         if ($tax_rate == 0) {
             $tax_category_info = $this->tax_category->get_info($tax_category_id);
         }
@@ -347,7 +354,7 @@ class Taxes extends Secure_Controller
             'rate_tax_category_id' => $tax_category_id,
             'rate_jurisdiction_id' => $this->request->getPost('rate_jurisdiction_id', FILTER_SANITIZE_NUMBER_INT),
             'tax_rate'             => $tax_rate,
-            'tax_rounding_code'    => $this->request->getPost('tax_rounding_code', FILTER_SANITIZE_NUMBER_INT),
+            'tax_rounding_code'    => $roundingCode,
         ];
 
         if ($this->tax->save_value($tax_rate_data, $tax_rate_id)) {
