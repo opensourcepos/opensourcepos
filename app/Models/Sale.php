@@ -50,7 +50,7 @@ class Sale extends Model
         $cashAdjustment = 'IFNULL(MAX(payments.sale_cash_adjustment), 0)';
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
             . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
-            . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
+            . "ELSE sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.discount, {$decimals}) END";
 
         $saleTotal = $config['tax_included']
             ? "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}"
@@ -146,7 +146,7 @@ class Sale extends Model
 
         $sale_price = 'CASE WHEN `sales_items`.`discount_type` = ' . PERCENT
             . " THEN `sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` - ROUND(`sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` * `sales_items`.`discount` / 100, {$decimals}) "
-            . 'ELSE `sales_items`.`quantity_purchased` * (`sales_items`.`item_unit_price` - `sales_items`.`discount`) END';
+            . "ELSE `sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` - ROUND(`sales_items`.`quantity_purchased` * `sales_items`.`discount`, {$decimals}) END";
 
         $sale_cost = 'SUM(`sales_items`.`item_cost_price` * `sales_items`.`quantity_purchased`)';
 
@@ -1129,7 +1129,7 @@ class Sale extends Model
 
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
             . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, {$decimals}) "
-            . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
+            . "ELSE sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.discount, {$decimals}) END";
 
         $sale_cost = 'SUM(sales_items.item_cost_price * sales_items.quantity_purchased)';
 
@@ -1138,13 +1138,16 @@ class Sale extends Model
         $internal_tax = 'IFNULL(SUM(sales_items_taxes.internal_tax), 0)';
         // The payments row repeats on every line of the sale, so only the first line carries the adjustment
         $cashAdjustment = 'IFNULL(SUM(CASE WHEN sales_items.line = payments.first_line THEN payments.sale_cash_adjustment ELSE 0 END), 0)';
+        // The cart rounds the sum of the lines, so the first line also carries what the rounded lines are off by
+        $lineRounding = 'IFNULL(SUM(CASE WHEN sales_items.line = sale_rounding.first_line THEN sale_rounding.difference ELSE 0 END), 0)';
+        $linePrice = "ROUND(SUM({$sale_price}), {$decimals}) + {$lineRounding}";
 
         if ($config['tax_included']) {
-            $saleTotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$cashAdjustment}";
+            $saleTotal = "{$linePrice} + {$cashAdjustment}";
             $saleSubtotal = "{$saleTotal} - {$internal_tax}";
         } else {
-            $saleSubtotal = "ROUND(SUM({$sale_price}), {$decimals}) - {$internal_tax} + {$cashAdjustment}";
-            $saleTotal = "ROUND(SUM({$sale_price}), {$decimals}) + {$sales_tax} + {$cashAdjustment}";
+            $saleSubtotal = "{$linePrice} - {$internal_tax} + {$cashAdjustment}";
+            $saleTotal = "{$linePrice} + {$sales_tax} + {$cashAdjustment}";
         }
 
         // Create a temporary table to contain all the sum of taxes per sale item
@@ -1245,6 +1248,17 @@ class Sale extends Model
                     ON sales_items.item_id = items.item_id
                 LEFT OUTER JOIN ' . $this->db->prefixTable('sales_payments_temp') . ' AS payments
                     ON sales_items.sale_id = payments.sale_id
+                LEFT OUTER JOIN (
+                    SELECT sales_items.sale_id AS sale_id,
+                        MIN(sales_items.line) AS first_line,
+                        ' . "ROUND(SUM({$sale_price}), {$decimals}) - SUM(ROUND({$sale_price}, {$decimals})) AS difference" . '
+                    FROM ' . $this->db->prefixTable('sales_items') . ' AS sales_items
+                    INNER JOIN ' . $this->db->prefixTable('sales') . ' AS sales
+                        ON sales_items.sale_id = sales.sale_id
+                    WHERE ' . $where . '
+                    GROUP BY sales_items.sale_id
+                ) AS sale_rounding
+                    ON sales_items.sale_id = sale_rounding.sale_id
                 LEFT OUTER JOIN ' . $this->db->prefixTable('suppliers') . ' AS supplier
                     ON items.supplier_id = supplier.person_id
                 LEFT OUTER JOIN ' . $this->db->prefixTable('people') . ' AS customer_p

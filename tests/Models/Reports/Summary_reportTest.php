@@ -150,6 +150,25 @@ final class Summary_reportTest extends CIUnitTestCase
         $this->assertSummary('9.82', '0.00', '9.82', $this->getSummary(['location_id' => $secondLocation]));
     }
 
+    public function testGetSummaryData_RoundsTheFixedDiscountOfALine(): void
+    {
+        // 1.5 x 10.00 = 15.00, less 1.5 x 0.25 = 0.375, which the cart rounds to 0.38
+        $this->createSaleWithLines([
+            1 => ['item_id' => $this->createTestItem(), 'quantity_purchased' => '1.5', 'item_unit_price' => '10.00', 'discount' => '0.25'],
+        ], [lang('Sales.cash') => '14.62']);
+
+        $this->assertSummary('14.62', '0.00', '14.62', $this->getSummary());
+    }
+
+    public function testGetSummaryData_RoundsTheFixedDiscountOfAReturnedLine(): void
+    {
+        $this->createSaleWithLines([
+            1 => ['item_id' => $this->createTestItem(), 'quantity_purchased' => '-1.5', 'item_unit_price' => '10.00', 'discount' => '0.25'],
+        ], [lang('Sales.cash') => '-14.62'], ['sale_type' => SALE_TYPE_RETURN]);
+
+        $this->assertSummary('-14.62', '0.00', '-14.62', $this->getSummary(['sale_type' => 'returns']));
+    }
+
     /**
      * 12.32 paid with 12.30 cash, and 9.99 paid with 10.00 cash.
      */
