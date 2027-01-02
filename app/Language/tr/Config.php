@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'SMTP Bağlantı Noktası',
     'email_smtp_timeout'                        => 'SMTP Zaman Aşım(lar)ı',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'SMTP Kullanıcı Adı',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Controllers;
 
+use App\Libraries\Email_lib;
 use App\Models\Employee;
 use App\Models\Stock_location;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -54,6 +56,13 @@ final class SalesControllerTest extends CIUnitTestCase
         parent::setUp();
 
         config(OSPOS::class)->update_settings();
+    }
+
+    protected function tearDown(): void
+    {
+        Factories::reset('libraries');
+
+        parent::tearDown();
     }
 
     /**
@@ -2172,6 +2181,75 @@ final class SalesControllerTest extends CIUnitTestCase
         return (int) Database::connect()->table('sales')->where('sale_id', $saleId)->get()->getRow()->sale_status;
     }
 
+    public function testGetSendPdfReturns400ForInvalidDocumentType(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId = $this->createSale($employeeId);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/sales/sendpdf/' . $saleId . '/invalid_type');
+
+        $response->assertStatus(400);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertFalse($result['success']);
+    }
+
+    public function testGetSendPdfReceiptSubjectIncludesSaleId(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId     = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $this->loginAs($employeeId);
+
+        $emailLib = $this->createMock(Email_lib::class);
+        $emailLib->method('getLogoMimeType')->willReturn('');
+        $emailLib->method('buildLogoImgTag')->willReturn('');
+        $emailLib->expects($this->once())
+            ->method('sendEmail')
+            ->with(
+                $this->anything(),
+                $this->callback(static fn (string $subject): bool => str_contains($subject, 'POS ' . $saleId)),
+                $this->anything(),
+                $this->anything(),
+            )
+            ->willReturn(true);
+
+        Factories::injectMock('libraries', Email_lib::class, $emailLib);
+
+        $response = $this->get('/sales/sendpdf/' . $saleId . '/receipt');
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
+    public function testGetSendPdfInvoiceSubjectFormatsWithInvoiceNumber(): void
+    {
+        $employeeId = $this->createReportsSalesEmployee();
+        $saleId     = $this->createCompletedServiceSaleWithEmailCustomer($employeeId);
+        $this->loginAs($employeeId);
+
+        $emailLib = $this->createMock(Email_lib::class);
+        $emailLib->method('getLogoMimeType')->willReturn('');
+        $emailLib->method('buildLogoImgTag')->willReturn('');
+        $emailLib->expects($this->once())
+            ->method('sendEmail')
+            ->with(
+                $this->anything(),
+                $this->callback(static fn (string $subject): bool => str_contains($subject, lang('Sales.invoice'))),
+                $this->anything(),
+                $this->anything(),
+            )
+            ->willReturn(true);
+
+        Factories::injectMock('libraries', Email_lib::class, $emailLib);
+
+        $response = $this->get('/sales/sendpdf/' . $saleId . '/invoice');
+
+        $response->assertStatus(200);
+        $result = json_decode($response->getJSON(), true);
+        $this->assertTrue($result['success']);
+    }
+
     public function testGetSendPdf_InvalidTypeDoesNotLoadSaleIntoRegister(): void
     {
         $employeeId = $this->createReportsSalesEmployee();
@@ -2263,5 +2341,17 @@ final class SalesControllerTest extends CIUnitTestCase
             $db->table('dinner_tables')->where('dinner_table_id', $tableId)->update(['deleted' => 1]);
             config(OSPOS::class)->update_settings();
         }
+    }
+
+    public function testReloadInitializesSaleIdToNewEntryWhenMissingFromSession(): void
+    {
+        $cashierId = $this->createCashierEmployee();
+        $this->loginAs($cashierId);
+        $this->session = array_diff_key($this->session, ['sale_id' => '']);
+
+        $response = $this->get('/sales');
+
+        $response->assertStatus(200);
+        $this->assertSame(NEW_ENTRY, session()->get('sale_id'));
     }
 }

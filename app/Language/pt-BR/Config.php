@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'Porta SMTP',
     'email_smtp_timeout'                        => 'SMTP Tempo esgotado',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Nome de usuário SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

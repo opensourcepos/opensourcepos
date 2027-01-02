@@ -71,13 +71,17 @@
                     <?= form_dropdown(
                         'smtp_crypto',
                         [
-                            ''    => 'None',
-                            'tls' => 'TLS',
-                            'ssl' => 'SSL'
+                            'none' => 'None',
+                            'tls'  => 'TLS (STARTTLS)',
+                            'ssl'  => 'SSL / implicit TLS',
+                            'auto' => 'Auto (Port-based)'
                         ],
-                        $config['smtp_crypto'],
+                        !empty($config['smtp_crypto']) ? $config['smtp_crypto'] : 'none',
                         'class="form-control input-sm" id="smtp_crypto"'
                     ) ?>
+                    <div id="unencrypted_warning" class="alert alert-warning" style="display: none; margin-top: 10px; padding: 5px 10px; font-size: 12px;">
+                        <?= lang('Config.email_smtp_unencrypted_warning') ?>
+                    </div>
                 </div>
             </div>
 
@@ -142,6 +146,44 @@
 <script type="text/javascript">
     // Validation and submit handling
     $(document).ready(function() {
+        let prev_suggested_port = '';
+
+        const get_suggested_port = function(crypto) {
+            if (crypto === 'tls') return '587';
+            if (crypto === 'ssl') return '465';
+            if (crypto === 'none' || crypto === '') return '25';
+            if (crypto === 'auto') return '587';
+            return '';
+        };
+
+        const update_port_and_warning = function() {
+            const crypto = $('#smtp_crypto').val();
+            const currentPort = $('#smtp_port').val().trim();
+            const suggestedPort = get_suggested_port(crypto);
+
+            if (currentPort === '' || currentPort === prev_suggested_port) {
+                $('#smtp_port').val(suggestedPort);
+            }
+            prev_suggested_port = suggestedPort;
+
+            check_unencrypted_warning();
+        };
+
+        const check_unencrypted_warning = function() {
+            const crypto = $('#smtp_crypto').val();
+            const currentPort = $('#smtp_port').val().trim();
+
+            if ((crypto === 'none' || crypto === '') && currentPort !== '465') {
+                $('#unencrypted_warning').show();
+            } else {
+                $('#unencrypted_warning').hide();
+            }
+        };
+
+        prev_suggested_port = get_suggested_port($('#smtp_crypto').val());
+        $('#smtp_crypto').change(update_port_and_warning);
+        $('#smtp_port').on('input change', check_unencrypted_warning);
+
         const check_protocol = function() {
             if ($('#protocol').val() == 'sendmail') {
                 $('#mailpath').prop('disabled', false);

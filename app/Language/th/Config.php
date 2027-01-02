@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => 'ตั้งค่าไว้เรียบร้อยแล้ว — ปล่อยว่างไว้หากต้องการใช้ค่าเดิม',
     'email_smtp_port'                           => 'เอสเอ็มทีพีพอร์ต',
     'email_smtp_timeout'                        => 'ระยะเวลารอคอยของเอสเอ็มทีพี',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'ชื่อผู้ใช้งานของเอสเอ็มทีพี',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'رقم منفذ SMTP',
     'email_smtp_timeout'                        => 'وقت فشل المحاولة (ثوانى) لـ SMTP',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'اسم مستخدم SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

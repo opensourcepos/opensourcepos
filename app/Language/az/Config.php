@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => '',
     'email_smtp_timeout'                        => 'SMTP Vaxt Aşımı (s)',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'SMTP İstifadəçi Adı',
     'enable_avatar'                             => 'Avatarı Aktivləşdir',
     'enable_avatar_tooltip'                     => 'Mal və istifadəçilər üçün avatar şəklinin göstərilməsini aktivləşdirin.',

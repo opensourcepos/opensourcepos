@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'Port SMTP',
     'email_smtp_timeout'                        => 'Masa Aktif SMTP',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Nama Pengguna SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

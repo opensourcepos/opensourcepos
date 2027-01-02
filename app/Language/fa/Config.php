@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'SMTP پورت',
     'email_smtp_timeout'                        => '',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'SMTP نام کاربری',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

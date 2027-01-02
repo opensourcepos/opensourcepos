@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => 'Port SMTP',
     'email_smtp_timeout'                        => 'Délai SMTP (s)',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Nom d\'utilisateur SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

@@ -20,6 +20,7 @@ use App\Models\Stock_location;
 use App\Models\Tokens\Token_customer;
 use App\Models\Tokens\Token_invoice_count;
 use App\Models\Tokens\Token_invoice_sequence;
+use CodeIgniter\Config\Factories;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\OSPOS;
 use Config\Services;
@@ -50,7 +51,7 @@ class Sales extends Secure_Controller
 
         $this->session = session();
         $this->barcode_lib = new Barcode_lib();
-        $this->email_lib = new Email_lib();
+        $this->email_lib = Factories::libraries(Email_lib::class);
         $this->sale_lib = new Sale_lib();
         $this->tax_lib = new Tax_lib();
         $this->token_lib = new Token_lib();
@@ -1072,8 +1073,12 @@ class Sales extends Secure_Controller
 
         if (!empty($saleData['customer_email'])) {
             $to = $saleData['customer_email'];
-            $number = array_key_exists($type . '_number', $saleData) ?  $saleData[$type . '_number'] : '';
-            $subject = lang('Sales.' . $type) . ' ' . $number;
+            $number = (array_key_exists($type . '_number', $saleData) && $saleData[$type . '_number'] !== null) ? (string) $saleData[$type . '_number'] : '';
+            if ($type === SALE_DOCUMENT_RECEIPT && $number === '') {
+                $subject = lang('Sales.receipt') . ' - ' . $saleData['sale_id'];
+            } else {
+                $subject = lang('Sales.' . $type) . ' ' . $number;
+            }
 
             $text = $this->config['invoice_email_message'];
             $tokens = [
@@ -1082,6 +1087,7 @@ class Sales extends Secure_Controller
                 new Token_customer($saleData),
             ];
             $text = $this->token_lib->render($text, $tokens);
+            $saleData['barcode'] ??= $this->barcode_lib->generate_receipt_barcode($saleData['sale_id']);
             $saleData['mimetype'] = $this->email_lib->getLogoMimeType();
 
             // Build img_tag for email views that need it (receipt_email.php)
@@ -1127,7 +1133,7 @@ class Sales extends Secure_Controller
             $saleData['img_tag'] = $this->email_lib->buildLogoImgTag();
 
             $to = $saleData['customer_email'];
-            $subject = lang('Sales.receipt');
+            $subject = lang('Sales.receipt') . ' - ' . $saleData['sale_id'];
 
             $view = Services::renderer();
             $text = $view->setData($saleData)->render('sales/receipt_email');
@@ -1339,7 +1345,7 @@ class Sales extends Secure_Controller
         $data['paymentSubmissionId'] = bin2hex(random_bytes(16));
         $saleId = $this->session->get('sale_id');
 
-        if ($saleId == '') {
+        if ($saleId === null || $saleId === '') {
             $saleId = NEW_ENTRY;
             $this->session->set('sale_id', NEW_ENTRY);
         }

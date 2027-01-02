@@ -7,7 +7,6 @@ use CodeIgniter\Encryption\Exceptions\EncryptionException;
 use Config\OSPOS;
 use Config\Services;
 
-
 /**
  * Email library
  *
@@ -20,7 +19,7 @@ class Email_lib
 
     public function __construct()
     {
-        $this->email = new Email();
+        $this->email  = new Email();
         $this->config = config(OSPOS::class)->settings;
 
         $encrypter = Services::encrypter();
@@ -34,7 +33,15 @@ class Email_lib
                 log_message('error', 'SMTP password decryption failed: ' . $e->getMessage());
                 $smtpPass = '';
             }
+        }
 
+        $smtpPort      = (int) (!empty($this->config['smtp_port']) ? $this->config['smtp_port'] : 465);
+        $cryptoSetting = $this->config['smtp_crypto'] ?? 'auto';
+
+        if ($cryptoSetting === 'auto') {
+            $smtpCrypto = ($smtpPort === 587) ? 'tls' : (($smtpPort === 465) ? 'ssl' : '');
+        } else {
+            $smtpCrypto = ($cryptoSetting === 'none') ? '' : $cryptoSetting;
         }
 
         $emailConfig = [
@@ -46,9 +53,11 @@ class Email_lib
             'SMTPHost'    => $this->config['smtp_host'] ?? '',
             'SMTPUser'    => $this->config['smtp_user'] ?? '',
             'SMTPPass'    => $smtpPass,
-            'SMTPPort'    => (int)(!empty($this->config['smtp_port']) ? $this->config['smtp_port'] : 465),
-            'SMTPTimeout' => (int)(!empty($this->config['smtp_timeout']) ? $this->config['smtp_timeout'] : 5),
-            'SMTPCrypto'  => $this->config['smtp_crypto'] ?? 'ssl',
+            'SMTPPort'    => $smtpPort,
+            'SMTPTimeout' => (int) (!empty($this->config['smtp_timeout']) ? $this->config['smtp_timeout'] : 5),
+            'SMTPCrypto'  => $smtpCrypto,
+            'CRLF'        => "\r\n",
+            'newline'     => "\r\n",
         ];
         $this->email->initialize($emailConfig);
     }
@@ -91,6 +100,7 @@ class Email_lib
 
         if (!empty($this->config['company_logo']) && file_exists($logoPath)) {
             $mimeType = mime_content_type($logoPath);
+
             return $mimeType !== false ? $mimeType : '';
         }
 

@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => 'Deja setată — lăsați gol pentru a păstra',
     'email_smtp_port'                           => 'Port SMTP',
     'email_smtp_timeout'                        => 'Timeout SMTP (s)',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Utilizator SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

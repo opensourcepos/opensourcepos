@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => 'Ya está configurado — déjalo en blanco para mantenerlo',
     'email_smtp_port'                           => 'Puerto del Servidor SMTP',
     'email_smtp_timeout'                        => 'Expiró Tiempo de Espera del Servidor SMTP',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'Nombre de Usuario del Servidor SMTP',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',

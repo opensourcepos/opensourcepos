@@ -125,6 +125,7 @@ return [
     'email_smtp_pass_set'                       => '',
     'email_smtp_port'                           => '',
     'email_smtp_timeout'                        => 'SMTP pauza',
+    'email_smtp_unencrypted_warning'            => '',
     'email_smtp_user'                           => 'SMTP Korisničko ime',
     'enable_avatar'                             => '',
     'enable_avatar_tooltip'                     => '',
