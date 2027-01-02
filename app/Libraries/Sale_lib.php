@@ -22,6 +22,11 @@ use Config\OSPOS;
  */
 class Sale_lib
 {
+    /**
+     * Enough decimals to keep quantity x price x discount exact, whatever the bcscale() of the settings is
+     */
+    private const TOTAL_SCALE = 10;
+
     private const KEY_SHORTCUT_DEFAULTS = [
         'cancel'    => ['value' => '27 | ESC', 'code' => 27, 'label' => 'ESC'],
         'items'     => ['value' => '49 | ALT + 1', 'code' => 49, 'label' => 'ALT + 1'],
@@ -594,14 +599,14 @@ class Sale_lib
                 $total_units += $item['quantity'];
             }
             $discount_amount = $this->get_item_discount($item['quantity'], $item['price'], $item['discount'], $item['discount_type']);
-            $total_discount = bcadd($total_discount, $discount_amount);
+            $total_discount = bcadd($total_discount, $discount_amount, self::TOTAL_SCALE);
 
             $extended_amount = $this->get_extended_amount($item['quantity'], $item['price']);
             $extended_discounted_amount = $this->get_extended_amount($item['quantity'], $item['price'], $discount_amount);
-            $prediscount_subtotal = bcadd($prediscount_subtotal, $extended_amount);
-            $total = bcadd($total, $extended_discounted_amount);
+            $prediscount_subtotal = bcadd($prediscount_subtotal, $extended_amount, self::TOTAL_SCALE);
+            $total = bcadd($total, $extended_discounted_amount, self::TOTAL_SCALE);
 
-            $subtotal = bcadd($subtotal, $extended_discounted_amount);
+            $subtotal = bcadd($subtotal, $extended_discounted_amount, self::TOTAL_SCALE);
         }
 
         $totals['prediscount_subtotal'] = $prediscount_subtotal;
@@ -610,12 +615,14 @@ class Sale_lib
 
         foreach ($taxes as $tax) {
             if ($tax['tax_type'] === Tax_lib::TAX_TYPE_EXCLUDED) {
-                $total = bcadd($total, $tax['sale_tax_amount']);
+                $total = bcadd($total, $tax['sale_tax_amount'], self::TOTAL_SCALE);
                 $sales_tax = bcadd($sales_tax, $tax['sale_tax_amount']);
             } else {
-                $subtotal = bcsub($subtotal, $tax['sale_tax_amount']);
+                $subtotal = bcsub($subtotal, $tax['sale_tax_amount'], self::TOTAL_SCALE);
             }
         }
+
+        $total = $this->roundTotal($total);
 
         $totals['subtotal'] = $subtotal;
         $totals['total'] = $total;
@@ -1059,7 +1066,7 @@ class Sale_lib
         $items = $this->get_cart();
         if (isset($items[$line])) {
             $line = &$items[$line];
-            if ($discountedTotal != null && $discountedTotal != $line['discounted_total']) {
+            if ($discountedTotal != null && $discountedTotal != $this->roundTotal($line['discounted_total'])) {
                 // Note when entered the "discounted_total" is expected to be entered without a discount
                 $quantity = $this->get_quantity_sold($discountedTotal, $price);
             }
@@ -1269,7 +1276,7 @@ class Sale_lib
         foreach ($this->get_cart() as $item) {
             if ($item['discount'] > '0.0') {
                 $item_discount = $this->get_item_discount($item['quantity'], $item['price'], $item['discount'], $item['discount_type']);
-                $discount = bcadd($discount, $item_discount);
+                $discount = bcadd($discount, $item_discount, self::TOTAL_SCALE);
             }
         }
 
@@ -1289,7 +1296,7 @@ class Sale_lib
         // Only additive tax here
         foreach ($tax_info as $tax) {
             $tax_percentage = $tax['percent'];
-            $item_total = bcsub($item_total, $this->get_item_tax($quantity, $price, $discount, $discountType, $tax_percentage));
+            $item_total = bcsub($item_total, $this->get_item_tax($quantity, $price, $discount, $discountType, $tax_percentage), self::TOTAL_SCALE);
         }
 
         return $item_total;
@@ -1311,11 +1318,11 @@ class Sale_lib
 
     public function get_item_total(string $quantity, string $price, string $discount, int $discountType, bool $include_discount = false): string
     {
-        $total = bcmul($quantity, $price);
+        $total = bcmul($quantity, $price, self::TOTAL_SCALE);
         if ($include_discount) {
             $discount_amount = $this->get_item_discount($quantity, $price, $discount, $discountType);
 
-            return bcsub($total, $discount_amount);
+            return bcsub($total, $discount_amount, self::TOTAL_SCALE);
         }
 
         return $total;
@@ -1332,18 +1339,18 @@ class Sale_lib
 
     public function get_extended_amount(string $quantity, string $price, string $discount_amount = '0.0'): string
     {
-        $extended_amount = bcmul($quantity, $price);
+        $extended_amount = bcmul($quantity, $price, self::TOTAL_SCALE);
 
-        return bcsub($extended_amount, $discount_amount);
+        return bcsub($extended_amount, $discount_amount, self::TOTAL_SCALE);
     }
 
     public function get_item_discount(string $quantity, string $price, string $discount, int $discountType): string
     {
-        $total = bcmul($quantity, $price);
+        $total = bcmul($quantity, $price, self::TOTAL_SCALE);
         if ($discountType === PERCENT) {
-            $discount = bcmul($total, bcdiv($discount, '100'));
+            $discount = bcmul($total, bcdiv($discount, '100', self::TOTAL_SCALE), self::TOTAL_SCALE);
         } else {
-            $discount = bcmul($quantity, $discount);
+            $discount = bcmul($quantity, $discount, self::TOTAL_SCALE);
         }
 
         return (string)round((float)$discount, totals_decimals(), PHP_ROUND_HALF_UP);
@@ -1370,9 +1377,9 @@ class Sale_lib
         $subtotal = '0.0';
         foreach ($this->get_cart() as $item) {
             if ($exclude_tax && $this->config['tax_included']) {
-                $subtotal = bcadd($subtotal, $this->get_item_total_tax_exclusive($item['item_id'], $item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount));
+                $subtotal = bcadd($subtotal, $this->get_item_total_tax_exclusive($item['item_id'], $item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount), self::TOTAL_SCALE);
             } else {
-                $subtotal = bcadd($subtotal, $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount));
+                $subtotal = bcadd($subtotal, $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount), self::TOTAL_SCALE);
             }
         }
 
@@ -1393,9 +1400,11 @@ class Sale_lib
             $tax_lib = new Tax_lib();
 
             foreach ($tax_lib->get_taxes($cart)[0] as $tax) {
-                $total = bcadd($total, $tax['sale_tax_amount']);
+                $total = bcadd($total, $tax['sale_tax_amount'], self::TOTAL_SCALE);
             }
         }
+
+        $total = $this->roundTotal($total);
 
         if ($include_cash_rounding && $cash_mode) {
             $total = $this->check_for_cash_rounding($total);
@@ -1407,6 +1416,14 @@ class Sale_lib
     public function get_empty_tables(?int $current_dinner_table_id): array
     {
         return $this->dinner_table->get_empty_tables($current_dinner_table_id);
+    }
+
+    /**
+     * The line totals keep all their decimals, only the sum is rounded, same as in the reports
+     */
+    private function roundTotal(string $total): string
+    {
+        return Rounding_mode::round_number(Rounding_mode::HALF_UP, (float) $total, totals_decimals());
     }
 
     public function check_for_cash_rounding(string $total): string

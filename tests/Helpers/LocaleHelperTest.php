@@ -19,6 +19,15 @@ final class LocaleHelperTest extends CIUnitTestCase
         $this->injectOsposSettings(['dateformat' => 'Y-m-d']);
     }
 
+    public function testToDecimals_RoundsHalvesUp(): void
+    {
+        $this->injectOsposSettings(['number_locale' => 'en_US', 'currency_decimals' => 2, 'currency_symbol' => '$', 'thousands_separator' => '']);
+
+        $this->assertSame('2.13', to_decimals('2.125', 'currency_decimals'));
+        $this->assertSame('2.14', to_decimals('2.135', 'currency_decimals'));
+        $this->assertSame('-2.13', to_decimals('-2.125', 'currency_decimals'));
+    }
+
     public function testValidDateReturnsTrue(): void
     {
         $this->assertTrue(isValidDate('2024-06-10'));

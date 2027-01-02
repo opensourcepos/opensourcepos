@@ -3,6 +3,7 @@
 namespace App\Libraries;
 
 use App\Models\Attribute;
+use App\Models\Enums\Rounding_mode;
 use App\Models\Item;
 use App\Models\Item_kit_items;
 use App\Models\Item_quantity;
@@ -19,6 +20,11 @@ use Config\OSPOS;
  */
 class Receiving_lib
 {
+    /**
+     * Enough decimals for quantity x pack size x price x discount, whatever the bcscale() of the settings is
+     */
+    private const TOTAL_SCALE = 12;
+
     private readonly Attribute $attribute;
     private readonly Item $item;
     private readonly Item_kit_items $item_kit_items;
@@ -365,24 +371,25 @@ class Receiving_lib
     {
         // Both quantities have 3 decimals, so the product needs 6
         $extended_quantity = bcmul(number_format($quantity, 3, '.', ''), number_format($receivingQuantity, 3, '.', ''), 6);
-        $total = bcmul($extended_quantity, $price);
+        $total = bcmul($extended_quantity, $price, self::TOTAL_SCALE);
         $discount_amount = $discount;
 
         if ($discountType == PERCENT) {
-            $discount_fraction = bcdiv($discount, 100);
-            $discount_amount = bcmul($total, $discount_fraction);
+            $discount_fraction = bcdiv($discount, 100, self::TOTAL_SCALE);
+            $discount_amount = bcmul($total, $discount_fraction, self::TOTAL_SCALE);
         }
 
-        return bcsub($total, $discount_amount);
+        return bcsub($total, $discount_amount, self::TOTAL_SCALE);
     }
 
     public function get_total(): string
     {
         $total = 0;
         foreach ($this->get_cart() as $item) {
-            $total = bcadd($total, $this->get_item_total(($item['quantity']), $item['price'], $item['discount'], $item['discount_type'], $item['receiving_quantity']));
+            $total = bcadd($total, $this->get_item_total(($item['quantity']), $item['price'], $item['discount'], $item['discount_type'], $item['receiving_quantity']), self::TOTAL_SCALE);
         }
 
-        return $total;
+        // The line totals keep all their decimals, only the sum is rounded
+        return Rounding_mode::round_number(Rounding_mode::HALF_UP, (float) $total, totals_decimals());
     }
 }

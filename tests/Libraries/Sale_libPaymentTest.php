@@ -47,6 +47,7 @@ final class Sale_libPaymentTest extends CIUnitTestCase
             'currency_decimals'  => 2,
             'tax_decimals'       => 2,
             'quantity_decimals'  => 2,
+            'tax_included'       => true,
         ]);
 
         // Inject stub models so model() calls in Sale_lib::__construct() skip DB
@@ -263,5 +264,71 @@ final class Sale_libPaymentTest extends CIUnitTestCase
         ]);
 
         $this->assertSame('123456789012.345', $this->saleLib->get_quantity_already_added(7, 1));
+    }
+
+    // ========== totals ==========
+
+    /**
+     * @return array<string, array{int, list<array{string, string, string, int}>, string}>
+     */
+    public static function totalCases(): array
+    {
+        return [
+            // bcscale, lines of quantity, price, discount, discount type, expected total
+            'weight with 2 decimals'       => [2, [['0.234', '9.99', '0', PERCENT]], '2.34'],
+            'weight with 4 decimals'       => [4, [['0.234', '9.99', '0', PERCENT]], '2.34'],
+            'returned weight'              => [2, [['-0.234', '9.99', '0', PERCENT]], '-2.34'],
+            'half a cent'                  => [4, [['0.5', '4.25', '0', PERCENT]], '2.13'],
+            'sum is rounded, not the lines' => [2, [['0.1', '0.14', '0', PERCENT], ['0.1', '0.14', '0', PERCENT]], '0.03'],
+            'percent discount'             => [2, [['0.234', '9.99', '10', PERCENT]], '2.11'],
+            'percent discount half a cent' => [2, [['1.333', '9.99', '30', PERCENT]], '9.32'],
+            'fractional percent discount'  => [2, [['1', '100', '12.5', PERCENT]], '87.5'],
+            'fixed discount'               => [2, [['1.5', '9.99', '1', FIXED]], '13.49'],
+            'whole quantity'               => [2, [['3', '19.99', '0', PERCENT]], '59.97'],
+        ];
+    }
+
+    /**
+     * @param list<array{string, string, string, int}> $lines
+     */
+    #[DataProvider('totalCases')]
+    public function testGetTotals_RoundsTheSumToCents(int $scale, array $lines, string $total): void
+    {
+        bcscale($scale);
+        $this->setCartLines($lines);
+
+        $this->assertSame($total, $this->saleLib->get_totals([])['total']);
+        $this->assertSame($total, $this->saleLib->get_total());
+    }
+
+    public function testGetTotals_IsCoveredByThePaymentOfTheShownTotal(): void
+    {
+        bcscale(2);
+        $this->setCartLines([['0.234', '9.99', '0', PERCENT]]);
+
+        $this->assertSame('2.34', $this->saleLib->get_amount_due());
+
+        $this->saleLib->addPayment('credit', '2.34');
+        $totals = $this->saleLib->get_totals([]);
+
+        $this->assertEquals(0, $totals['amount_due']);
+        $this->assertTrue($totals['payments_cover_total']);
+        $this->assertSame('0', $this->saleLib->get_amount_due());
+    }
+
+    /**
+     * @param list<array{string, string, string, int}> $lines
+     */
+    private function setCartLines(array $lines): void
+    {
+        $this->saleLib->set_cart(array_map(static fn (array $line): array => [
+            'item_id'       => 7,
+            'item_location' => 1,
+            'stock_type'    => HAS_STOCK,
+            'quantity'      => $line[0],
+            'price'         => $line[1],
+            'discount'      => $line[2],
+            'discount_type' => $line[3],
+        ], $lines));
     }
 }
