@@ -1425,19 +1425,46 @@ class Item extends Model
         $builder->where('stock_locations.deleted', 0);
         $oldTotalQuantity = $builder->get()->getRow()?->quantity;
 
-        $totalQuantity = (float) ($oldTotalQuantity ?? 0) + $itemsReceived;
-
-        if ($oldTotalQuantity === null || (float) $oldTotalQuantity < 0 || $itemsReceived <= 0 || $totalQuantity <= 0) {
+        if ($oldTotalQuantity === null || (float) $oldTotalQuantity < 0 || $itemsReceived <= 0) {
             $data = ['cost_price' => $newPrice];
 
             return $this->save_value($data, $itemId);
         }
 
-        $averagePrice = bcdiv(bcadd(bcmul((string) $itemsReceived, (string) $newPrice), bcmul((string) $oldTotalQuantity, (string) $oldPrice)), (string) $totalQuantity);
-
-        $data = ['cost_price' => $averagePrice];
+        $data = ['cost_price' => self::averageCostPrice((float) $oldTotalQuantity, (float) $oldPrice, $itemsReceived, $newPrice)];
 
         return $this->save_value($data, $itemId);
+    }
+
+    /**
+     * Quantities have up to 6 decimals (quantity x receiving quantity, 3 each), which is more than
+     * the default bcmath scale keeps.
+     */
+    private static function averageCostPrice(float $stockQuantity, float $stockPrice, float $receivedQuantity, float $receivedPrice): string
+    {
+        $stock = number_format($stockQuantity, 6, '.', '');
+        $received = number_format($receivedQuantity, 6, '.', '');
+        $stockPrice = self::priceToDecimal($stockPrice);
+        $receivedPrice = self::priceToDecimal($receivedPrice);
+        $totalQuantity = bcadd($stock, $received, 6);
+
+        if (bccomp($totalQuantity, '0', 6) === 0) {
+            return $receivedPrice;
+        }
+
+        $totalCost = bcadd(bcmul($stock, $stockPrice, 16), bcmul($received, $receivedPrice, 16), 16);
+
+        return bcdiv($totalCost, $totalQuantity, 6);
+    }
+
+    /**
+     * A float is exact to 15 digits only, with more decimals 12345678.01 becomes 12345678.0099999998.
+     */
+    private static function priceToDecimal(float $price): string
+    {
+        $integerDigits = strlen(number_format(floor(abs($price)), 0, '.', ''));
+
+        return number_format($price, max(0, min(10, 15 - $integerDigits)), '.', '');
     }
 
     public function update_item_number(int $itemId, string $itemNumber): void

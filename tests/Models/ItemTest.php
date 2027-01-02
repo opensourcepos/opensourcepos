@@ -8,6 +8,7 @@ use App\Models\Item;
 use Config\Database;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\ItemFixtureTrait;
 
@@ -159,5 +160,52 @@ final class ItemTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(20.00, $costPrice, 0.001);
         $this->assertGreaterThanOrEqual(10.00, $costPrice);
         $this->assertLessThanOrEqual(20.00, $costPrice);
+    }
+
+    /**
+     * @return array<string, array{float, float, float, float, string}>
+     */
+    public static function averageCostCases(): array
+    {
+        return [
+            // stock, old price, received, new price, expected cost price
+            'weight into empty stock'       => [0.0, 5.00, 0.234, 9.99, '9.99'],
+            'one gram into empty stock'     => [0.0, 5.00, 0.001, 1.00, '1.00'],
+            'weight added to weight'        => [0.5, 4.00, 0.25, 7.00, '5.00'],
+            'quantity in exponent notation' => [1.0, 2.00, 0.001 * 0.001, 3.00, '2.00'],
+            'average between two cents'     => [1.0, 10.00, 2.0, 10.01, '10.01'],
+            'price just below half a cent'  => [0.0, 5.00, 2.0, 1.2349999, '1.23'],
+            'large price at half a cent'    => [1.0, 12345678.00, 1.0, 12345678.01, '12345678.01'],
+            'large price near power of ten' => [0.0, 5.00, 1.0, 9999999999999.91, '9999999999999.91'],
+        ];
+    }
+
+    #[DataProvider('averageCostCases')]
+    public function testChangeCostPrice_KeepsFullPrecisionInTheAverage(float $stock, float $oldPrice, float $received, float $newPrice, string $expected): void
+    {
+        $this->assertCostPrice($expected, $stock, $oldPrice, $received, $newPrice);
+    }
+
+    public function testChangeCostPrice_KeepsTheReceivedPriceUnrounded(): void
+    {
+        // Rounded to 6 decimals first, 1.2349999 would be saved as 1.24
+        $this->assertCostPrice('1.23', -3.0, 5.00, 2.0, 1.2349999);
+        $this->assertCostPrice('1.23', 3.0, 5.00, -2.0, 1.2349999);
+    }
+
+    private function assertCostPrice(string $expected, float $stock, float $oldPrice, float $received, float $newPrice): void
+    {
+        $itemId = $this->createTestItem();
+        $this->createItemQuantityRow($itemId, $stock);
+        $itemModel = model(Item::class);
+
+        $priorScale = bcscale(2);
+        try {
+            $this->assertTrue($itemModel->change_cost_price($itemId, $received, $newPrice, $oldPrice));
+        } finally {
+            bcscale($priorScale);
+        }
+
+        $this->assertSame($expected, number_format((float) $itemModel->getInfo($itemId)->cost_price, 2, '.', ''));
     }
 }
