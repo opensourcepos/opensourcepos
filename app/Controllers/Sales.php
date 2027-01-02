@@ -1086,7 +1086,7 @@ class Sales extends Secure_Controller
                 new Token_customer($saleData),
             ];
             $text = $this->token_lib->render($text, $tokens);
-            if ($type === SALE_DOCUMENT_RECEIPT && !isset($saleData['barcode'])) {
+            if (!isset($saleData['barcode'])) {
                 $saleData['barcode'] = $this->barcode_lib->generate_receipt_barcode($saleData['sale_id']);
             }
             $saleData['mimetype'] = $this->email_lib->getLogoMimeType();
