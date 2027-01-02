@@ -6,7 +6,7 @@
  * @var string $phone
  * @var string $saved_message
  * @var array  $messages
- * @var string $controller_name
+ * @var string|null $controller_name
  */
 ?>
 

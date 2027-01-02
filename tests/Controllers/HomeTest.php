@@ -59,6 +59,9 @@ final class HomeTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    /**
+     * @return Session&object{destroyed: bool}
+     */
     private function injectDestroyTrackingSession(): Session
     {
         $sessionConfig = config(SessionConfig::class);

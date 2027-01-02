@@ -9,10 +9,6 @@ use Config\Services;
 use DirectoryIterator;
 use IntlChar;
 
-/**
- * @property Employee employee
- * @property IncomingRequest request
- */
 class OSPOSRules
 {
     private IncomingRequest $request;

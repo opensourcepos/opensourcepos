@@ -3,6 +3,7 @@
 namespace App\Filters;
 
 use CodeIgniter\Filters\FilterInterface;
+use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
@@ -45,7 +46,7 @@ class Throttle implements FilterInterface
         $secret    = checkThrottleEncryption();
 
         $ipKey       = 'login-ip-' . hash_hmac('sha256', $request->getIPAddress(), $secret);
-        $rawUsername = $request->getPost('username');
+        $rawUsername = $request instanceof IncomingRequest ? $request->getPost('username') : null;
         $username    = is_scalar($rawUsername) ? strtolower((string) $rawUsername) : '';
         $usernameKey = $username !== '' ? 'login-user-' . hash_hmac('sha256', $username, $secret) : null;
 

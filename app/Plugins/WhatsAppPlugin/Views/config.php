@@ -128,7 +128,7 @@ $app_secret_configured = ! empty($settings['app_secret_configured']);
                     'name'     => 'webhook_url_display',
                     'id'       => 'webhook_url_display',
                     'class'    => 'form-control input-sm',
-                    'value'    => $webhook_url ?? '',
+                    'value'    => $webhook_url,
                     'readonly' => 'true',
                 ]) ?>
                 <span class="help-block"><?= lang('WhatsAppPlugin.webhook_url_help') ?></span>

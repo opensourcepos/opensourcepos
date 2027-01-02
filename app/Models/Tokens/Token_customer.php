@@ -14,7 +14,7 @@ class Token_customer extends Token
     private readonly Sale_lib $sale_lib;
 
     /**
-     * @param string $customer_info
+     * @param array<string, mixed> $customer_info
      */
     public function __construct(private readonly array $customer_info = [])
     {

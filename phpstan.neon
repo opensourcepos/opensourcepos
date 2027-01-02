@@ -1,5 +1,5 @@
 parameters:
-    level: 0
+    level: 2
 
     paths:
         - app
@@ -15,3 +15,9 @@ parameters:
     scanFiles:
         # loaded with helper('text')
         - vendor/codeigniter4/framework/system/Helpers/text_helper.php
+
+    ignoreErrors:
+        # $this->db is a BaseConnection, CodeIgniter documents it as ConnectionInterface
+        -
+            message: '#^(Call to an undefined method|Access to an undefined property) CodeIgniter\\Database\\ConnectionInterface::#'
+            path: app/Database/Migrations/*

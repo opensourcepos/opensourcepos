@@ -12,11 +12,6 @@ use Config\OSPOS;
 /**
  * Controllers that are considered secure extend Secure_Controller, optionally a $module_id can
  * be set to also check if a user can access a particular module in the system.
- *
- * @property employee employee
- * @property module module
- * @property array global_view_data
- * @property session session
  */
 class Secure_Controller extends BaseController
 {

@@ -40,17 +40,6 @@ class Rounding_mode
         return Rounding_mode::get_rounding_options()[$code];
     }
 
-    public static function get_html_rounding_options(): string
-    {
-        $x = '';
-
-        foreach (Rounding_mode::get_rounding_options() as $option => $label) {
-            $x .= '<option value="' . $option . '">' . $label . '</option>';
-        }
-
-        return $x;
-    }
-
     public static function round_number(int $rounding_mode, float $amount, int $decimals): string
     {
         if ($rounding_mode === self::ROUND_UP) {

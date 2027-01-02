@@ -1386,9 +1386,6 @@ class Item extends Model
         return $suggestions;
     }
 
-    /**
-     * @return ResultInterface|false|string
-     */
     public function get_categories(): ResultInterface|bool
     {
         $builder = $this->db->table('items');

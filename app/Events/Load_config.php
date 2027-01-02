@@ -3,15 +3,11 @@
 namespace App\Events;
 
 use App\Libraries\MY_Migration;
-use App\Models\Appconfig;
 use CodeIgniter\Session\Session;
 use Config\OSPOS;
 use Config\Services;
 
 /**
- * @property my_migration migration;
- * @property session session;
- * @property appconfig appconfig;
  * @property mixed $migration_config
  * @property mixed $config
  */

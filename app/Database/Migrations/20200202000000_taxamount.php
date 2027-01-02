@@ -2,15 +2,10 @@
 
 namespace App\Database\Migrations;
 
-use App\Libraries\Tax_lib;
 use App\Models\Appconfig;
 use CodeIgniter\Database\Migration;
 use CodeIgniter\Database\ResultInterface;
 
-/**
- * @property appconfig appconfig
- * @property tax_lib tax_lib
- */
 class Migration_TaxAmount extends Migration
 {
     public const ROUND_UP = 5;

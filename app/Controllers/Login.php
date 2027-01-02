@@ -12,9 +12,6 @@ use Config\OSPOS;
 use Config\Services;
 use Exception;
 
-/**
- * @property employee employee
- */
 class Login extends BaseController
 {
     public Model $employee;
@@ -88,11 +85,12 @@ class Login extends BaseController
                 set_time_limit(3600);
 
                 try {
-                    $migration->setNamespace('App')->runLocked();
+                    $migration->setNamespace('App');
+                    $migration->runLocked();
                 } catch (Exception $e) {
                     if (str_contains($e->getMessage(), 'Migration already in progress')) {
                         $data['hasErrors'] = true;
-                        $validation->addError('username', lang('Login.migration_running'));
+                        $validation->setError('username', lang('Login.migration_running'));
                         Services::session()->destroy();
                         return view('login', $data);
                     }
@@ -170,7 +168,8 @@ class Login extends BaseController
 
             ignore_user_abort(true);
             set_time_limit(3600);
-            $migration->setNamespace('App')->runLocked();
+            $migration->setNamespace('App');
+            $migration->runLocked();
 
             service('pluginManager')->runPendingMigrations();
 

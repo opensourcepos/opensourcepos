@@ -62,9 +62,6 @@ class Dinner_table extends Model
         return $emptyTablesArray;
     }
 
-    /**
-     * @param int $dinner_table_id
-     */
     public function get_name(?string $dinner_table_id): string
     {
         if (empty($dinner_table_id)) {

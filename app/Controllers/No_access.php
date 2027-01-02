@@ -9,8 +9,6 @@ use Config\OSPOS;
 /**
  * Part of the grants mechanism to restrict access to modules that the user doesn't have permission for.
  * Instantiated in the views.
- *
- * @property module module
  */
 class No_access extends BaseController
 {

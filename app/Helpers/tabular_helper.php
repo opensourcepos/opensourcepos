@@ -719,7 +719,7 @@ function get_attribute_definition_data_row(object $attributeRow): array
 
     if (count($attribute->getDefinitionFlags()) === 0) {
         $definitionFlags = lang('Common.none_selected_text');
-    } elseif ($attribute->definition_type == GROUP) {
+    } elseif ($attributeRow->definition_type === GROUP) {
         $definitionFlags = '-';
     } else {
         $definitionFlags = implode(', ', $attributeRow->definition_flags);
